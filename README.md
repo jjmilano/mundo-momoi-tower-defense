@@ -1,6 +1,15 @@
 # Mundo Momoi — Laboratorio 01 · iteración 02
 
-Prototipo local de defensa táctica en Godot 4 y GDScript. Esta iteración desarrolla el recorrido hub → equipo → combate → decisión entre oleadas → resultado, con un árbol central protegido por tres anillos. El alcance y la plataforma final siguen abiertos: por ahora es una build offline para Windows.
+Prototipo de defensa táctica en Godot 4 y GDScript. Esta iteración desarrolla el recorrido hub → equipo → combate → decisión entre oleadas → resultado, con un árbol central protegido por tres anillos. Exportaciones para navegador y Windows; la plataforma comercial final sigue abierta.
+
+![Prototipo 02](docs/images/prototipo-02.png)
+
+## Compartir y descargar
+
+- Código e historial: este repositorio **privado**.
+- Paquetes web y Windows: [Releases](https://github.com/jjmilano/mundo-momoi-tower-defense/releases), accesibles a quienes tengan acceso al repositorio.
+- Publicación en itch.io: pendiente de iniciar sesión y configurar acceso restringido; todavía no hay enlace jugable alojado allí.
+- [Distribución y exportaciones](docs/DISTRIBUCION.md).
 
 ## Recorrido actual
 
@@ -58,7 +67,7 @@ Las fichas JSON permiten variar las unidades, enemigos y oleadas existentes sin 
 
 ## Ejecutar y estado
 
-En esta PC, abrir `Jugar.cmd`. El lanzador usa el Godot portable que se encuentra en `%LOCALAPPDATA%\CodexTools\Godot`; para otra PC, abrir `project.godot` con Godot 4 compatible. No es un instalador ni una build distribuible; no se eligió plataforma de publicación.
+En esta PC, abrir `Jugar.cmd`. El lanzador de desarrollo usa el Godot portable de `%LOCALAPPDATA%\CodexTools\Godot`. Para jugar en otra PC sin instalar Godot, usar el ZIP Windows de Releases, extraerlo y abrir `MundoMomoi.exe`. El ZIP web se sirve desde un alojamiento HTTP, no abriendo `index.html` directamente. Las exportaciones se preparan para itch.io; la publicación allí continúa pendiente.
 
 Validación técnica de la iteración 02: 110 comprobaciones automatizadas aprobadas, sin errores ni advertencias al cerrar la suite. Captura real del recorrido hub → combate → bendición → victoria revisada visualmente. Evidencia local: `artifacts/qa-v2-headless.txt` e imágenes en `artifacts/`. En tres semillas, con habilidades: 3 victorias y cristal al 100 %; pasivo: 2 victorias con cristal al 33–36 % y una derrota, sin gastar luz. La muestra es pequeña y no representa jugadores humanos; esa validación sigue pendiente. Los resultados de pruebas consignados en `docs/PLAN_PROTOTIPO_01.md` pertenecen al registro histórico de la iteración 01 y no deben tomarse como QA de esta iteración.
 

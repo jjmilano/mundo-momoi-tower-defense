@@ -208,7 +208,7 @@ func _clear_screen() -> void:
 	skill_meters.clear()
 
 func _refresh_wallet() -> void:
-	balance_label.text = "✦  %d  LUZ" % int(profile.data["light"])
+	balance_label.text = "%d  LUZ" % int(profile.data["light"])
 
 func set_notice(message: String) -> void:
 	notice_label.text = message
@@ -292,8 +292,8 @@ func show_hub(message: String = "") -> void:
 		position_select.item_selected.connect(_set_formation.bind(unit_id))
 		placement.add_child(position_select)
 		var chosen: bool = unit_id in selected_team
-		stack.add_child(_button("✓ En el equipo · quitar" if chosen else "Agregar al equipo", _toggle_unit.bind(unit_id)))
-	var start: Button = _button("COMENZAR INCURSIÓN  →", start_run, true)
+		stack.add_child(_button("En el equipo · quitar" if chosen else "Agregar al equipo", _toggle_unit.bind(unit_id)))
+	var start: Button = _button("COMENZAR INCURSIÓN  >", start_run, true)
 	start.disabled = selected_team.is_empty()
 	roster.add_child(start)
 	var actions: HBoxContainer = HBoxContainer.new()
@@ -302,14 +302,14 @@ func show_hub(message: String = "") -> void:
 	recruit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	recruit.disabled = "sentinel" in profile.data["unlocked"] or int(profile.data["light"]) < 25
 	if "sentinel" in profile.data["unlocked"]:
-		recruit.text = "Custodio reclutado  ✓"
+		recruit.text = "Custodio reclutado  OK"
 	actions.add_child(recruit)
 	var upgrades: int = int(profile.data["upgrades"])
 	var improve: Button = _button("Fortificar árbol  ·  20 luz  (%d/2)" % upgrades, purchase_upgrade)
 	improve.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	improve.disabled = upgrades >= 2 or int(profile.data["light"]) < 20
 	if upgrades >= 2:
-		improve.text = "Fortificación completa  ✓"
+		improve.text = "Fortificación completa  OK"
 	actions.add_child(improve)
 	_refresh_wallet()
 	set_notice(message if not message.is_empty() else "Tres oleadas se acercan al santuario. Tus ataques son automáticos; tus poderes, la diferencia.  ·  Arte de prueba.")
@@ -507,7 +507,7 @@ func start_run() -> void:
 	sectors.add_theme_constant_override("v_separation", 8)
 	side.add_child(sectors)
 	for i: int in range(4):
-		var sector: Button = _button(["↑ Norte", "→ Este", "↓ Sur", "← Oeste"][i], _select_sector.bind(i))
+		var sector: Button = _button(["Norte", "Este", "Sur", "Oeste"][i], _select_sector.bind(i))
 		sector.custom_minimum_size.y = 40
 		sector.add_theme_font_size_override("font_size", 13)
 		sector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -586,7 +586,7 @@ func _on_status(status: Dictionary) -> void:
 	var threats: Array = status.get("threats", [0, 0, 0, 0])
 	for i: int in range(sector_buttons.size()):
 		var selected: bool = i == int(status.get("sector", 0))
-		sector_buttons[i].text = "%s  ·  %d" % [["↑ Norte", "→ Este", "↓ Sur", "← Oeste"][i], int(threats[i])]
+		sector_buttons[i].text = "%s  ·  %d" % [["Norte", "Este", "Sur", "Oeste"][i], int(threats[i])]
 		sector_buttons[i].add_theme_stylebox_override("normal", _box(Color("cad8b8") if selected else Color("e5e6d5"), MINT if selected else BORDER, 7, 10))
 		sector_buttons[i].tooltip_text = "%d amenazas en este sector. Los poderes ofensivos afectan al sector elegido." % int(threats[i])
 
@@ -683,7 +683,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	card.add_child(_label("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
 	card.add_child(_label("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
 	card.add_child(_label("+20 LUZ  ·  Recompensa guardada" if won and recorded else ("Sin premio de luz por derrota" if recorded else "Progreso pendiente: no se pudo guardar"), 19, GOLD))
-	card.add_child(_button("VOLVER A MI ÁRBOL  →", show_hub, true))
+	card.add_child(_button("VOLVER A MI ÁRBOL  >", show_hub, true))
 	card.add_child(_paragraph("Prueba otra combinación o vuelve a defender sin gastar luz en recargas. El arte y el balance siguen en desarrollo.", 13))
 	_refresh_wallet()
 	set_notice("Resultado guardado en este equipo." if recorded else profile.last_error)
@@ -763,4 +763,5 @@ func _capture_previews() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("result.png"))
 	get_tree().quit()
+
 
