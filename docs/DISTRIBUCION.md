@@ -9,6 +9,8 @@ Construidos con Godot oficial **4.7.2.stable.official.ed1daf0bf** y plantillas o
 
 ## itch.io
 
+Demo temporal en Sites: https://mundo-momoi-demo.tempestsouthern.chatgpt.site. El usuario autorizó acceso público mediante URL; GitHub conserva visibilidad privada. La fuente del sitio vive en `sites/mundo-momoi-demo`, con su propio repositorio de Sites y `.openai/hosting.json`; no subir su `.git` al repositorio del juego. El motor WASM se comprime en gzip y se descomprime en el navegador para respetar límites de tamaño de archivos estáticos.
+
 Crear proyecto restringido de tipo HTML y cargar el ZIP web como archivo jugable en navegador. Activar pantalla completa. El lienzo base es 1440×900; para probar en ventanas menores conviene pantalla completa. No marcar compatibilidad móvil como verificada.
 
 La exportación usa WebGL 2 y **un solo hilo**. No necesita cabeceras COOP/COEP ni SharedArrayBuffer. El audio depende de la interacción inicial del jugador y de las políticas del navegador. El guardado web pertenece al navegador y al sitio: no se sincroniza con Windows ni entre equipos, y puede perderse al borrar sus datos.

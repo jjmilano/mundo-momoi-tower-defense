@@ -7,6 +7,7 @@ Prototipo de defensa táctica en Godot 4 y GDScript. Esta iteración desarrolla 
 ## Compartir y descargar
 
 - Código e historial: este repositorio **privado**.
+- Demo temporal pública: [Jugar online en Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site). Acceso mediante enlace, sin instalar Godot. Prioridad de controles: PC; móvil todavía no validado.
 - Paquetes web y Windows: [Releases](https://github.com/jjmilano/mundo-momoi-tower-defense/releases), accesibles a quienes tengan acceso al repositorio.
 - Publicación en itch.io: pendiente de iniciar sesión y configurar acceso restringido; todavía no hay enlace jugable alojado allí.
 - [Distribución y exportaciones](docs/DISTRIBUCION.md).

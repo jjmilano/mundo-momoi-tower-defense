@@ -1,6 +1,7 @@
 .godot/
 exports/
 artifacts/
+sites/
 *.tmp
 *.bak
 .DS_Store
