@@ -1,0 +1,6 @@
+{
+  "sprout": {"health": 62, "speed": 25, "damage": 7, "radius": 10, "color": "b97585"},
+  "brute": {"health": 162, "speed": 17, "damage": 12, "radius": 15, "color": "91639a"},
+  "runner": {"health": 38, "speed": 48, "damage": 5, "radius": 9, "color": "d7a05e"},
+  "shaman": {"health": 88, "speed": 20, "damage": 4, "radius": 11, "color": "a284b4"}
+}

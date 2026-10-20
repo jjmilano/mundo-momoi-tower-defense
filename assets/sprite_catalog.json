@@ -1,0 +1,74 @@
+{
+  "tile_size": 16,
+  "tile_step": 17,
+  "sources": {
+    "town": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+    "dungeon": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png"
+  },
+  "sprites": {
+    "grass": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [0, 0, 16, 16]
+    },
+    "grass_detail": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [17, 0, 16, 16]
+    },
+    "dirt": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [17, 34, 16, 16]
+    },
+    "path": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [17, 34, 16, 16]
+    },
+    "stone": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [68, 102, 16, 16]
+    },
+    "rock": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [68, 102, 16, 16]
+    },
+    "wall": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [68, 34, 16, 16]
+    },
+    "tree": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [68, 0, 16, 16]
+    },
+    "bush": {
+      "path": "res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png",
+      "rect": [102, 34, 16, 16]
+    },
+    "archer": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [68, 119, 16, 16]
+    },
+    "mage": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [0, 119, 16, 16]
+    },
+    "sentinel": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [0, 136, 16, 16]
+    },
+    "sprout": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [0, 153, 16, 16]
+    },
+    "brute": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [34, 153, 16, 16]
+    },
+    "runner": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [51, 136, 16, 16]
+    },
+    "shaman": {
+      "path": "res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png",
+      "rect": [68, 153, 16, 16]
+    }
+  }
+}

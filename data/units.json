@@ -1,0 +1,46 @@
+{
+  "archer": {
+    "name": "Vigía",
+    "tag": "PRECISIÓN",
+    "cost": 3,
+    "description": "Disparo automático a un objetivo.\nPoder: descarga sobre el sector elegido.",
+    "damage": 19,
+    "interval": 0.8,
+    "range": 340,
+    "cooldown": 12,
+    "ability_damage": 65,
+    "color": "83e4c8",
+    "ability_name": "Descarga",
+    "ability_description": "65 de daño a todos los enemigos del sector elegido."
+  },
+  "mage": {
+    "name": "Tejedor",
+    "tag": "ÁREA Y CONTROL",
+    "cost": 4,
+    "description": "Ataque automático de área.\nPoder: estallido y ralentización de 4 s en el sector.",
+    "ability_name": "Raíces arcanas",
+    "ability_description": "90 de daño en el sector y movimiento reducido un 55 % durante 4 segundos.",
+    "damage": 12,
+    "interval": 1.5,
+    "range": 340,
+    "splash": 48,
+    "cooldown": 18,
+    "ability_damage": 90,
+    "color": "c0acf2"
+  },
+  "sentinel": {
+    "name": "Custodio",
+    "tag": "PROTECCIÓN",
+    "cost": 4,
+    "description": "Ataque automático de apoyo.\nPoder: repara 45 de vida a una defensa viva.",
+    "damage": 15,
+    "interval": 1.1,
+    "range": 340,
+    "cooldown": 16,
+    "ability_damage": 0,
+    "ability_heal": 45,
+    "color": "e7b76d",
+    "ability_name": "Savia protectora",
+    "ability_description": "Repara 45 de vida al anillo vivo más dañado, o al cristal. No revive anillos."
+  }
+}

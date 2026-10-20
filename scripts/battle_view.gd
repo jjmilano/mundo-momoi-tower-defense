@@ -1,0 +1,441 @@
+extends Node2D
+## Procedural temporary art. Gameplay state belongs exclusively to Battle.
+const CENTER := Vector2(450, 350)
+const RADII := [100.0, 175.0, 245.0]
+var sprite_catalog: Dictionary = {}
+var sprite_textures: Dictionary = {}
+var world: Variant
+var reduced_motion := false
+var preview_mode := false
+var clock := 0.0
+var decoration: Array[Dictionary] = []
+var particles: Array[Dictionary] = []
+var labels: Array[Dictionary] = []
+var pulses: Array[Dictionary] = []
+var flashes: Array[Dictionary] = []
+var shake := 0.0
+var visual_rng := RandomNumberGenerator.new()
+
+func setup(battle_node: Node2D) -> void:
+	world = battle_node
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_load_sprites()
+	visual_rng.seed = 44
+	decoration.clear()
+	for i in range(370):
+		var p := Vector2(visual_rng.randf_range(22, 878), visual_rng.randf_range(38, 660))
+		var d := p - CENTER
+		var path := minf(absf(d.x), absf(d.y)) < 23.0
+		decoration.append({"p": p, "size": visual_rng.randf_range(2, 9), "type": visual_rng.randi_range(0, 4), "shade": visual_rng.randf(), "path": path})
+	if world.has_signal("feedback") and not world.is_connected("feedback", _feedback):
+		world.connect("feedback", _feedback)
+	queue_redraw()
+
+func set_reduced_motion(value: bool) -> void:
+	reduced_motion = value
+	shake = 0.0
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if world == null:
+		return
+	if not world.paused:
+		var dt: float = delta * float(world.time_scale)
+		clock += dt
+		shake = maxf(0, shake - dt * 18)
+		for pool in [particles, labels, pulses, flashes]:
+			for item: Dictionary in pool:
+				item.life -= dt
+				if item.has("velocity") and not reduced_motion:
+					item.p += item.velocity * dt
+			for i in range(pool.size() - 1, -1, -1):
+				if pool[i].life <= 0:
+					pool.remove_at(i)
+	position = Vector2.ZERO if reduced_motion else Vector2(sin(clock * 83), cos(clock * 71)) * shake
+	queue_redraw()
+
+func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	if kind == "hit":
+		flashes.append({"p": point, "life": 0.16})
+	if kind in ["hit", "heal"] and labels.size() < 32:
+		labels.append({"p": point + Vector2(-9, -22), "velocity": Vector2(0, -24), "life": 0.85, "text": ("+" if kind == "heal" else "") + str(int(amount)), "color": tint})
+	if kind in ["skill", "ring", "wave", "heal", "win", "lose"]:
+		pulses.append({"p": point, "life": 0.7, "color": tint, "kind": kind, "radius": amount})
+		if pulses.size() > 12:
+			pulses.pop_front()
+	if kind in ["death", "ring", "skill", "win", "lose"]:
+		for i in range(12 if kind != "ring" else 28):
+			if particles.size() >= 160:
+				break
+			particles.append({"p": point, "velocity": Vector2.from_angle(visual_rng.randf() * TAU) * visual_rng.randf_range(12, 85), "life": visual_rng.randf_range(0.3, 0.8), "color": tint, "size": visual_rng.randf_range(1.5, 4)})
+	if kind in ["ring", "lose"] and not reduced_motion:
+		shake = 3.0
+
+func _poly(points: Array, tint: Color) -> void:
+	draw_colored_polygon(PackedVector2Array(points), tint)
+
+func _ellipse(p: Vector2, size: Vector2, tint: Color) -> void:
+	var points := PackedVector2Array()
+	for i in range(24):
+		points.append(p + Vector2(cos(i * TAU / 24), sin(i * TAU / 24)) * size)
+	draw_colored_polygon(points, tint)
+
+func _draw() -> void:
+	if world == null:
+		return
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("273d32")
+	panel.set_corner_radius_all(28)
+	draw_style_box(panel, Rect2(8, 18, 884, 656))
+	_draw_ground_tiles()
+	_draw_border_groves()
+	for item in decoration:
+		var p: Vector2 = item.p
+		var d := p - CENTER
+		var radius := d.length()
+		var near_wall := false
+		for ring_radius: float in RADII:
+			if absf(radius - ring_radius) < 25:
+				near_wall = true
+		if near_wall or minf(absf(d.x), absf(d.y)) < 30 or radius < 78:
+			continue
+		if radius < 265 and float(item.shade) > 0.075:
+			continue
+		if radius >= 265 and float(item.shade) > 0.28:
+			continue
+		var shade: float = item.shade
+		if int(item.type) == 2 and radius > 270:
+			_pixel_oval(p + Vector2(2, 3), Vector2(9, 4), Color("293d30"))
+			draw_rect(Rect2(p.round() - Vector2(6, 4), Vector2(12, 6)), Color("707860"))
+			draw_rect(Rect2(p.round() - Vector2(3, 6), Vector2(7, 3)), Color("94967a"))
+		elif int(item.type) in [0, 1, 3]:
+			draw_rect(Rect2(p.round(), Vector2(2, 5)), Color("697a4b"))
+			draw_rect(Rect2(p.round() + Vector2(4, -3), Vector2(2, 6)), Color("82905b"))
+			if shade < 0.08:
+				draw_rect(Rect2(p.round() + Vector2(3, -5), Vector2(3, 3)), Color("c5b67d"))
+	if not preview_mode:
+		_draw_sector()
+	for ring in range(2, -1, -1):
+		_draw_wall(ring)
+	_draw_tree()
+	for slot in range(world.team.size()):
+		_draw_hero(slot)
+	var ordered: Array = world.enemies.duplicate()
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return sin(float(a.angle)) * float(a.distance) < sin(float(b.angle)) * float(b.distance))
+	for enemy: Dictionary in ordered:
+		_draw_enemy(enemy)
+	_draw_effects()
+	for item in particles:
+		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
+	for item in labels:
+		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 1), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("17281f"))
+		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(item.color, minf(1, item.life * 3)))
+
+func _draw_sector() -> void:
+	var a: float = float(world.sector) * PI / 2 - PI * 0.75
+	draw_arc(CENTER, 282, a + 0.06, a + PI / 2 - 0.06, 40, Color("c1b980"), 1.8, true)
+	for angle in [a + 0.06, a + PI / 2 - 0.06]:
+		var d := Vector2.from_angle(angle)
+		draw_line(CENTER + d * 271, CENTER + d * 288, Color("c1b980"), 2, true)
+	var names := ["N", "E", "S", "O"]
+	for i in range(4):
+		var p := CENTER + Vector2.from_angle(i * PI / 2 - PI / 2) * 303
+		var tint := Color("ead59d") if i == int(world.sector) else Color("92a18a")
+		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], Color("304335"))
+		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
+
+func _draw_wall(index: int) -> void:
+	var radius: float = RADII[index]
+	var alive: bool = world.rings[index] > 0
+	var fraction: float = float(world.rings[index]) / maxf(1, float(world.ring_max[index]))
+	var count: int = [42, 72, 100][index]
+	var bases := [Color("a69c76"), Color("889086"), Color("74816b")]
+	var caps := [Color("d4c69a"), Color("b8c0ab"), Color("a6ad89")]
+	# Separate shadow pass keeps adjacent stones joined into a real barrier.
+	for pass_index in range(2):
+		for i in range(count):
+			var angle := float(i) / count * TAU
+			var d := Vector2.from_angle(angle)
+			if minf(absf(d.x * radius), absf(d.y * radius)) < 18:
+				continue
+			var p := (CENTER + d * radius).snapped(Vector2(2, 2))
+			var width := 18.0 if index == 0 else 19.0
+			var height := 13.0 if index == 0 else 15.0
+			if not alive:
+				if pass_index == 1 and i % 3 == 0:
+					draw_rect(Rect2(p + Vector2(-6, 1), Vector2(11, 5)), Color("60674f"))
+				continue
+			if pass_index == 0:
+				draw_rect(Rect2(p + Vector2(-width / 2 + 3, 3), Vector2(width + 3, height)), Color(0.08, 0.14, 0.1, 0.36))
+				continue
+			var tint: Color = bases[index].darkened((1 - fraction) * 0.3 + float(i % 5 == 0) * 0.055)
+			draw_rect(Rect2(p - Vector2(width / 2, height / 2), Vector2(width, height)), Color("3e5142"))
+			draw_rect(Rect2(p - Vector2(width / 2 - 1, height / 2), Vector2(width - 2, height - 3)), tint)
+			draw_rect(Rect2(p - Vector2(width / 2 - 2, height / 2), Vector2(width - 4, 3)), caps[index].darkened((1 - fraction) * 0.25))
+			if i % 5 == 0:
+				draw_rect(Rect2(p + Vector2(-4, 0), Vector2(7, 3)), Color("6e8454") if index == 2 else tint.lightened(0.08))
+	for side in range(4):
+		var d := Vector2.from_angle(side * PI / 2)
+		var p := CENTER + d * radius
+		var t := d.orthogonal()
+		if alive:
+			for sign_value in [-1, 1]:
+				var post: Vector2 = (p + t * sign_value * 20).round()
+				draw_rect(Rect2(post + Vector2(-4, 4), Vector2(12, 8)), Color(0.1, 0.17, 0.11, 0.4))
+				draw_rect(Rect2(post - Vector2(5, 10), Vector2(10, 18)), bases[index].darkened(0.12))
+				draw_rect(Rect2(post - Vector2(6, 12), Vector2(12, 5)), caps[index])
+			draw_line(p - t * 14, p + t * 14, Color("786747"), 3)
+
+func _draw_tree() -> void:
+	_pixel_oval(CENTER + Vector2(8, 12), Vector2(63, 28), Color(0.06, 0.15, 0.1, 0.35))
+	_pixel_oval(CENTER + Vector2(-1, 6), Vector2(45, 22), Color("596441"))
+	for i in range(6):
+		var a := i * TAU / 6
+		var root_end := CENTER + Vector2(cos(a) * 35, sin(a) * 17 + 9)
+		draw_line(CENTER + Vector2(0, -7), root_end.round(), Color("65543a"), 7)
+		draw_line(CENTER + Vector2(-1, -9), root_end.round() - Vector2(1, 2), Color("9d8454"), 3)
+	# The trunk remains exposed below the broad crown; the crystal is its heart.
+	_poly([CENTER + Vector2(-13, 12), CENTER + Vector2(-10, -20), CENTER + Vector2(-22, -40), CENTER + Vector2(-6, -31), CENTER + Vector2(4, -47), CENTER + Vector2(12, -26), CENTER + Vector2(13, 8), CENTER + Vector2(22, 16), CENTER + Vector2(0, 13)], Color("68563a"))
+	draw_rect(Rect2(CENTER + Vector2(-6, -31), Vector2(6, 39)), Color("a28a55"))
+	draw_rect(Rect2(CENTER + Vector2(3, -24), Vector2(4, 31)), Color("806943"))
+	var sway := 0.0 if reduced_motion else roundf(sin(clock * 1.1) * 0.6)
+	_draw_crown(CENTER + Vector2(sway, -48), 1.0, false)
+	var gem := CENTER + Vector2(0, -3)
+	_pixel_oval(gem, Vector2(18, 15), Color(0.95, 0.79, 0.37, 0.13))
+	_poly([gem + Vector2(0, -15), gem + Vector2(9, -3), gem + Vector2(6, 9), gem + Vector2(0, 15), gem + Vector2(-8, 4), gem + Vector2(-9, -4)], Color("e3bd60"))
+	_poly([gem + Vector2(0, -15), gem + Vector2(1, 10), gem + Vector2(-8, 4), gem + Vector2(-9, -4)], Color("fff0a9"))
+	draw_rect(Rect2(gem + Vector2(1, -6), Vector2(4, 8)), Color("fff6cc"))
+	draw_rect(Rect2(gem + Vector2(-16, -9), Vector2(3, 3)), Color("d4c67c"))
+	draw_rect(Rect2(gem + Vector2(14, 5), Vector2(3, 3)), Color("d4c67c"))
+
+func _draw_hero(slot: int) -> void:
+	var key: String = world.team[slot]
+	var base: Vector2 = world._slot_position(slot)
+	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 1.0
+	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
+	var p := base + Vector2(0, roundf(bob))
+	if _sprite(key, p, Vector2(48, 48)):
+		_draw_pixel_equipment(key, p)
+		return
+	draw_line(p + Vector2(-5, 1), p + Vector2(-6, 9), Color("382f27"), 5, true)
+	draw_line(p + Vector2(5, 1), p + Vector2(7, 9), Color("382f27"), 5, true)
+	if key == "archer":
+		_poly([p + Vector2(-7, -20), p + Vector2(-14, 4), p + Vector2(8, 6), p + Vector2(6, -17)], Color("456951"))
+		_poly([p + Vector2(-5, -16), p + Vector2(6, -15), p + Vector2(8, 1), p + Vector2(-6, 1)], Color("a28a58"))
+		draw_circle(p + Vector2(0, -21), 6, Color("e5caa0"), true, -1, true)
+		_poly([p + Vector2(-8, -24), p + Vector2(0, -32), p + Vector2(8, -24)], Color("62835e"))
+		draw_arc(p + Vector2(12, -11), 13, -PI / 2, PI / 2, 18, Color("d4b77c"), 2.5, true)
+		draw_line(p + Vector2(12, -24), p + Vector2(12, 2), Color("e8d5a2"), 0.8, true)
+		draw_line(p + Vector2(6, -12), p + Vector2(26, -12), Color("ece1b3"), 1.5, true)
+	elif key == "mage":
+		_poly([p + Vector2(-7, -19), p + Vector2(-13, 7), p + Vector2(13, 7), p + Vector2(6, -19)], Color("77759b"))
+		draw_line(p + Vector2(0, -13), p + Vector2(2, 5), Color("b7a1bf"), 2, true)
+		draw_circle(p + Vector2(0, -23), 6, Color("e8cfad"), true, -1, true)
+		_ellipse(p + Vector2(0, -28), Vector2(14, 3), Color("464c70"))
+		_poly([p + Vector2(-9, -29), p + Vector2(4, -47), p + Vector2(10, -28)], Color("7f82aa"))
+		draw_line(p + Vector2(17, 6), p + Vector2(17, -31), Color("b4a174"), 3, true)
+		draw_circle(p + Vector2(17, -34), 7, Color(0.61, 0.81, 0.84, 0.15), true, -1, true)
+		_poly([p + Vector2(17, -41), p + Vector2(21, -34), p + Vector2(17, -28), p + Vector2(13, -34)], Color("b9e1db"))
+	else:
+		_poly([p + Vector2(-8, -21), p + Vector2(-10, 4), p + Vector2(10, 4), p + Vector2(8, -21)], Color("a4ad99"))
+		draw_circle(p + Vector2(0, -24), 7, Color("b9c1b1"), true, -1, true)
+		draw_line(p + Vector2(-4, -24), p + Vector2(5, -24), Color("36483d"), 2, true)
+		_poly([p + Vector2(-17, -17), p + Vector2(-5, -17), p + Vector2(-5, -4), p + Vector2(-11, 3), p + Vector2(-18, -4)], Color("5c8977"))
+		draw_line(p + Vector2(-11, -14), p + Vector2(-11, -2), Color("d6ca8c"), 2, true)
+
+func _draw_enemy(enemy: Dictionary) -> void:
+	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
+	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
+	var size := 1.4 if brute else 1.0
+	_ellipse(p + Vector2(2, 6), Vector2(12, 5) * size, Color(0.05, 0.11, 0.07, 0.5))
+	var stride := 0.0 if reduced_motion else sin(clock * 10 + float(enemy.angle) * 5) * 3
+	var tint: Color = Color("ce8c4e") if str(enemy.get("kind", "")) == "runner" else enemy.color
+	if float(enemy.get("hit", 0.0)) > 0:
+		tint = Color("fff2c8")
+	if float(enemy.get("slow_time", 0.0)) > 0:
+		_ellipse(p + Vector2(0, 4), Vector2(18, 8) * size, Color(0.53, 0.76, 0.74, 0.17))
+		for root_index in range(3):
+			var root_start := p + Vector2(-12 + root_index * 10, 6)
+			draw_line(root_start, root_start + Vector2(-4, -9), Color("8fbcb1"), 1.5, true)
+			draw_line(root_start + Vector2(-4, -9), root_start + Vector2(2, -13), Color("8fbcb1"), 1.5, true)
+	for flash in flashes:
+		if p.distance_to(flash.p) < 18:
+			tint = Color("fff2c8")
+	var enemy_key: String = str(enemy.get("kind", "brute" if brute else "sprout"))
+	if _sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(48, 48) if brute else Vector2(32, 32), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
+		_draw_enemy_health(enemy, p, brute)
+		return
+	for sign_value in [-1, 1]:
+		var leg := p + Vector2(sign_value * 7 * size, 0)
+		draw_line(leg, leg + Vector2(sign_value * 7, 6 + stride * sign_value), Color("414234"), 3 if brute else 2, true)
+	if enemy_key == "shaman":
+		_poly([p + Vector2(-8, -19), p + Vector2(-13, 6), p + Vector2(13, 6), p + Vector2(7, -19)], Color("886b96"))
+		draw_rect(Rect2(p + Vector2(-6, -23), Vector2(12, 11)), Color("59415f"))
+		draw_line(p + Vector2(15, 5), p + Vector2(15, -27), Color("c2a478"), 3)
+		draw_rect(Rect2(p + Vector2(12, -31), Vector2(6, 6)), Color("d9a9e4"))
+	elif brute:
+		_poly([p + Vector2(-17, -15), p + Vector2(-13, 4), p + Vector2(12, 5), p + Vector2(18, -13), p + Vector2(7, -23), p + Vector2(-7, -23)], tint.darkened(0.22))
+		_poly([p + Vector2(-12, -15), p + Vector2(0, -20), p + Vector2(12, -15), p + Vector2(8, -1), p + Vector2(-8, -1)], Color("7c7c70"))
+		draw_line(p + Vector2(0, -19), p + Vector2(0, -2), Color("b3ad8d"), 2, true)
+		_poly([p + Vector2(-13, -20), p + Vector2(-20, -31), p + Vector2(-6, -23)], Color("c4bc91"))
+		_poly([p + Vector2(7, -23), p + Vector2(20, -31), p + Vector2(14, -18)], Color("c4bc91"))
+		_ellipse(p + Vector2(0, -19), Vector2(8, 6), tint)
+	else:
+		_ellipse(p + Vector2(0, -7), Vector2(10, 9), tint.darkened(0.18))
+		_poly([p + Vector2(-8, -12), p + Vector2(-4, -21), p + Vector2(0, -15), p + Vector2(7, -23), p + Vector2(8, -10)], Color("82935a"))
+		draw_line(p + Vector2(0, -11), p + Vector2(0, -2), tint.lightened(0.22), 2, true)
+	for sign_value in [-1, 1]:
+		draw_circle(p + Vector2(sign_value * 3.5, -12 if brute else -9), 1.7, Color("f0d49a"), true, -1, true)
+	_draw_enemy_health(enemy, p, brute)
+
+func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
+	if float(enemy.hp) < float(enemy.max_hp):
+		var y := -36.0 if brute else -28.0
+		draw_line(p + Vector2(-12, y), p + Vector2(12, y), Color("26362c"), 3, true)
+		draw_line(p + Vector2(-12, y), p + Vector2(-12 + 24 * maxf(0, float(enemy.hp)) / float(enemy.max_hp), y), Color("d8a07d"), 2, true)
+
+func _draw_effects() -> void:
+	for effect: Dictionary in world.effects:
+		var duration: float = float(effect.get("duration", 0.18 if float(effect.life) <= 0.18 else 0.4))
+		var progress := clampf(1.0 - float(effect.life) / duration, 0, 1)
+		var start: Vector2 = effect.from
+		var target: Vector2 = effect.to
+		var p := start.lerp(target, progress)
+		var tint: Color = effect.color
+		var direction := (target - start).normalized()
+		if str(effect.get("kind", "")) in ["magic", "skill"] or (not effect.has("kind") and float(effect.get("splash", 0)) > 0):
+			draw_circle(p, 9, Color(tint, 0.12), true, -1, true)
+			draw_circle(p, 3.5, tint, true, -1, true)
+			draw_line(start.lerp(target, maxf(0, progress - 0.2)), p, Color(tint, 0.6), 3, true)
+		else:
+			draw_line(p - direction * 17, p, tint, 2, true)
+			_poly([p + direction * 4, p - direction * 4 + direction.orthogonal() * 3, p - direction * 4 - direction.orthogonal() * 3], tint.lightened(0.3))
+	for pulse in pulses:
+		var progress := 1 - float(pulse.life) / 0.7
+		var radius: float = minf(280, maxf(35, float(pulse.radius)))
+		if pulse.kind == "skill":
+			var a: float = float(world.sector) * PI / 2 - PI * 0.75
+			draw_arc(CENTER, 60 + progress * 215, a, a + PI / 2, 40, Color(pulse.color, (1 - progress) * 0.7), 4, true)
+		else:
+			draw_arc(pulse.p, maxf(2, radius * progress), 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.65), 2, true)
+
+
+
+func _load_sprites() -> void:
+	var catalog_path := "res://assets/sprite_catalog.json"
+	if not FileAccess.file_exists(catalog_path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(catalog_path))
+	if not parsed is Dictionary:
+		return
+	sprite_catalog = parsed.get("sprites", parsed)
+	for key: String in sprite_catalog:
+		if not sprite_catalog[key] is Dictionary:
+			continue
+		var path: String = str(sprite_catalog[key].get("path", ""))
+		if path.is_empty() or sprite_textures.has(path):
+			continue
+		if ResourceLoader.exists(path):
+			var texture: Resource = load(path)
+			if texture is Texture2D:
+				sprite_textures[path] = texture
+		elif FileAccess.file_exists(path):
+			var source_image := Image.load_from_file(path)
+			if source_image != null and not source_image.is_empty():
+				sprite_textures[path] = ImageTexture.create_from_image(source_image)
+
+func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Color.WHITE) -> bool:
+	if not sprite_catalog.has(key) or not sprite_catalog[key] is Dictionary:
+		return false
+	var entry: Dictionary = sprite_catalog[key]
+	var path: String = str(entry.get("path", ""))
+	if not sprite_textures.has(path):
+		return false
+	var texture: Texture2D = sprite_textures[path]
+	var region := Rect2(Vector2.ZERO, texture.get_size())
+	var rect: Array = entry.get("rect", [])
+	if rect.size() == 4:
+		region = Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
+	var destination := Rect2((feet - Vector2(size.x / 2, size.y)).round(), size)
+	draw_texture_rect_region(texture, destination, region, modulation, false, true)
+	return true
+
+func _draw_ground_tiles() -> void:
+	# Large, calm material regions instead of a checkerboard of grass sprites.
+	draw_rect(Rect2(18, 26, 864, 640), Color("415e40"))
+	_pixel_oval(CENTER + Vector2(-14, 9), Vector2(363, 298), Color("526f46"))
+	_pixel_oval(CENTER + Vector2(8, 2), Vector2(291, 271), Color("77805a"))
+	_pixel_oval(CENTER + Vector2(-9, 5), Vector2(254, 247), Color("858363"))
+	_pixel_oval(CENTER + Vector2(7, -6), Vector2(212, 203), Color("7b8059"))
+	_pixel_oval(CENTER + Vector2(-4, 9), Vector2(139, 137), Color("8b8965"))
+	_pixel_oval(CENTER, Vector2(76, 68), Color("93906b"))
+	for side in range(4):
+		var direction := Vector2.from_angle(side * PI / 2 - PI / 2)
+		for step in range(10):
+			var distance := 38 + step * 29
+			var p := CENTER + direction * distance
+			var width := 19 + (step % 3) * 3
+			var size := Vector2(width * 2, 32) if side % 2 == 0 else Vector2(32, width * 2)
+			draw_rect(Rect2((p - size / 2).round(), size), Color("9b8a64"))
+			if step % 3 == 0:
+				draw_rect(Rect2(p.round() + Vector2(-5, 4), Vector2(9, 2)), Color("b2a17a"))
+	# Moss spreads in irregular patches beyond the defensive clearing.
+	for item in decoration:
+		var p: Vector2 = item.p
+		if (p - CENTER).length() > 280 and int(item.type) == 4:
+			_pixel_oval(p, Vector2(18 + float(item.size), 9 + float(item.size)), Color("4a693f"))
+
+func _pixel_oval(p: Vector2, radius: Vector2, tint: Color) -> void:
+	var unit := 4.0
+	var row := -radius.y
+	while row < radius.y:
+		var normalized := (row + unit / 2) / radius.y
+		var width := floorf(sqrt(maxf(0, 1 - normalized * normalized)) * radius.x / unit) * unit
+		if width > 0:
+			draw_rect(Rect2((p + Vector2(-width, row)).snapped(Vector2(2, 2)), Vector2(width * 2, unit)), tint)
+		row += unit
+
+func _draw_crown(p: Vector2, scale_value: float, dark: bool) -> void:
+	var lobes := [Vector3(-31, 0, 23), Vector3(28, 1, 25), Vector3(-14, -23, 26), Vector3(15, -24, 25), Vector3(0, 9, 26), Vector3(-37, -15, 18), Vector3(36, -15, 18)]
+	var colors := [Color("42633d"), Color("547544"), Color("759653"), Color("89a15b"), Color("63894b"), Color("557e47"), Color("6f914d")]
+	for i in range(lobes.size()):
+		var lobe: Vector3 = lobes[i]
+		var c := p + Vector2(lobe.x, lobe.y) * scale_value
+		var r := Vector2(lobe.z, lobe.z * 0.72) * scale_value
+		_pixel_oval(c + Vector2(3, 7) * scale_value, r + Vector2(2, 2), Color("293f2d"))
+		var tint: Color = colors[i].darkened(0.17) if dark else colors[i]
+		_pixel_oval(c, r, tint)
+		_pixel_oval(c + Vector2(-5, -6) * scale_value, r * Vector2(0.58, 0.38), tint.lightened(0.09))
+		for leaf in range(3):
+			var leaf_p := c + Vector2(-9 + leaf * 8, -2 + (leaf % 2) * 5) * scale_value
+			draw_rect(Rect2(leaf_p.snapped(Vector2(2, 2)), Vector2(4, 2) * maxf(1, scale_value)), tint.lightened(0.13))
+
+func _draw_border_groves() -> void:
+	# Clustered woodland frames all four approaches while leaving cardinal lanes open.
+	var groves := [Vector2(56, 111), Vector2(106, 72), Vector2(166, 66), Vector2(227, 54), Vector2(294, 52), Vector2(611, 54), Vector2(681, 60), Vector2(743, 78), Vector2(816, 92), Vector2(859, 140), Vector2(66, 194), Vector2(58, 267), Vector2(65, 453), Vector2(70, 523), Vector2(107, 586), Vector2(169, 628), Vector2(242, 640), Vector2(310, 648), Vector2(596, 645), Vector2(670, 638), Vector2(737, 608), Vector2(812, 579), Vector2(851, 521), Vector2(846, 450), Vector2(848, 264), Vector2(850, 195)]
+	for i in range(groves.size()):
+		var p: Vector2 = groves[i]
+		p.x = clampf(p.x, 64, 836)
+		p.y = clampf(p.y, 96, 650)
+		var scale_value := 0.63 + float(i % 3) * 0.1
+		_pixel_oval(p + Vector2(9, 12), Vector2(43, 20) * scale_value, Color(0.07, 0.14, 0.09, 0.35))
+		draw_rect(Rect2(p + Vector2(-4, -24), Vector2(8, 29)), Color("6a5a3c"))
+		_draw_crown(p + Vector2(0, -20), scale_value, true)
+
+func _draw_pixel_equipment(key: String, p: Vector2) -> void:
+	# Equipment remains readable even at the original 16 px character scale.
+	if key == "archer":
+		draw_rect(Rect2(p + Vector2(17, -30), Vector2(3, 23)), Color("6e4a2f"))
+		draw_rect(Rect2(p + Vector2(20, -25), Vector2(3, 13)), Color("c4a265"))
+		draw_line(p + Vector2(16, -30), p + Vector2(16, -7), Color("e5d2a2"), 1)
+		draw_rect(Rect2(p + Vector2(7, -20), Vector2(21, 2)), Color("e8dcb0"))
+	elif key == "mage":
+		draw_rect(Rect2(p + Vector2(18, -27), Vector2(3, 28)), Color("967453"))
+		draw_rect(Rect2(p + Vector2(15, -32), Vector2(9, 7)), Color("8ed4d0"))
+		draw_rect(Rect2(p + Vector2(18, -35), Vector2(3, 3)), Color("d7f2d7"))
+	elif key == "sentinel":
+		draw_rect(Rect2(p + Vector2(-22, -23), Vector2(14, 17)), Color("384d47"))
+		draw_rect(Rect2(p + Vector2(-20, -21), Vector2(10, 13)), Color("8da993"))
+		draw_rect(Rect2(p + Vector2(-16, -19), Vector2(2, 10)), Color("e0cd8a"))
+
+

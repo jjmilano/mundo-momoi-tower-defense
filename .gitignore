@@ -1,0 +1,6 @@
+.godot/
+exports/
+artifacts/
+*.tmp
+*.bak
+.DS_Store
