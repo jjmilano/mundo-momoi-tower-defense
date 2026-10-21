@@ -1,6 +1,6 @@
 # Iteración 09 — oleadas, apoyos y balance provisional
 
-**21/10/2026 · En curso; todavía no publicada.** La demo pública sigue en la iteración 08. Esta nota registra el cambio de encuentro y sus límites; no reemplaza el historial de [08](ITERACION_08_CLARO.md).
+**21/10/2026 · Publicada como Sites 9; balance provisional.** Esta nota registra el cambio de encuentro y sus límites; no reemplaza el historial de [08](ITERACION_08_CLARO.md).
 
 ## Encuentro
 
@@ -57,3 +57,14 @@ El audio de José de las 15:08 consulta progresión, recompensas y equipo: no co
 5. ¿El pulso manual del árbol agrega una decisión útil o suma trabajo que distrae del uso de poderes?
 
 La recompensa actual por victoria y las mejoras del refugio siguen en evaluación; estas preguntas todavía no fijan una solución.
+
+## Entrega y comprobaciones
+
+- [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site/): Sites 9, despliegue `appgdep_6ad9082a107c81919a3cffd9498ab389`, confirmado `succeeded`. Fuente Sites `2fa17658a11b15939559e1711a3b40a764fb9537`; código `2b91e3c251d3fe17abef1e5158176aa4b8bfff25`.
+- Exportaciones Web y Windows release sin errores de script/exportación. Editor omite `docs/` con `.gdignore`: las capturas documentales no forman parte de los assets del juego.
+- Comprobación focalizada: Paladín golpea tres blancos dentro de su arco; no golpea detrás ni fuera de alcance; genera barrido, no flecha; su desplazamiento respeta 95 unidades. El reloj no concede victoria con enemigos vivos; limpiar las entradas sí.
+- Recorrido nativo a 1440×900, 393×844 y 844×393: selección de guardianes/armería, entrenamiento sin muros, pulso con daño 12, arrastre sin disparar y misma batalla/cámara al cambiar orientación.
+- Revisión pública: título 09, selección de Paladín, sustitución de pareja e inicio de entrenamiento vertical. Sin errores/advertencias en el registro web consultado. Override del navegador restablecido. [Captura web vertical](media/iteracion-09-web-vertical.jpg).
+- [Captura del refugio](media/iteracion-09-desktop-refugio.png), [combate poblado](media/iteracion-09-mobile-combate.png) y [ficha de Paladín](media/iteracion-09-paladin.png). También se corrigió el indicador de talento seleccionado, que comparaba solo el primer carácter de su identificador.
+- GitHub privado actualizado en la rama existente, sin merge. Registro agregado y leído de vuelta en el documento compartido de Drive, conservando el original de Carlos. No se enviaron preguntas externas.
+- Estas comprobaciones no sustituyen un playtest humano, tacto físico ni pruebas de rendimiento en dispositivos de gama baja. Sigue pendiente revisar la dependencia del pulso de las parejas con Paladín y valorar si los apoyos aportan decisiones útiles.

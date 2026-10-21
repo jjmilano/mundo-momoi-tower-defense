@@ -1,6 +1,16 @@
 # Distribución del prototipo
 
-## Iteración 08 — publicación vigente (21/10/2026)
+## Iteración 09 — publicación vigente (21/10/2026)
+
+- Demo: https://mundo-momoi-demo.tempestsouthern.chatgpt.site — audiencia pública conservada.
+- Sites **9**, despliegue `appgdep_6ad9082a107c81919a3cffd9498ab389`, **succeeded**.
+- Código `2b91e3c251d3fe17abef1e5158176aa4b8bfff25`; fuente Sites `2fa17658a11b15939559e1711a3b40a764fb9537`.
+- Web y Windows release con salida 0, sin errores de script/exportación. ZIP: `exports/mundo-momoi-v09-web.zip` y `exports/mundo-momoi-v09-windows.zip`, con licencias conservadas.
+- [Cambios, diagnóstico y límites](ITERACION_09_OLEADAS.md): 24/36/50 enemigos, guardia móvil, brotes automáticos, Paladín melee/casteo y victoria por limpieza.
+- Navegador público: título 09, Paladín seleccionable e inicio de entrenamiento vertical. Registro consultado sin errores/advertencias; viewport restablecido. Verificaciones nativas y simulaciones documentadas; sin prueba física ni balance humano certificado.
+- Git privado actualizado; PR 1 continúa en borrador, sin merge. Drive actualizado y leído de vuelta. Preguntas para Carlos conservadas sin enviarlas.
+
+## Iteración 08 — publicación anterior (21/10/2026)
 
 - Demo: https://mundo-momoi-demo.tempestsouthern.chatgpt.site — público autorizado conservado.
 - Sites **8**, despliegue `appgdep_6ad8cf1fb2c4819183735e71b4f142d4`, **succeeded**.

@@ -1,10 +1,10 @@
 # Mundo Momoi — Iteración 09 · Oleadas en evaluación
 
-Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para resistir tres oleadas. La iteración 09 está en curso y todavía no se publicó; la demo compartida sigue en 08.
+Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para resistir tres oleadas. La iteración 09 está publicada; el balance sigue en evaluación.
 
 ## Jugar y compartir
 
-- [Demo pública temporal (iteración 08)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. La iteración 09 aún no está publicada. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
+- [Demo pública temporal (iteración 09)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
 - Código e historial en este repositorio privado. No se cambia su visibilidad.
 - Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.
 - [Documento de diseño del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
