@@ -1,6 +1,18 @@
 # Distribución del prototipo
 
-## Iteración 04 — entrega actual
+## Iteración 05 — entrega actual
+
+Publicada el 21 de octubre de 2026 en https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 4, despliegue `appgdep_6ad8936c39d88191aabf7ed1adba623e`. Se conserva acceso público por URL y GitHub privado.
+
+Código del juego `6e31bbc5ca843e538ed745610ec01d66d6a16b89`; fuente del sitio `2b4cf52a165fda7d6abafdc895d8c17356c6619e`. Sigue la rama `codex/ritual-combate-03` y PR 1 en borrador, sin fusionar a main.
+
+Web y Windows exportados en release con salida 0: `exports/v05/web`, `exports/v05/windows`, `exports/v05/mundo-momoi-web.zip` y `exports/v05/mundo-momoi-windows.zip`. Licencias externas incluidas; versiones anteriores conservadas.
+
+Evidencias: registros `artifacts/build-v05-web.log` y `artifacts/build-v05-windows.log`; capturas `artifacts/v05-hub.png` y `artifacts/v05-battle.png`. La captura de combate revisada a 1440 × 900 también queda versionada en `docs/media/iteracion-05-combate.png`. No se ejecutaron pruebas automatizadas de gameplay ni un playtest humano. La respuesta terminal de Sites verifica publicación, no una partida completa en navegador ni compatibilidad móvil.
+
+Diseño, cambios y límites en [Iteración 05](ITERACION_05_TIMING.md), con actualización añadida al documento compartido de Drive. El documento original de Carlos se conserva.
+
+## Iteración 04 — entrega histórica
 
 Publicada el 21 de octubre de 2026 en la misma URL: https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 3, despliegue `appgdep_6ad87f446140819196a8737f7bd6f91a`. Se conserva acceso público por URL y repositorio GitHub privado.
 

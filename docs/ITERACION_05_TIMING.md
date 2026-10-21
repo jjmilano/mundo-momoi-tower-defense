@@ -74,3 +74,9 @@ Las métricas describen consecuencias; no puntúan diversión ni recompensan art
 Captura local de la versión integrada a 1440 × 900, tomada para revisar jerarquía y legibilidad. No equivale a validación de balance ni a una partida humana completa.
 
 ![Preparación de golpe y acceso a ambos guardianes](media/iteracion-05-combate.png)
+
+## Entrega
+
+Web y Windows compilados en release con salida 0. Publicación confirmada por Sites, versión 4, estado `succeeded`, despliegue `appgdep_6ad8936c39d88191aabf7ed1adba623e`, misma URL compartida. Código `6e31bbc5ca843e538ed745610ec01d66d6a16b89`; fuente del sitio `2b4cf52a165fda7d6abafdc895d8c17356c6619e`. El diseño y estado de entrega se añadieron al documento del equipo en Drive.
+
+No se ejecutó una suite de gameplay ni un playtest humano. Los límites de evaluación descritos arriba siguen vigentes.
