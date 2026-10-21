@@ -4,6 +4,8 @@
 
 Exportaciones nuevas en `exports/v03/web` y `exports/v03/windows`; las carpetas de v2 se conservan. Web y Windows compilados en release con salida 0. La publicación en Sites usa el proyecto existente y conserva acceso público mediante URL; su versión se consigna al terminar el despliegue.
 
+Publicación confirmada: iteración 03 en la versión 2 de Sites, despliegue `appgdep_6ad8233f83208191a8d25da14edee129`, estado `succeeded`. URL: https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Código de gameplay `17d99f31ad6127b1b759a6a5786eb749c4a85cd4`; fuente del sitio `cd8dfc6b1af34066c73659d843c30b4665ae9072`. El código está en la rama `codex/ritual-combate-03` y [PR 1 en borrador](https://github.com/jjmilano/mundo-momoi-tower-defense/pull/1), sin fusionar a main.
+
 El juego guarda selección y último resultado en archivos locales de laboratorio separados del progreso anterior. No hay sincronización ni telemetría remota. Se conserva el objetivo futuro PC/móvil/web, sin dar por validada la adaptación a móvil.
 
 Las comprobaciones de las secciones históricas de abajo pertenecen a v2. Para esta iteración ver `docs/CAMBIOS_03.md`; no reutilizar resultados antiguos como certificación.
