@@ -17,3 +17,7 @@ Kenney indica que sus recursos pueden usarse también en proyectos comerciales y
 
 `assets/fonts/PixelifySans[wght].ttf` y `assets/fonts/OFL.txt` proceden de la carpeta oficial `ofl/pixelifysans` de [google/fonts](https://github.com/google/fonts/tree/main/ofl/pixelifysans). La fuente variable se reserva para títulos. Licencia: SIL Open Font License 1.1; mantener el aviso de copyright y la licencia al redistribuir la fuente. El cuerpo de texto continúa con la fuente del sistema del proyecto.
 `PixelifySans.ttf` es la copia con nombre estable que carga el juego; conserva la misma licencia OFL que el archivo original.
+
+## Tipografía de interfaz — iteración 06
+
+El cuerpo usa `assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf`, incluido en el juego para evitar diferencias de fuente del sistema entre Windows y web. Fuente oficial: [google/fonts, Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible). Licencia SIL Open Font License 1.1 conservada en `assets/fonts/atkinson/OFL.txt`; el aviso acompaña las distribuciones web y Windows. Pixelify Sans sigue reservado para títulos. Esta fuente no define la identidad artística final de Carlos.

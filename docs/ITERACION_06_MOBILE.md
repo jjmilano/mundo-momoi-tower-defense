@@ -62,6 +62,8 @@ Web y Windows compilados en release con salida 0. Capturas locales revisadas a 3
 
 La emulación de ratón desde toque se activa explícitamente; los retratos procesan ese único flujo para evitar cambiar de guardián dos veces por recibir toque y evento emulado. El estado de botón presionado mantiene contraste. Se incluyen márgenes seguros expuestos por el navegador y reajuste ante cambios de altura del viewport.
 
+La revisión de la publicación detectó sustitución de fuente y símbolos ausentes en web. Se incluye Atkinson Hyperlegible Regular como fuente de cuerpo, con su licencia OFL; se reemplazan los círculos de selección y flechas sin cobertura por etiquetas textuales. Pixelify Sans permanece en títulos. Se evita así depender de que el navegador tenga las fuentes del equipo Windows.
+
 Las capturas nativas no prueban una pantalla física, densidad concreta ni Chrome/Safari móvil reales. La vista local respondió HTTP 200, pero el navegador integrado no pudo abrir ese servidor local; la revisión web se realizará sobre la publicación y quedará registrada separadamente. No se ejecuta una suite automatizada de gameplay.
 
 ![Composición vertical del combate](media/iteracion-06-vertical.png)

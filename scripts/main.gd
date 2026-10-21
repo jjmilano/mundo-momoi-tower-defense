@@ -151,8 +151,7 @@ func _refresh_layout() -> void:
 
 func _build_theme() -> void:
 	var skin: Theme = Theme.new()
-	var body_font: SystemFont = SystemFont.new()
-	body_font.font_names = PackedStringArray(["Segoe UI", "Noto Sans"])
+	var body_font: Font = load("res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf")
 	skin.default_font = body_font
 	skin.default_font_size = 15
 	skin.set_color("font_color", "Label", INK)
@@ -425,7 +424,7 @@ func show_hub(message: String = "") -> void:
 	var talent_defs: Array = info.get("talents", [])
 	for index: int in range(talent_defs.size()):
 		var chosen: bool = str(talents.get(inspected_hero, "")) == str(TALENT_OPTIONS[inspected_hero][index][0])
-		var choice: Button = _button(("●  " if chosen else "○  ") + str(talent_defs[index].get("name", "Talento")), _set_talent.bind(index, inspected_hero))
+		var choice: Button = _button(("[Activo] " if chosen else "[Elegir] ") + str(talent_defs[index].get("name", "Talento")), _set_talent.bind(index, inspected_hero))
 		choice.custom_minimum_size.y = 34
 		choice.add_theme_font_size_override("font_size", 13)
 		choice.tooltip_text = str(talent_defs[index].get("description", ""))
@@ -447,7 +446,7 @@ func show_hub(message: String = "") -> void:
 		var add: Button = _button("AÑADIR AL EQUIPO", _toggle_unit.bind(inspected_hero))
 		add.disabled = selected_team.size() >= 2
 		detail.add_child(add)
-	var start: Button = _button("DEFENDER EL SANTUARIO  →", start_run, true)
+	var start: Button = _button("DEFENDER EL SANTUARIO  >", start_run, true)
 	start.disabled = selected_team.size() != 2
 	detail.add_child(start)
 	set_notice(message if not message.is_empty() else "Todo está disponible. Inspecciona un guardián, elige su talento y prueba tu pareja. Arte y nombres provisionales.")
@@ -496,7 +495,7 @@ func _show_compact_hub(message: String) -> void:
 	var talent_defs: Array = info.get("talents", [])
 	for index: int in range(talent_defs.size()):
 		var chosen: bool = str(talents.get(inspected_hero, "")) == str(TALENT_OPTIONS[inspected_hero][index][0])
-		var talent_button: Button = _compact_button(("● " if chosen else "○ ") + str(talent_defs[index].get("name", "Talento")), _set_talent.bind(index, inspected_hero))
+		var talent_button: Button = _compact_button(("[Activo] " if chosen else "[Elegir] ") + str(talent_defs[index].get("name", "Talento")), _set_talent.bind(index, inspected_hero))
 		body.add_child(talent_button)
 		if chosen:
 			body.add_child(_paragraph(str(talent_defs[index].get("description", "")), 16, MINT))
@@ -999,7 +998,7 @@ func _update_selected_hero() -> void:
 	var companion_id: String = str(selected_team[1 - selected_slot])
 	if is_instance_valid(companion_portrait):
 		companion_portrait.set_hero(companion_id)
-	companion_name.text = str(unit_info[companion_id]["name"]) + "  ↗"
+	companion_name.text = str(unit_info[companion_id]["name"]) + "  >"
 	companion_portrait.tooltip_text = "Ver poderes de " + str(unit_info[companion_id]["name"])
 
 func _dock_input(event: InputEvent) -> void:
