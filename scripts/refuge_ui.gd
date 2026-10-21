@@ -576,7 +576,7 @@ func _build_armory_page() -> void:
 	_build_comparison_stat("Cadencia · golpes/min", current_cadence, proposed_cadence, cadence_max, "%0.0f" % current_cadence, "%0.0f" % proposed_cadence, _percent_change(current_cadence, proposed_cadence))
 	var current_dps: float = current_damage * current_cadence / 60.0
 	var proposed_dps: float = proposed_damage * proposed_cadence / 60.0
-	var dps_note: Label = _label("Daño/s nominal · %0.1f → %0.1f" % [current_dps, proposed_dps], 12, MUTED)
+	var dps_note: Label = _label("Daño/s nominal · %0.1f / %0.1f" % [current_dps, proposed_dps], 12, MUTED)
 	dps_note.tooltip_text = "Cálculo de ataques automáticos; no incluye sobre-daño, alcance ni habilidades."
 	_body.add_child(dps_note)
 
