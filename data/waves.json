@@ -4,27 +4,222 @@
   "sector_health": 180,
   "core_health": 240,
   "timing_note": "Cada at es relativo al inicio de su fase. Los grupos aparecen juntos con separación angular determinista.",
+  "balance_note": "Propuesta 24 / 36 / 50 (110 total), grupos 6 / 6 / 10. Tras diagnóstico se redujeron demoledores de 15 a 10 y chamanes de 5 a 3 en oleada 3; más cuerpos no debe exigir pulsar el árbol sin parar. Balance provisional.",
   "waves": [
-    {"name": "Leer y responder", "events": [
-      {"at": 3, "sector": 0, "enemies": ["sprout", "sprout", "sprout"]},
-      {"at": 10, "sector": 1, "enemies": ["sprout", "brute", "sprout"]},
-      {"at": 18, "sector": 2, "enemies": ["sprout", "sprout", "sprout"]},
-      {"at": 26, "sector": 3, "enemies": ["runner", "runner", "sprout"]},
-      {"at": 33, "sector": 0, "enemies": ["sprout", "brute", "sprout"]}
-    ]},
-    {"name": "Cortar el apoyo", "events": [
-      {"at": 2, "sector": 2, "enemies": ["sprout", "shaman", "sprout", "sprout"]},
-      {"at": 9, "sector": 3, "enemies": ["sprout", "brute", "sprout"]},
-      {"at": 17, "sector": 0, "enemies": ["sprout", "sprout", "sprout"]},
-      {"at": 25, "sector": 1, "enemies": ["sprout", "shaman", "brute", "sprout"]},
-      {"at": 33, "sector": 2, "enemies": ["runner", "runner", "sprout"]}
-    ]},
-    {"name": "Sostener el ritual", "events": [
-      {"at": 1, "sector": 0, "enemies": ["sprout", "brute", "sprout"]},
-      {"at": 8, "sector": 1, "enemies": ["sprout", "shaman", "sprout", "sprout"]},
-      {"at": 16, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "runner"]},
-      {"at": 24, "sector": 2, "enemies": ["sprout", "brute", "sprout"]},
-      {"at": 31, "sector": 0, "enemies": ["runner", "runner", "sprout"]}
-    ]}
+    {
+      "name": "Leer y responder",
+      "events": [
+        {
+          "at": 3,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 11,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 20,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 29,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cortar el apoyo",
+      "events": [
+        {
+          "at": 2,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 9,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "brute"
+          ]
+        },
+        {
+          "at": 16,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "brute"
+          ]
+        },
+        {
+          "at": 23,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "brute"
+          ]
+        },
+        {
+          "at": 30,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 36,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute",
+            "shaman"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sostener el ritual",
+      "events": [
+        {
+          "at": 1,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute",
+            "sprout",
+            "shaman"
+          ]
+        },
+        {
+          "at": 8,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute",
+            "brute",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 15,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute",
+            "brute",
+            "sprout",
+            "shaman"
+          ]
+        },
+        {
+          "at": 22,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute",
+            "brute",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 29,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "brute",
+            "brute",
+            "brute",
+            "sprout",
+            "shaman"
+          ]
+        }
+      ]
+    }
   ]
 }

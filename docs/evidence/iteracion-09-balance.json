@@ -1,0 +1,146 @@
+[
+  {
+    "addon_damage": 717.0,
+    "core": 0.0,
+    "elapsed": 98.4,
+    "first_hit": 76.9,
+    "kills": 56,
+    "manual_damage": 0.0,
+    "peak_alive": 35,
+    "policy": 0,
+    "spawned": 90,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 460.0,
+    "core": 400.0,
+    "elapsed": 127.9,
+    "first_hit": 115.9,
+    "kills": 110,
+    "manual_damage": 0.0,
+    "peak_alive": 18,
+    "policy": 1,
+    "spawned": 110,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 365.0,
+    "core": 600.0,
+    "elapsed": 122.7,
+    "first_hit": -1.0,
+    "kills": 110,
+    "manual_damage": 1046.0,
+    "peak_alive": 17,
+    "policy": 2,
+    "spawned": 110,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 746.0,
+    "core": 0.0,
+    "elapsed": 96.6,
+    "first_hit": 76.9,
+    "kills": 51,
+    "manual_damage": 0.0,
+    "peak_alive": 39,
+    "policy": 0,
+    "spawned": 90,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 710.0,
+    "core": 0.0,
+    "elapsed": 132.3,
+    "first_hit": 88.5,
+    "kills": 106,
+    "manual_damage": 0.0,
+    "peak_alive": 26,
+    "policy": 1,
+    "spawned": 110,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 558.0,
+    "core": 600.0,
+    "elapsed": 129.2,
+    "first_hit": 94.9,
+    "kills": 110,
+    "manual_damage": 1446.0,
+    "peak_alive": 18,
+    "policy": 2,
+    "spawned": 110,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 661.0,
+    "core": 0.0,
+    "elapsed": 97.0,
+    "first_hit": 70.5,
+    "kills": 53,
+    "manual_damage": 0.0,
+    "peak_alive": 37,
+    "policy": 0,
+    "spawned": 90,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 610.0,
+    "core": 0.0,
+    "elapsed": 106.3,
+    "first_hit": 83.5,
+    "kills": 75,
+    "manual_damage": 0.0,
+    "peak_alive": 30,
+    "policy": 1,
+    "spawned": 100,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 574.0,
+    "core": 500.0,
+    "elapsed": 129.7,
+    "first_hit": 99.2,
+    "kills": 110,
+    "manual_damage": 1471.0,
+    "peak_alive": 23,
+    "policy": 2,
+    "spawned": 110,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": true
+  }
+]

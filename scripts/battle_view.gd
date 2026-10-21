@@ -89,8 +89,12 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 		pulses.pop_front()
 	if kind == "hit":
 		flashes.append({"p": point, "life": 0.16})
-	if kind in ["hit", "heal"] and labels.size() < 32:
-		labels.append({"p": point + Vector2(-9, -22), "velocity": Vector2(0, -24), "life": 0.85, "text": ("+" if kind == "heal" else "") + str(int(amount)), "color": tint})
+	if kind in ["hit", "heal"] and labels.size() < 8:
+		var crowded: bool = false
+		for label: Dictionary in labels:
+			if Vector2(label.p).distance_to(point + Vector2(-9, -22)) < 32.0: crowded = true
+		if not crowded or kind == "heal":
+			labels.append({"p": point + Vector2(-9, -22), "velocity": Vector2(0, -24), "life": 0.65, "text": ("+" if kind == "heal" else "") + str(int(amount)), "color": tint})
 	if kind in ["skill", "ring", "wave", "heal", "win", "lose"]:
 		var pulse_point: Vector2 = CENTER + Vector2.from_angle(int(amount) * PI / 2 - PI / 2) * WALL_RADIUS if kind == "ring" else point
 		pulses.append({"p": pulse_point, "life": 0.7, "color": tint, "kind": kind, "radius": 65 if kind == "ring" else amount, "sector": int(world.sector)})
@@ -150,6 +154,7 @@ func _draw() -> void:
 			_draw_wall(wall_sector)
 	_draw_shields()
 	_draw_tree()
+	_draw_tree_addons()
 	for slot in range(world.team.size()):
 		_draw_hero(slot)
 	var ordered: Array = world.enemies.duplicate()
@@ -161,8 +166,9 @@ func _draw() -> void:
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
-		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("17281f"))
-		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(item.color, minf(1, item.life * 3)))
+		var font_size: int = 18 if str(item.text) in ["¡COMBO!", "CORTADO"] else 16
+		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("17281f"))
+		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(item.color, minf(1, item.life * 3)))
 
 func _draw_sector() -> void:
 	var names := ["N", "E", "S", "O"]
@@ -287,6 +293,20 @@ func _draw_tree() -> void:
 		draw_rect(Rect2(CENTER + Vector2(-31, 31), Vector2(62, 7)), Color("26382e"))
 		draw_rect(Rect2(CENTER + Vector2(-29, 33), Vector2(58 * health, 3)), Color("d7bb73") if health > 0.35 else Color("d69978"))
 
+func _draw_tree_addons() -> void:
+	if not bool(world.get("tree_addons")) or not world.has_method("get_addon_positions"):
+		return
+	var positions: Array = world.get_addon_positions()
+	for index: int in range(positions.size()):
+		var p: Vector2 = positions[index]
+		var direction: Vector2 = Vector2.UP if index == 0 else Vector2.DOWN
+		_ellipse(p + Vector2(0, 5), Vector2(14, 6), Color(0.12, 0.17, 0.07, 0.5))
+		_poly([p + Vector2(-13, 0), p + Vector2(-21, -10), p + Vector2(-7, -8), p, p + Vector2(9, -9), p + Vector2(21, -7), p + Vector2(12, 2)], Color("537c45"))
+		draw_circle(p, 11, Color("354c2f"))
+		draw_circle(p + Vector2(-2, -2), 8, Color("a6ae65"))
+		draw_line(p, p + direction * 19, Color("ddbe79"), 7, true)
+		draw_circle(p + direction * 19, 4, Color("6b6239"))
+
 func _draw_hero(slot: int) -> void:
 	var key: String = world.team[slot]
 	var base: Vector2 = world._slot_position(slot)
@@ -324,6 +344,11 @@ func _draw_hero(slot: int) -> void:
 		_poly([p + Vector2(-17, -17), p + Vector2(-5, -17), p + Vector2(-5, -4), p + Vector2(-11, 3), p + Vector2(-18, -4)], Color("53788b"))
 		draw_line(p + Vector2(-11, -14), p + Vector2(-11, -2), Color("d6ca8c"), 2, true)
 		draw_rect(Rect2(p + Vector2(-5, -29), Vector2(10, 3)), Color("53788b"))
+		# Paladin: readable sword, shield and a small consecration seal.
+		draw_line(p + Vector2(14, 5), p + Vector2(14, -3), Color("66513d"), 3, true)
+		draw_line(p + Vector2(9, -4), p + Vector2(19, -4), Color("dec18a"), 3, true)
+		_poly([p + Vector2(12, -5), p + Vector2(12, -23), p + Vector2(14, -29), p + Vector2(17, -23), p + Vector2(16, -5)], Color("dde6de"))
+		draw_line(p + Vector2(14, -24), p + Vector2(14, -6), Color("a9c9c7"), 1, true)
 
 	draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
@@ -463,6 +488,13 @@ func _draw_effects() -> void:
 		var p := start.lerp(target, progress)
 		var tint: Color = effect.color
 		var direction := (target - start).normalized()
+		if str(effect.get("kind", "")) == "slash":
+			var angle: float = direction.angle()
+			var reach: float = minf(90.0, start.distance_to(target))
+			draw_arc(start, reach, angle - PI / 4.0, angle + PI / 4.0, 18, Color(tint, 1.0 - progress), 4, true)
+			var tip: Vector2 = start + Vector2.from_angle(angle - PI / 4.0 + progress * PI / 2.0) * reach
+			draw_line(start + (tip - start) * 0.55, tip, Color("f7edcd", 1.0 - progress), 3, true)
+			continue
 		# Sector powers resolve instantly; show their impact at the target immediately.
 		# Only normal attacks travel and apply damage on arrival.
 		if str(effect.get("kind", "")) == "skill":

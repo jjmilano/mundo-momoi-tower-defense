@@ -11,6 +11,18 @@ const RING_RADIUS: float = 175.0
 const SECTOR_NAMES: Array[String] = ["NORTE", "ESTE", "SUR", "OESTE"]
 const TREE_ATTACK_TARGET_RADIUS: float = 65.0
 const TREE_ATTACK_COOLDOWN_MAX: float = 0.65
+const ADDON_RADIUS: float = 75.0
+const ADDON_RANGE: float = 220.0
+const ADDON_DAMAGE: float = 10.0
+const ADDON_COOLDOWN: float = 1.8
+const ADDON_INITIAL_DELAYS: Array[float] = [0.3, 1.1]
+const ADDON_RNG_SEED_OFFSET: int = 104729
+const MOBILE_MOVE_SPEED: float = 65.0
+const MOBILE_HOME_LEASH: float = 55.0
+const MOBILE_THREAT_RADIUS: float = 300.0
+const MOBILE_TREE_CLEARANCE: float = 100.0
+const MOBILE_ATTACK_STANDOFF: float = 18.0
+const MOBILE_SLOT_OFFSET: float = 18.0
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
 var equipment_defs: Dictionary = {}
@@ -18,6 +30,9 @@ var wave_defs: Dictionary = {}
 var team: Array[String] = []
 var enemies: Array[Dictionary] = []
 var effects: Array[Dictionary] = []
+var defender_positions: Array[Vector2] = []
+var mobile_defenders: bool = false
+var tree_addons: bool = false
 var rings: Array[float] = [180.0, 180.0, 180.0, 180.0]
 var ring_max: Array[float] = [180.0, 180.0, 180.0, 180.0]
 var shields: Array[float] = [0.0, 0.0, 0.0, 0.0]
@@ -69,6 +84,10 @@ var combo_hits: int = 0
 var tree_cooldown: float = 0.0
 var tree_shots: int = 0
 var tree_damage_real: float = 0.0
+var addon_timers: Array[float] = []
+var addon_shots: int = 0
+var addon_damage_real: float = 0.0
+var addon_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	visual = load("res://scripts/battle_view.gd").new()
@@ -90,6 +109,8 @@ func setup(config: Dictionary) -> void:
 	equipment_defs = _load_json("res://data/equipment.json")
 	wave_defs = _load_json("res://data/waves.json")
 	defense_mode = "tree" if str(config.get("defense_mode", "wall")) == "tree" else "wall"
+	mobile_defenders = bool(config.get("mobile_defenders", false))
+	tree_addons = bool(config.get("tree_addons", false))
 	team.clear()
 	for entry: Variant in config.get("team", ["archer", "mage"]):
 		var key: String = str(entry)
@@ -120,6 +141,13 @@ func setup(config: Dictionary) -> void:
 		for skill: Dictionary in unit_defs[team[slot]]["skills"]:
 			cooldowns.append(0.0)
 			cooldown_max.append(float(skill["cooldown"]))
+	defender_positions.clear()
+	for slot: int in range(team.size()): defender_positions.append(_home_position(slot))
+	addon_rng.seed = int(config.get("seed", 42)) + ADDON_RNG_SEED_OFFSET
+	addon_timers.clear()
+	for delay: float in ADDON_INITIAL_DELAYS: addon_timers.append(delay)
+	addon_shots = 0
+	addon_damage_real = 0.0
 	for index: int in range(4):
 		ring_max[index] = 180.0 if defense_mode == "tree" else float(wave_defs.get("sector_health", 180))
 		rings[index] = ring_max[index] if defense_mode == "wall" else 0.0
@@ -207,6 +235,40 @@ func tree_attack_at(world_position: Vector2) -> bool:
 	_emit_status()
 	return true
 
+func get_addon_positions() -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	positions.append(CENTER + Vector2(0.0, -ADDON_RADIUS))
+	positions.append(CENTER + Vector2(0.0, ADDON_RADIUS))
+	return positions
+
+func _update_tree_addons(dt: float) -> void:
+	if not tree_addons: return
+	for index: int in range(addon_timers.size()):
+		addon_timers[index] = maxf(0.0, addon_timers[index] - dt)
+		if addon_timers[index] <= 0.0 and _auto_addon_attack(index): addon_timers[index] = ADDON_COOLDOWN
+
+func _auto_addon_attack(index: int) -> bool:
+	var positions: Array[Vector2] = get_addon_positions()
+	if index < 0 or index >= positions.size(): return false
+	var pod_position: Vector2 = positions[index]
+	var forward: Vector2 = pod_position - CENTER
+	var candidates: Array[Dictionary] = []
+	for enemy: Dictionary in enemies:
+		if float(enemy["hp"]) <= 0.0: continue
+		var enemy_position: Vector2 = _enemy_position(enemy)
+		if forward.dot(enemy_position - CENTER) < 0.0: continue
+		if pod_position.distance_to(enemy_position) > ADDON_RANGE: continue
+		candidates.append(enemy)
+	if candidates.is_empty(): return false
+	var target: Dictionary = candidates[addon_rng.randi_range(0, candidates.size() - 1)]
+	var target_position: Vector2 = _enemy_position(target)
+	var duration: float = maxf(0.12, pod_position.distance_to(target_position) / 650.0)
+	var tint: Color = Color("b9dba7")
+	effects.append({"from": pod_position, "to": target_position, "life": duration, "duration": duration, "kind": "magic", "color": tint, "splash": 0.0, "target_id": int(target["id"]), "damage": ADDON_DAMAGE, "origin": "addon"})
+	addon_shots += 1
+	feedback.emit("magic", pod_position, float(index), tint)
+	return true
+
 func _unhandled_input(_event: InputEvent) -> void:
 	pass # Powers select their own targets; arena clicks are not commands.
 
@@ -225,6 +287,8 @@ func step(dt: float) -> void:
 	for index: int in range(cooldowns.size()): cooldowns[index] = maxf(0.0, cooldowns[index] - dt)
 	tree_cooldown = maxf(0.0, tree_cooldown - dt)
 	_advance_waves(dt)
+	_update_mobile_defenders(dt)
+	_update_tree_addons(dt)
 	for slot: int in range(team.size()):
 		attack_timers[slot] -= dt
 		if attack_timers[slot] <= 0.0:
@@ -235,7 +299,7 @@ func step(dt: float) -> void:
 		if float(enemy["hp"]) > 0.0: _update_enemy(enemy, dt)
 	_remove_dead()
 	if core <= 0.0: _finish(false)
-	elif elapsed >= ritual_duration: _finish(true)
+	elif encounter_cursor >= encounter_schedule.size() and enemies.is_empty(): _finish(true)
 	status_timer -= dt
 	if status_timer <= 0.0:
 		status_timer = 0.1
@@ -255,7 +319,7 @@ func _advance_waves(_dt: float) -> void:
 		var kinds: Array = event["enemies"]
 		for member: int in range(kinds.size()):
 			_spawn_enemy(false, str(kinds[member]), int(event["sector"]))
-			# Tight authored packs remain within a radius-75 skill area.
+			# Wider packs may need multiple area skills; angular spacing contracts near the tree.
 			enemies[-1]["angle"] = int(event["sector"]) * PI / 2.0 - PI / 2.0 + (member - (kinds.size() - 1) * 0.5) * 0.075
 			spawned += 1
 		phase_spawned += 1
@@ -275,12 +339,63 @@ func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1) -> voi
 func _enemy_position(enemy: Dictionary) -> Vector2:
 	return CENTER + Vector2.from_angle(float(enemy["angle"])) * float(enemy["distance"])
 
-func _slot_position(slot: int) -> Vector2:
+func _home_position(slot: int) -> Vector2:
 	var assigned: int = defender_sectors[slot] if slot < defender_sectors.size() else slot * 2
 	var angle: float = float(assigned) * PI / 2.0 - PI / 2.0
 	if defender_sectors.count(assigned) > 1: angle += -0.25 if slot == 0 else 0.25
 	# Inner-ring stations keep defenders clear of the tree crown and make formation matter.
 	return CENTER + Vector2.from_angle(angle) * 145.0
+
+func _slot_position(slot: int) -> Vector2:
+	if mobile_defenders and slot >= 0 and slot < defender_positions.size(): return defender_positions[slot]
+	return _home_position(slot)
+
+func _closest_mobile_threat(slot: int) -> Dictionary:
+	var home: Vector2 = _home_position(slot)
+	var origin: Vector2 = _slot_position(slot)
+	var assigned: int = defender_sectors[slot] if slot < defender_sectors.size() else slot * 2
+	var nearest: Dictionary = {}
+	var priority: float = INF
+	for enemy: Dictionary in enemies:
+		if float(enemy["hp"]) <= 0.0: continue
+		var enemy_position: Vector2 = _enemy_position(enemy)
+		if home.distance_to(enemy_position) > MOBILE_THREAT_RADIUS: continue
+		var rank: float = origin.distance_to(enemy_position) - (80.0 if int(enemy["sector"]) == assigned else 0.0)
+		if rank < priority:
+			priority = rank
+			nearest = enemy
+	return nearest
+
+func _clamp_mobile_position(slot: int, position: Vector2) -> Vector2:
+	var home: Vector2 = _home_position(slot)
+	var leash: float = float(unit_defs[team[slot]].get("mobile_leash", MOBILE_HOME_LEASH))
+	var home_offset: Vector2 = position - home
+	if home_offset.length() > leash:
+		position = home + home_offset.normalized() * leash
+	var radial: Vector2 = position - CENTER
+	if radial.length() < MOBILE_TREE_CLEARANCE:
+		if radial.is_zero_approx(): radial = home - CENTER
+		var safe_position: Vector2 = CENTER + radial.normalized() * MOBILE_TREE_CLEARANCE
+		position = safe_position if safe_position.distance_to(home) <= leash else home
+	return position
+
+func _update_mobile_defenders(dt: float) -> void:
+	if not mobile_defenders: return
+	for slot: int in range(team.size()):
+		if slot >= defender_positions.size(): continue
+		var home: Vector2 = _home_position(slot)
+		var destination: Vector2 = home
+		var target: Dictionary = _closest_mobile_threat(slot)
+		if not target.is_empty():
+			var enemy_position: Vector2 = _enemy_position(target)
+			var approach: Vector2 = (enemy_position - home).normalized()
+			if approach.is_zero_approx(): approach = (enemy_position - CENTER).normalized()
+			if approach.is_zero_approx(): approach = Vector2.RIGHT
+			var lateral: Vector2 = approach.orthogonal() * (MOBILE_SLOT_OFFSET if slot == 0 else -MOBILE_SLOT_OFFSET)
+			destination = enemy_position - approach * MOBILE_ATTACK_STANDOFF + lateral
+		destination = _clamp_mobile_position(slot, destination)
+		var moved_position: Vector2 = defender_positions[slot].move_toward(destination, MOBILE_MOVE_SPEED * dt)
+		defender_positions[slot] = _clamp_mobile_position(slot, moved_position)
 
 func _healable_allies(healer: Dictionary) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
@@ -367,6 +482,25 @@ func _auto_attack(slot: int) -> void:
 			priority = rank
 			nearest = enemy
 	if nearest.is_empty(): return
+	if str(definition.get("attack_kind", "ranged")) == "melee":
+		var origin: Vector2 = _slot_position(slot)
+		var forward: Vector2 = origin.direction_to(_enemy_position(nearest))
+		var tint: Color = Color(str(definition["color"]))
+		var hit_count: int = 0
+		var targets: Array[Dictionary] = [nearest]
+		for enemy: Dictionary in enemies:
+			if int(enemy["id"]) != int(nearest["id"]): targets.append(enemy)
+		for enemy: Dictionary in targets:
+			if float(enemy["hp"]) <= 0.0: continue
+			var offset: Vector2 = _enemy_position(enemy) - origin
+			if offset.length() > float(definition["range"]) or forward.dot(offset.normalized()) < 0.707: continue
+			var damage: float = float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier")
+			_deal_damage(enemy, damage * (1.25 if float(enemy["marked"]) > 0.0 else 1.0), tint)
+			hit_count += 1
+			if hit_count >= int(definition.get("cleave_targets", 1)): break
+		effects.append({"from": origin, "to": _enemy_position(nearest), "life": 0.22, "duration": 0.22, "kind": "slash", "color": tint})
+		feedback.emit("shot", origin, float(slot), tint)
+		return
 	var duration: float = maxf(0.12, _slot_position(slot).distance_to(_enemy_position(nearest)) / 650.0)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
 	effects.append({"from": _slot_position(slot), "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": float(definition.get("splash", 0)), "target_id": int(nearest["id"]), "damage": float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier")})
@@ -394,6 +528,8 @@ func _update_effects(dt: float) -> void:
 					_deal_damage(enemy, impact_damage, effect["color"])
 					if str(effect.get("origin", "")) == "tree":
 						tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
+					elif str(effect.get("origin", "")) == "addon":
+						addon_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
 	effects = effects.filter(func(effect: Dictionary) -> bool: return float(effect["life"]) > 0.0)
 	_remove_dead()
 
@@ -578,6 +714,7 @@ func get_status() -> Dictionary:
 		next_encounter_alert = "%s en %d s" % [label, ceili(maxf(0.0, float(upcoming["at"]) - elapsed))]
 		next_encounter = {"at": upcoming["at"], "in": maxf(0.0, float(upcoming["at"]) - elapsed), "sector": next_sector, "enemies": kinds.duplicate(), "count": kinds.size(), "label": label}
 	var opportunity: String = "Reserva poderes para la próxima amenaza"
+	var cleanup_phase: bool = encounter_cursor >= encounter_schedule.size()
 	var urgent_time: float = INF
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) <= 0.0 or float(enemy["stun_time"]) > 0.0: continue
@@ -592,7 +729,7 @@ func get_status() -> Dictionary:
 			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
 				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
 				break
-	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_cooldown, "tree_cooldown_max": TREE_ATTACK_COOLDOWN_MAX, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real}
+	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_cooldown, "tree_cooldown_max": TREE_ATTACK_COOLDOWN_MAX, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real}
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
@@ -602,7 +739,7 @@ func _finish(won: bool) -> void:
 	running = false
 	_emit_status()
 	feedback.emit("win" if won else "lose", CENTER, 0.0, Color("e7b76d"))
-	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real})
+	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "addon_shots": addon_shots, "addon_damage_real": addon_damage_real})
 
 func debug_win() -> void: _finish(true)
 func debug_lose() -> void:

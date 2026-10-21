@@ -20,6 +20,8 @@ var arena_camera: Control
 var tree_attack_label: Label
 var hub_message: String = ""
 var hub_ui: RefCounted
+var mobile_defenders: bool = true
+var tree_addons: bool = true
 
 var profile: RefCounted
 var selected_team: Array = []
@@ -105,6 +107,8 @@ func _ready() -> void:
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
 	defense_mode = "tree" if str(profile.data.get("defense_mode", "tree")) == "tree" else "wall"
+	mobile_defenders = bool(profile.data.get("mobile_defenders", true))
+	tree_addons = bool(profile.data.get("tree_addons", true))
 	get_window().title = str(ProjectSettings.get_setting("application/config/name", "Mundo Momoi"))
 	RenderingServer.set_default_clear_color(Color("0c1728"))
 	audio = load("res://scripts/game_audio.gd").new()
@@ -391,6 +395,13 @@ func _begin_mode(is_expedition: bool) -> void:
 	expedition_run = is_expedition
 	start_run()
 
+func _toggle_defense_feature(feature: String) -> void:
+	if feature == "mobile":
+		mobile_defenders = not mobile_defenders
+	elif feature == "addons":
+		tree_addons = not tree_addons
+	show_hub("Compara una sola opción por partida para notar su efecto.")
+
 func _show_encounter_brief() -> void:
 	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/waves.json"))
 	var enemies_info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))
@@ -533,6 +544,8 @@ func start_run() -> void:
 	profile.data["formation"] = formation.duplicate()
 	profile.data["talents"] = talents.duplicate()
 	profile.data["defense_mode"] = defense_mode
+	profile.data["mobile_defenders"] = mobile_defenders
+	profile.data["tree_addons"] = tree_addons
 	profile.save_profile()
 	_clear_screen()
 	global_header.hide()
@@ -728,7 +741,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			visuals[2].hide()
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
-		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode})
+		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons})
 		battle.set_reduced_motion(reduced_motion)
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
@@ -1023,6 +1036,8 @@ func _on_status(status: Dictionary) -> void:
 		tree_attack_label.text = ("Pulso del árbol · %.1f s" % tree_cd if tree_cd > 0 else "Pulso listo · toca un enemigo") + (" · arrastra para mirar" if compact else " · arrastra / WASD: cámara · F: centrar")
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
+	if bool(status.get("cleanup_phase", false)):
+		timer_label.text = "Final · ×%d" % int(speed)
 	var next_sector: int = int(status.get("next_sector", -1))
 	var next_kind: String = str(status.get("next_kind", ""))
 	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Bruto", "shaman": "Chamán"}
@@ -1036,6 +1051,8 @@ func _on_status(status: Dictionary) -> void:
 		var approach: String = " · desde el %s" % ["norte", "este", "sur", "oeste"][next_sector] if next_sector >= 0 and next_sector < 4 else ""
 		var count: int = int(status.get("enemies", 0))
 		objective_label.text = "%s%s · %s" % [encounter_alert, approach, "1 amenaza activa" if count == 1 else "%d amenazas activas" % count]
+	if bool(status.get("cleanup_phase", false)):
+		objective_label.text = "Últimos refuerzos · elimina las %d amenazas restantes" % int(status.get("enemies", 0))
 	var rings: Array = status.get("rings", [1.0, 1.0, 1.0, 1.0])
 	for i: int in range(mini(ring_bars.size(), rings.size())):
 		ring_bars[i].value = float(rings[i])
@@ -1189,7 +1206,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	var won: bool = bool(result.get("won", false))
 	card.add_child(_label("INCURSIÓN COMPLETADA" if won else "EL ÁRBOL CAYÓ", 13, MINT if won else GOLD))
 	card.add_child(_paragraph("El bosque resiste." if won else "Una nueva build. Otro intento.", 26 if compact else 32, INK))
-	card.add_child(_paragraph("El cristal resistió hasta completar el ritual de dos minutos." if won else "Revisa tu equipo y guarda los poderes para cuando se acumulen las amenazas.", 16))
+	card.add_child(_paragraph("Derrotaste las tres oleadas y sus últimos refuerzos." if won else "Revisa tu equipo y guarda los poderes para cuando se acumulen las amenazas.", 16))
 	var elapsed: int = int(result.get("elapsed", 0.0))
 	card.add_child(_paragraph("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
 	card.add_child(_paragraph("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
@@ -1200,6 +1217,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
 	card.add_child(_paragraph("Pulso del árbol: %d disparos · %d de daño real" % [int(result.get("tree_shots", 0)), roundi(float(result.get("tree_damage_real", 0)))], 14, MINT))
+	card.add_child(_paragraph("Brotes defensores: %d disparos · %d de daño real" % [int(result.get("addon_shots", 0)), roundi(float(result.get("addon_damage_real", 0)))], 14, MINT))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
 	card.add_child(_paragraph("Defensa: solo árbol (experimental)" if str(result.get("defense_mode", "wall")) == "tree" else "Defensa: anillo por sectores", 14, MUTED))
 	card.add_child(_button("REINTENTAR CON ESTA BUILD", start_run, true))
@@ -1218,7 +1236,7 @@ func _show_help() -> void:
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
-		dialog.dialog_text = "Defiende el cristal durante 2 minutos.\n\nAtaques normales automáticos. Toca un poder cuando quieras activarlo: elige solo su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián. Siempre tienes sus cuatro poderes disponibles.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido.\n\nEn Menú puedes pausar, cambiar velocidad, sonido o volver al equipo."
+		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. El pulso manual es una ayuda adicional.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
 		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dialog.popup_centered(Vector2i(mini(500, int(get_viewport_rect().size.x) - 24), mini(560, int(get_viewport_rect().size.y) - 24)))
 	else:

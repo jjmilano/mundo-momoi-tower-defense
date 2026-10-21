@@ -5,7 +5,7 @@ const EquipmentArt = preload("res://scripts/equipment_art.gd")
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
 const GEAR_IDS: Array[String] = ["balanced", "swift", "focus"]
 const SECTORS: Array[String] = ["Norte", "Este", "Sur", "Oeste"]
-const HERO_NAMES: Dictionary = {"archer": "Vigía", "mage": "Tejedor", "sentinel": "Custodio"}
+const HERO_NAMES: Dictionary = {"archer": "Vigía", "mage": "Tejedor", "sentinel": "Paladín"}
 const GEAR_TABS: Dictionary = {"balanced": "Equilibrado", "swift": "Ligero", "focus": "Contundente"}
 const TALENT_IDS: Dictionary = {"archer": ["precision", "volley"], "mage": ["roots", "burst"], "sentinel": ["shield", "repair"]}
 
@@ -61,7 +61,7 @@ func build(app: Control) -> void:
 	var preview = load("res://scripts/battle.gd").new()
 	_app.hub_world = preview
 	map_stage.add_child(preview)
-	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode})
+	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": _app.mobile_defenders, "tree_addons": _app.tree_addons})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
@@ -197,6 +197,10 @@ func _build_tree_page() -> void:
 	var active_mode: String = str(_read("defense_mode", "tree"))
 	modes.add_child(_mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall"))
 	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
+	_body.add_child(_action_button("Guardia móvil · " + ("sí" if bool(_read("mobile_defenders", true)) else "no"), _invoke.bind("_toggle_defense_feature", ["mobile"]), "quiet"))
+	_body.add_child(_paragraph("Los aliados se acercan a amenazas dentro de su zona y regresan a su puesto. Sus poderes siguen eligiendo objetivo automáticamente.", 14, MUTED))
+	_body.add_child(_action_button("Brotes defensores · " + ("sí" if bool(_read("tree_addons", true)) else "no"), _invoke.bind("_toggle_defense_feature", ["addons"]), "quiet"))
+	_body.add_child(_paragraph("Dos brotes disparan solos a enemigos aleatorios dentro de su mitad norte o sur. No consumen luz.", 14, MUTED))
 	_body.add_child(_paragraph("La incursión usa el mismo encuentro. La recompensa de 15 luz por victoria sigue en evaluación.", 14, MUTED))
 	_add_divider(_body)
 	_body.add_child(_label("Pareja actual", 18, INK))
