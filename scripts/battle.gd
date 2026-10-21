@@ -151,11 +151,8 @@ func select_sector(value: int) -> void:
 	sector = clampi(value, 0, 3)
 	_emit_status()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var point: Vector2 = get_local_mouse_position()
-		if Rect2(0, 35, 900, 645).has_point(point):
-			select_sector(posmod(int(floor(((point - CENTER).angle() + PI / 4.0) / (PI / 2.0))) + 1, 4))
+func _unhandled_input(_event: InputEvent) -> void:
+	pass # Powers select their own targets; arena clicks are not commands.
 
 func _process(delta: float) -> void:
 	if not running or paused: return
@@ -343,6 +340,75 @@ func _remove_dead() -> void:
 			enemies.remove_at(index)
 			kills += 1
 
+func _enemy_threat(enemy: Dictionary) -> float:
+	var active: bool = float(enemy.get("stun_time", 0.0)) <= 0.0
+	var action_bonus: float = 0.0
+	if active and str(enemy["action"]) == "heal": action_bonus = 150.0
+	elif active and str(enemy["action"]) == "windup": action_bonus = 120.0
+	var breach_bonus: float = 65.0 if rings[int(enemy["sector"])] <= 0.0 else 0.0
+	return action_bonus + breach_bonus + maxf(0.0, 315.0 - float(enemy["distance"])) * 0.55 + float(enemy["hp"]) * 0.15
+
+func _select_skill_target(index: int) -> Dictionary:
+	var selection: Dictionary = {"kind": "", "position": CENTER, "label": "Sin objetivo útil", "valid": false, "radius": 0.0, "sector": -1, "target_ids": []}
+	if index < 0 or index >= cooldowns.size(): return selection
+	var slot: int = index / 2
+	var skill: Dictionary = unit_defs[team[slot]]["skills"][index % 2]
+	var kind: String = str(skill["kind"])
+	selection["kind"] = kind
+	if kind == "mend":
+		if core < core_max:
+			selection.merge({"position": CENTER, "label": "Cristal herido", "valid": true}, true)
+			return selection
+		var most_missing: float = 0.0
+		for side: int in range(4):
+			var missing: float = ring_max[side] - rings[side]
+			if rings[side] > 0.0 and missing > most_missing:
+				most_missing = missing
+				selection.merge({"sector": side, "position": CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * RING_RADIUS, "label": "Muralla más dañada", "valid": true}, true)
+		return selection
+	if kind == "ward":
+		var pressure: Array[float] = [0.0, 0.0, 0.0, 0.0]
+		var duration: float = float(skill["duration"]) + (2.0 if int(talents.get(team[slot], 0)) == 0 else 0.0)
+		for enemy: Dictionary in enemies:
+			if float(enemy["hp"]) <= 0.0 or str(enemy["action"]) == "heal": continue
+			var side: int = int(enemy["sector"])
+			if shields[side] > 0.5: continue
+			var target_radius: float = RING_RADIUS if rings[side] > 0.0 else 38.0
+			var speed: float = float(enemy["speed"]) * (0.45 if float(enemy["slow_time"]) > 0.0 else 1.0)
+			var travel: float = maxf(0.0, float(enemy["distance"]) - target_radius - 12.0) / maxf(1.0, speed)
+			var windup: float = float(enemy["windup"]) if str(enemy["action"]) == "windup" else float(enemy_defs[str(enemy["kind"])]["windup"])
+			var recovery: float = float(enemy["recover"]) if str(enemy["action"]) == "recover" else 0.0
+			var eta: float = travel + windup + recovery + float(enemy["stun_time"])
+			if eta <= duration:
+				pressure[side] += float(enemy["damage"]) / (0.5 + eta) * (1.5 if rings[side] <= 0.0 else 1.0)
+		var highest: float = 0.0
+		for side: int in range(4):
+			if pressure[side] > highest:
+				highest = pressure[side]
+				selection.merge({"sector": side, "position": CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * (RING_RADIUS if rings[side] > 0.0 else 38.0), "label": "Impacto inminente", "valid": true}, true)
+		return selection
+	var best_score: float = -INF
+	for candidate: Dictionary in enemies:
+		if float(candidate["hp"]) <= 0.0: continue
+		var point: Vector2 = _enemy_position(candidate)
+		var ids: Array[int] = []
+		var score: float = 0.0
+		if kind == "piercing":
+			ids.append(int(candidate["id"]))
+			score = _enemy_threat(candidate)
+		else:
+			for enemy: Dictionary in enemies:
+				if float(enemy["hp"]) <= 0.0 or point.distance_to(_enemy_position(enemy)) > 75.0: continue
+				ids.append(int(enemy["id"]))
+				var useful_damage: float = minf(float(enemy["hp"]), float(skill.get("damage", 0.0)) * (1.6 if kind == "burst" and float(enemy["slow_time"]) > 0.0 else 1.0))
+				score += useful_damage + _enemy_threat(enemy) * (0.5 if kind == "roots" else 0.08)
+				if kind == "roots" and float(enemy["slow_time"]) <= 0.0: score += 15.0
+		if score > best_score:
+			best_score = score
+			var label: String = "%s · amenaza prioritaria" % str(enemy_defs[str(candidate["kind"])].get("name", candidate["kind"])) if kind == "piercing" else "%d enemigos agrupados" % ids.size()
+			selection.merge({"position": point, "label": label, "valid": true, "radius": 0.0 if kind == "piercing" else 75.0, "target_ids": ids}, true)
+	return selection
+
 func cast_ability(index: int) -> bool:
 	if not running or paused or finished or index < 0 or index >= cooldowns.size() or cooldowns[index] > 0.0: return false
 	var slot: int = index / 2
@@ -350,25 +416,27 @@ func cast_ability(index: int) -> bool:
 	var kind: String = str(skill["kind"])
 	var talent: int = int(talents.get(team[slot], 0))
 	var tint: Color = Color(str(unit_defs[team[slot]]["color"]))
+	var selection: Dictionary = _select_skill_target(index)
+	if not bool(selection["valid"]): return false
+	var target_sector: int = int(selection["sector"])
+	var target_position: Vector2 = selection["position"]
 	var targets: Array[Dictionary] = []
 	for enemy: Dictionary in enemies:
-		if int(enemy["sector"]) == sector and float(enemy["hp"]) > 0.0: targets.append(enemy)
-	if kind in ["volley", "piercing", "roots", "burst"] and targets.is_empty(): return false
+		if int(enemy["id"]) in selection["target_ids"] and float(enemy["hp"]) > 0.0: targets.append(enemy)
 	if kind == "mend":
-		var health_before: float = core + rings[sector]
-		if rings[sector] > 0.0 and rings[sector] < ring_max[sector]:
-			var repair: float = float(skill["heal"]) * (1.5 if talent == 1 and rings[sector] < ring_max[sector] * 0.5 else 1.0)
-			rings[sector] = minf(ring_max[sector], rings[sector] + repair)
-		elif core < core_max: core = minf(core_max, core + float(skill["heal"]))
-		else: return false
-		healing_real += core + rings[sector] - health_before
-		feedback.emit("heal", CENTER, float(skill["heal"]), tint)
+		var actual_heal: float = 0.0
+		if target_sector < 0:
+			actual_heal = minf(core_max - core, float(skill["heal"]))
+			core += actual_heal
+		else:
+			var repair: float = float(skill["heal"]) * (1.5 if talent == 1 and rings[target_sector] < ring_max[target_sector] * 0.5 else 1.0)
+			actual_heal = minf(ring_max[target_sector] - rings[target_sector], repair)
+			rings[target_sector] += actual_heal
+		healing_real += actual_heal
+		feedback.emit("heal", target_position, actual_heal, tint)
 	elif kind == "ward":
-		shields[sector] = float(skill["duration"]) + (2.0 if talent == 0 else 0.0)
+		shields[target_sector] = float(skill["duration"]) + (2.0 if talent == 0 else 0.0)
 	else:
-		if kind == "piercing":
-			targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["hp"]) > float(b["hp"]))
-			targets = [targets[0]]
 		var before: int = kills
 		for enemy: Dictionary in targets:
 			var damage: float = float(skill.get("damage", 0))
@@ -388,11 +456,13 @@ func cast_ability(index: int) -> bool:
 	cooldowns[index] = cooldown_max[index]
 	abilities_used += 1
 	skill_uses[index] += 1
-	feedback.emit("skill", CENTER + Vector2.from_angle(float(sector) * PI / 2.0 - PI / 2.0) * RING_RADIUS, float(index), tint)
+	feedback.emit("skill", target_position, float(index), tint)
 	_emit_status()
 	return true
 
 func get_status() -> Dictionary:
+	var skill_targets: Array[Dictionary] = []
+	for index: int in range(cooldowns.size()): skill_targets.append(_select_skill_target(index))
 	var fractions: Array[float] = []
 	for index: int in range(4): fractions.append(rings[index] / ring_max[index])
 	var threats: Array[int] = [0, 0, 0, 0]
@@ -409,7 +479,7 @@ func get_status() -> Dictionary:
 		var entries: Array = next_definition["sectors"]
 		next_kind = str(composition[next_index % composition.size()])
 		next_sector = int(entries[next_index % entries.size()])
-	return {"wave": wave, "wave_total": 3, "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, 60.0) / 60.0, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector}
+	return {"wave": wave, "wave_total": 3, "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, 60.0) / 60.0, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets}
 
 func _emit_status() -> void: status_changed.emit(get_status())
 

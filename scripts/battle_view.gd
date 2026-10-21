@@ -16,6 +16,12 @@ var pulses: Array[Dictionary] = []
 var flashes: Array[Dictionary] = []
 var shake := 0.0
 var visual_rng := RandomNumberGenerator.new()
+var field_size := Vector2(900, 690)
+var hover_skill_index := -1
+
+func set_preview_skill(index: int) -> void:
+	hover_skill_index = index
+	queue_redraw()
 
 func setup(battle_node: Node2D) -> void:
 	world = battle_node
@@ -85,10 +91,6 @@ func _ellipse(p: Vector2, size: Vector2, tint: Color) -> void:
 func _draw() -> void:
 	if world == null:
 		return
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color("273d32")
-	panel.set_corner_radius_all(28)
-	draw_style_box(panel, Rect2(8, 18, 884, 656))
 	_draw_ground_tiles()
 	_draw_border_groves()
 	for item in decoration:
@@ -128,6 +130,7 @@ func _draw() -> void:
 	for enemy: Dictionary in ordered:
 		_draw_enemy(enemy)
 	_draw_effects()
+	_draw_target_preview()
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
@@ -135,15 +138,10 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(item.color, minf(1, item.life * 3)))
 
 func _draw_sector() -> void:
-	var a: float = float(world.sector) * PI / 2 - PI * 0.75
-	draw_arc(CENTER, 282, a + 0.06, a + PI / 2 - 0.06, 40, Color("c1b980"), 1.8, true)
-	for angle in [a + 0.06, a + PI / 2 - 0.06]:
-		var d := Vector2.from_angle(angle)
-		draw_line(CENTER + d * 271, CENTER + d * 288, Color("c1b980"), 2, true)
 	var names := ["N", "E", "S", "O"]
 	for i in range(4):
 		var p := CENTER + Vector2.from_angle(i * PI / 2 - PI / 2) * 303
-		var tint := Color("ead59d") if i == int(world.sector) else Color("92a18a")
+		var tint := Color("d5d6b4")
 		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], Color("304335"))
 		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
 
@@ -382,8 +380,7 @@ func _draw_effects() -> void:
 		var progress := 1 - float(pulse.life) / 0.7
 		var radius: float = minf(280, maxf(35, float(pulse.radius)))
 		if pulse.kind == "skill":
-			var a: float = float(pulse.get("sector", world.sector)) * PI / 2 - PI * 0.75
-			draw_arc(CENTER, 60 + progress * 215, a, a + PI / 2, 40, Color(pulse.color, (1 - progress) * 0.7), 4, true)
+			draw_arc(pulse.p, 12 + progress * 75, 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.7), 4, true)
 		else:
 			draw_arc(pulse.p, maxf(2, radius * progress), 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.65), 2, true)
 
@@ -429,22 +426,27 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 	return true
 
 func _draw_ground_tiles() -> void:
-	# Large, calm material regions instead of a checkerboard of grass sprites.
-	draw_rect(Rect2(18, 26, 864, 640), Color("415e40"))
-	_pixel_oval(CENTER + Vector2(-14, 9), Vector2(363, 298), Color("526f46"))
-	_pixel_oval(CENTER + Vector2(8, 2), Vector2(291, 271), Color("77805a"))
-	_pixel_oval(CENTER + Vector2(-9, 5), Vector2(254, 247), Color("858363"))
-	_pixel_oval(CENTER + Vector2(7, -6), Vector2(212, 203), Color("7b8059"))
-	_pixel_oval(CENTER + Vector2(-4, 9), Vector2(139, 137), Color("8b8965"))
-	_pixel_oval(CENTER, Vector2(76, 68), Color("93906b"))
+	# The field extends to the stage edges; the combat coordinates remain stable.
+	var bounds := Rect2(CENTER - field_size / 2 - Vector2(20, 20), field_size + Vector2(40, 40))
+	draw_rect(bounds, Color("203b37"))
+	for patch in range(54):
+		var p := Vector2(bounds.position.x + fmod(patch * 179.0, bounds.size.x), bounds.position.y + fmod(patch * 113.0, bounds.size.y))
+		_pixel_oval(p, Vector2(85 + patch % 4 * 15, 45), Color("294b40") if patch % 2 == 0 else Color("315344"))
+	if field_size.x > 1100:
+		_draw_sanctuary_edges()
+	_pixel_oval(CENTER + Vector2(-6, 10), Vector2(302, 285), Color("4f6850"))
+	_pixel_oval(CENTER + Vector2(7, 4), Vector2(274, 258), Color("83916a"))
+	_pixel_oval(CENTER + Vector2(-4, 2), Vector2(260, 245), Color("b8a17a"))
+	_pixel_oval(CENTER, Vector2(163, 154), Color("a4a278"))
+	_pixel_oval(CENTER, Vector2(112, 103), Color("86a073"))
 	for side in range(4):
 		var direction := Vector2.from_angle(side * PI / 2 - PI / 2)
 		for step in range(10):
-			var distance := 38 + step * 29
+			var distance := 38 + step * 32
 			var p := CENTER + direction * distance
 			var width := 19 + (step % 3) * 3
 			var size := Vector2(width * 2, 32) if side % 2 == 0 else Vector2(32, width * 2)
-			draw_rect(Rect2((p - size / 2).round(), size), Color("9b8a64"))
+			draw_rect(Rect2((p - size / 2).round(), size), Color("c4ad82"))
 			if step % 3 == 0:
 				draw_rect(Rect2(p.round() + Vector2(-5, 4), Vector2(9, 2)), Color("b2a17a"))
 	# Moss spreads in irregular patches beyond the defensive clearing.
@@ -452,6 +454,22 @@ func _draw_ground_tiles() -> void:
 		var p: Vector2 = item.p
 		if (p - CENTER).length() > 280 and int(item.type) == 4:
 			_pixel_oval(p, Vector2(18 + float(item.size), 9 + float(item.size)), Color("4a693f"))
+	# Warm lamplight and old stone give the sanctuary a material identity.
+	for side in range(4):
+		var p := CENTER + Vector2.from_angle(side * PI / 2 + PI / 4) * 254
+		_pixel_oval(p + Vector2(0, 9), Vector2(24, 10), Color("69765b"))
+		draw_rect(Rect2(p - Vector2(6, 19), Vector2(12, 26)), Color("536c63"))
+		draw_rect(Rect2(p - Vector2(8, 21), Vector2(16, 5)), Color("a9b6a0"))
+		for halo in range(4, 0, -1):
+			draw_circle(p - Vector2(0, 24), halo * 8, Color(1.0, 0.77, 0.35, 0.025), true, -1, true)
+		draw_circle(p - Vector2(0, 24), 4, Color("ffe0a0"), true, -1, true)
+	for flower in range(74):
+		var a := flower * 2.39996
+		var p := CENTER + Vector2(cos(a), sin(a)) * (277 + flower % 6 * 7)
+		if minf(absf(p.x - CENTER.x), absf(p.y - CENTER.y)) < 48:
+			continue
+		draw_rect(Rect2(p, Vector2(2, 4)), Color("6b9171"))
+		draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 2)), Color("c3b3ce") if flower % 3 == 0 else Color("e8c586"))
 
 func _pixel_oval(p: Vector2, radius: Vector2, tint: Color) -> void:
 	var unit := 4.0
@@ -489,6 +507,70 @@ func _draw_border_groves() -> void:
 		_pixel_oval(p + Vector2(9, 12), Vector2(43, 20) * scale_value, Color(0.07, 0.14, 0.09, 0.35))
 		draw_rect(Rect2(p + Vector2(-4, -24), Vector2(8, 29)), Color("6a5a3c"))
 		_draw_crown(p + Vector2(0, -20), scale_value, true)
+	var outer := field_size.x / 2
+	for side in [-1, 1]:
+		var x := 370.0
+		while x < outer + 60:
+			# A natural canopy, with an open lake and ruins between the edges.
+			for row in [0, 5]:
+				var p := CENTER + Vector2(side * x + sin(x * 0.03) * 14, -292 + row * 114 + cos(x * 0.05) * 14)
+				_draw_crown(p, 1.05 + fmod(x, 3) * 0.06, true)
+			if x > outer - 110:
+				for row in range(1, 5):
+					var p := CENTER + Vector2(side * x + sin(row * 2.1) * 20, -300 + row * 116)
+					_draw_crown(p, 1.05, true)
+			x += 78
+
+func _draw_sanctuary_edges() -> void:
+	var extent := field_size.x * 0.5
+	var lake := CENTER + Vector2(-lerpf(390, extent - 130, 0.55), 8)
+	_pixel_oval(lake + Vector2(0, 12), Vector2(130, 183), Color("5d775c"))
+	_pixel_oval(lake, Vector2(118, 171), Color("395f61"))
+	_pixel_oval(lake + Vector2(-5, 2), Vector2(102, 156), Color("2d5b69"))
+	_pixel_oval(lake + Vector2(-7, 6), Vector2(81, 138), Color("315b73"))
+	for ripple in range(14):
+		var p := lake + Vector2(sin(ripple * 4.2) * 67, -135 + ripple * 21)
+		var drift := 0.0 if reduced_motion else sin(clock * 0.8 + ripple) * 2
+		draw_line(p + Vector2(drift, 0), p + Vector2(10 + ripple % 4 * 5 + drift, 0), Color("6a9299"), 2)
+	for leaf in range(7):
+		var p := lake + Vector2(cos(leaf * 3.4) * 86, sin(leaf * 3.4) * 131)
+		_pixel_oval(p, Vector2(8, 4), Color("729169"))
+		if leaf % 3 == 0:
+			draw_circle(p + Vector2(2, -3), 2, Color("dbc3bc"))
+	var shrine := CENTER + Vector2(lerpf(390, extent - 130, 0.55), 22)
+	_pixel_oval(shrine, Vector2(129, 155), Color("4f6656"))
+	for stone in range(9):
+		var a := stone * TAU / 9
+		var p := shrine + Vector2(cos(a) * 87, sin(a) * 118)
+		draw_rect(Rect2(p - Vector2(15, 8), Vector2(30, 16)), Color("354f4a"))
+		draw_rect(Rect2(p - Vector2(13, 10), Vector2(26, 13)), Color("7f8e7d"))
+		draw_line(p - Vector2(10, 9), p + Vector2(9, -9), Color("b6bca1"), 2)
+	for side in [-1, 1]:
+		var p := shrine + Vector2(side * 52, -16)
+		draw_rect(Rect2(p - Vector2(13, 80), Vector2(26, 90)), Color("354e49"))
+		draw_rect(Rect2(p - Vector2(11, 80), Vector2(21, 86)), Color("788b7c"))
+		draw_rect(Rect2(p - Vector2(11, 80), Vector2(6, 86)), Color("9da894"))
+		draw_rect(Rect2(p - Vector2(17, 85), Vector2(34, 10)), Color("b5bda4"))
+		draw_line(p + Vector2(-6, -52), p + Vector2(4, -43), Color("405c50"), 3)
+	_pixel_oval(shrine + Vector2(0, -12), Vector2(33, 18), Color("8a9983"))
+	_poly([shrine + Vector2(0, -60), shrine + Vector2(13, -35), shrine + Vector2(0, -12), shrine + Vector2(-13, -35)], Color("82babc"))
+	_poly([shrine + Vector2(0, -60), shrine + Vector2(0, -12), shrine + Vector2(-13, -35)], Color("bad8c9"))
+
+func _draw_target_preview() -> void:
+	if hover_skill_index < 0 or preview_mode:
+		return
+	var targets: Array = world.get_status().get("skill_targets", [])
+	if hover_skill_index >= targets.size() or not targets[hover_skill_index].get("valid", false):
+		return
+	var target: Dictionary = targets[hover_skill_index]
+	var p: Vector2 = target.get("position", CENTER)
+	var radius: float = maxf(25, float(target.get("radius", 35)))
+	var tint := Color("ffe5aa")
+	draw_circle(p, radius, Color(tint, 0.10), true, -1, true)
+	draw_arc(p, radius, 0, TAU, 64, Color(tint, 0.8), 2, true)
+	for side in range(4):
+		var d := Vector2.from_angle(side * PI / 2)
+		draw_line(p + d * (radius - 5), p + d * (radius + 8), tint, 2, true)
 
 func _draw_pixel_equipment(key: String, p: Vector2) -> void:
 	# Equipment remains readable even at the original 16 px character scale.

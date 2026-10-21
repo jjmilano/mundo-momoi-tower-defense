@@ -1,44 +1,121 @@
 {
   "archer": {
-    "name":"Vigía", "tag":"PRECISIÓN", "cost":3,
-    "description":"Ataques precisos. Descarga para grupos y tiro penetrante contra amenazas resistentes.",
-    "damage":18, "interval":0.85, "range":270, "color":"83e4c8",
-    "cooldown":12, "ability_name":"Descarga", "ability_description":"Daño al sector elegido.",
-    "skills":[
-      {"name":"Descarga", "kind":"volley", "cooldown":12, "damage":40, "description":"40 de daño a cada enemigo del sector. Útil contra grupos."},
-      {"name":"Tiro penetrante", "kind":"piercing", "cooldown":18, "damage":100, "description":"100 de daño al enemigo con más vida del sector."}
+    "name": "Vigía",
+    "tag": "PRECISIÓN",
+    "cost": 3,
+    "description": "Ataques precisos. Descarga para grupos y tiro penetrante contra amenazas resistentes.",
+    "damage": 18,
+    "interval": 0.85,
+    "range": 270,
+    "color": "83e4c8",
+    "cooldown": 12,
+    "ability_name": "Descarga",
+    "ability_description": "Descarga automática sobre un grupo cercano.",
+    "skills": [
+      {
+        "name": "Descarga",
+        "kind": "volley",
+        "cooldown": 12,
+        "damage": 40,
+        "description": "40 de daño en un círculo de radio 75 alrededor del grupo de mayor valor. El objetivo se elige automáticamente."
+      },
+      {
+        "name": "Tiro penetrante",
+        "kind": "piercing",
+        "cooldown": 18,
+        "damage": 100,
+        "description": "100 de daño a la amenaza prioritaria: acciones peligrosas, proximidad al cristal y resistencia."
+      }
     ],
-    "talents":[
-      {"name":"Disparo de ruptura", "description":"Tiro penetrante interrumpe la acción del objetivo y lo aturde 0,8 s."},
-      {"name":"Blancos señalados", "description":"Descarga marca 6 s: los ataques automáticos de ambos guardianes hacen 25 % más de daño."}
+    "talents": [
+      {
+        "name": "Disparo de ruptura",
+        "description": "Tiro penetrante interrumpe la acción del objetivo y lo aturde 0,8 s."
+      },
+      {
+        "name": "Blancos señalados",
+        "description": "Descarga marca 6 s: los ataques automáticos de ambos guardianes hacen 25 % más de daño."
+      }
     ]
   },
   "mage": {
-    "name":"Tejedor", "tag":"ÁREA Y CONTROL", "cost":4,
-    "description":"Ataques de área. Combina raíces con estallido o usa el control para ganar tiempo.",
-    "damage":13, "interval":1.35, "range":250, "splash":55, "color":"c0acf2",
-    "cooldown":16, "ability_name":"Raíces", "ability_description":"Controla el sector elegido.",
-    "skills":[
-      {"name":"Raíces", "kind":"roots", "cooldown":16, "damage":18, "duration":4, "description":"18 de daño, interrumpe y ralentiza 55 % durante 4 s en el sector."},
-      {"name":"Estallido", "kind":"burst", "cooldown":22, "damage":50, "description":"50 de daño al sector; 80 contra enemigos ralentizados. Combina o reserva según la amenaza."}
+    "name": "Tejedor",
+    "tag": "ÁREA Y CONTROL",
+    "cost": 4,
+    "description": "Ataques de área. Combina raíces con estallido o usa el control para ganar tiempo.",
+    "damage": 13,
+    "interval": 1.35,
+    "range": 250,
+    "splash": 55,
+    "color": "c0acf2",
+    "cooldown": 16,
+    "ability_name": "Raíces",
+    "ability_description": "Control automático sobre amenazas agrupadas.",
+    "skills": [
+      {
+        "name": "Raíces",
+        "kind": "roots",
+        "cooldown": 16,
+        "damage": 18,
+        "duration": 4,
+        "description": "18 de daño y ralentización del 55 % durante 4 s en radio 75. Prioriza grupos con ataques o curaciones en preparación e interrumpe."
+      },
+      {
+        "name": "Estallido",
+        "kind": "burst",
+        "cooldown": 22,
+        "damage": 50,
+        "description": "50 de daño en radio 75; 80 contra enemigos ralentizados. Selecciona el grupo donde más daño útil puede causar."
+      }
     ],
-    "talents":[
-      {"name":"Raíces profundas", "description":"Las raíces duran 2 s adicionales: más tiempo para controlar o preparar Estallido."},
-      {"name":"Onda de rechazo", "description":"Estallido empuja hacia fuera e interrumpe brevemente a los enemigos golpeados."}
+    "talents": [
+      {
+        "name": "Raíces profundas",
+        "description": "Las raíces duran 2 s adicionales: más tiempo para controlar o preparar Estallido."
+      },
+      {
+        "name": "Onda de rechazo",
+        "description": "Estallido empuja hacia fuera e interrumpe brevemente a los enemigos golpeados."
+      }
     ]
   },
   "sentinel": {
-    "name":"Custodio", "tag":"PROTECCIÓN", "cost":4,
-    "description":"Apoya con ataques automáticos. Anticipa impactos con Amparo y repara con Savia.",
-    "damage":17, "interval":1.0, "range":260, "color":"e7b76d",
-    "cooldown":18, "ability_name":"Amparo", "ability_description":"Protege el sector elegido.",
-    "skills":[
-      {"name":"Amparo", "kind":"ward", "cooldown":18, "duration":4, "description":"Reduce 75 % el daño recibido desde el sector durante 4 s, también si ya existe una brecha."},
-      {"name":"Savia", "kind":"mend", "cooldown":20, "heal":38, "description":"Repara 38 de vida del sector vivo elegido; si no es posible y el cristal está herido, cura el cristal. No reconstruye sectores."}
+    "name": "Custodio",
+    "tag": "PROTECCIÓN",
+    "cost": 4,
+    "description": "Apoya con ataques automáticos. Anticipa impactos con Amparo y repara con Savia.",
+    "damage": 17,
+    "interval": 1.0,
+    "range": 260,
+    "color": "e7b76d",
+    "cooldown": 18,
+    "ability_name": "Amparo",
+    "ability_description": "Protección automática ante impactos próximos.",
+    "skills": [
+      {
+        "name": "Amparo",
+        "kind": "ward",
+        "cooldown": 18,
+        "duration": 4,
+        "description": "Reduce 75 % el daño de un frente durante 4 s. Elige automáticamente la presión de impacto más urgente, incluso en una brecha. Requiere una amenaza cercana."
+      },
+      {
+        "name": "Savia",
+        "kind": "mend",
+        "cooldown": 20,
+        "heal": 38,
+        "description": "Cura 38 al cristal herido con prioridad; si está sano, repara la sección viva más dañada. No reconstruye brechas."
+      }
     ],
-    "talents":[
-      {"name":"Guardia prolongada", "description":"Amparo dura 2 s adicionales para cubrir impactos consecutivos."},
-      {"name":"Savia de emergencia", "description":"Savia repara 57 en lugar de 38 si el sector vivo está por debajo de media vida."}
+    "talents": [
+      {
+        "name": "Guardia prolongada",
+        "description": "Amparo dura 2 s adicionales para cubrir impactos consecutivos."
+      },
+      {
+        "name": "Savia de emergencia",
+        "description": "Savia repara 57 en lugar de 38 si el sector vivo está por debajo de media vida."
+      }
     ]
   }
 }

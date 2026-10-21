@@ -1,6 +1,6 @@
-# Mundo Momoi — Iteración 03 · Defender el ritual
+# Mundo Momoi — Iteración 04 · Guardianes del ritual
 
-Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el sector y el momento de sus cuatro poderes para proteger el cristal durante un ritual de tres minutos.
+Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de tres minutos.
 
 ## Jugar y compartir
 
@@ -12,7 +12,7 @@ Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan
 ## Cómo funciona
 
 1. Elegir **exactamente dos de tres guardianes**, sus posiciones cardinales y un talento por guardián. Todo está disponible en el laboratorio.
-2. Defender durante **180 segundos de juego**, en tres fases continuas. Seleccionar sector con flechas o clic y activar poderes con **1–4** o sus botones.
+2. Defender durante **180 segundos de juego**, en tres fases continuas. Activar poderes con **1–4** o sus botones: el juego elige un objetivo útil. Cambiar de guardián con **Q/E**, flechas del carrusel o swipe sobre su retrato; el otro guardián sigue atacando.
 3. Un anillo tiene cuatro segmentos con vida independiente. Una brecha deja pasar enemigos hacia el cristal desde ese sector; los otros segmentos siguen resistiendo.
 4. Ganar si el cristal sigue vivo al terminar el ritual; perder si su vida llega a cero. Reintentar o volver a preparar otra combinación.
 
@@ -36,7 +36,8 @@ No hay compras, luz para acelerar recargas ni recompensas persistentes en esta i
 
 ## Arquitectura
 
-- `scripts/main.gd`: preparación, HUD, controles y resultado.
+- `scripts/main.gd`: preparación, HUD, carrusel de guardianes, controles y resultado.
+- `scripts/hero_portrait.gd` y `assets/portraits`: retratos SVG originales, reemplazables.
 - `scripts/battle.gd`: simulación a paso fijo, amenazas, poderes, sectores y ritual.
 - `scripts/battle_view.gd`: sprites y señales visuales; no decide daño.
 - `scripts/profile_store.gd`: persistencia local; el laboratorio usa un archivo separado.
@@ -54,7 +55,8 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 
 ## Historial y documentación
 
-- [Registro de cambios](docs/CAMBIOS_03.md).
+- [Diseño y cambios de la iteración 04](docs/ITERACION_04_HUD.md): HUD, carrusel y objetivos automáticos.
+- [Registro histórico de la iteración 03](docs/CAMBIOS_03.md).
 - [Wyatt Cheng, MDA y tipos de diversión](docs/WYATT_CHENG_Y_TIPOS_DE_DIVERSION.md): investigación aplicada y [catálogo de 53 piezas con estado de revisión](docs/CANDLESAN_CATALOGO.json). [Lectura compartida en Drive](https://docs.google.com/document/d/1iqsmr7M3ATar2SjUkcUe_xYnXcWed-5eDMpYZLtypjo/edit).
 - [Distribución y estado de compilaciones](docs/DISTRIBUCION.md).
 - [Plan histórico 01](docs/PLAN_PROTOTIPO_01.md) y [referencias históricas 02](docs/REFERENCIAS_Y_MEJORAS_02.md) se preservan. Sus comprobaciones no certifican la iteración 03.
