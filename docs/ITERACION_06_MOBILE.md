@@ -64,8 +64,12 @@ La emulación de ratón desde toque se activa explícitamente; los retratos proc
 
 La revisión de la publicación detectó sustitución de fuente y símbolos ausentes en web. Se incluye Atkinson Hyperlegible Regular como fuente de cuerpo, con su licencia OFL; se reemplazan los círculos de selección y flechas sin cobertura por etiquetas textuales. Pixelify Sans permanece en títulos. Se evita así depender de que el navegador tenga las fuentes del equipo Windows.
 
-Las capturas nativas no prueban una pantalla física, densidad concreta ni Chrome/Safari móvil reales. La vista local respondió HTTP 200, pero el navegador integrado no pudo abrir ese servidor local; la revisión web se realizará sobre la publicación y quedará registrada separadamente. No se ejecuta una suite automatizada de gameplay.
+Las capturas nativas no prueban una pantalla física ni Chrome/Safari móvil reales. La vista local respondió HTTP 200, pero el navegador integrado no pudo abrir ese servidor local. Se revisó entonces la publicación en una pestaña nueva: viewport de 394 × 844 CSS, densidad emulada 3 y lienzo de 1182 × 2532; el hub ocupa la pantalla, conserva inicio visible y ya no presenta símbolos ausentes. No hubo errores de carga en el registro consultado. El envío automatizado de toques no está soportado en ese navegador; el funcionamiento táctil en un teléfono físico sigue pendiente. No se ejecuta una suite automatizada de gameplay.
 
 ![Composición vertical del combate](media/iteracion-06-vertical.png)
 
 ![Composición horizontal compacta](media/iteracion-06-horizontal.png)
+
+## Publicación
+
+Entrega final confirmada por Sites: versión 6, despliegue `appgdep_6ad8a65b47348191899514f40aba040d`, estado `succeeded`, misma URL pública. Código final `ade7900a976e6a196f7b4c0264d1261da8a09d29`; fuente del sitio `d7be1509d6a340be407f2d6d521152a48ddd54a1`. La versión 5 fue la primera publicación de esta iteración, antes de incluir la fuente de interfaz.

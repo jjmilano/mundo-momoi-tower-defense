@@ -1,6 +1,20 @@
 # Distribución del prototipo
 
-## Iteración 05 — entrega actual
+## Iteración 06 — entrega actual
+
+Publicada el 21 de octubre de 2026 en https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 6, despliegue `appgdep_6ad8a65b47348191899514f40aba040d`. Acceso público por URL y GitHub privado conservados.
+
+Código final `ade7900a976e6a196f7b4c0264d1261da8a09d29`; fuente del sitio `d7be1509d6a340be407f2d6d521152a48ddd54a1`. Rama `codex/ritual-combate-03`, PR 1 en borrador, sin fusionar a main. La primera publicación de esta iteración fue la versión 5; se actualizó al detectar sustitución tipográfica y símbolos ausentes en web.
+
+Web y Windows compilados en release con salida 0: carpetas `exports/v06/web` y `exports/v06/windows`; ZIP `exports/v06/mundo-momoi-web.zip` y `exports/v06/mundo-momoi-windows.zip`. Las licencias incluyen Atkinson Hyperlegible OFL además de Godot, Kenney y Pixelify Sans. Se conservan las exportaciones anteriores.
+
+Capturas nativas revisadas a 393 × 844, 844 × 393 y 1440 × 900, guardadas en `docs/media/iteracion-06-*.png`; ambas orientaciones conservan reloj 01:48 durante una pausa. Registros de compilación: `artifacts/build-v06-web.log` y `artifacts/build-v06-windows.log`.
+
+Publicación revisada en navegador con viewport 394 × 844 CSS y densidad emulada 3: el lienzo mide 1182 × 2532 y el hub muestra la composición vertical, con inicio visible y fuente incluida. Sin errores de carga en el registro consultado. El navegador integrado no soporta el envío automatizado de toques; no se certifica interacción táctil física ni todos los teléfonos. No se ejecutó una suite de gameplay.
+
+Diseño y límites en [Iteración 06](ITERACION_06_MOBILE.md), con registro añadido al documento compartido de Drive. El documento original de Carlos se conserva.
+
+## Iteración 05 — entrega histórica
 
 Publicada el 21 de octubre de 2026 en https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 4, despliegue `appgdep_6ad8936c39d88191aabf7ed1adba623e`. Se conserva acceso público por URL y GitHub privado.
 
