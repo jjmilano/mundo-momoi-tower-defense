@@ -2,7 +2,7 @@
   "sprout": {
     "name": "Brote",
     "role": "Presión básica",
-    "health": 54,
+    "health": 62,
     "speed": 20,
     "damage": 8,
     "windup": 0.65,
@@ -13,7 +13,7 @@
   "runner": {
     "name": "Corredor",
     "role": "Urgencia y brechas",
-    "health": 32,
+    "health": 37,
     "speed": 38,
     "damage": 6,
     "windup": 0.45,
@@ -24,7 +24,7 @@
   "brute": {
     "name": "Demoledor",
     "role": "Impacto anunciado e interrumpible",
-    "health": 160,
+    "health": 184,
     "speed": 14,
     "damage": 38,
     "windup": 2.0,
@@ -35,7 +35,7 @@
   "shaman": {
     "name": "Chamán",
     "role": "Apoyo con canalización visible",
-    "health": 72,
+    "health": 83,
     "speed": 16,
     "damage": 5,
     "windup": 0.9,

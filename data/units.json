@@ -85,10 +85,10 @@
     "name": "Paladín",
     "tag": "MELEE Y CASTEO",
     "cost": 4,
-    "description": "Intercepta enemigos a corta distancia, bloquea hasta dos con 120 de guardia y golpea en un arco frontal. Si agota la guardia, se retira seis segundos.",
+    "description": "Defiende junto al árbol con golpes en arco y bloquea hasta dos enemigos con 120 de guardia. Si agota la guardia, la protección se suspende seis segundos mientras permanece en su puesto.",
     "damage": 32,
     "interval": 1.1,
-    "range": 90,
+    "range": 105,
     "attack_kind": "melee",
     "cleave_targets": 3,
     "mobile_leash": 155,
@@ -122,5 +122,33 @@
         "description": "Savia restaura 57 en lugar de 38 a la guardia o sección dañada cuando está por debajo de media vida."
       }
     ]
+  },
+  "addons": {
+    "thorn": {
+      "name": "Espina",
+      "description": "Dispara un proyectil de 10 de daño cada 1,8 s.",
+      "damage": 10,
+      "interval": 1.8,
+      "range": 220,
+      "color": "b9dba7"
+    },
+    "frost": {
+      "name": "Escarcha",
+      "description": "Inflige 5 de daño y ralentiza 1,8 s.",
+      "damage": 5,
+      "interval": 2.2,
+      "range": 220,
+      "slow_duration": 1.8,
+      "slow_factor": 0.75,
+      "color": "aad7dc"
+    },
+    "empty": {
+      "name": "Vacío",
+      "description": "Este espacio de brote no está equipado.",
+      "damage": 0,
+      "interval": 0,
+      "range": 0,
+      "color": "536b4d"
+    }
   }
 }

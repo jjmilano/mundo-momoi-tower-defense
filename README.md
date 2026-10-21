@@ -1,17 +1,17 @@
-# Mundo Momoi — Iteración 10 · Guardia y movimiento
+# Mundo Momoi — Iteración 11
 
-Laboratorio de defensa táctica en Godot 4 / GDScript. La iteración 10 está publicada. Ajusta el combate, el refugio, el HUD y la presentación del bosque; su balance sigue en evaluación.
+Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 11: guardianes estáticos dentro del árbol, dos espacios de brotes separados, emergencia limitada y botín temporal. [Diseño y evidencia](docs/ITERACION_11.md) · [Preguntas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
 
 ## Jugar y compartir
 
-- [Demo pública temporal (iteración 10)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
+- [Demo pública temporal (iteración 11)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
 - Código e historial en este repositorio privado. No se cambia su visibilidad.
 - Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.
 - [Documento de diseño del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
 ## Cómo funciona
 
-1. Desde **Mi árbol**, entrar a Guardianes para elegir exactamente dos de tres guardianes, sus posiciones y un talento por guardián. En Armería se elige el equipo; entrenamiento permite probarlo gratis.
+1. Desde **Mi árbol**, entrar a Guardianes para elegir exactamente dos de tres guardianes, sus puestos fijos y un talento por guardián. En Armería se elige el equipo; entrenamiento permite probarlo gratis.
 2. Defender tres fases de **18, 26 y 36 enemigos** (80 en total, repartidos en 4, 5 y 6 grupos). Los ataques normales son automáticos. Activar poderes con 1–4 o sus botones: cada poder escoge un objetivo automáticamente.
 3. La última entrada llega 31 segundos después del comienzo de la tercera fase. El reloj no otorga la victoria por sí solo: hay que consumir el calendario y eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde.
 4. En el modo Anillo, los cuatro segmentos tienen vida independiente: una brecha deja pasar enemigos de ese sector hacia el cristal. El modo Árbol sin muros deja el núcleo expuesto.
@@ -33,9 +33,11 @@ El Paladín puede retener hasta dos enemigos con 120 de guardia; al agotarla, se
 
 Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe potente anunciado e interrumpible. Chamán: curación preparada visible. Sus entradas están en `data/waves.json` y sus atributos en `data/enemies.json`.
 
-En preparación se pueden activar por separado y sin coste los guardianes móviles y dos brotes defensores; funcionan en Anillo y Árbol sin muros. Los guardianes avanzan hasta 145 unidades de mundo por segundo: 100 de leash para Vigía y Tejedor, 155 para el Paladín, que mantiene su distancia de combate según rol. Cada brote norte o sur ataca a un objetivo válido de su semiplano dentro de 220 unidades, por 10 de daño cada 1,8 segundos.
+Los guardianes permanecen en dos puestos dentro del árbol con animaciones idle. El Paladín retiene hasta dos enemigos cercanos al núcleo; al agotarse su guardia se recupera durante seis segundos sin desplazarse. Los dos brotes Norte/Sur ocupan espacios independientes: Espino inflige daño y Escarcha ralentiza; se pueden dejar vacíos y son gratuitos en el prototipo.
 
-El pulso manual del árbol hace 16 de daño, tiene una recarga de 1,8 segundos, empuja y puede interrumpir. No cambia el objetivo automático de los poderes. El refugio presenta Guardianes y Armería en tarjetas con métricas comparables y detalles plegables. En móvil, el HUD de combate reserva menos alto de pantalla; los shaders de bosque y árbol incluyen una opción de movimiento reducido. La importación local y una captura de shaders con GLES3/NVIDIA salieron sin errores; el refugio móvil fue recapturado tras corregir un desborde de texto; queda comprobar la experiencia en dispositivos reales.
+El árbol tiene una emergencia mediante botón propio o R: una carga inicial y otra al limpiar la segunda oleada; máximo dos usos, 45 s de recarga. Empuja y aturde en 360 grados, con daño moderado. Arrastrar el mapa no consume cargas. Al limpiar las dos primeras oleadas aparece botín temporal asignable a un héroe o brote. Victoria: 15 luz; derrota: 2 por oleada realmente completada; entrenamiento y abandono no recompensan. Los valores siguen siendo provisionales.
+
+El refugio presenta Guardianes y Armería con métricas comparables. El HUD mantiene composición vertical y horizontal, shaders acotados al mundo y movimiento reducido. La comparación de guardianes móviles queda en una rama de comportamiento local mediante `--mobile-lab`, fuera del menú público.
 
 No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios. En Mi árbol puede elegirse la prueba sin muros de Carlos, también en incursión (recompensa provisional). [Comparación, crítica y plan 07](docs/ITERACION_07_CARLOS.md). La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
 
@@ -45,7 +47,7 @@ No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios.
 
 - `scripts/main.gd`: composición del HUD, navegación y resultado.
 - `scripts/refuge_ui.gd`: presentación del refugio, guardianes y armería.
-- `scripts/arena_camera.gd`: cámara, arrastre y conversión del clic al mundo.
+- `scripts/arena_camera.gd`: cámara, arrastre y navegación sin gastar la emergencia.
 - `scripts/hero_portrait.gd` y `assets/portraits`: retratos SVG originales, reemplazables.
 - `scripts/battle.gd`: simulación a paso fijo, amenazas, poderes, sectores y ritual.
 - `scripts/battle_view.gd`: sprites, shaders y señales visuales; no decide daño.
@@ -65,7 +67,8 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 
 ## Historial y documentación
 
-- [Iteración 10 — guardia, movimiento y presentación](docs/ITERACION_10_GUARDIA.md): cambios en curso, corrida automatizada acotada y validaciones pendientes.
+- [Iteración 11 — guardianes, botín y progresión](docs/ITERACION_11.md): diseño aprobado en implementación; [preguntas abiertas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
+- [Iteración 10 — guardia, movimiento y presentación](docs/ITERACION_10_GUARDIA.md): versión publicada, con balance automatizado y límites de evidencia.
 - [Iteración 09 — oleadas, apoyos y balance provisional](docs/ITERACION_09_OLEADAS.md): registro histórico publicado; el balance de esa ronda quedó en evaluación.
 - [Registro histórico de la iteración 08](docs/ITERACION_08_CLARO.md): el claro, el pulso manual y la verificación de la demo publicada. Se conserva sin reescrituras.
 - [Diseño y cambios de la iteración 06](docs/ITERACION_06_MOBILE.md): vista móvil, legibilidad, controles y orientación.

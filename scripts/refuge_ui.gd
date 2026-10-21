@@ -2,12 +2,14 @@ extends RefCounted
 ## Presentación del refugio superpuesta al claro. El mundo y la cámara los aporta main.gd.
 
 const EquipmentArt = preload("res://scripts/equipment_art.gd")
+const SkillIcon = preload("res://scripts/skill_icon.gd")
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
 const GEAR_IDS: Array[String] = ["balanced", "swift", "focus"]
-const SECTORS: Array[String] = ["Norte", "Este", "Sur", "Oeste"]
+const ADDON_IDS: Array[String] = ["thorn", "frost", "empty"]
 const HERO_NAMES: Dictionary = {"archer": "Vigía", "mage": "Tejedor", "sentinel": "Paladín"}
 const GEAR_TABS: Dictionary = {"balanced": "Equilibrado", "swift": "Ligero", "focus": "Contundente"}
 const TALENT_IDS: Dictionary = {"archer": ["precision", "volley"], "mage": ["roots", "burst"], "sentinel": ["shield", "repair"]}
+const ADDON_NAMES: Dictionary = {"thorn": "Espinas", "frost": "Escarcha", "empty": "Vacío"}
 
 const INK: Color = Color("302d23")
 const MUTED: Color = Color("5d5848")
@@ -61,7 +63,7 @@ func build(app: Control) -> void:
 	var preview = load("res://scripts/battle.gd").new()
 	_app.hub_world = preview
 	map_stage.add_child(preview)
-	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": _app.mobile_defenders, "tree_addons": _app.tree_addons})
+	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", [])})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
@@ -198,14 +200,12 @@ func _build_tree_page() -> void:
 	var active_mode: String = str(_read("defense_mode", "tree"))
 	modes.add_child(_mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall"))
 	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
-	_body.add_child(_action_button("Guardia móvil · " + ("sí" if bool(_read("mobile_defenders", true)) else "no"), _invoke.bind("_toggle_defense_feature", ["mobile"]), "quiet"))
-	_body.add_child(_paragraph("Los aliados se acercan a amenazas dentro de su zona y regresan a su puesto. Sus poderes siguen eligiendo objetivo automáticamente.", 14, MUTED))
-	_body.add_child(_action_button("Brotes defensores · " + ("sí" if bool(_read("tree_addons", true)) else "no"), _invoke.bind("_toggle_defense_feature", ["addons"]), "quiet"))
-	_body.add_child(_paragraph("Dos brotes disparan solos a enemigos aleatorios dentro de su mitad norte o sur. No consumen luz.", 14, MUTED))
-	_body.add_child(_paragraph("La incursión usa el mismo encuentro. La recompensa de 15 luz por victoria sigue en evaluación.", 14, MUTED))
 	_add_divider(_body)
-	_body.add_child(_label("Pareja actual", 18, INK))
+	_build_addon_slots()
+	_add_divider(_body)
+	_body.add_child(_label("Guardianes instalados", 18, INK))
 	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
+	_body.add_child(_paragraph("Incursión: con dos guardianes, +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
 	var training: Button = _action_button("Entrenar · %s" % _mode_name(active_mode), _invoke.bind("_begin_mode", [false]), "primary")
 	training.disabled = _team().size() != 2
 	if not _mobile_sheet:
@@ -213,7 +213,7 @@ func _build_tree_page() -> void:
 	else:
 		training.free()
 	var expedition: Variant = _read("expedition")
-	var incursion: Button = _action_button("Incursión · +15 luz si ganas", _invoke.bind("_begin_mode", [true]), "secondary")
+	var incursion: Button = _action_button("Incursión · equipo listo", _invoke.bind("_begin_mode", [true]), "secondary")
 	incursion.disabled = _team().size() != 2 or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
 	_body.add_child(incursion)
 	if _team().size() != 2:
@@ -264,8 +264,6 @@ func _build_guardians_page() -> void:
 	_build_skill_cards(hero_id, info)
 	_add_divider(_body)
 	_build_talent_cards(hero_id, info)
-	_add_divider(_body)
-	_build_formation_selector(hero_id)
 
 	var mode: String = str(_read("defense_mode", "tree"))
 	if not _mobile_sheet:
@@ -303,7 +301,8 @@ func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
 	var team: Array = _team()
 	var in_team: bool = hero_id in team
 	var seat: int = team.find(hero_id)
-	var team_action: Button = _action_button(("Quitar · puesto %d" % (seat + 1)) if in_team else "Añadir a la pareja", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
+	var seat_name: String = "izquierda" if seat == 0 else "derecha"
+	var team_action: Button = _action_button(("Quitar · " + seat_name) if in_team else "Añadir al árbol", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
 	team_action.disabled = not in_team and _team().size() >= 2
 	if team_action.disabled:
 		team_action.tooltip_text = "Quita a un guardián para hacerle lugar a este."
@@ -373,7 +372,7 @@ func _build_hero_picker() -> void:
 	for hero_id: String in HEROES:
 		var info: Dictionary = _hero_info(hero_id)
 		var member_index: int = _team().find(hero_id)
-		var state_text: String = "Puesto %d" % (member_index + 1) if member_index >= 0 else "Libre"
+		var state_text: String = ("Izquierda" if member_index == 0 else "Derecha") if member_index >= 0 else "Libre"
 		var card: Button = Button.new()
 		card.text = ""
 		card.tooltip_text = "%s · %s" % [str(info.get("name", HERO_NAMES[hero_id])), state_text]
@@ -433,14 +432,14 @@ func _build_team_slots() -> void:
 			identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			identity.add_theme_constant_override("separation", 1)
 			contents.add_child(identity)
-			identity.add_child(_label("PUESTO %d" % (slot + 1), 9, MOSS))
+			identity.add_child(_label("PUESTO %d · %s" % [slot + 1, "IZQUIERDA" if slot == 0 else "DERECHA"], 9, MOSS))
 			identity.add_child(_label(str(info.get("name", HERO_NAMES.get(member, member))), 13, INK))
 		else:
 			var vacancy: VBoxContainer = VBoxContainer.new()
 			vacancy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			vacancy.add_theme_constant_override("separation", 1)
 			contents.add_child(vacancy)
-			vacancy.add_child(_label("PUESTO %d" % (slot + 1), 9, MUTED))
+			vacancy.add_child(_label("PUESTO %d · %s" % [slot + 1, "IZQUIERDA" if slot == 0 else "DERECHA"], 9, MUTED))
 			vacancy.add_child(_label("Vacante", 13, MUTED))
 
 
@@ -508,26 +507,80 @@ func _build_talent_cards(hero_id: String, info: Dictionary) -> void:
 		column.add_child(effect)
 
 
-func _build_formation_selector(hero_id: String) -> void:
-	_body.add_child(_label("Frente inicial", 17, INK))
-	var formation_row: HBoxContainer = HBoxContainer.new()
-	formation_row.add_theme_constant_override("separation", 8)
-	_body.add_child(formation_row)
-	var formation_label: Label = _label("Prioridad de ataque", 13, MUTED)
-	formation_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	formation_row.add_child(formation_label)
-	var position_select: OptionButton = OptionButton.new()
-	position_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	position_select.custom_minimum_size.y = 44
-	for sector: String in SECTORS:
-		position_select.add_item(sector)
-	var formation: Variant = _read("formation", {})
-	var selected_sector: int = int(formation.get(hero_id, 0)) if formation is Dictionary else 0
-	position_select.select(clampi(selected_sector, 0, SECTORS.size() - 1))
-	position_select.item_selected.connect(_set_formation.bind(hero_id))
-	_style_option_button(position_select)
-	formation_row.add_child(position_select)
-	_body.add_child(_paragraph("La pareja se mueve por sectores; esto marca su prioridad inicial.", 12, MUTED))
+func _build_addon_slots() -> void:
+	_body.add_child(_label("Brotes del árbol", 18, INK))
+	_body.add_child(_paragraph("Dos puestos independientes de los guardianes; sin costo de luz durante el prototipo.", 12, MUTED))
+	var loadout_value: Variant = _read("addon_loadout", [])
+	var loadout: Array = loadout_value if loadout_value is Array else []
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	_body.add_child(row)
+	for slot: int in range(2):
+		var side: String = "NORTE" if slot == 0 else "SUR"
+		var kind: String = str(loadout[slot]) if slot < loadout.size() else "empty"
+		if not ADDON_IDS.has(kind):
+			kind = "empty"
+		var card: PanelContainer = PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _frame_style(Color("e5dcc2"), Color("c4b58c"), 7, 6))
+		row.add_child(card)
+		var column: VBoxContainer = VBoxContainer.new()
+		column.add_theme_constant_override("separation", 4)
+		card.add_child(column)
+		column.add_child(_label(side, 9, MOSS))
+		var choice_row: HBoxContainer = HBoxContainer.new()
+		choice_row.add_theme_constant_override("separation", 4)
+		column.add_child(choice_row)
+		var icon: Control = SkillIcon.new()
+		icon.kind = _addon_icon_kind(kind)
+		icon.tint = _addon_icon_tint(kind)
+		icon.custom_minimum_size = Vector2(30, 30)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		choice_row.add_child(icon)
+		var selector: OptionButton = OptionButton.new()
+		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		selector.custom_minimum_size.y = 42
+		for addon_id: String in ADDON_IDS:
+			selector.add_item(str(ADDON_NAMES[addon_id]))
+		selector.select(ADDON_IDS.find(kind))
+		selector.tooltip_text = _addon_effect(kind)
+		selector.item_selected.connect(_select_addon.bind(slot))
+		_style_option_button(selector)
+		choice_row.add_child(selector)
+		var effect: Label = _paragraph(_addon_effect(kind), 10, MUTED)
+		effect.max_lines_visible = 1
+		effect.tooltip_text = _addon_effect(kind)
+		column.add_child(effect)
+
+
+func _addon_effect(kind: String) -> String:
+	match kind:
+		"thorn":
+			return "10 de daño cada 1,8 s."
+		"frost":
+			return "5 de daño cada 2,2 s · ralentiza 1,8 s."
+		_:
+			return "Sin disparo ni efecto adicional."
+
+
+func _addon_icon_kind(kind: String) -> String:
+	match kind:
+		"thorn":
+			return "roots"
+		"frost":
+			return "burst"
+		_:
+			return ""
+
+
+func _addon_icon_tint(kind: String) -> Color:
+	match kind:
+		"thorn":
+			return Color("63884c")
+		"frost":
+			return Color("62a8c0")
+		_:
+			return Color("8b8165")
 
 
 func _build_armory_page() -> void:
@@ -608,7 +661,7 @@ func _build_armory_page() -> void:
 			_body.add_child(_action_button("Desbloquear · %d luz" % item_cost, _invoke.bind("_buy_gear", [selected_gear]), "quiet"))
 		elif item_cost > 0:
 			_body.add_child(_label("Desbloqueo · %d luz (faltan %d)" % [item_cost, item_cost - _light_total()], 11, MUTED))
-		_body.add_child(_paragraph("Prueba gratis solo en Entrenar; la Incursión requiere equipo desbloqueado.", 11, MUTED))
+		_body.add_child(_paragraph("Entrenar admite pruebas gratis; la Incursión requiere dos guardianes y equipo desbloqueado.", 11, MUTED))
 
 
 func _build_loadout_card(parent: Node, hero_id: String, gear_id: String, eyebrow: String, is_equipped: bool, is_proposal: bool) -> Control:
@@ -783,13 +836,15 @@ func _percent_change(current: float, proposed: float) -> String:
 
 func _team_summary() -> String:
 	var team: Array = _team()
-	if team.is_empty():
-		return "Todavía no hay guardianes elegidos. Entra en Guardianes y ocupa los dos puestos."
 	var descriptions: Array[String] = []
-	for hero_value: Variant in team:
-		var hero_id: String = str(hero_value)
+	for slot: int in range(2):
+		var side: String = "Izquierda" if slot == 0 else "Derecha"
+		if slot >= team.size():
+			descriptions.append("%s: vacante" % side)
+			continue
+		var hero_id: String = str(team[slot])
 		var gear: Dictionary = _gear_info(_equipped_id(hero_id))
-		descriptions.append("%s · %s" % [str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), str(gear.get("name", "Equipo equilibrado"))])
+		descriptions.append("%s: %s · %s" % [side, str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), str(gear.get("name", "Equipo equilibrado"))])
 	return " / ".join(descriptions)
 
 
@@ -884,10 +939,6 @@ func _inspect_hero(hero_id: String) -> void:
 	_invoke("_inspect_hero", [hero_id])
 
 
-func _set_formation(index: int, hero_id: String) -> void:
-	_invoke("_set_formation", [index, hero_id])
-
-
 func _select_mode(mode: String) -> void:
 	_app.set("defense_mode", mode)
 	var message: String = "Árbol sin muros · prueba experimental; puedes volver al anillo cuando quieras." if mode == "tree" else "Anillo · cuatro frentes con murallas y cristal central."
@@ -900,6 +951,12 @@ func _select_armory_hero(index: int) -> void:
 	var hero_id: String = HEROES[index]
 	_app.set("inspected_hero", hero_id)
 	_refresh_hub()
+
+
+func _select_addon(index: int, slot: int) -> void:
+	if index < 0 or index >= ADDON_IDS.size():
+		return
+	_invoke("_set_addon", [slot, ADDON_IDS[index]])
 
 
 func _select_gear(hero_id: String, gear_id: String) -> void:

@@ -20,8 +20,14 @@ var arena_camera: Control
 var tree_attack_label: Label
 var hub_message: String = ""
 var hub_ui: RefCounted
-var mobile_defenders: bool = true
+var mobile_defenders: bool = false
 var tree_addons: bool = true
+var addon_loadout: Array = ["thorn", "thorn"]
+var emergency_button: Button
+var loot_panel: PanelContainer
+var loot_label: Label
+var loot_target_buttons: Array[Button] = []
+var shown_loot_id: int = -1
 
 var profile: RefCounted
 var selected_team: Array = []
@@ -107,7 +113,11 @@ func _ready() -> void:
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
 	defense_mode = "tree" if str(profile.data.get("defense_mode", "tree")) == "tree" else "wall"
-	mobile_defenders = bool(profile.data.get("mobile_defenders", true))
+	mobile_defenders = "--mobile-lab" in OS.get_cmdline_user_args()
+	var stored_addons: Variant = profile.data.get("addon_loadout", ["thorn", "thorn"])
+	if stored_addons is Array and stored_addons.size() == 2:
+		for slot: int in range(2):
+			addon_loadout[slot] = str(stored_addons[slot]) if str(stored_addons[slot]) in ["thorn", "frost", "empty"] else "thorn"
 	tree_addons = bool(profile.data.get("tree_addons", true))
 	get_window().title = str(ProjectSettings.get_setting("application/config/name", "Mundo Momoi"))
 	RenderingServer.set_default_clear_color(Color("0c1728"))
@@ -402,6 +412,11 @@ func _toggle_defense_feature(feature: String) -> void:
 		tree_addons = not tree_addons
 	show_hub("Compara una sola opción por partida para notar su efecto.")
 
+func _set_addon(slot: int, kind: String) -> void:
+	if slot < 0 or slot >= 2 or kind not in ["thorn", "frost", "empty"]: return
+	addon_loadout[slot] = kind
+	show_hub("Add-on preparado. Los espacios de guardianes permanecen separados.")
+
 func _show_encounter_brief() -> void:
 	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/waves.json"))
 	var enemies_info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))
@@ -552,6 +567,7 @@ func start_run() -> void:
 	profile.data["defense_mode"] = defense_mode
 	profile.data["mobile_defenders"] = mobile_defenders
 	profile.data["tree_addons"] = tree_addons
+	profile.data["addon_loadout"] = addon_loadout.duplicate()
 	profile.save_profile()
 	_clear_screen()
 	global_header.hide()
@@ -745,9 +761,10 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			companion_icons.append(visuals[0])
 			companion_labels.append(visuals[1])
 			visuals[2].hide()
+		_append_emergency(dock)
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
-		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons})
+		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()})
 		battle.set_reduced_motion(reduced_motion)
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
@@ -805,7 +822,77 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 		dock.offset_top = -(176 if portrait else 108) - safe.w
 		dock.offset_bottom = -8 - safe.w
 	dock.add_theme_stylebox_override("panel", _box(Color(0.16, 0.17, 0.12, 0.97), Color("a7976b"), 7, 8))
+	_build_loot_panel(stage)
 	arena.fit_world.call_deferred()
+
+func _append_emergency(parent: Node) -> void:
+	emergency_button = _compact_button("Árbol 1", _cast_emergency)
+	emergency_button.custom_minimum_size = Vector2(78, 44)
+	emergency_button.tooltip_text = "Emergencia [R]: empuja y aturde amenazas cercanas. Una carga inicial; otra al limpiar la oleada 2. Máximo dos usos. Recarga: 45 s."
+	parent.add_child(emergency_button)
+
+func _cast_emergency() -> void:
+	if screen == "battle" and not paused and is_instance_valid(battle):
+		battle.cast_tree_emergency()
+
+func _build_loot_panel(stage: Control) -> void:
+	loot_target_buttons.clear()
+	shown_loot_id = -1
+	loot_panel = PanelContainer.new()
+	loot_panel.add_theme_stylebox_override("panel", _box(Color(0.16, 0.18, 0.13, 0.97), GOLD, 7, 8))
+	stage.add_child(loot_panel)
+	loot_panel.anchor_left = 0 if portrait else 1
+	loot_panel.anchor_right = 1
+	loot_panel.offset_left = 12 if portrait else -404
+	loot_panel.offset_right = -12
+	loot_panel.offset_top = 88
+	if compact and not portrait:
+		loot_panel.anchor_left = 0
+		loot_panel.anchor_right = 0
+		loot_panel.offset_left = 12
+		loot_panel.offset_right = 412
+	var stack := VBoxContainer.new()
+	loot_panel.add_child(stack)
+	loot_label = _label("", 14, GOLD)
+	stack.add_child(loot_label)
+	var choices := HBoxContainer.new()
+	choices.add_theme_constant_override("separation", 4)
+	stack.add_child(choices)
+	for slot: int in range(4):
+		var label: String = str(unit_info[str(selected_team[slot])]["name"]) if slot < 2 else ("Brote N" if slot == 2 else "Brote S")
+		var button := _compact_button(label, _assign_loot.bind("hero" if slot < 2 else "addon", slot % 2))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 12)
+		choices.add_child(button)
+		loot_target_buttons.append(button)
+	loot_panel.hide()
+
+func _assign_loot(kind: String, slot: int) -> void:
+	if paused or not is_instance_valid(battle): return
+	battle.apply_battle_loot(shown_loot_id, kind, slot)
+	_on_status(battle.get_status())
+
+func _update_loot_panel(status: Dictionary) -> void:
+	if not is_instance_valid(loot_panel): return
+	var drops: Array = status.get("pending_loot", [])
+	loot_panel.visible = not drops.is_empty()
+	if drops.is_empty(): return
+	var drop: Dictionary = drops[0]
+	shown_loot_id = int(drop.id)
+	loot_label.text = "Botín · " + str(drop.name) + " · elige destino"
+	loot_label.tooltip_text = str(drop.description)
+	for slot: int in range(4):
+		var invalid_target: bool = slot >= 2 and (not tree_addons or str(addon_loadout[slot % 2]) == "empty")
+		if slot < 2 and str(drop.kind) == "ward" and str(selected_team[slot]) == "sentinel":
+			invalid_target = bool(status.get("paladin_retreat", false)) or float(status.get("paladin_guard", 0)) >= float(status.get("paladin_guard_max", 120))
+		if slot < 2 and str(drop.kind) == "spark":
+			var cds: Array = status.get("cooldowns", [])
+			invalid_target = cds.size() < slot * 2 + 2 or (float(cds[slot * 2]) <= 0 and float(cds[slot * 2 + 1]) <= 0)
+		loot_target_buttons[slot].disabled = paused or invalid_target
+		var explanation: String = "Daño normal +20% durante 12 s" if slot < 2 else "Cadencia +20% durante 12 s"
+		if slot < 2 and str(selected_team[slot]) == "sentinel": explanation = "Restaura hasta 40 de guardia; requiere guardia incompleta y activa"
+		if str(drop.kind) == "spark": explanation = "Reduce 25% las recargas restantes" if slot < 2 else "Próximos 3 disparos con área"
+		loot_target_buttons[slot].tooltip_text = explanation
 
 func _append_main_power(parent: Node, ability: int, icon_size: int, height: int) -> void:
 	var stack: VBoxContainer = VBoxContainer.new()
@@ -880,6 +967,8 @@ func _build_portrait_dock(panel: PanelContainer) -> void:
 	companion_name.custom_minimum_size.x = 62
 	companion_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	identity_row.add_child(companion_name)
+	companion_name.hide()
+	_append_emergency(identity_row)
 	var main_row: HBoxContainer = HBoxContainer.new()
 	main_row.add_theme_constant_override("separation", 6)
 	dock.add_child(main_row)
@@ -914,13 +1003,14 @@ func _build_landscape_dock(panel: PanelContainer) -> void:
 	name_stack.add_child(companion_name)
 	companion_name.hide()
 	for ability: int in range(2):
-		_append_main_power(dock, ability, 24, 68)
+		_append_main_power(dock, ability, 24, 54)
 	_spacer(dock)
 	var powers: HBoxContainer = HBoxContainer.new()
 	powers.add_theme_constant_override("separation", 4)
 	dock.add_child(powers)
 	for ability: int in range(2):
 		_append_companion_power(powers, ability, 44)
+	_append_emergency(dock)
 
 func _power_contents(button: Button, icon_size: int, font_size: int) -> Array:
 	var margin: MarginContainer = MarginContainer.new()
@@ -1037,11 +1127,21 @@ func _on_status(status: Dictionary) -> void:
 		return
 	last_status = status
 	if is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
-		dock_role.text = "Retirada · recuperando" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
+		dock_role.text = "Guardia recuperándose" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
 	wave_label.text = ("ÁRBOL" if str(status.get("defense_mode", "wall")) == "tree" else "ANILLO") + " · %d/%d" % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
 	if is_instance_valid(tree_attack_label):
-		var tree_cd: float = float(status.get("tree_cooldown", 0))
-		tree_attack_label.text = ("Pulso del árbol · %.1f s" % tree_cd if tree_cd > 0 else "Pulso listo · toca para empujar") + (" · arrastra para mirar" if compact else " · arrastra / WASD: cámara · F: centrar")
+		tree_attack_label.text = "Arrastra para mirar" if compact else "Arrastra / WASD: cámara · F: centrar · R: emergencia"
+		var buffs: Array = status.get("active_buffs", [])
+		if not buffs.is_empty():
+			var buff: Dictionary = buffs[0]
+			var target_name: String = str(unit_info[str(selected_team[int(buff.target_slot)])]["name"]) if str(buff.target_kind) == "hero" else ("Brote N" if int(buff.target_slot) == 0 else "Brote S")
+			tree_attack_label.text = "Botín activo · " + target_name + (" · %ds" % ceili(float(buff.remaining)) if buff.has("remaining") else " · %d disparos" % int(buff.get("shots_remaining", 0)))
+	if is_instance_valid(emergency_button):
+		var charges: int = int(status.get("tree_emergency_charges", 0))
+		var cooldown: float = float(status.get("tree_emergency_cooldown", 0))
+		emergency_button.text = "Árbol %d" % charges if cooldown <= 0 else "Árbol %ds" % ceili(cooldown)
+		emergency_button.disabled = paused or not bool(status.get("tree_emergency_ready", false))
+	_update_loot_panel(status)
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	if bool(status.get("cleanup_phase", false)):
@@ -1181,8 +1281,8 @@ func _on_result(result: Dictionary) -> void:
 	processed_runs[run_id] = true
 	reward_message = "Entrenamiento gratuito: sin gasto ni recompensas."
 	if expedition_run:
-		var rewarded: bool = expedition.reward(run_id, bool(result.get("won", false)))
-		reward_message = ("Victoria: +15 luz. Saldo: %d." % int(expedition.data.get("light", 0)) if bool(result.get("won", false)) else "Sin recompensa de victoria. No has perdido luz.") if rewarded else "No se pudo guardar la recompensa: " + expedition.last_error
+		var rewarded: bool = expedition.reward(run_id, bool(result.get("won", false)), int(result.get("completed_waves", 0)))
+		reward_message = ("Victoria: +15 luz. Saldo: %d." % int(expedition.data.get("light", 0)) if bool(result.get("won", false)) else "Botín por avance: +%d luz (%d oleadas completas)." % [expedition.reward_amount_for(false, int(result.get("completed_waves", 0))), int(result.get("completed_waves", 0))]) if rewarded else "No se pudo guardar la recompensa: " + expedition.last_error
 	last_result = result.duplicate(true)
 	var result_path: String = "user://preview_lab_last_result.json" if "--capture" in OS.get_cmdline_user_args() else "user://lab_last_result.json"
 	var result_file: FileAccess = FileAccess.open(result_path, FileAccess.WRITE)
@@ -1225,7 +1325,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	if result.has("damage_prevented") or result.has("healing_real"):
 		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
-	card.add_child(_paragraph("Pulso del árbol: %d disparos · %d de daño real" % [int(result.get("tree_shots", 0)), roundi(float(result.get("tree_damage_real", 0)))], 14, MINT))
+	card.add_child(_paragraph("Emergencia del árbol: %d usos · %d de daño real" % [int(result.get("tree_shots", 0)), roundi(float(result.get("tree_damage_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Brotes defensores: %d disparos · %d de daño real" % [int(result.get("addon_shots", 0)), roundi(float(result.get("addon_damage_real", 0)))], 14, MINT))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
 	card.add_child(_paragraph("Defensa: solo árbol (experimental)" if str(result.get("defense_mode", "wall")) == "tree" else "Defensa: anillo por sectores", 14, MUTED))
@@ -1239,13 +1339,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
-	dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, un talento y equipo para cada uno.\nÁrbol sin muros: una vida común. Anillo: cuatro frentes y cristal.\n\nAYUDA AL ÁRBOL\nToca o haz clic cerca de un enemigo para lanzar el pulso.\nHace 16 de daño, empuja e interrumpe; recarga en 1,8 s.\nArrastrar mueve la cámara; no dispara. WASD o flechas también\nla mueven; Centrar o F vuelve al árbol.\n\nELIGE EL MOMENTO\nLos guardianes atacan solos. Tú activas sus cuatro poderes.\nSus poderes eligen un objetivo útil automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEXPERIMENTA\nEntrenar permite probar todo el equipo gratis. La incursión usa\nequipo desbloqueado y concede 15 luz por victoria. No hay coste\nde entrada ni pérdida de luz por derrota. El progreso es local."
+	dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, talentos, equipo y dos brotes separados.\nLos guardianes permanecen dentro del árbol y atacan solos.\n\nELIGE EL MOMENTO\nActiva sus poderes; el objetivo se elige automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEMERGENCIA DEL ÁRBOL\nBotón Árbol o R: empuja e interrumpe a los enemigos cercanos.\nUna carga inicial y otra al limpiar la segunda oleada; máximo\ndos usos y 45 s de recarga. No consume sin enemigos cercanos.\nArrastra / WASD: cámara. Centrar o F: volver al árbol.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora\ntemporal a un guardián o brote. No cuesta luz.\nEntrenar es gratis y no da recompensas. Incursión: 15 luz por\nvictoria; derrota: 2 por oleada completada. Progreso local."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
-		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. El pulso manual empuja e interrumpe. El Paladín retiene a dos enemigos, pero debe retirarse si se agota su guardia.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
+		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. La emergencia del árbol tiene como máximo dos usos. El Paladín protege el núcleo y recupera su guardia sin abandonar su puesto.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
 		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dialog.popup_centered(Vector2i(mini(500, int(get_viewport_rect().size.x) - 24), mini(560, int(get_viewport_rect().size.y) - 24)))
 	else:
@@ -1263,6 +1363,7 @@ func _input(event: InputEvent) -> void:
 		KEY_4: activate_skill(3)
 		KEY_Q: _change_hero(-1)
 		KEY_E: _change_hero(1)
+		KEY_R: _cast_emergency()
 		KEY_F, KEY_HOME:
 			if is_instance_valid(arena_camera): arena_camera.center_view()
 		KEY_SPACE: _toggle_pause()

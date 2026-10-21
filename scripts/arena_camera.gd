@@ -13,7 +13,7 @@ var last_point := Vector2.ZERO
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = Control.CURSOR_CROSS if interactive else Control.CURSOR_DRAG
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
 	resized.connect(fit_world)
 
 func bind_world(value: Node2D, allow_attack: bool = true) -> void:
@@ -67,9 +67,7 @@ func _gui_input(event: InputEvent) -> void:
 			press_point = event.position
 			last_point = event.position
 		else:
-			if pressed and not dragged and interactive and is_instance_valid(world) and world.has_method("tree_attack_at"):
-				var world_point: Vector2 = world.get_global_transform().affine_inverse() * get_global_transform() * event.position
-				world.tree_attack_at(world_point)
+			# The tree emergency has a dedicated button; a map tap must never waste a rare charge.
 			pressed = false
 		accept_event()
 	elif event is InputEventMouseMotion and pressed:

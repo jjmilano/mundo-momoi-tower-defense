@@ -345,18 +345,28 @@ func _draw_tree_addons() -> void:
 		return
 	var positions: Array = world.get_addon_positions()
 	for index: int in range(positions.size()):
+		var loadout: Array = world.get("addon_loadout")
+		var kind: String = str(loadout[index]) if index < loadout.size() else "thorn"
+		if kind == "empty": continue
 		var p: Vector2 = positions[index]
+		var haste: Array = world.get("addon_haste_timers")
+		var splash: Array = world.get("addon_splash_shots")
+		if (index < haste.size() and float(haste[index]) > 0) or (index < splash.size() and int(splash[index]) > 0):
+			draw_arc(p, 18, 0, TAU, 24, Color("e8cf87"), 2, true)
 		var direction: Vector2 = Vector2.UP if index == 0 else Vector2.DOWN
 		_ellipse(p + Vector2(0, 5), Vector2(14, 6), Color(0.12, 0.17, 0.07, 0.5))
 		_poly([p + Vector2(-13, 0), p + Vector2(-21, -10), p + Vector2(-7, -8), p, p + Vector2(9, -9), p + Vector2(21, -7), p + Vector2(12, 2)], Color("537c45"))
 		draw_circle(p, 11, Color("354c2f"))
-		draw_circle(p + Vector2(-2, -2), 8, Color("a6ae65"))
+		draw_circle(p + Vector2(-2, -2), 8, Color("92d0da") if kind == "frost" else Color("a6ae65"))
 		draw_line(p, p + direction * 19, Color("ddbe79"), 7, true)
 		draw_circle(p + direction * 19, 4, Color("6b6239"))
 
 func _draw_hero(slot: int) -> void:
 	var key: String = world.team[slot]
 	var base: Vector2 = world._slot_position(slot)
+	var boosts: Array = world.get("hero_damage_boost_timers")
+	if slot < boosts.size() and float(boosts[slot]) > 0:
+		draw_arc(base, 25, 0, TAU, 24, Color("e8cf87"), 2, true)
 	var movement: float = float(hero_motion.get(slot, 0.0))
 	var stride: float = 0.0 if reduced_motion else sin(clock * 9.0 + slot) * movement * 2.5
 	var guard: Dictionary = {}
@@ -368,7 +378,7 @@ func _draw_hero(slot: int) -> void:
 		draw_rect(Rect2(base + Vector2(-19, 16), Vector2(38, 5)), Color("28352c"))
 		draw_rect(Rect2(base + Vector2(-18, 17), Vector2(36 * fraction, 3)), Color("b6d6d3") if fraction > 0.3 else Color("d9a25e"))
 		if bool(guard.get("retreating", false)):
-			draw_string(ThemeDB.fallback_font, base + Vector2(-22, 34), "Retirada %.0f" % ceilf(float(guard.get("retreat_remaining", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ead7a5"))
+			draw_string(ThemeDB.fallback_font, base + Vector2(-22, 34), "Guardia %.0f" % ceilf(float(guard.get("retreat_remaining", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ead7a5"))
 		elif int(guard.get("blocked_enemies", 0)) > 0:
 			draw_arc(base, 24, -PI * 0.9, -PI * 0.1, 16, Color("d9c184"), 2, true)
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
@@ -577,7 +587,7 @@ func _draw_effects() -> void:
 			_poly([p + direction * 4, p - direction * 4 + direction.orthogonal() * 3, p - direction * 4 - direction.orthogonal() * 3], tint.lightened(0.3))
 	for pulse in pulses:
 		var progress := 1 - float(pulse.life) / 0.7
-		var radius: float = minf(280, maxf(35, float(pulse.radius)))
+		var radius: float = minf(315, maxf(35, float(pulse.radius)))
 		if pulse.kind == "interrupt":
 			var split: float = 5 + progress * 17
 			for sign_value in [-1, 1]:

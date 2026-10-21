@@ -163,14 +163,17 @@ func spend_light(amount: int) -> bool:
 	next["light"] = int(next["light"]) - amount
 	return _commit(next)
 
-func reward(run_id: String, won: bool) -> bool:
+func reward_amount_for(won: bool, completed_waves: int = 0) -> int:
+	return VICTORY_LIGHT if won else clampi(completed_waves, 0, 3) * 2
+
+func reward(run_id: String, won: bool, completed_waves: int = 0) -> bool:
 	if run_id.strip_edges().is_empty():
 		last_error = "La partida no tiene un identificador válido."
 		return false
 	if run_id in data["completed_runs"]:
 		last_error = "La recompensa de esta partida ya fue registrada."
 		return false
-	var reward_amount: int = VICTORY_LIGHT if won else 0
+	var reward_amount: int = reward_amount_for(won, completed_waves)
 	if int(data["attempts"]) >= MAX_SAFE_INTEGER or int(data["light"]) > MAX_SAFE_INTEGER - reward_amount:
 		last_error = "El progreso alcanzó su límite de guardado."
 		return false
