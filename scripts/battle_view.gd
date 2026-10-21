@@ -363,7 +363,15 @@ func _draw_effects() -> void:
 		var p := start.lerp(target, progress)
 		var tint: Color = effect.color
 		var direction := (target - start).normalized()
-		if str(effect.get("kind", "")) in ["magic", "skill"] or (not effect.has("kind") and float(effect.get("splash", 0)) > 0):
+		# Sector powers resolve instantly; show their impact at the target immediately.
+		# Only normal attacks travel and apply damage on arrival.
+		if str(effect.get("kind", "")) == "skill":
+			var opacity: float = 1.0 - progress
+			draw_circle(target, 8 + progress * 18, Color(tint, opacity * 0.22), true, -1, true)
+			draw_arc(target, 6 + progress * 22, 0, TAU, 24, Color(tint, opacity), 2, true)
+			draw_line(target + Vector2(-7, -7) * opacity, target + Vector2(7, 7) * opacity, Color(tint, opacity), 2, true)
+			continue
+		if str(effect.get("kind", "")) == "magic" or (not effect.has("kind") and float(effect.get("splash", 0)) > 0):
 			draw_circle(p, 9, Color(tint, 0.12), true, -1, true)
 			draw_circle(p, 3.5, tint, true, -1, true)
 			draw_line(start.lerp(target, maxf(0, progress - 0.2)), p, Color(tint, 0.6), 3, true)

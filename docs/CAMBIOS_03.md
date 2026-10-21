@@ -8,6 +8,7 @@
 - Ritual de 180 segundos, tres fases continuas de 60 segundos y victoria al resistir con el cristal vivo.
 - Demoledor con preparación de golpe interrumpible y Chamán con canalización visible de curación.
 - Proyectiles normales resuelven daño al llegar usando ID estable de objetivo.
+- Los poderes de sector resuelven al activarse y muestran impacto inmediato sobre sus blancos, sin simular un proyectil tardío.
 - Paso de simulación fijo a 60 Hz, con acumulación acotada de tiempo por fotograma.
 - Alcances iniciales Vigía 270, Tejedor 250, Custodio 260. La formación altera cobertura y prioridad; estos valores necesitan evaluación jugable.
 - Aviso del siguiente tipo de enemigo, sector y tiempo de aparición.
