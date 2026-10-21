@@ -1,6 +1,18 @@
 # Distribución del prototipo
 
-## Iteración 03 — entrega actual
+## Iteración 04 — entrega actual
+
+Publicada el 21 de octubre de 2026 en la misma URL: https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 3, despliegue `appgdep_6ad87f446140819196a8737f7bd6f91a`. Se conserva acceso público por URL y repositorio GitHub privado.
+
+Código de juego `d76e40e90339bddf153d1af7895ba35032b9d7ff`; fuente del sitio `8a36f5c3ed2224e7dcd3ee606656ef1008b6a4c2`. Continúa la rama `codex/ritual-combate-03` y PR 1 en borrador; no se fusionó a main.
+
+Web y Windows compilados en release con Godot 4.7.2, salida 0, en `exports/v04/web` y `exports/v04/windows`. ZIP nuevos: `exports/v04/mundo-momoi-web.zip` y `exports/v04/mundo-momoi-windows.zip`. Licencias externas acompañan ambas carpetas. Se conservan las exportaciones anteriores.
+
+Capturas locales del hub y combate revisadas a 1440 × 900: `artifacts/layout-hub.png` y `artifacts/layout-battle.png`; comparación anterior en `artifacts/layout-*-before.png`. Registros de compilación: `artifacts/build-v04-web.log` y `artifacts/build-v04-windows.log`. No se ejecutó una suite de gameplay ni un playtest humano, ni se certificó móvil. El despliegue se verificó mediante la respuesta terminal de Sites; no implica una partida completa en navegador.
+
+Diseño y reglas en [Iteración 04](ITERACION_04_HUD.md). Actualización añadida al documento compartido de diseño en Drive, sin modificar el original de Carlos.
+
+## Iteración 03 — entrega histórica
 
 Exportaciones nuevas en `exports/v03/web` y `exports/v03/windows`; las carpetas de v2 se conservan. Web y Windows compilados en release con salida 0. La publicación en Sites usa el proyecto existente y conserva acceso público mediante URL; su versión se consigna al terminar el despliegue.
 

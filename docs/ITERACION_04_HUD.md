@@ -76,4 +76,10 @@ Menú y HUD exploran noche azul con acentos dorados; la arena conserva bosque y 
 - Swipe es una interacción experimental; no certifica portabilidad ni ergonomía móvil. Adaptación completa, dispositivos y orientación definitiva permanecen para otra etapa.
 - No se incorporan campañas adicionales, monetización, anuncios ni sistemas de progresión nuevos en esta iteración.
 
-Este documento no declara pruebas ejecutadas ni publicación completada. El cierre del trabajo debe distinguir código integrado, compilación, capturas revisadas y versión publicada, con sus evidencias respectivas.
+## Cierre de implementación — 21/10/2026
+
+Código integrado en `d76e40e90339bddf153d1af7895ba35032b9d7ff`. Web y Windows compilados en release con salida 0. Capturas del hub y combate revisadas a 1440 × 900; se compactó el dock y la cabecera tras observar la primera composición. La arena amplía el encuadre del claro y extiende el entorno al ancho disponible, sin alterar las coordenadas del combate. Los retratos SVG originales son provisionales y reemplazables.
+
+Publicación confirmada por Sites: versión 3, despliegue `appgdep_6ad87f446140819196a8737f7bd6f91a`, estado `succeeded`, misma URL compartida. Evidencias y rutas en [Distribución](DISTRIBUCION.md). Documento compartido de diseño actualizado con esta iteración, preservando el texto anterior y el documento original de Carlos.
+
+No se ejecutó una suite de gameplay ni un playtest humano. Las capturas y compilaciones no verifican balance, comodidad de swipe, funcionamiento en todos los navegadores ni diversión. Esos puntos siguen pendientes.
