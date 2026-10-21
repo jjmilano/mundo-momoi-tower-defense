@@ -2,10 +2,10 @@
 config_version=5
 
 [application]
-config/name="Mundo Momoi — Laboratorio 01"
+config/name="Mundo Momoi — Ritual 03"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
-config/description="Prototipo de defensa: prepara, defiende y vuelve a tu árbol."
+config/description="Defiende el ritual: dos guardianes, cuatro poderes y cuatro frentes."
 
 [display]
 window/size/viewport_width=1440

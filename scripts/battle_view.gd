@@ -1,7 +1,8 @@
 extends Node2D
 ## Procedural temporary art. Gameplay state belongs exclusively to Battle.
 const CENTER := Vector2(450, 350)
-const RADII := [100.0, 175.0, 245.0]
+const RADII := [175.0]
+const WALL_RADIUS := 175.0
 var sprite_catalog: Dictionary = {}
 var sprite_textures: Dictionary = {}
 var world: Variant
@@ -60,7 +61,8 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	if kind in ["hit", "heal"] and labels.size() < 32:
 		labels.append({"p": point + Vector2(-9, -22), "velocity": Vector2(0, -24), "life": 0.85, "text": ("+" if kind == "heal" else "") + str(int(amount)), "color": tint})
 	if kind in ["skill", "ring", "wave", "heal", "win", "lose"]:
-		pulses.append({"p": point, "life": 0.7, "color": tint, "kind": kind, "radius": amount})
+		var pulse_point: Vector2 = CENTER + Vector2.from_angle(int(amount) * PI / 2 - PI / 2) * WALL_RADIUS if kind == "ring" else point
+		pulses.append({"p": pulse_point, "life": 0.7, "color": tint, "kind": kind, "radius": 65 if kind == "ring" else amount, "sector": int(world.sector)})
 		if pulses.size() > 12:
 			pulses.pop_front()
 	if kind in ["death", "ring", "skill", "win", "lose"]:
@@ -115,8 +117,9 @@ func _draw() -> void:
 				draw_rect(Rect2(p.round() + Vector2(3, -5), Vector2(3, 3)), Color("c5b67d"))
 	if not preview_mode:
 		_draw_sector()
-	for ring in range(2, -1, -1):
-		_draw_wall(ring)
+	for wall_sector in range(4):
+		_draw_wall(wall_sector)
+	_draw_shields()
 	_draw_tree()
 	for slot in range(world.team.size()):
 		_draw_hero(slot)
@@ -144,47 +147,72 @@ func _draw_sector() -> void:
 		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], Color("304335"))
 		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
 
+func _sector_start(index: int) -> float:
+	return index * PI / 2 - PI * 0.75
+
 func _draw_wall(index: int) -> void:
-	var radius: float = RADII[index]
-	var alive: bool = world.rings[index] > 0
-	var fraction: float = float(world.rings[index]) / maxf(1, float(world.ring_max[index]))
-	var count: int = [42, 72, 100][index]
-	var bases := [Color("a69c76"), Color("889086"), Color("74816b")]
-	var caps := [Color("d4c69a"), Color("b8c0ab"), Color("a6ad89")]
-	# Separate shadow pass keeps adjacent stones joined into a real barrier.
+	# One physical wall, four independently damaged fronts (N/E/S/W).
+	var alive: bool = float(world.rings[index]) > 0
+	var fraction: float = clampf(float(world.rings[index]) / maxf(1, float(world.ring_max[index])), 0, 1)
+	var first: float = _sector_start(index)
+	var middle: float = first + PI / 4
+	var base := Color("889086")
+	var cap := Color("b8c0ab")
+	# Dashed red inner edge marks a genuine breach; the other fronts stay intact.
+	if not alive:
+		for dash in range(8):
+			var a: float = first + 0.06 + dash * (PI / 2 - 0.12) / 8
+			draw_arc(CENTER, WALL_RADIUS - 14, a, a + 0.10, 6, Color("d79874"), 2, true)
 	for pass_index in range(2):
-		for i in range(count):
-			var angle := float(i) / count * TAU
-			var d := Vector2.from_angle(angle)
-			if minf(absf(d.x * radius), absf(d.y * radius)) < 18:
-				continue
-			var p := (CENTER + d * radius).snapped(Vector2(2, 2))
-			var width := 18.0 if index == 0 else 19.0
-			var height := 13.0 if index == 0 else 15.0
+		for brick in range(24):
+			var angle: float = first + 0.025 + (brick + 0.5) / 24 * (PI / 2 - 0.05)
+			var p: Vector2 = (CENTER + Vector2.from_angle(angle) * WALL_RADIUS).snapped(Vector2(2, 2))
 			if not alive:
-				if pass_index == 1 and i % 3 == 0:
+				if pass_index == 1 and brick % 3 == 0:
 					draw_rect(Rect2(p + Vector2(-6, 1), Vector2(11, 5)), Color("60674f"))
+					draw_rect(Rect2(p + Vector2(5, -3), Vector2(5, 4)), Color("7b7d64"))
 				continue
 			if pass_index == 0:
-				draw_rect(Rect2(p + Vector2(-width / 2 + 3, 3), Vector2(width + 3, height)), Color(0.08, 0.14, 0.1, 0.36))
+				draw_rect(Rect2(p + Vector2(-6, 3), Vector2(21, 14)), Color(0.08, 0.14, 0.1, 0.36))
 				continue
-			var tint: Color = bases[index].darkened((1 - fraction) * 0.3 + float(i % 5 == 0) * 0.055)
-			draw_rect(Rect2(p - Vector2(width / 2, height / 2), Vector2(width, height)), Color("3e5142"))
-			draw_rect(Rect2(p - Vector2(width / 2 - 1, height / 2), Vector2(width - 2, height - 3)), tint)
-			draw_rect(Rect2(p - Vector2(width / 2 - 2, height / 2), Vector2(width - 4, 3)), caps[index].darkened((1 - fraction) * 0.25))
-			if i % 5 == 0:
-				draw_rect(Rect2(p + Vector2(-4, 0), Vector2(7, 3)), Color("6e8454") if index == 2 else tint.lightened(0.08))
-	for side in range(4):
-		var d := Vector2.from_angle(side * PI / 2)
-		var p := CENTER + d * radius
-		var t := d.orthogonal()
+			var tint: Color = base.darkened((1 - fraction) * 0.3 + float(brick % 5 == 0) * 0.055)
+			draw_rect(Rect2(p - Vector2(9, 7), Vector2(18, 15)), Color("3e5142"))
+			draw_rect(Rect2(p - Vector2(8, 7), Vector2(16, 12)), tint)
+			draw_rect(Rect2(p - Vector2(7, 7), Vector2(14, 3)), cap.darkened((1 - fraction) * 0.25))
+			if fraction < 0.6 and brick % 4 == 0:
+				draw_line(p + Vector2(-2, -4), p + Vector2(2, 2), Color("435245"), 2)
+				draw_line(p + Vector2(2, 2), p + Vector2(-2, 6), Color("435245"), 2)
+	# Pillars at boundaries make the independent quarter walls legible.
+	for edge in [first + 0.02, first + PI / 2 - 0.02]:
+		var pillar: Vector2 = (CENTER + Vector2.from_angle(edge) * WALL_RADIUS).round()
+		draw_rect(Rect2(pillar + Vector2(-7, -9), Vector2(14, 20)), Color("4e6150") if alive else Color("58634c"))
 		if alive:
-			for sign_value in [-1, 1]:
-				var post: Vector2 = (p + t * sign_value * 20).round()
-				draw_rect(Rect2(post + Vector2(-4, 4), Vector2(12, 8)), Color(0.1, 0.17, 0.11, 0.4))
-				draw_rect(Rect2(post - Vector2(5, 10), Vector2(10, 18)), bases[index].darkened(0.12))
-				draw_rect(Rect2(post - Vector2(6, 12), Vector2(12, 5)), caps[index])
-			draw_line(p - t * 14, p + t * 14, Color("786747"), 3)
+			draw_rect(Rect2(pillar + Vector2(-8, -12), Vector2(16, 6)), Color("c2c4ab"))
+	if not preview_mode:
+		var marker: Vector2 = (CENTER + Vector2.from_angle(middle) * (WALL_RADIUS - 30)).round()
+		var caption: String = ["N", "E", "S", "O"][index] + (" BRECHA" if not alive else "")
+		var tint: Color = Color("e7b08b") if not alive else Color("d5d6ad")
+		draw_string(ThemeDB.fallback_font, marker + Vector2(-8 if alive else -30, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)
+
+func _draw_shields() -> void:
+	if preview_mode:
+		return
+	var shields: Variant = world.get("shields")
+	if not shields is Array:
+		return
+	for index in range(mini(4, shields.size())):
+		var remaining: float = float(shields[index])
+		if remaining <= 0:
+			continue
+		var first: float = _sector_start(index) + 0.045
+		var end: float = first + PI / 2 - 0.09
+		var opacity: float = 0.85 if reduced_motion else 0.68 + sin(clock * 5) * 0.12
+		draw_arc(CENTER, WALL_RADIUS + 18, first, end, 36, Color(0.56, 0.82, 0.84, opacity), 5, true)
+		draw_arc(CENTER, WALL_RADIUS + 23, first, end, 36, Color(0.77, 0.94, 0.88, opacity * 0.5), 1, true)
+		var p: Vector2 = CENTER + Vector2.from_angle(first + (end - first) / 2) * (WALL_RADIUS + 39)
+		_poly([p + Vector2(-8, -10), p + Vector2(8, -10), p + Vector2(8, 0), p + Vector2(0, 9), p + Vector2(-8, 0)], Color("a4d2cf"))
+		draw_line(p + Vector2(0, -7), p + Vector2(0, 4), Color("426b67"), 2)
+		draw_string(ThemeDB.fallback_font, p + Vector2(-10, 25), "%.1f" % remaining, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d5e9d4"))
 
 func _draw_tree() -> void:
 	_pixel_oval(CENTER + Vector2(8, 12), Vector2(63, 28), Color(0.06, 0.15, 0.1, 0.35))
@@ -248,7 +276,9 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
 	var size := 1.4 if brute else 1.0
 	_ellipse(p + Vector2(2, 6), Vector2(12, 5) * size, Color(0.05, 0.11, 0.07, 0.5))
-	var stride := 0.0 if reduced_motion else sin(clock * 10 + float(enemy.angle) * 5) * 3
+	var acting: bool = str(enemy.get("action", "move")) != "move"
+	var stride := 0.0 if reduced_motion or acting else sin(clock * 10 + float(enemy.angle) * 5) * 3
+	_draw_enemy_intent(enemy, p, brute)
 	var tint: Color = Color("ce8c4e") if str(enemy.get("kind", "")) == "runner" else enemy.color
 	if float(enemy.get("hit", 0.0)) > 0:
 		tint = Color("fff2c8")
@@ -288,6 +318,36 @@ func _draw_enemy(enemy: Dictionary) -> void:
 		draw_circle(p + Vector2(sign_value * 3.5, -12 if brute else -9), 1.7, Color("f0d49a"), true, -1, true)
 	_draw_enemy_health(enemy, p, brute)
 
+func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
+	var action: String = str(enemy.get("action", "move"))
+	var windup: float = float(enemy.get("windup", 0.0))
+	var duration: float = maxf(0.01, float(enemy.get("action_duration", 1.0)))
+	var stun: float = float(enemy.get("stun_time", 0.0))
+	if stun > 0:
+		# Broken casting bar and a clear stun mark communicate an interruption.
+		draw_arc(p + Vector2(0, -37), 10, -0.9, 0.9, 10, Color("ead18b"), 2, true)
+		draw_rect(Rect2(p + Vector2(-2, -42), Vector2(4, 9)), Color("ead18b"))
+		draw_rect(Rect2(p + Vector2(-2, -30), Vector2(4, 3)), Color("ead18b"))
+		return
+	if action not in ["windup", "heal"] or windup <= 0:
+		return
+	var progress: float = clampf(1 - windup / duration, 0, 1)
+	var healer: bool = action == "heal"
+	var tint: Color = Color("b4d798") if healer else Color("e8aa74")
+	var range_radius: float = 25 if brute else 18
+	var flash: float = 0.6 if reduced_motion else 0.45 + sin(clock * 10) * 0.2
+	_ellipse(p + Vector2(0, 3), Vector2(range_radius, range_radius * 0.45), Color(tint, flash * 0.22))
+	draw_arc(p, range_radius, -PI / 2, -PI / 2 + maxf(0.02, progress * TAU), 32, tint, 3, true)
+	var top: Vector2 = p + Vector2(0, -40 if brute else -32)
+	draw_line(top + Vector2(-15, 0), top + Vector2(15, 0), Color("27372e"), 5)
+	draw_line(top + Vector2(-15, 0), top + Vector2(-15 + progress * 30, 0), tint, 3)
+	if healer:
+		draw_rect(Rect2(top + Vector2(-2, -17), Vector2(4, 13)), tint)
+		draw_rect(Rect2(top + Vector2(-7, -12), Vector2(14, 4)), tint)
+	else:
+		_poly([top + Vector2(0, -18), top + Vector2(-7, -5), top + Vector2(7, -5)], tint)
+		draw_line(top + Vector2(0, -14), top + Vector2(0, -10), Color("5d4938"), 2)
+
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	if float(enemy.hp) < float(enemy.max_hp):
 		var y := -36.0 if brute else -28.0
@@ -314,7 +374,7 @@ func _draw_effects() -> void:
 		var progress := 1 - float(pulse.life) / 0.7
 		var radius: float = minf(280, maxf(35, float(pulse.radius)))
 		if pulse.kind == "skill":
-			var a: float = float(world.sector) * PI / 2 - PI * 0.75
+			var a: float = float(pulse.get("sector", world.sector)) * PI / 2 - PI * 0.75
 			draw_arc(CENTER, 60 + progress * 215, a, a + PI / 2, 40, Color(pulse.color, (1 - progress) * 0.7), 4, true)
 		else:
 			draw_arc(pulse.p, maxf(2, radius * progress), 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.65), 2, true)

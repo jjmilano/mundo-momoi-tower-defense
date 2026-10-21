@@ -1,5 +1,13 @@
 # Distribución del prototipo
 
+## Iteración 03 — entrega actual
+
+Exportaciones nuevas en `exports/v03/web` y `exports/v03/windows`; las carpetas de v2 se conservan. Web y Windows compilados en release con salida 0. La publicación en Sites usa el proyecto existente y conserva acceso público mediante URL; su versión se consigna al terminar el despliegue.
+
+El juego guarda selección y último resultado en archivos locales de laboratorio separados del progreso anterior. No hay sincronización ni telemetría remota. Se conserva el objetivo futuro PC/móvil/web, sin dar por validada la adaptación a móvil.
+
+Las comprobaciones de las secciones históricas de abajo pertenecen a v2. Para esta iteración ver `docs/CAMBIOS_03.md`; no reutilizar resultados antiguos como certificación.
+
 ## Archivos preparados
 
 - `exports/mundo-momoi-web.zip`: HTML5 para itch.io, con `index.html` en la raíz.

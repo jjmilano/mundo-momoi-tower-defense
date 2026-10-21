@@ -1,6 +1,6 @@
 {
-  "sprout": {"health": 62, "speed": 25, "damage": 7, "radius": 10, "color": "b97585"},
-  "brute": {"health": 162, "speed": 17, "damage": 12, "radius": 15, "color": "91639a"},
-  "runner": {"health": 38, "speed": 48, "damage": 5, "radius": 9, "color": "d7a05e"},
-  "shaman": {"health": 88, "speed": 20, "damage": 4, "radius": 11, "color": "a284b4"}
+  "sprout":{"name":"Brote", "role":"Presión básica", "health":54, "speed":20, "damage":8, "windup":0.65, "recovery":1.5, "radius":10, "color":"b97585"},
+  "runner":{"name":"Corredor", "role":"Urgencia y brechas", "health":32, "speed":38, "damage":6, "windup":0.45, "recovery":1.0, "radius":9, "color":"d7a05e"},
+  "brute":{"name":"Demoledor", "role":"Impacto anunciado e interrumpible", "health":160, "speed":14, "damage":30, "windup":1.6, "recovery":2.2, "radius":15, "color":"91639a"},
+  "shaman":{"name":"Chamán", "role":"Apoyo con canalización visible", "health":72, "speed":16, "damage":5, "windup":0.9, "recovery":2.0, "radius":11, "color":"a284b4"}
 }

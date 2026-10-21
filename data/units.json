@@ -1,46 +1,44 @@
 {
   "archer": {
-    "name": "Vigía",
-    "tag": "PRECISIÓN",
-    "cost": 3,
-    "description": "Disparo automático a un objetivo.\nPoder: descarga sobre el sector elegido.",
-    "damage": 19,
-    "interval": 0.8,
-    "range": 340,
-    "cooldown": 12,
-    "ability_damage": 65,
-    "color": "83e4c8",
-    "ability_name": "Descarga",
-    "ability_description": "65 de daño a todos los enemigos del sector elegido."
+    "name":"Vigía", "tag":"PRECISIÓN", "cost":3,
+    "description":"Ataques precisos. Descarga para grupos y tiro penetrante contra amenazas resistentes.",
+    "damage":18, "interval":0.85, "range":270, "color":"83e4c8",
+    "cooldown":12, "ability_name":"Descarga", "ability_description":"Daño al sector elegido.",
+    "skills":[
+      {"name":"Descarga", "kind":"volley", "cooldown":12, "damage":40, "description":"40 de daño a cada enemigo del sector. Útil contra grupos."},
+      {"name":"Tiro penetrante", "kind":"piercing", "cooldown":18, "damage":100, "description":"100 de daño al enemigo con más vida del sector."}
+    ],
+    "talents":[
+      {"name":"Disparo de ruptura", "description":"Tiro penetrante interrumpe la acción del objetivo y lo aturde 0,8 s."},
+      {"name":"Blancos señalados", "description":"Descarga marca 6 s: los ataques automáticos de ambos guardianes hacen 25 % más de daño."}
+    ]
   },
   "mage": {
-    "name": "Tejedor",
-    "tag": "ÁREA Y CONTROL",
-    "cost": 4,
-    "description": "Ataque automático de área.\nPoder: estallido y ralentización de 4 s en el sector.",
-    "ability_name": "Raíces arcanas",
-    "ability_description": "90 de daño en el sector y movimiento reducido un 55 % durante 4 segundos.",
-    "damage": 12,
-    "interval": 1.5,
-    "range": 340,
-    "splash": 48,
-    "cooldown": 18,
-    "ability_damage": 90,
-    "color": "c0acf2"
+    "name":"Tejedor", "tag":"ÁREA Y CONTROL", "cost":4,
+    "description":"Ataques de área. Combina raíces con estallido o usa el control para ganar tiempo.",
+    "damage":13, "interval":1.35, "range":250, "splash":55, "color":"c0acf2",
+    "cooldown":16, "ability_name":"Raíces", "ability_description":"Controla el sector elegido.",
+    "skills":[
+      {"name":"Raíces", "kind":"roots", "cooldown":16, "damage":18, "duration":4, "description":"18 de daño, interrumpe y ralentiza 55 % durante 4 s en el sector."},
+      {"name":"Estallido", "kind":"burst", "cooldown":22, "damage":50, "description":"50 de daño al sector; 80 contra enemigos ralentizados. Combina o reserva según la amenaza."}
+    ],
+    "talents":[
+      {"name":"Raíces profundas", "description":"Las raíces duran 2 s adicionales: más tiempo para controlar o preparar Estallido."},
+      {"name":"Onda de rechazo", "description":"Estallido empuja hacia fuera e interrumpe brevemente a los enemigos golpeados."}
+    ]
   },
   "sentinel": {
-    "name": "Custodio",
-    "tag": "PROTECCIÓN",
-    "cost": 4,
-    "description": "Ataque automático de apoyo.\nPoder: repara 45 de vida a una defensa viva.",
-    "damage": 15,
-    "interval": 1.1,
-    "range": 340,
-    "cooldown": 16,
-    "ability_damage": 0,
-    "ability_heal": 45,
-    "color": "e7b76d",
-    "ability_name": "Savia protectora",
-    "ability_description": "Repara 45 de vida al anillo vivo más dañado, o al cristal. No revive anillos."
+    "name":"Custodio", "tag":"PROTECCIÓN", "cost":4,
+    "description":"Apoya con ataques automáticos. Anticipa impactos con Amparo y repara con Savia.",
+    "damage":17, "interval":1.0, "range":260, "color":"e7b76d",
+    "cooldown":18, "ability_name":"Amparo", "ability_description":"Protege el sector elegido.",
+    "skills":[
+      {"name":"Amparo", "kind":"ward", "cooldown":18, "duration":4, "description":"Reduce 75 % el daño recibido desde el sector durante 4 s, también si ya existe una brecha."},
+      {"name":"Savia", "kind":"mend", "cooldown":20, "heal":38, "description":"Repara 38 de vida del sector vivo elegido; si no es posible y el cristal está herido, cura el cristal. No reconstruye sectores."}
+    ],
+    "talents":[
+      {"name":"Guardia prolongada", "description":"Amparo dura 2 s adicionales para cubrir impactos consecutivos."},
+      {"name":"Savia de emergencia", "description":"Savia repara 57 en lugar de 38 si el sector vivo está por debajo de media vida."}
+    ]
   }
 }

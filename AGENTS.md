@@ -8,6 +8,7 @@
 - Cuestionar con razones concretas: qué problema tiene la propuesta, qué experiencia podría producir y qué alternativa funcionaría mejor. Criticar la idea sin descalificar a la persona ni adoptar un tono paternalista.
 - Cuando haya varias opciones, recomendar una y explicar el beneficio y el costo. No contradecir por deporte ni convertir cada elección menor en una discusión.
 - No atribuirse conocimiento infalible. Distinguir evidencia, hipótesis y preferencias de diseño; corregir el criterio cuando una prueba o devolución lo contradiga.
+- Antes de construir una solución propia, revisar las skills, plugins y capacidades existentes que encajen con la tarea. Preferir patrones probados, herramientas oficiales y recursos con licencia; evaluar ajuste, claridad y mantenimiento. La excelencia no consiste en agregar dependencias ni en copiar sistemas completos de otros juegos.
 
 ## Criterios para decisiones de juego
 

@@ -1,9 +1,10 @@
 {
-  "ring_health": [190, 240, 290],
-  "core_health": 240,
-  "waves": [
-    {"name": "Exploradores del norte", "count": 12, "interval": 2.1, "delay": 3, "brute_every": 6, "composition": ["sprout", "sprout", "runner", "sprout", "sprout", "brute"], "sectors": [0, 0, 1, 0, 1, 0]},
-    {"name": "La marcha de los brutos", "count": 17, "interval": 1.9, "delay": 3, "brute_every": 5, "composition": ["sprout", "runner", "sprout", "brute", "shaman"], "sectors": [2, 3, 2, 3, 2]},
-    {"name": "El cerco al santuario", "count": 22, "interval": 1.6, "delay": 3, "brute_every": 4, "composition": ["runner", "brute", "sprout", "shaman", "sprout", "runner"], "sectors": [0, 1, 2, 3, 0, 2]}
+  "ritual_duration":180,
+  "sector_health":180,
+  "core_health":240,
+  "waves":[
+    {"name":"Primeras señales", "interval":3.2, "composition":["sprout","sprout","runner","sprout","brute","sprout"], "sectors":[0,0,1,0,1,2]},
+    {"name":"Romper la guardia", "interval":2.7, "composition":["sprout","brute","runner","sprout","shaman","sprout","runner"], "sectors":[2,3,2,3,2,0,1]},
+    {"name":"El último minuto", "interval":2.2, "composition":["runner","sprout","brute","shaman","sprout","runner","brute","sprout"], "sectors":[0,1,2,2,3,0,1,3]}
   ]
 }
