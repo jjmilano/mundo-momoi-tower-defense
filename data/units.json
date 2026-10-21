@@ -7,10 +7,11 @@
     "damage": 18,
     "interval": 0.85,
     "range": 270,
+    "mobile_leash": 100,
     "color": "83e4c8",
     "cooldown": 12,
     "ability_name": "Descarga",
-    "ability_description": "Descarga automática sobre un grupo cercano.",
+    "ability_description": "Al activarla, elige automáticamente un grupo cercano.",
     "skills": [
       {
         "name": "Descarga",
@@ -46,11 +47,12 @@
     "damage": 13,
     "interval": 1.35,
     "range": 250,
+    "mobile_leash": 100,
     "splash": 55,
     "color": "c0acf2",
     "cooldown": 16,
     "ability_name": "Raíces",
-    "ability_description": "Control automático sobre amenazas agrupadas.",
+    "ability_description": "Al activar Raíces o Estallido, el objetivo se selecciona automáticamente.",
     "skills": [
       {
         "name": "Raíces",
@@ -83,31 +85,31 @@
     "name": "Paladín",
     "tag": "MELEE Y CASTEO",
     "cost": 4,
-    "description": "Espada de corto alcance que golpea hasta tres enemigos en un arco frontal. Castea Amparo para proteger y Savia para curar.",
+    "description": "Intercepta enemigos a corta distancia, bloquea hasta dos con 120 de guardia y golpea en un arco frontal. Si agota la guardia, se retira seis segundos.",
     "damage": 32,
     "interval": 1.1,
     "range": 90,
     "attack_kind": "melee",
     "cleave_targets": 3,
-    "mobile_leash": 95,
+    "mobile_leash": 155,
     "color": "e7b76d",
     "cooldown": 18,
     "ability_name": "Amparo",
-    "ability_description": "Protección automática ante impactos próximos.",
+    "ability_description": "Al activar Amparo, protege la guardia del paladín y el sector de mayor presión.",
     "skills": [
       {
         "name": "Amparo",
         "kind": "ward",
         "cooldown": 18,
         "duration": 4,
-        "description": "Reduce 75 % el daño de un frente durante 4 s. Elige automáticamente la presión de impacto más urgente, incluso en una brecha. Requiere una amenaza cercana."
+        "description": "Reduce 75 % el daño de un sector y también protege la guardia si recibe ataques durante 4 s. Elige automáticamente la presión más urgente."
       },
       {
         "name": "Savia",
         "kind": "mend",
         "cooldown": 20,
         "heal": 38,
-        "description": "Cura 38 al cristal herido con prioridad; si está sano, repara la sección viva más dañada. No reconstruye brechas."
+        "description": "Prioriza curar 38 al árbol o cristal herido. Si está sano, restaura la guardia dañada; en defensa de murallas, también puede reparar la sección viva más dañada. No reconstruye brechas."
       }
     ],
     "talents": [
@@ -117,7 +119,7 @@
       },
       {
         "name": "Savia de emergencia",
-        "description": "Savia repara 57 en lugar de 38 si el sector vivo está por debajo de media vida."
+        "description": "Savia restaura 57 en lugar de 38 a la guardia o sección dañada cuando está por debajo de media vida."
       }
     ]
   }

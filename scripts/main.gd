@@ -513,6 +513,12 @@ func _on_game_feedback(kind: String, _point: Vector2, amount: float, _tint: Colo
 				cue = str(powers[index % 2].get("kind", "skill"))
 	elif kind == "heal":
 		cue = "mend"
+	elif kind == "guard_hit":
+		cue = "wall_hit"
+	elif kind == "guard_break":
+		cue = "warning"
+	elif kind == "guard_return":
+		cue = "ward"
 	audio.play_cue(cue)
 	if kind == "ring":
 		set_notice("Una muralla cayó. El cristal queda expuesto en ese frente.")
@@ -608,7 +614,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	for edge: String in ["left", "right", "top", "bottom"]:
 		overlay.add_theme_constant_override("margin_" + edge, 6 if compact else 12)
 	overlay.add_theme_constant_override("margin_top", 64)
-	overlay.add_theme_constant_override("margin_bottom", 254 if portrait else (58 if compact else 160))
+	overlay.add_theme_constant_override("margin_bottom", 198 if portrait else (58 if compact else 120))
 	if compact and not portrait:
 		overlay.add_theme_constant_override("margin_right", 244)
 	arena.add_child(overlay)
@@ -674,7 +680,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		dock.add_theme_constant_override("separation", 14)
 		dock_panel.add_child(dock)
 		dock.add_child(_compact_button("‹", _change_hero.bind(-1)))
-		dock_portrait = _portrait(str(selected_team[0]), Vector2(80, 96))
+		dock_portrait = _portrait(str(selected_team[0]), Vector2(48, 60))
 		dock_portrait.size_flags_horizontal = Control.SIZE_FILL
 		dock_portrait.gui_input.connect(_dock_input)
 		dock.add_child(dock_portrait)
@@ -694,7 +700,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			power_stack.add_theme_constant_override("separation", 5)
 			dock.add_child(power_stack)
 			var power: Button = _button("", _activate_selected.bind(ability), true)
-			power.custom_minimum_size = Vector2(190, 80)
+			power.custom_minimum_size = Vector2(176, 56)
 			power.add_theme_font_size_override("font_size", 15)
 			power.mouse_entered.connect(_preview_selected.bind(ability))
 			power.mouse_exited.connect(_preview_skill.bind(-1))
@@ -796,7 +802,7 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 		dock.anchor_bottom = 1
 		dock.offset_left = 8 + safe.x
 		dock.offset_right = -8 - safe.z
-		dock.offset_top = -(228 if portrait else 144) - safe.w
+		dock.offset_top = -(176 if portrait else 108) - safe.w
 		dock.offset_bottom = -8 - safe.w
 	dock.add_theme_stylebox_override("panel", _box(Color(0.16, 0.17, 0.12, 0.97), Color("a7976b"), 7, 8))
 	arena.fit_world.call_deferred()
@@ -859,17 +865,17 @@ func _build_portrait_dock(panel: PanelContainer) -> void:
 	var identity_row: HBoxContainer = HBoxContainer.new()
 	identity_row.add_theme_constant_override("separation", 8)
 	dock.add_child(identity_row)
-	_make_dock_portrait(identity_row, Vector2(56, 56))
+	_make_dock_portrait(identity_row, Vector2(36, 40))
 	var identity: VBoxContainer = VBoxContainer.new()
 	identity.add_theme_constant_override("separation", 2)
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	identity_row.add_child(identity)
-	dock_name = _label("", 22)
+	dock_name = _label("", 17)
 	identity.add_child(dock_name)
-	dock_role = _label("", 12, MINT)
+	dock_role = _label("", 10, MINT)
 	identity.add_child(dock_role)
-	_make_companion_portrait(identity_row, Vector2(45, 52))
+	_make_companion_portrait(identity_row, Vector2(32, 40))
 	companion_name = _label("", 12, MUTED)
 	companion_name.custom_minimum_size.x = 62
 	companion_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -878,7 +884,7 @@ func _build_portrait_dock(panel: PanelContainer) -> void:
 	main_row.add_theme_constant_override("separation", 6)
 	dock.add_child(main_row)
 	for ability: int in range(2):
-		_append_main_power(main_row, ability, 24, 76)
+		_append_main_power(main_row, ability, 22, 52)
 	var companion_row: HBoxContainer = HBoxContainer.new()
 	companion_row.add_theme_constant_override("separation", 6)
 	dock.add_child(companion_row)
@@ -1005,7 +1011,7 @@ func _dock_input(event: InputEvent) -> void:
 
 func _meter(parent: Node) -> ProgressBar:
 	var meter: ProgressBar = ProgressBar.new()
-	meter.custom_minimum_size.y = 8
+	meter.custom_minimum_size.y = 4
 	meter.max_value = 1.0
 	meter.value = 1.0
 	meter.show_percentage = false
@@ -1030,10 +1036,12 @@ func _on_status(status: Dictionary) -> void:
 	if screen != "battle":
 		return
 	last_status = status
+	if is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
+		dock_role.text = "Retirada · recuperando" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
 	wave_label.text = ("ÁRBOL" if str(status.get("defense_mode", "wall")) == "tree" else "ANILLO") + " · %d/%d" % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
 	if is_instance_valid(tree_attack_label):
 		var tree_cd: float = float(status.get("tree_cooldown", 0))
-		tree_attack_label.text = ("Pulso del árbol · %.1f s" % tree_cd if tree_cd > 0 else "Pulso listo · toca un enemigo") + (" · arrastra para mirar" if compact else " · arrastra / WASD: cámara · F: centrar")
+		tree_attack_label.text = ("Pulso del árbol · %.1f s" % tree_cd if tree_cd > 0 else "Pulso listo · toca para empujar") + (" · arrastra para mirar" if compact else " · arrastra / WASD: cámara · F: centrar")
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	if bool(status.get("cleanup_phase", false)):
@@ -1076,13 +1084,14 @@ func _on_status(status: Dictionary) -> void:
 			var ability: int = index % 2
 			main_skill_labels[ability].text = "[%d] %s\n%s" % [index + 1, name_text, ready_text]
 			main_skill_targets[ability].text = target_text if valid else ""
+			main_skill_targets[ability].visible = false
 			main_skill_buttons[ability].tooltip_text = tooltip
 			main_skill_buttons[ability].disabled = disabled
 			var actionable: bool = valid and not disabled
-			var tint: Color = Color("132136") if actionable else (MUTED if disabled else INK)
-			main_skill_buttons[ability].add_theme_stylebox_override("normal", _box(GOLD if actionable else PANEL, GOLD if actionable else BORDER, 5, 12))
-			main_skill_buttons[ability].add_theme_stylebox_override("hover", _box(Color("ebd3a7") if actionable else Color("21334c"), GOLD, 5, 12))
-			main_skill_buttons[ability].add_theme_stylebox_override("pressed", _box(GOLD.darkened(0.12) if actionable else Color("21334c"), GOLD, 5, 12))
+			var tint: Color = GOLD if actionable else (MUTED if disabled else INK)
+			main_skill_buttons[ability].add_theme_stylebox_override("normal", _box(Color("345840") if actionable else PANEL, GOLD if actionable else BORDER, 5, 8))
+			main_skill_buttons[ability].add_theme_stylebox_override("hover", _box(Color("40664a") if actionable else PANEL.lightened(0.08), GOLD, 5, 8))
+			main_skill_buttons[ability].add_theme_stylebox_override("pressed", _box(Color("294632") if actionable else PANEL, GOLD, 5, 8))
 			main_skill_labels[ability].add_theme_color_override("font_color", tint)
 			main_skill_targets[ability].add_theme_color_override("font_color", tint)
 			main_skill_icons[ability].kind = str(definition.get("kind", ""))
@@ -1230,13 +1239,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
-	dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, un talento y equipo para cada uno.\nÁrbol sin muros: una vida común. Anillo: cuatro frentes y cristal.\n\nAYUDA AL ÁRBOL\nToca o haz clic cerca de un enemigo para lanzar el pulso.\nHace 12 de daño base y recarga en 0,65 s. Sin blanco no se gasta.\nArrastrar mueve la cámara; no dispara. WASD o flechas también\nla mueven; Centrar o F vuelve al árbol.\n\nELIGE EL MOMENTO\nLos guardianes atacan solos. Tú activas sus cuatro poderes.\nSus poderes eligen un objetivo útil automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEXPERIMENTA\nEntrenar permite probar todo el equipo gratis. La incursión usa\nequipo desbloqueado y concede 15 luz por victoria. No hay coste\nde entrada ni pérdida de luz por derrota. El progreso es local."
+	dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, un talento y equipo para cada uno.\nÁrbol sin muros: una vida común. Anillo: cuatro frentes y cristal.\n\nAYUDA AL ÁRBOL\nToca o haz clic cerca de un enemigo para lanzar el pulso.\nHace 16 de daño, empuja e interrumpe; recarga en 1,8 s.\nArrastrar mueve la cámara; no dispara. WASD o flechas también\nla mueven; Centrar o F vuelve al árbol.\n\nELIGE EL MOMENTO\nLos guardianes atacan solos. Tú activas sus cuatro poderes.\nSus poderes eligen un objetivo útil automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEXPERIMENTA\nEntrenar permite probar todo el equipo gratis. La incursión usa\nequipo desbloqueado y concede 15 luz por victoria. No hay coste\nde entrada ni pérdida de luz por derrota. El progreso es local."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
-		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. El pulso manual es una ayuda adicional.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
+		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. El pulso manual empuja e interrumpe. El Paladín retiene a dos enemigos, pero debe retirarse si se agota su guardia.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
 		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dialog.popup_centered(Vector2i(mini(500, int(get_viewport_rect().size.x) - 24), mini(560, int(get_viewport_rect().size.y) - 24)))
 	else:
@@ -1300,5 +1309,3 @@ func _capture_previews() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("result.png"))
 	get_tree().quit()
-
-

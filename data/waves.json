@@ -4,7 +4,7 @@
   "sector_health": 180,
   "core_health": 240,
   "timing_note": "Cada at es relativo al inicio de su fase. Los grupos aparecen juntos con separación angular determinista.",
-  "balance_note": "Propuesta 24 / 36 / 50 (110 total), grupos 6 / 6 / 10. Tras diagnóstico se redujeron demoledores de 15 a 10 y chamanes de 5 a 3 en oleada 3; más cuerpos no debe exigir pulsar el árbol sin parar. Balance provisional.",
+  "balance_note": "Iteración 10: 18 / 26 / 36 (80 total), en tres fases de 40 s. Los grupos y tipos escalan la presión; la tercera fase usa menos demoledores y chamanes que el balance anterior. La victoria exige resolver todos los encuentros. El árbol no inflige daño automático.",
   "waves": [
     {
       "name": "Leer y responder",
@@ -16,8 +16,6 @@
             "sprout",
             "sprout",
             "sprout",
-            "sprout",
-            "sprout",
             "runner"
           ]
         },
@@ -25,7 +23,6 @@
           "at": 11,
           "sector": 1,
           "enemies": [
-            "sprout",
             "sprout",
             "sprout",
             "sprout",
@@ -40,7 +37,6 @@
             "sprout",
             "sprout",
             "sprout",
-            "sprout",
             "runner",
             "runner"
           ]
@@ -51,8 +47,6 @@
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
-            "runner",
             "runner",
             "runner"
           ]
@@ -69,8 +63,7 @@
             "sprout",
             "sprout",
             "sprout",
-            "sprout",
-            "sprout",
+            "runner",
             "runner"
           ]
         },
@@ -81,57 +74,42 @@
             "sprout",
             "sprout",
             "sprout",
-            "sprout",
             "runner",
             "brute"
           ]
         },
         {
-          "at": 16,
+          "at": 17,
           "sector": 2,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
             "runner",
             "runner",
             "brute"
           ]
         },
         {
-          "at": 23,
+          "at": 25,
           "sector": 3,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
-            "sprout",
             "runner",
-            "brute"
+            "runner",
+            "shaman"
           ]
         },
         {
-          "at": 30,
+          "at": 33,
           "sector": 0,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
-            "runner",
-            "brute",
-            "shaman"
-          ]
-        },
-        {
-          "at": 36,
-          "sector": 1,
-          "enemies": [
-            "sprout",
             "runner",
             "runner",
             "runner",
-            "brute",
-            "shaman"
+            "brute"
           ]
         }
       ]
@@ -145,18 +123,14 @@
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
-            "sprout",
             "runner",
             "runner",
             "runner",
-            "brute",
-            "sprout",
-            "shaman"
+            "brute"
           ]
         },
         {
-          "at": 8,
+          "at": 7,
           "sector": 1,
           "enemies": [
             "sprout",
@@ -164,59 +138,55 @@
             "sprout",
             "runner",
             "runner",
-            "runner",
-            "brute",
-            "brute",
-            "sprout",
             "runner"
           ]
         },
         {
-          "at": 15,
+          "at": 13,
           "sector": 2,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
-            "runner",
             "runner",
             "runner",
             "brute",
-            "brute",
-            "sprout",
             "shaman"
           ]
         },
         {
-          "at": 22,
+          "at": 19,
           "sector": 3,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
             "runner",
             "runner",
             "runner",
-            "brute",
-            "brute",
-            "sprout",
-            "runner"
+            "brute"
           ]
         },
         {
-          "at": 29,
+          "at": 25,
           "sector": 0,
           "enemies": [
             "sprout",
-            "sprout",
-            "sprout",
             "runner",
             "runner",
+            "runner",
             "brute",
-            "brute",
-            "brute",
-            "sprout",
             "shaman"
+          ]
+        },
+        {
+          "at": 31,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner",
+            "runner",
+            "brute"
           ]
         }
       ]

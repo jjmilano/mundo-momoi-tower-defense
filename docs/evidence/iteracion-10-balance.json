@@ -1,0 +1,200 @@
+[
+  {
+    "addon_damage": 772.0,
+    "blocked_at_end": 0,
+    "core": 0.0,
+    "elapsed": 127.4,
+    "first_hit": 80.5,
+    "guard_absorbed": 0.0,
+    "guard_breaks": 0,
+    "guard_hits": 0,
+    "guard_left": 0.0,
+    "kills": 71,
+    "manual_damage": 0.0,
+    "max_blocked": 0,
+    "peak_alive": 17,
+    "policy": 0,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 327.0,
+    "blocked_at_end": 0,
+    "core": 600.0,
+    "elapsed": 121.2,
+    "first_hit": -1.0,
+    "guard_absorbed": 0.0,
+    "guard_breaks": 0,
+    "guard_hits": 0,
+    "guard_left": 0.0,
+    "kills": 80,
+    "manual_damage": 0.0,
+    "max_blocked": 0,
+    "peak_alive": 10,
+    "policy": 1,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 201.0,
+    "blocked_at_end": 0,
+    "core": 600.0,
+    "elapsed": 119.9,
+    "first_hit": -1.0,
+    "guard_absorbed": 0.0,
+    "guard_breaks": 0,
+    "guard_hits": 0,
+    "guard_left": 0.0,
+    "kills": 80,
+    "manual_damage": 396.0,
+    "max_blocked": 0,
+    "peak_alive": 9,
+    "policy": 2,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "mage"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 666.0,
+    "blocked_at_end": 0,
+    "core": 0.0,
+    "elapsed": 113.9,
+    "first_hit": 88.5,
+    "guard_absorbed": 158.0,
+    "guard_breaks": 1,
+    "guard_hits": 13,
+    "guard_left": 82.0,
+    "kills": 61,
+    "manual_damage": 0.0,
+    "max_blocked": 2,
+    "peak_alive": 20,
+    "policy": 0,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 462.0,
+    "blocked_at_end": 0,
+    "core": 600.0,
+    "elapsed": 122.3,
+    "first_hit": -1.0,
+    "guard_absorbed": 82.75,
+    "guard_breaks": 0,
+    "guard_hits": 9,
+    "guard_left": 120.0,
+    "kills": 80,
+    "manual_damage": 0.0,
+    "max_blocked": 2,
+    "peak_alive": 10,
+    "policy": 1,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 374.0,
+    "blocked_at_end": 0,
+    "core": 600.0,
+    "elapsed": 121.2,
+    "first_hit": -1.0,
+    "guard_absorbed": 26.0,
+    "guard_breaks": 0,
+    "guard_hits": 4,
+    "guard_left": 120.0,
+    "kills": 80,
+    "manual_damage": 526.0,
+    "max_blocked": 2,
+    "peak_alive": 9,
+    "policy": 2,
+    "spawned": 80,
+    "team": [
+      "archer",
+      "sentinel"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 564.0,
+    "blocked_at_end": 0,
+    "core": 0.0,
+    "elapsed": 112.4,
+    "first_hit": 88.5,
+    "guard_absorbed": 158.0,
+    "guard_breaks": 1,
+    "guard_hits": 9,
+    "guard_left": 82.0,
+    "kills": 60,
+    "manual_damage": 0.0,
+    "max_blocked": 2,
+    "peak_alive": 23,
+    "policy": 0,
+    "spawned": 80,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": false
+  },
+  {
+    "addon_damage": 639.0,
+    "blocked_at_end": 0,
+    "core": 308.5,
+    "elapsed": 138.2,
+    "first_hit": 100.9,
+    "guard_absorbed": 114.0,
+    "guard_breaks": 0,
+    "guard_hits": 7,
+    "guard_left": 82.0,
+    "kills": 80,
+    "manual_damage": 0.0,
+    "max_blocked": 2,
+    "peak_alive": 16,
+    "policy": 1,
+    "spawned": 80,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": true
+  },
+  {
+    "addon_damage": 388.0,
+    "blocked_at_end": 0,
+    "core": 600.0,
+    "elapsed": 125.7,
+    "first_hit": -1.0,
+    "guard_absorbed": 25.5,
+    "guard_breaks": 0,
+    "guard_hits": 4,
+    "guard_left": 120.0,
+    "kills": 80,
+    "manual_damage": 582.0,
+    "max_blocked": 2,
+    "peak_alive": 12,
+    "policy": 2,
+    "spawned": 80,
+    "team": [
+      "mage",
+      "sentinel"
+    ],
+    "won": true
+  }
+]

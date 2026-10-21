@@ -39,7 +39,13 @@ func _draw() -> void:
 		"mage":
 			_draw_staff(center, diameter)
 		"sentinel":
-			_draw_shield(center, diameter)
+			var blade_base: Vector2 = center + Vector2(diameter * 0.20, diameter * 0.26)
+			var blade_tip: Vector2 = center + Vector2(diameter * 0.34, -diameter * 0.39)
+			draw_line(blade_base, blade_tip, OUTLINE, diameter * 0.13, true)
+			draw_line(blade_base, blade_tip, Color("d6dfd2"), diameter * (0.09 if gear_id == "focus" else 0.055), true)
+			var crossguard: Vector2 = blade_base.lerp(blade_tip, 0.22)
+			draw_line(crossguard + Vector2(-diameter * 0.12, 0), crossguard + Vector2(diameter * 0.12, 0), METAL, 3, true)
+			_draw_shield(center - Vector2(diameter * 0.09, 0), diameter * 0.85)
 		_:
 			_draw_bow(center, diameter)
 	_draw_gear_mark(center, diameter)

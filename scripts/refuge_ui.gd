@@ -142,7 +142,8 @@ func _build_information_panel(viewport: Vector2) -> void:
 	outer.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 12, 8))
 	_root.add_child(outer)
 	if _mobile_sheet:
-		_place(outer, 0.0, 0.58, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
+		var editing_loadout: bool = str(_read("hub_page", "tree")) in ["team", "armory"]
+		_place(outer, 0.0, 0.23 if editing_loadout else 0.58, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
 	else:
 		var panel_width: float = minf(368.0, maxf(316.0, viewport.x * 0.30))
 		_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
@@ -252,83 +253,116 @@ func _mode_button(mode: String, title: String, detail: String, active: bool) -> 
 
 
 func _build_guardians_page() -> void:
-	_page_heading("Guardianes", "Elige la pareja y prepara cada rol.")
+	_page_heading("Guardianes", "Elige dos y combínalos.")
 	_build_hero_picker()
+	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
+	var info: Dictionary = _hero_info(hero_id)
+	_build_hero_profile(hero_id, info)
 	_add_divider(_body)
 	_build_team_slots()
 	_add_divider(_body)
-	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
-	var info: Dictionary = _hero_info(hero_id)
-	var hero_name: String = str(info.get("name", HERO_NAMES[hero_id]))
-	_body.add_child(_label(hero_name, 24, INK))
-	_body.add_child(_label(str(info.get("tag", "GUARDIÁN")), 11, MOSS))
-	_body.add_child(_paragraph(str(info.get("description", "")), 15, MUTED))
-
-	var in_team: bool = hero_id in _team()
-	var team_action: Button = _action_button("Quitar de la pareja" if in_team else "Añadir a la pareja", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
-	team_action.disabled = not in_team and _team().size() >= 2
-	_body.add_child(team_action)
-
+	_build_skill_cards(hero_id, info)
 	_add_divider(_body)
-	_body.add_child(_label("Ataque y equipo", 18, INK))
-	var equipped_id: String = _equipped_id(hero_id)
-	var equipped: Dictionary = _gear_info(equipped_id)
-	var owned: bool = equipped_id in _owned_gear()
-	var stat_line: String = _attack_line(hero_id, equipped_id)
-	_body.add_child(_paragraph("%s · %s%s" % [str(equipped.get("name", "Equipo equilibrado")), stat_line, " · prueba temporal" if not owned else ""], 14, MUTED))
-	_body.add_child(_action_button("Ver opciones en la Armería", _open_page.bind("armory"), "quiet"))
-
+	_build_talent_cards(hero_id, info)
 	_add_divider(_body)
-	_body.add_child(_label("Poderes", 18, INK))
-	var skills: Array = info.get("skills", [])
-	for index: int in range(skills.size()):
-		var skill: Dictionary = skills[index]
-		_body.add_child(_label(str(skill.get("name", "Poder")) + " · %d s" % int(skill.get("cooldown", 0)), 15, INK))
-		_body.add_child(_paragraph(str(skill.get("description", "")), 14, MUTED))
-		if index < skills.size() - 1:
-			_add_hairline(_body)
-
-	_add_divider(_body)
-	_body.add_child(_label("Talento", 18, INK))
-	var talent_defs: Array = info.get("talents", [])
-	var option_defs: Array = TALENT_IDS.get(hero_id, [])
-	var current_talents: Variant = _read("talents", {})
-	for index: int in range(talent_defs.size()):
-		var talent: Dictionary = talent_defs[index]
-		var option_id: String = str(option_defs[index]) if index < option_defs.size() else ""
-		var selected: bool = current_talents is Dictionary and str(current_talents.get(hero_id, "")) == option_id
-		var talent_name: String = str(talent.get("name", "Talento"))
-		var talent_button: Button = _action_button(("Activo · " if selected else "Elegir · ") + talent_name, _invoke.bind("_set_talent", [index, hero_id]), "selected" if selected else "quiet")
-		talent_button.tooltip_text = str(talent.get("description", ""))
-		_body.add_child(talent_button)
-		_body.add_child(_paragraph(str(talent.get("description", "")), 14, MOSS_DARK if selected else MUTED))
-
-	_add_divider(_body)
-	var formation_title: Label = _label("Prioridad inicial", 18, INK)
-	_body.add_child(formation_title)
-	var formation_row: HBoxContainer = HBoxContainer.new()
-	formation_row.add_theme_constant_override("separation", 8)
-	_body.add_child(formation_row)
-	var formation_label: Label = _label("Frente", 14, MUTED)
-	formation_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	formation_row.add_child(formation_label)
-	var position_select: OptionButton = OptionButton.new()
-	position_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	position_select.custom_minimum_size.y = 44
-	for sector: String in SECTORS:
-		position_select.add_item(sector)
-	position_select.select(clampi(int(_read("formation", {}).get(hero_id, 0)), 0, SECTORS.size() - 1))
-	position_select.item_selected.connect(_set_formation.bind(hero_id))
-	_style_option_button(position_select)
-	formation_row.add_child(position_select)
+	_build_formation_selector(hero_id)
 
 	var mode: String = str(_read("defense_mode", "tree"))
-	var training: Button = _action_button("Entrenar · %s" % _mode_name(mode), _invoke.bind("_begin_mode", [false]), "primary")
-	training.disabled = _team().size() != 2
 	if not _mobile_sheet:
+		var training: Button = _action_button("Entrenar · %s" % _mode_name(mode), _invoke.bind("_begin_mode", [false]), "primary")
+		training.disabled = _team().size() != 2
 		_body.add_child(training)
-	else:
-		training.free()
+
+
+func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
+	var profile: PanelContainer = PanelContainer.new()
+	profile.add_theme_stylebox_override("panel", _frame_style(Color("e1d3ad"), Color("ad9865"), 8, 8))
+	_body.add_child(profile)
+	var layout: VBoxContainer = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 7)
+	profile.add_child(layout)
+	var identity_row: HBoxContainer = HBoxContainer.new()
+	identity_row.add_theme_constant_override("separation", 10)
+	layout.add_child(identity_row)
+	var face: Control = _app.call("_portrait", hero_id, Vector2(84, 96))
+	face.custom_minimum_size = Vector2(84, 96)
+	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	identity_row.add_child(face)
+	var identity: VBoxContainer = VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 2)
+	identity_row.add_child(identity)
+	identity.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 23, INK))
+	identity.add_child(_label(str(info.get("tag", "GUARDIÁN")), 10, MOSS))
+	identity.add_child(_paragraph(_hero_role_hint(hero_id), 13, MUTED))
+	var equipped_id: String = _equipped_id(hero_id)
+	var equipped: Dictionary = _gear_info(equipped_id)
+	var temporary: bool = equipped_id not in _owned_gear()
+	var gear_state: String = str(equipped.get("name", "Equipo equilibrado")) + (" · PRUEBA" if temporary else " · EQUIPADO")
+	identity.add_child(_label(gear_state, 9, BRASS if temporary else MOSS_DARK))
+	var team: Array = _team()
+	var in_team: bool = hero_id in team
+	var seat: int = team.find(hero_id)
+	var team_action: Button = _action_button(("Quitar · puesto %d" % (seat + 1)) if in_team else "Añadir a la pareja", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
+	team_action.disabled = not in_team and _team().size() >= 2
+	if team_action.disabled:
+		team_action.tooltip_text = "Quita a un guardián para hacerle lugar a este."
+	identity.add_child(team_action)
+	_maybe_reveal_selection(face, "hero", hero_id)
+	_build_hero_stats(hero_id, info, equipped_id)
+
+
+func _build_hero_stats(hero_id: String, info: Dictionary, gear_id: String) -> void:
+	var gear: Dictionary = _gear_info(gear_id)
+	var damage: float = float(info.get("damage", 0.0)) * float(gear.get("damage_multiplier", 1.0))
+	var interval: float = float(info.get("interval", 1.0)) * float(gear.get("interval_multiplier", 1.0))
+	var cadence: float = 60.0 / maxf(interval, 0.01)
+	var reach: float = float(info.get("range", 0.0))
+	var metrics: Array[Dictionary] = [
+		{"label": "IMPACTO", "value": damage, "display": "%0.0f" % damage, "unit": "por golpe", "max": _hero_metric_max("damage"), "color": GOLD},
+		{"label": "RITMO", "value": cadence, "display": "%0.0f" % cadence, "unit": "golpes / min", "max": _hero_metric_max("cadence"), "color": MOSS},
+		{"label": "ALCANCE", "value": reach, "display": "%0.0f" % reach, "unit": "unidades", "max": _hero_metric_max("range"), "color": BRASS}
+	]
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	_body.add_child(row)
+	for metric: Dictionary in metrics:
+		var cell: PanelContainer = PanelContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_stylebox_override("panel", _frame_style(Color("e5dcc2"), Color("c4b58c"), 6, 6))
+		row.add_child(cell)
+		var stack: VBoxContainer = VBoxContainer.new()
+		stack.add_theme_constant_override("separation", 1)
+		cell.add_child(stack)
+		stack.add_child(_label(str(metric["label"]), 9, MUTED))
+		stack.add_child(_label(str(metric["display"]), 18, INK))
+		stack.add_child(_label(str(metric["unit"]), 9, MUTED))
+		stack.add_child(_progress_meter(float(metric["value"]), float(metric["max"]), metric["color"]))
+
+
+func _hero_role_hint(hero_id: String) -> String:
+	match hero_id:
+		"mage":
+			return "Daño de área · raíces y explosión"
+		"sentinel":
+			return "Espada cercana · protección y cura"
+		_:
+			return "Precisión · grupos y amenazas resistentes"
+
+
+func _maybe_reveal_selection(control: Control, kind: String, value: String) -> void:
+	var meta_key: String = "refuge_last_%s_selection" % kind
+	var previous: String = str(_app.get_meta(meta_key, ""))
+	_app.set_meta(meta_key, value)
+	if previous.is_empty() or previous == value or bool(_read("reduced_motion", false)):
+		return
+	control.pivot_offset = control.custom_minimum_size * 0.5
+	control.scale = Vector2(0.96, 0.96)
+	control.modulate.a = 0.82
+	var tween: Tween = control.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(control, "scale", Vector2.ONE, 0.17).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "modulate:a", 1.0, 0.17).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 
 
 func _build_hero_picker() -> void:
@@ -339,11 +373,11 @@ func _build_hero_picker() -> void:
 	for hero_id: String in HEROES:
 		var info: Dictionary = _hero_info(hero_id)
 		var member_index: int = _team().find(hero_id)
-		var state_text: String = "Puesto %d" % (member_index + 1) if member_index >= 0 else "Disponible"
+		var state_text: String = "Puesto %d" % (member_index + 1) if member_index >= 0 else "Libre"
 		var card: Button = Button.new()
-		card.text = str(info.get("name", HERO_NAMES[hero_id]))
-		card.tooltip_text = "%s · %s" % [card.text, state_text]
-		card.custom_minimum_size = Vector2(0, 116)
+		card.text = ""
+		card.tooltip_text = "%s · %s" % [str(info.get("name", HERO_NAMES[hero_id])), state_text]
+		card.custom_minimum_size = Vector2(0, 94)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.focus_mode = Control.FOCUS_ALL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -354,7 +388,7 @@ func _build_hero_picker() -> void:
 			var bg: Color = Color("dce4c5") if selected else PAPER_LIGHT
 			if state == "hover":
 				bg = Color("e5dfbf")
-			card.add_theme_stylebox_override(state, _frame_style(bg, MOSS if selected else Color("b7a981"), 7, 5))
+			card.add_theme_stylebox_override(state, _frame_style(bg, MOSS if selected else Color("b7a981"), 7, 4))
 		card.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 7, 0))
 		card.pressed.connect(_inspect_hero.bind(hero_id))
 		var stack: VBoxContainer = VBoxContainer.new()
@@ -362,108 +396,270 @@ func _build_hero_picker() -> void:
 		stack.add_theme_constant_override("separation", 1)
 		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(stack)
-		var face: Control = _app.call("_portrait", hero_id, Vector2(70, 74))
-		face.custom_minimum_size = Vector2(64, 72)
-		face.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var face: Control = _app.call("_portrait", hero_id, Vector2(48, 54))
+		face.custom_minimum_size = Vector2(48, 54)
+		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		stack.add_child(face)
-		stack.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 13, INK))
-		stack.add_child(_label(state_text, 9, MOSS if member_index >= 0 else MUTED))
+		stack.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 12, INK))
+		stack.add_child(_label(state_text.to_upper(), 8, MOSS if member_index >= 0 else MUTED))
 		picker.add_child(card)
 
 
 func _build_team_slots() -> void:
-	_body.add_child(_label("Puestos de la pareja", 18, INK))
+	var team: Array = _team()
+	_body.add_child(_label("Pareja · %d/2" % team.size(), 17, INK))
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	_body.add_child(row)
-	var team: Array = _team()
-	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	for slot: int in range(2):
+		var card: PanelContainer = PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.y = 64
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var filled: bool = slot < team.size()
+		card.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5") if filled else Color("e5dcc2"), MOSS if filled else Color("b7a981"), 7, 6))
+		row.add_child(card)
+		var contents: HBoxContainer = HBoxContainer.new()
+		contents.add_theme_constant_override("separation", 6)
+		card.add_child(contents)
+		if filled:
+			var member: String = str(team[slot])
+			var portrait: Control = _app.call("_portrait", member, Vector2(38, 46))
+			portrait.custom_minimum_size = Vector2(38, 46)
+			portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			contents.add_child(portrait)
+			var info: Dictionary = _hero_info(member)
+			var identity: VBoxContainer = VBoxContainer.new()
+			identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			identity.add_theme_constant_override("separation", 1)
+			contents.add_child(identity)
+			identity.add_child(_label("PUESTO %d" % (slot + 1), 9, MOSS))
+			identity.add_child(_label(str(info.get("name", HERO_NAMES.get(member, member))), 13, INK))
+		else:
+			var vacancy: VBoxContainer = VBoxContainer.new()
+			vacancy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			vacancy.add_theme_constant_override("separation", 1)
+			contents.add_child(vacancy)
+			vacancy.add_child(_label("PUESTO %d" % (slot + 1), 9, MUTED))
+			vacancy.add_child(_label("Vacante", 13, MUTED))
+
+
+func _build_skill_cards(hero_id: String, info: Dictionary) -> void:
+	_body.add_child(_label("Habilidades", 18, INK))
+	var skills: Array = info.get("skills", [])
+	for index: int in range(skills.size()):
+		var skill: Dictionary = skills[index]
+		var description: String = str(skill.get("description", ""))
+		var detail_key: String = "refuge_skill_detail_%s_%d" % [hero_id, index]
+		var expanded: bool = bool(_app.get_meta(detail_key, false))
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 7)
+		_body.add_child(row)
+		var icon: Control = load("res://scripts/skill_icon.gd").new()
+		icon.kind = str(skill.get("kind", "volley"))
+		icon.tint = Color(str(info.get("color", "83e4c8")))
+		icon.custom_minimum_size = Vector2(36, 36)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var detail: VBoxContainer = VBoxContainer.new()
+		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.add_theme_constant_override("separation", 3)
+		row.add_child(detail)
+		var title: String = "%s · %d s" % [str(skill.get("name", "Poder")), int(skill.get("cooldown", 0))]
+		var disclosure: Button = _action_button(title + (" · Cerrar" if expanded else " · Ver"), _toggle_skill_detail.bind(hero_id, index), "quiet")
+		disclosure.custom_minimum_size.y = 44
+		disclosure.add_theme_font_size_override("font_size", 12)
+		disclosure.tooltip_text = description
+		detail.add_child(disclosure)
+		if expanded:
+			var effect: Label = _paragraph(description, 12, MUTED)
+			effect.tooltip_text = description
+			detail.add_child(effect)
+		if index < skills.size() - 1:
+			_add_hairline(_body)
+
+
+func _build_talent_cards(hero_id: String, info: Dictionary) -> void:
+	_body.add_child(_label("Talento", 18, INK))
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	_body.add_child(row)
+	var talent_defs: Array = info.get("talents", [])
+	var option_defs: Array = TALENT_IDS.get(hero_id, [])
+	var current_talents: Variant = _read("talents", {})
+	for index: int in range(talent_defs.size()):
+		var talent: Dictionary = talent_defs[index]
+		var option_id: String = str(option_defs[index]) if index < option_defs.size() else ""
+		var selected: bool = current_talents is Dictionary and str(current_talents.get(hero_id, "")) == option_id
 		var column: VBoxContainer = VBoxContainer.new()
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", 4)
 		row.add_child(column)
-		column.add_child(_label("PUESTO %d" % (slot + 1), 10, MUTED))
-		if slot < team.size():
-			var member: String = str(team[slot])
-			var remove: Button = _action_button("%s · Quitar" % str(_hero_info(member).get("name", HERO_NAMES.get(member, member))), _invoke.bind("_toggle_unit", [member]), "slot")
-			remove.tooltip_text = "Retirar del puesto %d" % (slot + 1)
-			column.add_child(remove)
-		elif slot == team.size():
-			var add: Button = _action_button("Añadir %s" % str(_hero_info(hero_id).get("name", HERO_NAMES[hero_id])), _invoke.bind("_toggle_unit", [hero_id]), "quiet")
-			add.disabled = hero_id in team
-			add.tooltip_text = "Elige un guardián distinto arriba" if hero_id in team else "Añadir al puesto %d" % (slot + 1)
-			column.add_child(add)
-		else:
-			var waiting: Button = _action_button("Vacante", Callable(), "quiet")
-			waiting.disabled = true
-			waiting.tooltip_text = "Primero completa el puesto anterior"
-			column.add_child(waiting)
+		var talent_name: String = str(talent.get("name", "Talento"))
+		column.add_child(_label("ACTIVO" if selected else "DISPONIBLE", 9, MOSS if selected else MUTED))
+		var talent_button: Button = _action_button(talent_name, _invoke.bind("_set_talent", [index, hero_id]), "selected" if selected else "quiet")
+		talent_button.custom_minimum_size.y = 48
+		talent_button.add_theme_font_size_override("font_size", 11)
+		talent_button.tooltip_text = str(talent.get("description", ""))
+		column.add_child(talent_button)
+		var effect: Label = _paragraph(str(talent.get("description", "")), 12, MOSS_DARK if selected else MUTED)
+		effect.max_lines_visible = 4
+		effect.tooltip_text = str(talent.get("description", ""))
+		column.add_child(effect)
+
+
+func _build_formation_selector(hero_id: String) -> void:
+	_body.add_child(_label("Frente inicial", 17, INK))
+	var formation_row: HBoxContainer = HBoxContainer.new()
+	formation_row.add_theme_constant_override("separation", 8)
+	_body.add_child(formation_row)
+	var formation_label: Label = _label("Prioridad de ataque", 13, MUTED)
+	formation_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	formation_row.add_child(formation_label)
+	var position_select: OptionButton = OptionButton.new()
+	position_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	position_select.custom_minimum_size.y = 44
+	for sector: String in SECTORS:
+		position_select.add_item(sector)
+	var formation: Variant = _read("formation", {})
+	var selected_sector: int = int(formation.get(hero_id, 0)) if formation is Dictionary else 0
+	position_select.select(clampi(selected_sector, 0, SECTORS.size() - 1))
+	position_select.item_selected.connect(_set_formation.bind(hero_id))
+	_style_option_button(position_select)
+	formation_row.add_child(position_select)
+	_body.add_child(_paragraph("La pareja se mueve por sectores; esto marca su prioridad inicial.", 12, MUTED))
 
 
 func _build_armory_page() -> void:
-	_page_heading("Armería", "Cambia el impacto y el ritmo del ataque automático.")
+	_page_heading("Armería", "")
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	_build_armory_hero_select(hero_id)
 	var selected_gear: String = _selected_gear(hero_id)
 	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 5)
+	tabs.add_theme_constant_override("separation", 6)
 	_body.add_child(tabs)
 	for gear_id: String in GEAR_IDS:
 		var active: bool = gear_id == selected_gear
+		var option: VBoxContainer = VBoxContainer.new()
+		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		option.add_theme_constant_override("separation", 2)
+		tabs.add_child(option)
+		_add_equipment_art(option, hero_id, gear_id, Vector2(54, 54))
 		var tab: Button = _action_button(str(GEAR_TABS[gear_id]), _select_gear.bind(hero_id, gear_id), "tab_active" if active else "tab")
-		tab.custom_minimum_size = Vector2(0.0, 44.0)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size.y = 44
 		tab.add_theme_font_size_override("font_size", 11)
-		tabs.add_child(tab)
+		option.add_child(tab)
 
-	_add_divider(_body)
-	var item: Dictionary = _gear_info(selected_gear)
+	var current_gear: String = _equipped_id(hero_id)
+	var current: Dictionary = _gear_info(current_gear)
+	var selected: Dictionary = _gear_info(selected_gear)
 	var hero_info: Dictionary = _hero_info(hero_id)
-	var equipped: bool = _equipped_id(hero_id) == selected_gear
 	var owned: bool = selected_gear in _owned_gear()
-	var item_header: HBoxContainer = HBoxContainer.new()
-	item_header.add_theme_constant_override("separation", 10)
-	item_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_child(item_header)
-	var illustration: Control = EquipmentArt.new()
-	illustration.hero_id = hero_id
-	illustration.gear_id = selected_gear
-	illustration.custom_minimum_size = Vector2(118, 142)
-	illustration.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	illustration.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	item_header.add_child(illustration)
-	var item_intro: VBoxContainer = VBoxContainer.new()
-	item_intro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item_intro.add_theme_constant_override("separation", 5)
-	item_header.add_child(item_intro)
-	item_intro.add_child(_paragraph(str(item.get("name", "Equipo")), 20, INK))
-	item_intro.add_child(_label("%s · %s" % [str(hero_info.get("name", HERO_NAMES[hero_id])), "EQUIPADO" if equipped else ("DESBLOQUEADO" if owned else "SIN DESBLOQUEAR")], 10, MOSS if equipped or owned else MUTED))
-	item_intro.add_child(_paragraph(str(item.get("description", "")), 14, MUTED))
+	var item_cost: int = int(selected.get("cost", 0))
+	var current_damage: float = _gear_damage(hero_info, current)
+	var proposed_damage: float = _gear_damage(hero_info, selected)
+	var current_cadence: float = _gear_cadence(hero_info, current)
+	var proposed_cadence: float = _gear_cadence(hero_info, selected)
 
 	_add_divider(_body)
-	_body.add_child(_label("En este guardián", 17, INK))
-	_body.add_child(_paragraph(_attack_line(hero_id, selected_gear), 17, MOSS_DARK))
-	_body.add_child(_paragraph("Daño por impacto e intervalo calculados desde las estadísticas base de %s y los multiplicadores de equipo. No alteran los poderes; el daño por segundo nominal no contempla alcance ni sobre-daño." % str(hero_info.get("name", HERO_NAMES[hero_id])), 13, MUTED))
+	_body.add_child(_label("Equipo actual · selección", 16, INK))
+	var comparison: HBoxContainer = HBoxContainer.new()
+	comparison.add_theme_constant_override("separation", 7)
+	_body.add_child(comparison)
+	_build_loadout_card(comparison, hero_id, current_gear, "ACTUAL", current_gear == selected_gear, false)
+	var preview_art: Control = _build_loadout_card(comparison, hero_id, selected_gear, "SELECCIÓN", current_gear == selected_gear, true)
+	_maybe_reveal_selection(preview_art, "gear", "%s:%s" % [hero_id, selected_gear])
+
+	var damage_max: float = _max_gear_damage(hero_info)
+	var cadence_max: float = _max_gear_cadence(hero_info)
+	_build_comparison_stat("Daño por golpe", current_damage, proposed_damage, damage_max, "%0.1f" % current_damage, "%0.1f" % proposed_damage, _percent_change(current_damage, proposed_damage))
+	_build_comparison_stat("Cadencia · golpes/min", current_cadence, proposed_cadence, cadence_max, "%0.0f" % current_cadence, "%0.0f" % proposed_cadence, _percent_change(current_cadence, proposed_cadence))
+	var current_dps: float = current_damage * current_cadence / 60.0
+	var proposed_dps: float = proposed_damage * proposed_cadence / 60.0
+	var dps_note: Label = _label("Daño/s nominal · %0.1f → %0.1f" % [current_dps, proposed_dps], 12, MUTED)
+	dps_note.tooltip_text = "Cálculo de ataques automáticos; no incluye sobre-daño, alcance ni habilidades."
+	_body.add_child(dps_note)
+
+	var expedition: Variant = _read("expedition")
+	var read_only: bool = is_instance_valid(expedition) and bool(expedition.get("read_only"))
+	var equipped: bool = current_gear == selected_gear
+	var action: Button
+	if owned:
+		if equipped:
+			action = _action_button("Ya equipado", Callable(), "selected")
+			action.disabled = true
+		else:
+			action = _action_button("Equipar a %s" % str(hero_info.get("name", HERO_NAMES[hero_id])), _invoke.bind("_equip_gear", [selected_gear]), "primary")
+			action.disabled = read_only
+			if read_only:
+				action.tooltip_text = "Guardado protegido; no se puede guardar el cambio durante esta sesión."
+	else:
+		if equipped:
+			action = _action_button("Prueba lista · Entrenar", Callable(), "selected")
+			action.disabled = true
+		else:
+			action = _action_button("Preparar prueba gratis", _invoke.bind("_equip_gear", [selected_gear]), "primary")
+	_body.add_child(action)
 
 	if not owned:
-		var light: int = _light_total()
-		var cost: int = int(item.get("cost", 0))
-		var expedition: Variant = _read("expedition")
-		var read_only: bool = is_instance_valid(expedition) and bool(expedition.get("read_only"))
-		var buy: Button = _action_button("Desbloquear · %d luz" % cost, _invoke.bind("_buy_gear", [selected_gear]), "secondary")
-		buy.disabled = cost <= 0 or light < cost or read_only
-		_body.add_child(buy)
-		if light < cost and not read_only:
-			_body.add_child(_paragraph("Te faltan %d luz. También puedes probar este equipo gratis en entrenamiento." % (cost - light), 14, MUTED))
-		elif read_only:
-			_body.add_child(_paragraph("El guardado está protegido; las compras están suspendidas.", 14, ERROR_INK))
-	var equip: Button = _action_button("Ya equipado" if equipped else ("Equipar en la pareja" if owned else "Probar gratis · solo en entrenamiento"), Callable() if equipped else _invoke.bind("_equip_gear", [selected_gear]), "primary" if not equipped else "quiet")
-	equip.disabled = equipped or (owned and _is_read_only())
-	_body.add_child(equip)
-	if not owned:
-		_body.add_child(_paragraph("El ensayo cambia la build local y se conserva solo para entrenamiento hasta desbloquearlo.", 13, MUTED))
+		if read_only:
+			_body.add_child(_label("Guardado protegido · esta prueba solo modifica la sesión de entrenamiento.", 11, ERROR_INK))
+		elif item_cost > 0 and _light_total() >= item_cost:
+			_body.add_child(_action_button("Desbloquear · %d luz" % item_cost, _invoke.bind("_buy_gear", [selected_gear]), "quiet"))
+		elif item_cost > 0:
+			_body.add_child(_label("Desbloqueo · %d luz (faltan %d)" % [item_cost, item_cost - _light_total()], 11, MUTED))
+		_body.add_child(_label("La prueba gratuita solo sirve para Entrenar; una Incursión requiere equipo desbloqueado.", 11, MUTED))
+
+
+func _build_loadout_card(parent: Node, hero_id: String, gear_id: String, eyebrow: String, is_equipped: bool, is_proposal: bool) -> Control:
+	var card: PanelContainer = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _frame_style(Color("e2d7b9") if not is_proposal else Color("dce4c5"), GOLD if is_proposal else Color("ad9865"), 7, 6))
+	parent.add_child(card)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	card.add_child(row)
+	var art: Control = _add_equipment_art(row, hero_id, gear_id, Vector2(56, 68))
+	var details: VBoxContainer = VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_theme_constant_override("separation", 2)
+	row.add_child(details)
+	details.add_child(_label(eyebrow, 9, MOSS if is_proposal else MUTED))
+	var gear_name: Label = _label(str(GEAR_TABS.get(gear_id, "Equipo")), 11, INK)
+	gear_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	gear_name.tooltip_text = str(_gear_info(gear_id).get("description", ""))
+	details.add_child(gear_name)
+	var status: String = "Prueba activa" if gear_id not in _owned_gear() and is_equipped else ("Prueba" if gear_id not in _owned_gear() else ("En uso" if is_equipped else "Desbloqueado"))
+	details.add_child(_label(status, 9, BRASS if status == "Prueba" else MUTED))
+	return art
+
+
+func _build_comparison_stat(title: String, current: float, proposed: float, maximum: float, current_text: String, proposed_text: String, delta_text: String) -> void:
+	var section: VBoxContainer = VBoxContainer.new()
+	section.add_theme_constant_override("separation", 3)
+	_body.add_child(section)
+	var heading: HBoxContainer = HBoxContainer.new()
+	section.add_child(heading)
+	var name: Label = _label(title, 13, INK)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(name)
+	heading.add_child(_label(delta_text, 12, MOSS_DARK if delta_text == "sin cambio" else BRASS))
+	var values: HBoxContainer = HBoxContainer.new()
+	values.add_theme_constant_override("separation", 8)
+	section.add_child(values)
+	var current_stack: VBoxContainer = VBoxContainer.new()
+	current_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	current_stack.add_theme_constant_override("separation", 2)
+	values.add_child(current_stack)
+	current_stack.add_child(_label("ACTUAL · " + current_text, 10, MUTED))
+	current_stack.add_child(_progress_meter(current, maximum, MOSS_DARK))
+	var proposal_stack: VBoxContainer = VBoxContainer.new()
+	proposal_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	proposal_stack.add_theme_constant_override("separation", 2)
+	values.add_child(proposal_stack)
+	proposal_stack.add_child(_label("SELECCIÓN · " + proposed_text, 10, INK))
+	proposal_stack.add_child(_progress_meter(proposed, maximum, BRASS))
 
 
 func _build_armory_hero_select(hero_id: String) -> void:
@@ -501,16 +697,88 @@ func _add_settings() -> void:
 
 func _page_heading(title: String, subtitle: String) -> void:
 	_body.add_child(_label(title, 25, INK))
-	_body.add_child(_paragraph(subtitle, 15, MUTED))
+	if not subtitle.is_empty():
+		_body.add_child(_paragraph(subtitle, 15, MUTED))
 
 
-func _attack_line(hero_id: String, gear_id: String) -> String:
-	var info: Dictionary = _hero_info(hero_id)
-	var gear: Dictionary = _gear_info(gear_id)
-	var damage: float = float(info.get("damage", 0.0)) * float(gear.get("damage_multiplier", 1.0))
-	var interval: float = float(info.get("interval", 1.0)) * float(gear.get("interval_multiplier", 1.0))
-	var dps: float = damage / maxf(interval, 0.01)
-	return "%0.1f de daño por impacto · cada %0.2f s · %0.1f daño/s nominal" % [damage, interval, dps]
+func _add_equipment_art(parent: Node, hero_id: String, gear_id: String, dimensions: Vector2) -> Control:
+	var art: Control = EquipmentArt.new()
+	art.hero_id = hero_id
+	art.gear_id = gear_id
+	parent.add_child(art)
+	# EquipmentArt has a full-size default; shrink after _ready applies it.
+	art.custom_minimum_size = dimensions
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return art
+
+
+func _gear_damage(hero: Dictionary, gear: Dictionary) -> float:
+	return float(hero.get("damage", 0.0)) * float(gear.get("damage_multiplier", 1.0))
+
+
+func _gear_cadence(hero: Dictionary, gear: Dictionary) -> float:
+	var interval: float = float(hero.get("interval", 1.0)) * float(gear.get("interval_multiplier", 1.0))
+	return 60.0 / maxf(interval, 0.01)
+
+
+func _max_gear_damage(hero: Dictionary) -> float:
+	var maximum: float = 1.0
+	for gear_id: String in GEAR_IDS:
+		maximum = maxf(maximum, _gear_damage(hero, _gear_info(gear_id)))
+	return maximum
+
+
+func _max_gear_cadence(hero: Dictionary) -> float:
+	var maximum: float = 1.0
+	for gear_id: String in GEAR_IDS:
+		maximum = maxf(maximum, _gear_cadence(hero, _gear_info(gear_id)))
+	return maximum
+
+
+func _hero_metric_max(metric: String) -> float:
+	var maximum: float = 1.0
+	for hero_id: String in HEROES:
+		var hero: Dictionary = _hero_info(hero_id)
+		if metric == "damage":
+			maximum = maxf(maximum, _max_gear_damage(hero))
+		elif metric == "cadence":
+			maximum = maxf(maximum, _max_gear_cadence(hero))
+		else:
+			maximum = maxf(maximum, float(hero.get(metric, 0.0)))
+	return maximum
+
+
+func _progress_meter(value: float, maximum: float, fill_color: Color) -> ProgressBar:
+	var meter: ProgressBar = ProgressBar.new()
+	meter.min_value = 0.0
+	meter.max_value = maxf(maximum, 1.0)
+	meter.value = clampf(value, 0.0, meter.max_value)
+	meter.show_percentage = false
+	meter.custom_minimum_size = Vector2(0.0, 7.0)
+	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var track: StyleBoxFlat = StyleBoxFlat.new()
+	track.bg_color = Color("cbbd98")
+	track.set_border_width_all(0)
+	track.set_corner_radius_all(4)
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_border_width_all(0)
+	fill.set_corner_radius_all(4)
+	meter.add_theme_stylebox_override("background", track)
+	meter.add_theme_stylebox_override("fill", fill)
+	return meter
+
+
+func _percent_change(current: float, proposed: float) -> String:
+	if current <= 0.0:
+		return "sin dato"
+	var percent: int = roundi((proposed / current - 1.0) * 100.0)
+	if percent == 0:
+		return "sin cambio"
+	var sign: String = "+" if percent > 0 else ""
+	return "%s%d%%" % [sign, percent]
 
 
 func _team_summary() -> String:
@@ -636,6 +904,12 @@ func _select_armory_hero(index: int) -> void:
 
 func _select_gear(hero_id: String, gear_id: String) -> void:
 	_app.set_meta("refuge_gear_tab_%s" % hero_id, gear_id)
+	_refresh_hub()
+
+
+func _toggle_skill_detail(hero_id: String, index: int) -> void:
+	var key: String = "refuge_skill_detail_%s_%d" % [hero_id, index]
+	_app.set_meta(key, not bool(_app.get_meta(key, false)))
 	_refresh_hub()
 
 

@@ -25,7 +25,7 @@ func fit_world() -> void:
 	if not is_instance_valid(world) or size.x < 1 or size.y < 1:
 		return
 	var portrait_view: bool = size.x < 700 and size.y > size.x
-	zoom_ratio = maxf(size.x / (510.0 if portrait_view else 1100.0), size.y / (810.0 if portrait_view else 760.0))
+	zoom_ratio = maxf(size.x / (680.0 if portrait_view else 1100.0), size.y / (1600.0 if portrait_view else 760.0))
 	zoom_ratio = maxf(0.35, zoom_ratio)
 	world.scale = Vector2.ONE * zoom_ratio
 	world.position = size * 0.5 - (CENTER + pan) * zoom_ratio
@@ -88,7 +88,7 @@ func _draw() -> void:
 	var counts: Array[int] = [0, 0, 0, 0]
 	var vertical: bool = size.x < 700 and size.y > size.x
 	var side_dock: bool = size.x < 1000 and not vertical
-	var bottom_reserve: float = 260.0 if vertical else (45.0 if side_dock else 170.0)
+	var bottom_reserve: float = 194.0 if vertical else (45.0 if side_dock else 126.0)
 	var right_edge: float = size.x - (254.0 if side_dock else 30.0)
 	var visible_field := Rect2(Vector2(12, 90), Vector2(right_edge - 12, maxf(20, size.y - bottom_reserve - 90)))
 	for enemy: Dictionary in world.enemies:

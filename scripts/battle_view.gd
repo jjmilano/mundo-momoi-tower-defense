@@ -19,9 +19,15 @@ var visual_rng := RandomNumberGenerator.new()
 var field_size := Vector2(900, 690)
 var terrain_texture: Texture2D
 var oak_texture: Texture2D
+var terrain_sprite: Sprite2D
+var oak_sprite: Sprite2D
+var forest_material: ShaderMaterial
+var oak_material: ShaderMaterial
 var hover_skill_index := -1
 var core_flash := 0.0
 var previous_core := -1.0
+var hero_previous: Dictionary = {}
+var hero_motion: Dictionary = {}
 
 func set_preview_skill(index: int) -> void:
 	hover_skill_index = index
@@ -33,6 +39,7 @@ func setup(battle_node: Node2D) -> void:
 		terrain_texture = load("res://assets/maps/clearwood-08.png")
 	if ResourceLoader.exists("res://assets/maps/heart-oak-08.png"):
 		oak_texture = load("res://assets/maps/heart-oak-08.png")
+	_build_shader_sprites()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_load_sprites()
 	visual_rng.seed = 44
@@ -46,6 +53,28 @@ func setup(battle_node: Node2D) -> void:
 		world.connect("feedback", _feedback)
 	queue_redraw()
 
+func _build_shader_sprites() -> void:
+	if terrain_texture != null and not is_instance_valid(terrain_sprite):
+		terrain_sprite = Sprite2D.new()
+		terrain_sprite.texture = terrain_texture
+		terrain_sprite.position = CENTER
+		terrain_sprite.scale = Vector2(1600, 1600) / terrain_texture.get_size()
+		terrain_sprite.show_behind_parent = true
+		forest_material = ShaderMaterial.new()
+		forest_material.shader = load("res://assets/shaders/forest_light.gdshader")
+		terrain_sprite.material = forest_material
+		add_child(terrain_sprite)
+	if oak_texture != null and not is_instance_valid(oak_sprite):
+		oak_sprite = Sprite2D.new()
+		oak_sprite.texture = oak_texture
+		oak_sprite.position = CENTER + Vector2(0, -62.5)
+		oak_sprite.scale = Vector2(190, 175) / oak_texture.get_size()
+		oak_sprite.show_behind_parent = true
+		oak_material = ShaderMaterial.new()
+		oak_material.shader = load("res://assets/shaders/heart_oak.gdshader")
+		oak_sprite.material = oak_material
+		add_child(oak_sprite)
+
 func set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
 	shake = 0.0
@@ -57,6 +86,11 @@ func _process(delta: float) -> void:
 	if not world.paused:
 		var dt: float = delta * float(world.time_scale)
 		clock += dt
+		for slot: int in range(world.team.size()):
+			var at: Vector2 = world._slot_position(slot)
+			var before: Vector2 = hero_previous.get(slot, at)
+			hero_motion[slot] = lerpf(float(hero_motion.get(slot, 0.0)), 1.0 if before.distance_to(at) > 0.1 else 0.0, minf(1.0, dt * 12.0))
+			hero_previous[slot] = at
 		core_flash = maxf(0.0, core_flash - dt)
 		if previous_core >= 0.0 and float(world.core) < previous_core:
 			core_flash = 0.32
@@ -70,10 +104,22 @@ func _process(delta: float) -> void:
 			for i in range(pool.size() - 1, -1, -1):
 				if pool[i].life <= 0:
 					pool.remove_at(i)
+	if forest_material != null:
+		forest_material.set_shader_parameter("phase_time", clock)
+		forest_material.set_shader_parameter("motion_amount", 0.0 if reduced_motion else 1.0)
+	if oak_material != null:
+		oak_material.set_shader_parameter("phase_time", clock)
+		oak_material.set_shader_parameter("motion_amount", 0.0 if reduced_motion else 1.0)
+		oak_material.set_shader_parameter("health", clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1))
+		oak_material.set_shader_parameter("hurt", clampf(core_flash * 3.0, 0, 1))
 	position = Vector2.ZERO if reduced_motion else Vector2(sin(clock * 83), cos(clock * 71)) * shake
 	queue_redraw()
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	if kind in ["guard_break", "guard_return"]:
+		labels.append({"p": point + Vector2(-28, -50), "velocity": Vector2(0, -10), "life": 1.0, "text": "RETIRADA" if kind == "guard_break" else "GUARDIA LISTA", "color": Color("e5c27d")})
+	if kind == "guard_hit":
+		pulses.append({"p": point, "life": 0.3, "color": Color("b9dcd6"), "kind": "defense", "radius": 20, "sector": 0})
 	if kind in ["interrupt", "combo"]:
 		if labels.size() >= 32:
 			labels.pop_front()
@@ -253,7 +299,8 @@ func _draw_tree() -> void:
 		var tint: Color = Color.WHITE.lerp(Color("b7aa85"), (1.0 - health) * 0.65)
 		if core_flash > 0:
 			tint = Color("ffd4ad")
-		draw_texture_rect(oak_texture, Rect2(CENTER + Vector2(-95, -150), Vector2(190, 175)), false, tint)
+		if not is_instance_valid(oak_sprite):
+			draw_texture_rect(oak_texture, Rect2(CENTER + Vector2(-95, -150), Vector2(190, 175)), false, tint)
 		if not preview_mode:
 			draw_rect(Rect2(CENTER + Vector2(-34, -165), Vector2(68, 7)), Color("26382e"))
 			draw_rect(Rect2(CENTER + Vector2(-32, -163), Vector2(64 * health, 3)), Color("e6c879") if health > 0.35 else Color("d69978"))
@@ -310,15 +357,29 @@ func _draw_tree_addons() -> void:
 func _draw_hero(slot: int) -> void:
 	var key: String = world.team[slot]
 	var base: Vector2 = world._slot_position(slot)
-	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 1.0
+	var movement: float = float(hero_motion.get(slot, 0.0))
+	var stride: float = 0.0 if reduced_motion else sin(clock * 9.0 + slot) * movement * 2.5
+	var guard: Dictionary = {}
+	if world.has_method("get_guardian_states"):
+		var states: Array = world.get_guardian_states()
+		if slot < states.size(): guard = states[slot]
+	if float(guard.get("guard_max", 0)) > 0:
+		var fraction: float = float(guard.get("guard", 0)) / float(guard.get("guard_max", 1))
+		draw_rect(Rect2(base + Vector2(-19, 16), Vector2(38, 5)), Color("28352c"))
+		draw_rect(Rect2(base + Vector2(-18, 17), Vector2(36 * fraction, 3)), Color("b6d6d3") if fraction > 0.3 else Color("d9a25e"))
+		if bool(guard.get("retreating", false)):
+			draw_string(ThemeDB.fallback_font, base + Vector2(-22, 34), "Retirada %.0f" % ceilf(float(guard.get("retreat_remaining", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ead7a5"))
+		elif int(guard.get("blocked_enemies", 0)) > 0:
+			draw_arc(base, 24, -PI * 0.9, -PI * 0.1, 16, Color("d9c184"), 2, true)
+	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
 	draw_set_transform(p, 0, Vector2.ONE * 1.14)
 	p = Vector2.ZERO
 	draw_arc(Vector2(0, 3), 19, 0, TAU, 20, Color("d2c397"), 2, true)
 	_poly([Vector2(-13, 8), Vector2(-17, -7), Vector2(-11, -26), Vector2(-8, -34), Vector2(6, -35), Vector2(13, -25), Vector2(17, 7)], Color("26392f"))
-	draw_line(p + Vector2(-5, 1), p + Vector2(-6, 9), Color("382f27"), 5, true)
-	draw_line(p + Vector2(5, 1), p + Vector2(7, 9), Color("382f27"), 5, true)
+	draw_line(p + Vector2(-5, 1), p + Vector2(-6, 9 + stride), Color("382f27"), 5, true)
+	draw_line(p + Vector2(5, 1), p + Vector2(7, 9 - stride), Color("382f27"), 5, true)
 	if key == "archer":
 		_poly([p + Vector2(-7, -20), p + Vector2(-14, 4), p + Vector2(8, 6), p + Vector2(6, -17)], Color("456951"))
 		_poly([p + Vector2(-5, -16), p + Vector2(6, -15), p + Vector2(8, 1), p + Vector2(-6, 1)], Color("ae8055"))
@@ -356,6 +417,10 @@ func _draw_hero(slot: int) -> void:
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
+	var blocker: int = int(enemy.get("blocked_by", -1))
+	if blocker >= 0 and blocker < world.team.size():
+		draw_line(p + Vector2(0, 5), world._slot_position(blocker) + Vector2(0, 5), Color(0.83, 0.75, 0.43, 0.45), 2, true)
+		_ellipse(p + Vector2(0, 7), Vector2(18, 7), Color(0.83, 0.75, 0.43, 0.3))
 	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
 	var size := 1.4 if brute else 1.0
 	_ellipse(p + Vector2(2, 6), Vector2(14, 6) * size, Color(0.05, 0.11, 0.07, 0.62))
@@ -587,7 +652,8 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 
 func _draw_ground_tiles() -> void:
 	if terrain_texture != null:
-		draw_texture_rect(terrain_texture, Rect2(CENTER - Vector2(800, 800), Vector2(1600, 1600)), false)
+		if not is_instance_valid(terrain_sprite):
+			draw_texture_rect(terrain_texture, Rect2(CENTER - Vector2(800, 800), Vector2(1600, 1600)), false)
 		return
 	# The field extends to the stage edges; the combat coordinates remain stable.
 	var bounds := Rect2(CENTER - field_size / 2 - Vector2(20, 20), field_size + Vector2(40, 40))

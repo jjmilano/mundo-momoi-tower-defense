@@ -10,19 +10,28 @@ const RADII: Array[float] = [100.0, 175.0, 245.0]
 const RING_RADIUS: float = 175.0
 const SECTOR_NAMES: Array[String] = ["NORTE", "ESTE", "SUR", "OESTE"]
 const TREE_ATTACK_TARGET_RADIUS: float = 65.0
-const TREE_ATTACK_COOLDOWN_MAX: float = 0.65
+const TREE_ATTACK_COOLDOWN_MAX: float = 1.8
+const TREE_ATTACK_DAMAGE: float = 16.0
+const TREE_ATTACK_PUSH: float = 14.0
+const TREE_ATTACK_INTERRUPT: float = 0.35
 const ADDON_RADIUS: float = 75.0
 const ADDON_RANGE: float = 220.0
 const ADDON_DAMAGE: float = 10.0
 const ADDON_COOLDOWN: float = 1.8
 const ADDON_INITIAL_DELAYS: Array[float] = [0.3, 1.1]
 const ADDON_RNG_SEED_OFFSET: int = 104729
-const MOBILE_MOVE_SPEED: float = 65.0
-const MOBILE_HOME_LEASH: float = 55.0
-const MOBILE_THREAT_RADIUS: float = 300.0
-const MOBILE_TREE_CLEARANCE: float = 100.0
-const MOBILE_ATTACK_STANDOFF: float = 18.0
+const MOBILE_MOVE_SPEED: float = 145.0
+const MOBILE_HOME_LEASH: float = 100.0
+const MOBILE_THREAT_RADIUS: float = 360.0
+const MOBILE_TREE_CLEARANCE: float = 70.0
 const MOBILE_SLOT_OFFSET: float = 18.0
+const PALADIN_BLOCK_RADIUS: float = 62.0
+const PALADIN_BLOCK_RELEASE_RADIUS: float = 86.0
+const PALADIN_MAX_BLOCKS: int = 2
+const PALADIN_GUARD_MAX: float = 120.0
+const PALADIN_RETREAT_DURATION: float = 6.0
+const PALADIN_STANDOFF: float = 52.0
+const RANGED_STANDOFF_FACTOR: float = 0.58
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
 var equipment_defs: Dictionary = {}
@@ -31,6 +40,10 @@ var team: Array[String] = []
 var enemies: Array[Dictionary] = []
 var effects: Array[Dictionary] = []
 var defender_positions: Array[Vector2] = []
+var mobile_target_ids: Array[int] = []
+var guardian_guard: Array[float] = []
+var guardian_retreat_timers: Array[float] = []
+var guardian_block_ids: Array = []
 var mobile_defenders: bool = false
 var tree_addons: bool = false
 var rings: Array[float] = [180.0, 180.0, 180.0, 180.0]
@@ -134,10 +147,18 @@ func setup(config: Dictionary) -> void:
 	cooldown_max.clear()
 	attack_timers.clear()
 	defender_sectors.clear()
+	mobile_target_ids.clear()
+	guardian_guard.clear()
+	guardian_retreat_timers.clear()
+	guardian_block_ids.clear()
 	var formation: Array = config.get("defender_sectors", [])
 	for slot: int in range(team.size()):
 		attack_timers.append(0.2)
 		defender_sectors.append(clampi(int(formation[slot]), 0, 3) if slot < formation.size() else slot * 2)
+		mobile_target_ids.append(-1)
+		guardian_guard.append(PALADIN_GUARD_MAX if team[slot] == "sentinel" else 0.0)
+		guardian_retreat_timers.append(0.0)
+		guardian_block_ids.append([-1, -1])
 		for skill: Dictionary in unit_defs[team[slot]]["skills"]:
 			cooldowns.append(0.0)
 			cooldown_max.append(float(skill["cooldown"]))
@@ -228,7 +249,7 @@ func tree_attack_at(world_position: Vector2) -> bool:
 	var tint: Color = Color("b9dba7")
 	var target_position: Vector2 = _enemy_position(target)
 	var duration: float = maxf(0.12, CENTER.distance_to(target_position) / 650.0)
-	effects.append({"from": CENTER, "to": target_position, "life": duration, "duration": duration, "kind": "magic", "color": tint, "splash": 0.0, "target_id": int(target["id"]), "damage": 12.0, "origin": "tree"})
+	effects.append({"from": CENTER, "to": target_position, "life": duration, "duration": duration, "kind": "magic", "color": tint, "splash": 0.0, "target_id": int(target["id"]), "damage": TREE_ATTACK_DAMAGE, "push": TREE_ATTACK_PUSH, "interrupt": TREE_ATTACK_INTERRUPT, "origin": "tree"})
 	tree_cooldown = TREE_ATTACK_COOLDOWN_MAX
 	tree_shots += 1
 	feedback.emit("magic", CENTER, 0.0, tint)
@@ -287,12 +308,14 @@ func step(dt: float) -> void:
 	for index: int in range(cooldowns.size()): cooldowns[index] = maxf(0.0, cooldowns[index] - dt)
 	tree_cooldown = maxf(0.0, tree_cooldown - dt)
 	_advance_waves(dt)
+	_update_guardian_timers(dt)
 	_update_mobile_defenders(dt)
+	_update_guardian_blocks()
 	_update_tree_addons(dt)
 	for slot: int in range(team.size()):
 		attack_timers[slot] -= dt
 		if attack_timers[slot] <= 0.0:
-			_auto_attack(slot)
+			if not _guardian_is_retreating(slot): _auto_attack(slot)
 			attack_timers[slot] += float(unit_defs[team[slot]]["interval"]) * _equipment_modifier(slot, "interval_multiplier")
 	_update_effects(dt)
 	for enemy: Dictionary in enemies:
@@ -333,7 +356,7 @@ func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1) -> voi
 	var kind: String = chosen_kind if enemy_defs.has(chosen_kind) else ("brute" if brute else "sprout")
 	var definition: Dictionary = enemy_defs[kind]
 	var entry_sector: int = entry if entry >= 0 and entry < 4 else rng.randi_range(0, 3)
-	enemies.append({"id": next_enemy_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "stun_time": 0.0, "marked": 0.0, "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "heal_timer": 6.0})
+	enemies.append({"id": next_enemy_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "stun_time": 0.0, "marked": 0.0, "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "heal_timer": 6.0, "blocked_by": -1, "block_index": -1})
 	next_enemy_id += 1
 
 func _enemy_position(enemy: Dictionary) -> Vector2:
@@ -354,16 +377,27 @@ func _closest_mobile_threat(slot: int) -> Dictionary:
 	var home: Vector2 = _home_position(slot)
 	var origin: Vector2 = _slot_position(slot)
 	var assigned: int = defender_sectors[slot] if slot < defender_sectors.size() else slot * 2
+	if _guardian_is_retreating(slot): return {}
+	if team[slot] == "sentinel" and slot < guardian_block_ids.size():
+		for raw_id: Variant in guardian_block_ids[slot]:
+			var locked: Dictionary = _find_enemy_by_id(int(raw_id))
+			if not locked.is_empty() and float(locked["hp"]) > 0.0: return locked
+	if slot < mobile_target_ids.size():
+		var remembered: Dictionary = _find_enemy_by_id(mobile_target_ids[slot])
+		if not remembered.is_empty() and float(remembered["hp"]) > 0.0 and home.distance_to(_enemy_position(remembered)) <= MOBILE_THREAT_RADIUS:
+			return remembered
+		mobile_target_ids[slot] = -1
 	var nearest: Dictionary = {}
 	var priority: float = INF
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) <= 0.0: continue
 		var enemy_position: Vector2 = _enemy_position(enemy)
 		if home.distance_to(enemy_position) > MOBILE_THREAT_RADIUS: continue
-		var rank: float = origin.distance_to(enemy_position) - (80.0 if int(enemy["sector"]) == assigned else 0.0)
+		var rank: float = origin.distance_to(enemy_position) - _enemy_threat(enemy) * 0.18 - (18.0 if int(enemy["sector"]) == assigned else 0.0)
 		if rank < priority:
 			priority = rank
 			nearest = enemy
+	if not nearest.is_empty() and slot < mobile_target_ids.size(): mobile_target_ids[slot] = int(nearest["id"])
 	return nearest
 
 func _clamp_mobile_position(slot: int, position: Vector2) -> Vector2:
@@ -386,16 +420,86 @@ func _update_mobile_defenders(dt: float) -> void:
 		var home: Vector2 = _home_position(slot)
 		var destination: Vector2 = home
 		var target: Dictionary = _closest_mobile_threat(slot)
-		if not target.is_empty():
+		if not target.is_empty() and not _guardian_is_retreating(slot):
 			var enemy_position: Vector2 = _enemy_position(target)
-			var approach: Vector2 = (enemy_position - home).normalized()
-			if approach.is_zero_approx(): approach = (enemy_position - CENTER).normalized()
+			var approach: Vector2 = (enemy_position - CENTER).normalized()
 			if approach.is_zero_approx(): approach = Vector2.RIGHT
-			var lateral: Vector2 = approach.orthogonal() * (MOBILE_SLOT_OFFSET if slot == 0 else -MOBILE_SLOT_OFFSET)
-			destination = enemy_position - approach * MOBILE_ATTACK_STANDOFF + lateral
+			var lateral: Vector2 = approach.orthogonal() * (-MOBILE_SLOT_OFFSET if slot == 0 else MOBILE_SLOT_OFFSET)
+			var unit_range: float = float(unit_defs[team[slot]].get("range", 180.0))
+			var standoff: float = PALADIN_STANDOFF if str(unit_defs[team[slot]].get("attack_kind", "ranged")) == "melee" else clampf(unit_range * RANGED_STANDOFF_FACTOR, 105.0, 170.0)
+			destination = enemy_position - approach * standoff + lateral
 		destination = _clamp_mobile_position(slot, destination)
 		var moved_position: Vector2 = defender_positions[slot].move_toward(destination, MOBILE_MOVE_SPEED * dt)
 		defender_positions[slot] = _clamp_mobile_position(slot, moved_position)
+
+func _find_enemy_by_id(enemy_id: int) -> Dictionary:
+	if enemy_id < 0: return {}
+	for enemy: Dictionary in enemies:
+		if int(enemy["id"]) == enemy_id and float(enemy["hp"]) > 0.0: return enemy
+	return {}
+
+func _guardian_is_retreating(slot: int) -> bool:
+	return slot >= 0 and slot < guardian_retreat_timers.size() and guardian_retreat_timers[slot] > 0.0
+
+func _set_enemy_block(enemy: Dictionary, guardian_slot: int, block_index: int) -> void:
+	enemy["blocked_by"] = guardian_slot
+	enemy["block_index"] = block_index
+
+func _clear_guardian_blocks(slot: int) -> void:
+	if slot < 0 or slot >= guardian_block_ids.size(): return
+	for enemy: Dictionary in enemies:
+		if int(enemy.get("blocked_by", -1)) == slot: _set_enemy_block(enemy, -1, -1)
+	guardian_block_ids[slot] = [-1, -1]
+
+func _begin_guardian_retreat(slot: int) -> void:
+	if slot < 0 or slot >= guardian_guard.size() or team[slot] != "sentinel": return
+	guardian_guard[slot] = 0.0
+	guardian_retreat_timers[slot] = PALADIN_RETREAT_DURATION
+	_clear_guardian_blocks(slot)
+	feedback.emit("guard_break", _slot_position(slot), PALADIN_RETREAT_DURATION, Color(str(unit_defs[team[slot]]["color"])))
+
+func _update_guardian_timers(dt: float) -> void:
+	for slot: int in range(team.size()):
+		if team[slot] != "sentinel" or not _guardian_is_retreating(slot): continue
+		guardian_retreat_timers[slot] = maxf(0.0, guardian_retreat_timers[slot] - dt)
+		if guardian_retreat_timers[slot] <= 0.0:
+			guardian_guard[slot] = PALADIN_GUARD_MAX
+			feedback.emit("guard_return", _slot_position(slot), PALADIN_GUARD_MAX, Color(str(unit_defs[team[slot]]["color"])))
+
+func _update_guardian_blocks() -> void:
+	for slot: int in range(team.size()):
+		if team[slot] != "sentinel": continue
+		if _guardian_is_retreating(slot) or guardian_guard[slot] <= 0.0:
+			_clear_guardian_blocks(slot)
+			continue
+		var retained: Array[int] = [-1, -1]
+		for block_index: int in range(mini(PALADIN_MAX_BLOCKS, guardian_block_ids[slot].size())):
+			var enemy: Dictionary = _find_enemy_by_id(int(guardian_block_ids[slot][block_index]))
+			if enemy.is_empty(): continue
+			var current_owner: int = int(enemy.get("blocked_by", -1))
+			if current_owner >= 0 and current_owner != slot: continue
+			if _slot_position(slot).distance_to(_enemy_position(enemy)) > PALADIN_BLOCK_RELEASE_RADIUS:
+				_set_enemy_block(enemy, -1, -1)
+				continue
+			retained[block_index] = int(enemy["id"])
+			_set_enemy_block(enemy, slot, block_index)
+		guardian_block_ids[slot] = retained
+		for block_index: int in range(PALADIN_MAX_BLOCKS):
+			if retained[block_index] >= 0: continue
+			var candidate: Dictionary = {}
+			var best_rank: float = INF
+			for enemy: Dictionary in enemies:
+				if float(enemy["hp"]) <= 0.0 or int(enemy.get("blocked_by", -1)) >= 0: continue
+				var distance_to_guardian: float = _slot_position(slot).distance_to(_enemy_position(enemy))
+				if distance_to_guardian > PALADIN_BLOCK_RADIUS: continue
+				var rank: float = distance_to_guardian - _enemy_threat(enemy) * 0.08
+				if rank < best_rank:
+					best_rank = rank
+					candidate = enemy
+			if candidate.is_empty(): continue
+			retained[block_index] = int(candidate["id"])
+			_set_enemy_block(candidate, slot, block_index)
+		guardian_block_ids[slot] = retained
 
 func _healable_allies(healer: Dictionary) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
@@ -434,6 +538,12 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 			enemy["action_duration"] = float(enemy["windup"])
 			feedback.emit("warning", _enemy_position(enemy), float(enemy["windup"]), Color("d6a3c8"))
 			return
+	if int(enemy.get("blocked_by", -1)) >= 0:
+		enemy["action"] = "windup"
+		enemy["windup"] = float(definition["windup"])
+		enemy["action_duration"] = float(definition["windup"])
+		if str(enemy["kind"]) == "brute": feedback.emit("warning", _enemy_position(enemy), float(enemy["windup"]), Color("e4ab68"))
+		return
 	var target_radius: float = RING_RADIUS if rings[int(enemy["sector"])] > 0.0 else 38.0
 	if float(enemy["distance"]) > target_radius + 12.0:
 		var slow: float = 0.45 if float(enemy["slow_time"]) > 0.0 else 1.0
@@ -446,6 +556,19 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 
 func _enemy_impact(enemy: Dictionary) -> void:
 	var side: int = int(enemy["sector"])
+	var blocked_by: int = int(enemy.get("blocked_by", -1))
+	if blocked_by >= 0:
+		if blocked_by < team.size() and team[blocked_by] == "sentinel" and not _guardian_is_retreating(blocked_by) and guardian_guard[blocked_by] > 0.0:
+			var raw_guard_damage: float = float(enemy["damage"])
+			var warded_guard_damage: float = raw_guard_damage * (0.25 if shields[side] > 0.0 else 1.0)
+			var guard_before: float = guardian_guard[blocked_by]
+			var applied_guard_damage: float = minf(guard_before, warded_guard_damage)
+			guardian_guard[blocked_by] = maxf(0.0, guard_before - warded_guard_damage)
+			damage_prevented += maxf(0.0, minf(raw_guard_damage, guard_before) - applied_guard_damage)
+			feedback.emit("guard_hit", _slot_position(blocked_by), applied_guard_damage, Color(str(unit_defs[team[blocked_by]]["color"])))
+			if guardian_guard[blocked_by] <= 0.0: _begin_guardian_retreat(blocked_by)
+			return
+		_set_enemy_block(enemy, -1, -1)
 	var target_radius: float = RING_RADIUS if rings[side] > 0.0 else 38.0
 	if float(enemy["distance"]) > target_radius + 14.0: return
 	var raw_damage: float = float(enemy["damage"])
@@ -477,7 +600,8 @@ func _auto_attack(slot: int) -> void:
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) <= 0.0: continue
 		var distance: float = _slot_position(slot).distance_to(_enemy_position(enemy))
-		var rank: float = distance - (80.0 if int(enemy["sector"]) == defender_sectors[slot] else 0.0)
+		var focus_bonus: float = 55.0 if slot < mobile_target_ids.size() and int(enemy["id"]) == mobile_target_ids[slot] else 0.0
+		var rank: float = distance - focus_bonus - (24.0 if int(enemy["sector"]) == defender_sectors[slot] else 0.0)
 		if distance <= float(definition["range"]) and rank < priority:
 			priority = rank
 			nearest = enemy
@@ -528,6 +652,9 @@ func _update_effects(dt: float) -> void:
 					_deal_damage(enemy, impact_damage, effect["color"])
 					if str(effect.get("origin", "")) == "tree":
 						tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
+						if float(enemy["hp"]) > 0.0:
+							enemy["distance"] = minf(330.0, float(enemy["distance"]) + float(effect.get("push", TREE_ATTACK_PUSH)))
+							_interrupt(enemy, float(effect.get("interrupt", TREE_ATTACK_INTERRUPT)))
 					elif str(effect.get("origin", "")) == "addon":
 						addon_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
 	effects = effects.filter(func(effect: Dictionary) -> bool: return float(effect["life"]) > 0.0)
@@ -553,8 +680,12 @@ func _interrupt(enemy: Dictionary, duration: float) -> void:
 func _remove_dead() -> void:
 	for index: int in range(enemies.size() - 1, -1, -1):
 		if float(enemies[index]["hp"]) <= 0.0:
+			var dead_id: int = int(enemies[index]["id"])
 			feedback.emit("death", _enemy_position(enemies[index]), 0.0, enemies[index]["color"])
 			enemies.remove_at(index)
+			for slot: int in range(guardian_block_ids.size()):
+				for block_index: int in range(guardian_block_ids[slot].size()):
+					if int(guardian_block_ids[slot][block_index]) == dead_id: guardian_block_ids[slot][block_index] = -1
 			kills += 1
 
 func _enemy_threat(enemy: Dictionary) -> float:
@@ -576,6 +707,10 @@ func _select_skill_target(index: int) -> Dictionary:
 		if core < core_max:
 			selection.merge({"position": CENTER, "label": "Árbol herido" if defense_mode == "tree" else "Cristal herido", "valid": true}, true)
 			return selection
+		var paladin_slot: int = team.find("sentinel")
+		if paladin_slot >= 0 and not _guardian_is_retreating(paladin_slot) and guardian_guard[paladin_slot] < PALADIN_GUARD_MAX:
+			selection.merge({"position": _slot_position(paladin_slot), "label": "Guardia del paladín", "valid": true, "guardian_slot": paladin_slot}, true)
+			return selection
 		var most_missing: float = 0.0
 		for side: int in range(4):
 			var missing: float = ring_max[side] - rings[side]
@@ -590,12 +725,19 @@ func _select_skill_target(index: int) -> Dictionary:
 			if float(enemy["hp"]) <= 0.0 or str(enemy["action"]) == "heal": continue
 			var side: int = int(enemy["sector"])
 			if shields[side] > 0.5: continue
-			var target_radius: float = RING_RADIUS if rings[side] > 0.0 else 38.0
-			var speed: float = float(enemy["speed"]) * (0.45 if float(enemy["slow_time"]) > 0.0 else 1.0)
-			var travel: float = maxf(0.0, float(enemy["distance"]) - target_radius - 12.0) / maxf(1.0, speed)
-			var windup: float = float(enemy["windup"]) if str(enemy["action"]) == "windup" else float(enemy_defs[str(enemy["kind"])]["windup"])
-			var recovery: float = float(enemy["recover"]) if str(enemy["action"]) == "recover" else 0.0
-			var eta: float = travel + windup + recovery + float(enemy["stun_time"])
+			var blocked: bool = int(enemy.get("blocked_by", -1)) >= 0
+			var eta: float = 0.0
+			if blocked:
+				var next_windup: float = float(enemy["windup"]) if str(enemy["action"]) == "windup" else float(enemy_defs[str(enemy["kind"])]["windup"])
+				var recovery: float = float(enemy["recover"]) if str(enemy["action"]) == "recover" else 0.0
+				eta = next_windup + recovery + float(enemy["stun_time"])
+			else:
+				var target_radius: float = RING_RADIUS if rings[side] > 0.0 else 38.0
+				var speed: float = float(enemy["speed"]) * (0.45 if float(enemy["slow_time"]) > 0.0 else 1.0)
+				var travel: float = maxf(0.0, float(enemy["distance"]) - target_radius - 12.0) / maxf(1.0, speed)
+				var windup: float = float(enemy["windup"]) if str(enemy["action"]) == "windup" else float(enemy_defs[str(enemy["kind"])]["windup"])
+				var sector_recovery: float = float(enemy["recover"]) if str(enemy["action"]) == "recover" else 0.0
+				eta = travel + windup + sector_recovery + float(enemy["stun_time"])
 			if eta <= duration:
 				pressure[side] += float(enemy["damage"]) / (0.5 + eta) * (1.5 if rings[side] <= 0.0 else 1.0)
 		var highest: float = 0.0
@@ -643,13 +785,18 @@ func cast_ability(index: int) -> bool:
 	var selection: Dictionary = _select_skill_target(index)
 	if not bool(selection["valid"]): return false
 	var target_sector: int = int(selection["sector"])
+	var guardian_slot: int = int(selection.get("guardian_slot", -1))
 	var target_position: Vector2 = selection["position"]
 	var targets: Array[Dictionary] = []
 	for enemy: Dictionary in enemies:
 		if int(enemy["id"]) in selection["target_ids"] and float(enemy["hp"]) > 0.0: targets.append(enemy)
 	if kind == "mend":
 		var actual_heal: float = 0.0
-		if target_sector < 0:
+		if guardian_slot >= 0:
+			var guardian_repair: float = float(skill["heal"]) * (1.5 if talent == 1 and guardian_guard[guardian_slot] < PALADIN_GUARD_MAX * 0.5 else 1.0)
+			actual_heal = minf(PALADIN_GUARD_MAX - guardian_guard[guardian_slot], guardian_repair)
+			guardian_guard[guardian_slot] += actual_heal
+		elif target_sector < 0:
 			var emergency_tree_repair: float = 1.5 if defense_mode == "tree" and talent == 1 and core < core_max * 0.5 else 1.0
 			actual_heal = minf(core_max - core, float(skill["heal"]) * emergency_tree_repair)
 			core += actual_heal
@@ -690,6 +837,19 @@ func cast_ability(index: int) -> bool:
 	_emit_status()
 	return true
 
+func get_guardian_states() -> Array[Dictionary]:
+	var states: Array[Dictionary] = []
+	for slot: int in range(team.size()):
+		var is_paladin: bool = team[slot] == "sentinel"
+		var blocked_ids: Array[int] = []
+		if is_paladin and slot < guardian_block_ids.size():
+			for raw_id: Variant in guardian_block_ids[slot]:
+				if int(raw_id) >= 0: blocked_ids.append(int(raw_id))
+		var guard_hp: float = guardian_guard[slot] if is_paladin and slot < guardian_guard.size() else 0.0
+		var retreat_remaining: float = guardian_retreat_timers[slot] if is_paladin and slot < guardian_retreat_timers.size() else 0.0
+		states.append({"slot": slot, "unit": team[slot], "position": _slot_position(slot), "guard": guard_hp, "guard_max": PALADIN_GUARD_MAX if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
+	return states
+
 func get_status() -> Dictionary:
 	var skill_targets: Array[Dictionary] = []
 	for index: int in range(cooldowns.size()): skill_targets.append(_select_skill_target(index))
@@ -729,7 +889,20 @@ func get_status() -> Dictionary:
 			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
 				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
 				break
-	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_cooldown, "tree_cooldown_max": TREE_ATTACK_COOLDOWN_MAX, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real}
+	var status: Dictionary = {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_cooldown, "tree_cooldown_max": TREE_ATTACK_COOLDOWN_MAX, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real}
+	var guardian_states: Array[Dictionary] = get_guardian_states()
+	var paladin_guard: float = 0.0
+	var paladin_guard_max: float = 0.0
+	var paladin_retreat: bool = false
+	var blocked_enemies: int = 0
+	for guardian: Dictionary in guardian_states:
+		blocked_enemies += int(guardian["blocked_enemies"])
+		if str(guardian["unit"]) == "sentinel":
+			paladin_guard = float(guardian["guard"])
+			paladin_guard_max = float(guardian["guard_max"])
+			paladin_retreat = bool(guardian["retreating"])
+	status.merge({"paladin_guard": paladin_guard, "paladin_guard_max": paladin_guard_max, "paladin_retreat": paladin_retreat, "blocked_enemies": blocked_enemies, "guardian_states": guardian_states}, true)
+	return status
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
