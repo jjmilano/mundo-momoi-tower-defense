@@ -295,7 +295,7 @@ func _build_guardians_page() -> void:
 	var current_talents: Variant = _read("talents", {})
 	for index: int in range(talent_defs.size()):
 		var talent: Dictionary = talent_defs[index]
-		var option_id: String = str(option_defs[index][0]) if index < option_defs.size() else ""
+		var option_id: String = str(option_defs[index]) if index < option_defs.size() else ""
 		var selected: bool = current_talents is Dictionary and str(current_talents.get(hero_id, "")) == option_id
 		var talent_name: String = str(talent.get("name", "Talento"))
 		var talent_button: Button = _action_button(("Activo · " if selected else "Elegir · ") + talent_name, _invoke.bind("_set_talent", [index, hero_id]), "selected" if selected else "quiet")
