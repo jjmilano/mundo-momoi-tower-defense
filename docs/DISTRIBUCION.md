@@ -1,5 +1,20 @@
 # Distribución del prototipo
 
+## Iteración 07 — publicación vigente (21/10/2026)
+
+- Demo pública: https://mundo-momoi-demo.tempestsouthern.chatgpt.site
+- Sites versión **7**, despliegue `appgdep_6ad8c6fec8bc81918dcfdd6523ecb71f`, estado **succeeded**.
+- Código del juego: `8abfb4315d53dfb522506bcadc6daf05ade207a3`; rama `codex/ritual-combate-03`, PR 1 en borrador sin fusionar.
+- Fuente de Sites: `70f474d0a865c37a00a19cc0ac0297d9a303797a`.
+- Exportaciones Web y Windows release con salida 0; registros `artifacts/build-v07-web.log` y `artifacts/build-v07-windows.log` sin errores de script/exportación. No se ejecutó suite de gameplay ni playtest humano.
+- ZIP locales: `exports/mundo-momoi-v07-web.zip`, `exports/mundo-momoi-v07-windows.zip`; recursos originales en `exports/v07`. Licencias Godot, Kenney, Pixelify y Atkinson incluidas.
+- Capturas de refugio, armería y combate sin muros revisadas a 393×844, versionadas en `docs/media/iteracion-07-*.png`. No certifican tacto físico ni todos los dispositivos.
+- [Comparación con Carlos, crítica y plan](ITERACION_07_CARLOS.md). Documento del equipo actualizado en Drive; no se reemplazó el original de Carlos.
+- GitHub conserva visibilidad privada; Sites conserva acceso público autorizado.
+
+### Historial de entregas anteriores
+
+
 ## Iteración 06 — entrega actual
 
 Publicada el 21 de octubre de 2026 en https://mundo-momoi-demo.tempestsouthern.chatgpt.site. Sites confirmó `succeeded`, versión 6, despliegue `appgdep_6ad8a65b47348191899514f40aba040d`. Acceso público por URL y GitHub privado conservados.
