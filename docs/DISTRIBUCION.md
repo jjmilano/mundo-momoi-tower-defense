@@ -1,3 +1,14 @@
+## Entrega actual — Iteración 11 (21/10/2026)
+
+- Publicada en la [misma URL pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión12, despliegue `appgdep_6ad942788f14819188efb4ec6a7a22fe`, estado `succeeded`.
+- Código del juego: `3059eb6032e78fcd6168227a6c6eedb4d1334aae`; fuente Sites: `70b0bf434d16bd28ee3c6e5bc91f6b1f89dcc975`. Repositorio privado, rama `codex/ritual-combate-03`; PR1 continúa en borrador, sin merge.
+- Release Web y Windows11 exportados sin errores de scripts: `exports/v11/MundoMomoi-Web-11.zip` y `exports/v11/MundoMomoi-Windows-11.zip`, con avisos/licencias preservados. itch.io sigue pendiente.
+- Guardianes estáticos en el árbol, dos slots separados de brotes, emergencia máxima2usos, drops temporales y recompensa parcial de derrota. [Diseño, capturas y límites](ITERACION_11.md) · [Preguntas para Carlos](PREGUNTAS_CARLOS_11.md).
+- Capturas nativas de escritorio, vertical y horizontal; asignación de botín y conservación de pelea al redimensionar observadas. El despliegue confirma publicación; no certifica comportamiento en todos los navegadores ni teléfonos físicos.
+- Documento de diseño del equipo actualizado en Drive; original de Carlos preservado. No se enviaron mensajes al equipo.
+
+---
+
 # Distribución del prototipo
 
 ## Iteración 10 — publicación vigente (21/10/2026)

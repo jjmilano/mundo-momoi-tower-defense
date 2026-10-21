@@ -64,6 +64,8 @@ Para completar la dirección de producto y la identidad, quedan cinco preguntas 
 
 ## Evidencia de integración y balance
 
+Web y Windows11 exportados sin errores. Publicación Sites versión12 confirmada; misma URL. Código3059eb6.
+
 - Importación de Godot sin errores de scripts; capturas nativas con GLES3/NVIDIA en 1440×900, 393×844 y 844×393. El mismo combate se conserva al redimensionar. Arrastrar la cámara no consume emergencia.
 - La asignación de botín al brote Norte registra un uso y un efecto activo de 12 s; el panel desaparece y se muestra el estado activo. [Captura móvil](evidence/iteracion-11-mobile.png) · [Botín aplicado](evidence/iteracion-11-loot.png).
 - Diagnóstico determinista, semilla42, equipo equilibrado, dos Espinos, sin asignar drops: 9 simulaciones. Sin poderes: Vigía/Tejedor pierde con 68 bajas; las parejas con Paladín ganan con 490/600 y 386/600 de vida. Activando habilidades cada vez que el API acepta: las tres parejas ganan con 600/600, 552,5/600 y 562/600. Con emergencia inmediata cuando está disponible: dos usos como máximo y tres victorias. [Datos](evidence/iteracion-11-balance.json).
