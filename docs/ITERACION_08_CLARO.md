@@ -43,3 +43,7 @@ Capturas y comprobaciones acotadas registradas en `artifacts/capture-v08.log`, c
 Se revisan escritorio 1440×900, vertical 393×844 y horizontal compacto 844×393. Capturas seleccionadas en `docs/media/iteracion-08-*.png`. Son comprobaciones técnicas del entorno local, no un playtest humano ni certificación táctil en iOS/Android. El primer pase de captura encontró una referencia de cámara caducada en el propio script de captura durante un cambio de tamaño; se corrigió su referencia al controlador actual y se repitió el recorrido.
 
 Compilaciones, publicación y sus límites se registran en `docs/DISTRIBUCION.md`. No se presentan las suites antiguas de v2 como evidencia de esta ronda. Pendiente: rendimiento en teléfonos reales, comodidad del gesto frente a los poderes, balance con pulso, aprendizaje y elección entre ambos tableros.
+
+### Cierre publicado
+
+Sites 8 confirmado: `appgdep_6ad8cf1fb2c4819183735e71b4f142d4`, succeeded. Código `0c53875bbdc82a6ea4db03bb857af1b99ad81fc2`. Revisión web: título 08, entrenamiento de árbol sin muros, mapa a todo el viewport, vista vertical emulada y registro consultado sin errores/advertencias. El último recorrido local finaliza sin fugas reportadas. El override del navegador se restablece.

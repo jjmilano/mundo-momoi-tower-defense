@@ -1,6 +1,18 @@
 # Distribución del prototipo
 
-## Iteración 07 — publicación vigente (21/10/2026)
+## Iteración 08 — publicación vigente (21/10/2026)
+
+- Demo: https://mundo-momoi-demo.tempestsouthern.chatgpt.site — público autorizado conservado.
+- Sites **8**, despliegue `appgdep_6ad8cf1fb2c4819183735e71b4f142d4`, **succeeded**.
+- Código `0c53875bbdc82a6ea4db03bb857af1b99ad81fc2`; fuente Sites `be77a3a66daae0cfff2f6336ef790b20e975f32d`.
+- Web/Windows release: salida 0, registros sin errores de script/exportación. ZIP: `exports/mundo-momoi-v08-web.zip` y `exports/mundo-momoi-v08-windows.zip`; licencias anteriores conservadas.
+- [Cambios y límites](ITERACION_08_CLARO.md). Capturas nativas y web en `docs/media/iteracion-08-*.png`.
+- Revisión web tras publicar: título 08, Entrenar inicia ÁRBOL sin muros; escritorio 1440×900 con canvas 1439×899 y vista vertical emulada. Registro consultado sin errores/advertencias. Override del navegador restablecido al terminar.
+- Recorrido local: callbacks de menú, modo tree, disparo manual con daño al impacto, arrastre sin disparar e instancia/cámara conservadas al redimensionar. Sin errores ni fugas reportados en el último registro de captura. No equivale a prueba física ni a playtest de balance.
+- Git privado actualizado en la rama existente; PR 1 sigue en borrador, sin merge. Drive del equipo actualizado sin reemplazar el Doc original de Carlos.
+
+
+## Iteración 07 — publicación anterior (21/10/2026)
 
 - Demo pública: https://mundo-momoi-demo.tempestsouthern.chatgpt.site
 - Sites versión **7**, despliegue `appgdep_6ad8c6fec8bc81918dcfdd6523ecb71f`, estado **succeeded**.
