@@ -1,0 +1,431 @@
+{
+  "source": "https://www.youtube.com/@candlesan",
+  "retrieved": "2026-10-20",
+  "note": "53 titles/links inventoried; only four auto-caption transcripts read. No claim of having watched entire catalog.",
+  "items": [
+    {
+      "id": "jl7OYBo_oIU",
+      "title": "Make Your Game Feel Responsive by Breaking the Rules",
+      "url": "https://www.youtube.com/shorts/jl7OYBo_oIU",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "HEsdTuOt-Vk",
+      "title": "Making an RPG with Loot? Let me save you some time.",
+      "url": "https://www.youtube.com/shorts/HEsdTuOt-Vk",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": true
+    },
+    {
+      "id": "LsY3FHxBVgw",
+      "title": "I designed Gruul the Dragonkiller to feel like Musical Chairs.",
+      "url": "https://www.youtube.com/shorts/LsY3FHxBVgw",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "HecTqtkoWyg",
+      "title": "PART 2: How to tune the Armor formula for YOUR game.",
+      "url": "https://www.youtube.com/shorts/HecTqtkoWyg",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": true
+    },
+    {
+      "id": "IzHAjV8YEW4",
+      "title": "The Simple Math Hiding in Your Favorite Games",
+      "url": "https://www.youtube.com/shorts/IzHAjV8YEW4",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": true
+    },
+    {
+      "id": "FgbdQS4pLHA",
+      "title": "What's a Tissue Test?",
+      "url": "https://www.youtube.com/shorts/FgbdQS4pLHA",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": true
+    },
+    {
+      "id": "o0dR_AaEstw",
+      "title": "I Designed Prophet Skeram from Temple of Ahn'Qiraj",
+      "url": "https://www.youtube.com/shorts/o0dR_AaEstw",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "xiwG4HwW8H0",
+      "title": "Better Game Feel with Slow Motion Examination",
+      "url": "https://www.youtube.com/shorts/xiwG4HwW8H0",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "4D8ofD7DMuU",
+      "title": "Four Desired Attributes for an Entry Level Game Designer",
+      "url": "https://www.youtube.com/shorts/4D8ofD7DMuU",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "j_b4kZJWRRs",
+      "title": "The Type of FUN in It Takes Two",
+      "url": "https://www.youtube.com/shorts/j_b4kZJWRRs",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "0uZi2Im2k5w",
+      "title": "The Design of Instructor Razuvious",
+      "url": "https://www.youtube.com/shorts/0uZi2Im2k5w",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "kJ08SA90Cwg",
+      "title": "Magic Find is a Cursed Design Problem!",
+      "url": "https://www.youtube.com/shorts/kJ08SA90Cwg",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "f7VkUSWYJPw",
+      "title": "Describe Beat Saber with a Single Word",
+      "url": "https://www.youtube.com/shorts/f7VkUSWYJPw",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "2anY9ICA-Pg",
+      "title": "How to control randomness in your game",
+      "url": "https://www.youtube.com/shorts/2anY9ICA-Pg",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "gcwqvVa_UQM",
+      "title": "What's a Set Monster? (Idea for Diablo used in WoW instead)",
+      "url": "https://www.youtube.com/shorts/gcwqvVa_UQM",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "V4vPnB4Hcss",
+      "title": "Describe Vampire Survivors with a single word",
+      "url": "https://www.youtube.com/shorts/V4vPnB4Hcss",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "NksxgFq6eAg",
+      "title": "Designing Loatheb in Naxxramas",
+      "url": "https://www.youtube.com/shorts/NksxgFq6eAg",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "YVzOcvwGtK4",
+      "title": "Describe Dispatch with a single word",
+      "url": "https://www.youtube.com/shorts/YVzOcvwGtK4",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "t_Zkqz0NkjU",
+      "title": "Describe Cyberpunk 2077 with a single word",
+      "url": "https://www.youtube.com/shorts/t_Zkqz0NkjU",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "b2Jw4rsbnpk",
+      "title": "How I Designed Patchwerk the Naxxramas Boss",
+      "url": "https://www.youtube.com/shorts/b2Jw4rsbnpk",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "bsD4pYo421g",
+      "title": "Make Game Decisions with the Chicken and Pig Principle",
+      "url": "https://www.youtube.com/shorts/bsD4pYo421g",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "6sejMX_vdHU",
+      "title": "How hard should your game be?",
+      "url": "https://www.youtube.com/shorts/6sejMX_vdHU",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "HTmY-ZnjjGI",
+      "title": "Make building your game as satisfying as playing one",
+      "url": "https://www.youtube.com/shorts/HTmY-ZnjjGI",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "GowOfSAODdQ",
+      "title": "Solve GNARLY game design problems with these three questions",
+      "url": "https://www.youtube.com/shorts/GowOfSAODdQ",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "r79DaqvWVdg",
+      "title": "How to finally start your first video game",
+      "url": "https://www.youtube.com/shorts/r79DaqvWVdg",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "ylcd0Yryk74",
+      "title": "TOO MANY good ideas?",
+      "url": "https://www.youtube.com/shorts/ylcd0Yryk74",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "Weh9o3gYGOo",
+      "title": "A teammate's idea is good but WRONG for the game",
+      "url": "https://www.youtube.com/shorts/Weh9o3gYGOo",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "lMNXVU0i7Rs",
+      "title": "How to respond to a game idea that doesn't work.",
+      "url": "https://www.youtube.com/shorts/lMNXVU0i7Rs",
+      "kind": "short",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "jYrcR3TvirA",
+      "title": "I Tested AI Game Writing With a Pro Game Writer",
+      "url": "https://www.youtube.com/watch?v=jYrcR3TvirA",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "V9SpGLY2iBM",
+      "title": "2.1 MILLION+ Sold! The Design Secrets of this Dual Fantasy Game",
+      "url": "https://www.youtube.com/watch?v=V9SpGLY2iBM",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "9pijN-tXX3A",
+      "title": "Cyberpunk 2077's Clever DLC Formula",
+      "url": "https://www.youtube.com/watch?v=9pijN-tXX3A",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "nYiIt5eoN-o",
+      "title": "Starfield Wants You to Ignore the Main Questline",
+      "url": "https://www.youtube.com/watch?v=nYiIt5eoN-o",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "AAl-T1-vVLw",
+      "title": "Learning a FREE game engine with ChatGPT",
+      "url": "https://www.youtube.com/watch?v=AAl-T1-vVLw",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "xr0wY9LtnPU",
+      "title": "Making a Survival Game inspired by 3 of the GREATEST",
+      "url": "https://www.youtube.com/watch?v=xr0wY9LtnPU",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "m_mgtRhVLDg",
+      "title": "When Twitch chat designs your game…",
+      "url": "https://www.youtube.com/watch?v=m_mgtRhVLDg",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "TyrHYzP8OTU",
+      "title": "Game Dev for beginners - make these 5 games to get started",
+      "url": "https://www.youtube.com/watch?v=TyrHYzP8OTU",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "w7TnBIsub5M",
+      "title": "Can AI make another AI? Using ChatGPT to make an AI bot",
+      "url": "https://www.youtube.com/watch?v=w7TnBIsub5M",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "qG3oX9H8RAo",
+      "title": "Make your own board game! Six insiders reveal how",
+      "url": "https://www.youtube.com/watch?v=qG3oX9H8RAo",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "re10Zp6cb1c",
+      "title": "I made Sci Fi Vampire Survivors - Game Design Lessons",
+      "url": "https://www.youtube.com/watch?v=re10Zp6cb1c",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "8imlIkQ5y0Q",
+      "title": "5 MORE Game Jam Tips for Beginners (6-10)",
+      "url": "https://www.youtube.com/watch?v=8imlIkQ5y0Q",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "8y7GRYaYYQg",
+      "title": "Can AI code Flappy Bird? Watch ChatGPT try",
+      "url": "https://www.youtube.com/watch?v=8y7GRYaYYQg",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "eVpV1AwdfX8",
+      "title": "How to design a video game to promote friendship",
+      "url": "https://www.youtube.com/watch?v=eVpV1AwdfX8",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "a9inH-F0Irs",
+      "title": "Watch 3 voting systems yield 3 different winners",
+      "url": "https://www.youtube.com/watch?v=a9inH-F0Irs",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "yBQWvSG2jOE",
+      "title": "4 Tips for your Game Design job interview",
+      "url": "https://www.youtube.com/watch?v=yBQWvSG2jOE",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "9UpeKknwayc",
+      "title": "Why games feel grindy and 4 ways to fix it",
+      "url": "https://www.youtube.com/watch?v=9UpeKknwayc",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "l51KtTf5N0I",
+      "title": "Starting a game company with beginners?",
+      "url": "https://www.youtube.com/watch?v=l51KtTf5N0I",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "AYOzD0Sxt4A",
+      "title": "Game Design - Four ways to control randomness",
+      "url": "https://www.youtube.com/watch?v=AYOzD0Sxt4A",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "lp-AnYMGpQs",
+      "title": "Camera Shake is an Essential Ingredient in Games",
+      "url": "https://www.youtube.com/watch?v=lp-AnYMGpQs",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "6c-41ghE5yI",
+      "title": "Making a Music Rhythm Runner - Game Jam Recap",
+      "url": "https://www.youtube.com/watch?v=6c-41ghE5yI",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "mKVGrWrEqLQ",
+      "title": "Game designer's best way to control randomness",
+      "url": "https://www.youtube.com/watch?v=mKVGrWrEqLQ",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "vaciElRPkx0",
+      "title": "Let's Play: Virtual Escape Room - Harvest Festival - Ludum Dare 52",
+      "url": "https://www.youtube.com/watch?v=vaciElRPkx0",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "R_bWn3H6msA",
+      "title": "Making a Virtual Escape Room in 48 hours",
+      "url": "https://www.youtube.com/watch?v=R_bWn3H6msA",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    },
+    {
+      "id": "3N_ikDs0WYI",
+      "title": "5 Game Jam Tips for Beginners (1-5)",
+      "url": "https://www.youtube.com/watch?v=3N_ikDs0WYI",
+      "kind": "video",
+      "evidence": "YouTube channel rendered DOM title/link",
+      "content_reviewed": false
+    }
+  ]
+}

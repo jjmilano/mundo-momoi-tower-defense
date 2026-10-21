@@ -55,6 +55,7 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 ## Historial y documentación
 
 - [Registro de cambios](docs/CAMBIOS_03.md).
+- [Wyatt Cheng, MDA y tipos de diversión](docs/WYATT_CHENG_Y_TIPOS_DE_DIVERSION.md): investigación aplicada y [catálogo de 53 piezas con estado de revisión](docs/CANDLESAN_CATALOGO.json). [Lectura compartida en Drive](https://docs.google.com/document/d/1iqsmr7M3ATar2SjUkcUe_xYnXcWed-5eDMpYZLtypjo/edit).
 - [Distribución y estado de compilaciones](docs/DISTRIBUCION.md).
 - [Plan histórico 01](docs/PLAN_PROTOTIPO_01.md) y [referencias históricas 02](docs/REFERENCIAS_Y_MEJORAS_02.md) se preservan. Sus comprobaciones no certifican la iteración 03.
 - Los scripts de prueba anteriores reflejan reglas de v2; no se ejecutaron ni actualizaron como parte de este cambio.
