@@ -18,6 +18,8 @@ var shake := 0.0
 var visual_rng := RandomNumberGenerator.new()
 var field_size := Vector2(900, 690)
 var hover_skill_index := -1
+var core_flash := 0.0
+var previous_core := -1.0
 
 func set_preview_skill(index: int) -> void:
 	hover_skill_index = index
@@ -49,6 +51,10 @@ func _process(delta: float) -> void:
 	if not world.paused:
 		var dt: float = delta * float(world.time_scale)
 		clock += dt
+		core_flash = maxf(0.0, core_flash - dt)
+		if previous_core >= 0.0 and float(world.core) < previous_core:
+			core_flash = 0.32
+		previous_core = float(world.core)
 		shake = maxf(0, shake - dt * 18)
 		for pool in [particles, labels, pulses, flashes]:
 			for item: Dictionary in pool:
@@ -62,6 +68,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	if kind in ["interrupt", "combo"]:
+		if labels.size() >= 32:
+			labels.pop_front()
+		labels.append({"p": point + Vector2(-35, -63), "velocity": Vector2(0, -15), "life": 0.85, "text": "¡COMBO!" if kind == "combo" else "CORTADO", "color": Color("f5d98c") if kind == "combo" else Color("dce2bb")})
+		pulses.append({"p": point, "life": 0.7, "color": tint, "kind": kind, "radius": 45, "sector": int(world.sector)})
+	if kind == "wall_hit":
+		var angle: float = (point - CENTER).angle()
+		var side: int = posmod(int(floor((angle + PI / 4) / (PI / 2))) + 1, 4)
+		var shields: Variant = world.get("shields")
+		if shields is Array and side < shields.size() and float(shields[side]) > 0:
+			pulses.append({"p": point, "life": 0.7, "color": Color("aad7dc"), "kind": "defense", "radius": 28, "sector": side})
+	if pulses.size() > 16:
+		pulses.pop_front()
 	if kind == "hit":
 		flashes.append({"p": point, "life": 0.16})
 	if kind in ["hit", "heal"] and labels.size() < 32:
@@ -77,7 +96,7 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 				break
 			particles.append({"p": point, "velocity": Vector2.from_angle(visual_rng.randf() * TAU) * visual_rng.randf_range(12, 85), "life": visual_rng.randf_range(0.3, 0.8), "color": tint, "size": visual_rng.randf_range(1.5, 4)})
 	if kind in ["ring", "lose"] and not reduced_motion:
-		shake = 3.0
+		shake = 1.5
 
 func _poly(points: Array, tint: Color) -> void:
 	draw_colored_polygon(PackedVector2Array(points), tint)
@@ -213,26 +232,37 @@ func _draw_shields() -> void:
 		draw_string(ThemeDB.fallback_font, p + Vector2(-10, 25), "%.1f" % remaining, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d5e9d4"))
 
 func _draw_tree() -> void:
-	_pixel_oval(CENTER + Vector2(8, 12), Vector2(63, 28), Color(0.06, 0.15, 0.1, 0.35))
-	_pixel_oval(CENTER + Vector2(-1, 6), Vector2(45, 22), Color("596441"))
-	for i in range(6):
-		var a := i * TAU / 6
-		var root_end := CENTER + Vector2(cos(a) * 35, sin(a) * 17 + 9)
-		draw_line(CENTER + Vector2(0, -7), root_end.round(), Color("65543a"), 7)
-		draw_line(CENTER + Vector2(-1, -9), root_end.round() - Vector2(1, 2), Color("9d8454"), 3)
-	# The trunk remains exposed below the broad crown; the crystal is its heart.
-	_poly([CENTER + Vector2(-13, 12), CENTER + Vector2(-10, -20), CENTER + Vector2(-22, -40), CENTER + Vector2(-6, -31), CENTER + Vector2(4, -47), CENTER + Vector2(12, -26), CENTER + Vector2(13, 8), CENTER + Vector2(22, 16), CENTER + Vector2(0, 13)], Color("68563a"))
-	draw_rect(Rect2(CENTER + Vector2(-6, -31), Vector2(6, 39)), Color("a28a55"))
-	draw_rect(Rect2(CENTER + Vector2(3, -24), Vector2(4, 31)), Color("806943"))
-	var sway := 0.0 if reduced_motion else roundf(sin(clock * 1.1) * 0.6)
-	_draw_crown(CENTER + Vector2(sway, -48), 1.0, false)
-	var gem := CENTER + Vector2(0, -3)
-	_pixel_oval(gem, Vector2(18, 15), Color(0.95, 0.79, 0.37, 0.13))
-	_poly([gem + Vector2(0, -15), gem + Vector2(9, -3), gem + Vector2(6, 9), gem + Vector2(0, 15), gem + Vector2(-8, 4), gem + Vector2(-9, -4)], Color("e3bd60"))
-	_poly([gem + Vector2(0, -15), gem + Vector2(1, 10), gem + Vector2(-8, 4), gem + Vector2(-9, -4)], Color("fff0a9"))
-	draw_rect(Rect2(gem + Vector2(1, -6), Vector2(4, 8)), Color("fff6cc"))
-	draw_rect(Rect2(gem + Vector2(-16, -9), Vector2(3, 3)), Color("d4c67c"))
-	draw_rect(Rect2(gem + Vector2(14, 5), Vector2(3, 3)), Color("d4c67c"))
+	var health: float = clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1)
+	_pixel_oval(CENTER + Vector2(7, 14), Vector2(76, 30), Color(0.06, 0.15, 0.1, 0.4))
+	_pixel_oval(CENTER + Vector2(-1, 9), Vector2(52, 24), Color("596441"))
+	for index in range(7):
+		var angle: float = index * TAU / 7
+		var end: Vector2 = CENTER + Vector2(cos(angle) * 48, sin(angle) * 21 + 12)
+		draw_line(CENTER + Vector2(0, -9), end.round(), Color("65543a"), 9)
+		draw_line(CENTER + Vector2(-1, -12), end.round() - Vector2(1, 2), Color("a08957"), 3)
+	_poly([CENTER + Vector2(-21, 17), CENTER + Vector2(-14, -38), CENTER + Vector2(-33, -70), CENTER + Vector2(-12, -57), CENTER + Vector2(1, -87), CENTER + Vector2(15, -53), CENTER + Vector2(29, -69), CENTER + Vector2(16, -36), CENTER + Vector2(20, 10), CENTER + Vector2(31, 22), CENTER + Vector2(3, 17)], Color("654f36"))
+	_poly([CENTER + Vector2(-10, -55), CENTER + Vector2(0, -69), CENTER + Vector2(8, -36), CENTER + Vector2(6, 12), CENTER + Vector2(-5, 8)], Color("b0955e"))
+	draw_line(CENTER + Vector2(11, -47), CENTER + Vector2(12, 5), Color("886b43"), 4)
+	draw_line(CENTER + Vector2(-10, -23), CENTER + Vector2(-10, 6), Color("493e2e"), 3)
+	var sway: float = 0.0 if reduced_motion else roundf(sin(clock * 1.1) * 0.8)
+	_draw_crown(CENTER + Vector2(sway, -85), 1.25, false, health)
+	var gem: Vector2 = CENTER + Vector2(0, -15)
+	var gem_tint: Color = Color("c59467").lerp(Color("f1cf72"), health)
+	if core_flash > 0:
+		gem_tint = Color("f5b3a0")
+		_pixel_oval(gem, Vector2(32, 25), Color(0.92, 0.43, 0.31, core_flash * 0.65))
+	else:
+		_pixel_oval(gem, Vector2(25, 22), Color(0.95, 0.79, 0.37, 0.1 + health * 0.09))
+	_poly([gem + Vector2(0, -22), gem + Vector2(13, -5), gem + Vector2(8, 14), gem + Vector2(0, 22), gem + Vector2(-12, 6), gem + Vector2(-13, -6)], gem_tint)
+	_poly([gem + Vector2(0, -22), gem + Vector2(1, 16), gem + Vector2(-12, 6), gem + Vector2(-13, -6)], gem_tint.lightened(0.26))
+	draw_rect(Rect2(gem + Vector2(2, -9), Vector2(5, 12)), Color("fff0bb").lerp(gem_tint, 1 - health))
+	if health < 0.5:
+		draw_line(gem + Vector2(1, -11), gem + Vector2(-4, -2), Color("705644"), 2)
+		draw_line(gem + Vector2(-4, -2), gem + Vector2(3, 7), Color("705644"), 2)
+	# Small in-world meter identifies the objective without covering the crown.
+	if not preview_mode:
+		draw_rect(Rect2(CENTER + Vector2(-31, 31), Vector2(62, 7)), Color("26382e"))
+		draw_rect(Rect2(CENTER + Vector2(-29, 33), Vector2(58 * health, 3)), Color("d7bb73") if health > 0.35 else Color("d69978"))
 
 func _draw_hero(slot: int) -> void:
 	var key: String = world.team[slot]
@@ -240,14 +270,12 @@ func _draw_hero(slot: int) -> void:
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 1.0
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
-	if _sprite(key, p, Vector2(48, 48)):
-		_draw_pixel_equipment(key, p)
-		return
+	draw_arc(base + Vector2(0, 3), 19, 0, TAU, 20, Color("cbbf8b"), 1.5, true)
 	draw_line(p + Vector2(-5, 1), p + Vector2(-6, 9), Color("382f27"), 5, true)
 	draw_line(p + Vector2(5, 1), p + Vector2(7, 9), Color("382f27"), 5, true)
 	if key == "archer":
 		_poly([p + Vector2(-7, -20), p + Vector2(-14, 4), p + Vector2(8, 6), p + Vector2(6, -17)], Color("456951"))
-		_poly([p + Vector2(-5, -16), p + Vector2(6, -15), p + Vector2(8, 1), p + Vector2(-6, 1)], Color("a28a58"))
+		_poly([p + Vector2(-5, -16), p + Vector2(6, -15), p + Vector2(8, 1), p + Vector2(-6, 1)], Color("ae8055"))
 		draw_circle(p + Vector2(0, -21), 6, Color("e5caa0"), true, -1, true)
 		_poly([p + Vector2(-8, -24), p + Vector2(0, -32), p + Vector2(8, -24)], Color("62835e"))
 		draw_arc(p + Vector2(12, -11), 13, -PI / 2, PI / 2, 18, Color("d4b77c"), 2.5, true)
@@ -257,17 +285,19 @@ func _draw_hero(slot: int) -> void:
 		_poly([p + Vector2(-7, -19), p + Vector2(-13, 7), p + Vector2(13, 7), p + Vector2(6, -19)], Color("77759b"))
 		draw_line(p + Vector2(0, -13), p + Vector2(2, 5), Color("b7a1bf"), 2, true)
 		draw_circle(p + Vector2(0, -23), 6, Color("e8cfad"), true, -1, true)
-		_ellipse(p + Vector2(0, -28), Vector2(14, 3), Color("464c70"))
-		_poly([p + Vector2(-9, -29), p + Vector2(4, -47), p + Vector2(10, -28)], Color("7f82aa"))
+		_poly([p + Vector2(-9, -24), p + Vector2(-10, -34), p + Vector2(-4, -39), p + Vector2(5, -38), p + Vector2(10, -31), p + Vector2(9, -15), p + Vector2(5, -18), p + Vector2(4, -29), p + Vector2(-1, -26), p + Vector2(-5, -30), p + Vector2(-7, -18)], Color("b5a4ce"))
+		draw_rect(Rect2(p + Vector2(-4, -36), Vector2(8, 3)), Color("d5c8e6"))
+		_poly([p + Vector2(0, -9), p + Vector2(4, -3), p + Vector2(0, 3), p + Vector2(-4, -3)], Color("9ad6d4"))
 		draw_line(p + Vector2(17, 6), p + Vector2(17, -31), Color("b4a174"), 3, true)
 		draw_circle(p + Vector2(17, -34), 7, Color(0.61, 0.81, 0.84, 0.15), true, -1, true)
 		_poly([p + Vector2(17, -41), p + Vector2(21, -34), p + Vector2(17, -28), p + Vector2(13, -34)], Color("b9e1db"))
 	else:
-		_poly([p + Vector2(-8, -21), p + Vector2(-10, 4), p + Vector2(10, 4), p + Vector2(8, -21)], Color("a4ad99"))
-		draw_circle(p + Vector2(0, -24), 7, Color("b9c1b1"), true, -1, true)
+		_poly([p + Vector2(-8, -21), p + Vector2(-10, 4), p + Vector2(10, 4), p + Vector2(8, -21)], Color("bba574"))
+		draw_circle(p + Vector2(0, -24), 7, Color("dcc48a"), true, -1, true)
 		draw_line(p + Vector2(-4, -24), p + Vector2(5, -24), Color("36483d"), 2, true)
-		_poly([p + Vector2(-17, -17), p + Vector2(-5, -17), p + Vector2(-5, -4), p + Vector2(-11, 3), p + Vector2(-18, -4)], Color("5c8977"))
+		_poly([p + Vector2(-17, -17), p + Vector2(-5, -17), p + Vector2(-5, -4), p + Vector2(-11, 3), p + Vector2(-18, -4)], Color("53788b"))
 		draw_line(p + Vector2(-11, -14), p + Vector2(-11, -2), Color("d6ca8c"), 2, true)
+		draw_rect(Rect2(p + Vector2(-5, -29), Vector2(10, 3)), Color("53788b"))
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
@@ -277,6 +307,8 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	var acting: bool = str(enemy.get("action", "move")) != "move"
 	var stride := 0.0 if reduced_motion or acting else sin(clock * 10 + float(enemy.angle) * 5) * 3
 	_draw_enemy_intent(enemy, p, brute)
+	if brute and str(enemy.get("action", "move")) == "windup":
+		_draw_brute_weapon(enemy, p)
 	var tint: Color = Color("ce8c4e") if str(enemy.get("kind", "")) == "runner" else enemy.color
 	if float(enemy.get("hit", 0.0)) > 0:
 		tint = Color("fff2c8")
@@ -316,35 +348,75 @@ func _draw_enemy(enemy: Dictionary) -> void:
 		draw_circle(p + Vector2(sign_value * 3.5, -12 if brute else -9), 1.7, Color("f0d49a"), true, -1, true)
 	_draw_enemy_health(enemy, p, brute)
 
+func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
+	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	draw_rect(Rect2(point + Vector2(-width / 2 - 4, -13), Vector2(width + 8, 18)), Color(0.10, 0.17, 0.15, 0.93))
+	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
+
+func _draw_brute_weapon(enemy: Dictionary, p: Vector2) -> void:
+	var progress: float = clampf(1 - float(enemy.get("windup", 0)) / maxf(0.01, float(enemy.get("action_duration", 2))), 0, 1)
+	var lift: float = 12 + progress * 26
+	var grip: Vector2 = p + Vector2(14, -12)
+	var head: Vector2 = p + Vector2(21 - progress * 10, -24 - lift)
+	draw_line(grip + Vector2(1, 1), head + Vector2(1, 1), Color("354335"), 6)
+	draw_line(grip, head, Color("a17c4c"), 3)
+	draw_rect(Rect2(head - Vector2(12, 5), Vector2(24, 11)), Color("414d44"))
+	draw_rect(Rect2(head - Vector2(10, 5), Vector2(20, 7)), Color("a4a48b"))
+	draw_rect(Rect2(head - Vector2(7, 5), Vector2(14, 2)), Color("d0c3a1"))
+
 func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	var action: String = str(enemy.get("action", "move"))
 	var windup: float = float(enemy.get("windup", 0.0))
 	var duration: float = maxf(0.01, float(enemy.get("action_duration", 1.0)))
-	var stun: float = float(enemy.get("stun_time", 0.0))
-	if stun > 0:
-		# Broken casting bar and a clear stun mark communicate an interruption.
-		draw_arc(p + Vector2(0, -37), 10, -0.9, 0.9, 10, Color("ead18b"), 2, true)
-		draw_rect(Rect2(p + Vector2(-2, -42), Vector2(4, 9)), Color("ead18b"))
-		draw_rect(Rect2(p + Vector2(-2, -30), Vector2(4, 3)), Color("ead18b"))
+	var stunned: bool = float(enemy.get("stun_time", 0.0)) > 0
+	var kind: String = str(enemy.get("kind", "sprout"))
+	if kind == "runner" and action == "move" and not stunned:
+		var outward: Vector2 = (p - CENTER).normalized()
+		for trail in range(3):
+			var tip: Vector2 = p + outward * (17 + trail * 9)
+			var width: float = 5 - trail
+			_poly([tip - outward * 4, tip + outward * 3 + outward.orthogonal() * width, tip + outward * 3 - outward.orthogonal() * width], Color(0.89, 0.70, 0.43, 0.5 - trail * 0.12))
+	if stunned:
+		for star in range(2):
+			var at: Vector2 = p + Vector2(-8 + star * 16, -42 + star * 4)
+			draw_line(at - Vector2(3, 0), at + Vector2(3, 0), Color("ead18b"), 2)
+			draw_line(at - Vector2(0, 3), at + Vector2(0, 3), Color("ead18b"), 2)
 		return
 	if action not in ["windup", "heal"] or windup <= 0:
 		return
 	var progress: float = clampf(1 - windup / duration, 0, 1)
 	var healer: bool = action == "heal"
-	var tint: Color = Color("b4d798") if healer else Color("e8aa74")
-	var range_radius: float = 25 if brute else 18
-	var flash: float = 0.6 if reduced_motion else 0.45 + sin(clock * 10) * 0.2
-	_ellipse(p + Vector2(0, 3), Vector2(range_radius, range_radius * 0.45), Color(tint, flash * 0.22))
-	draw_arc(p, range_radius, -PI / 2, -PI / 2 + maxf(0.02, progress * TAU), 32, tint, 3, true)
-	var top: Vector2 = p + Vector2(0, -40 if brute else -32)
-	draw_line(top + Vector2(-15, 0), top + Vector2(15, 0), Color("27372e"), 5)
-	draw_line(top + Vector2(-15, 0), top + Vector2(-15 + progress * 30, 0), tint, 3)
+	var tint: Color = Color("abd7b8") if healer else (Color("f0ad71").lerp(Color("ee8066"), progress) if brute else Color("d4b985"))
 	if healer:
-		draw_rect(Rect2(top + Vector2(-2, -17), Vector2(4, 13)), tint)
-		draw_rect(Rect2(top + Vector2(-7, -12), Vector2(14, 4)), tint)
+		# Range and links mirror the actual radius; healthy/dead allies are excluded.
+		draw_arc(p, 105, 0, TAU, 64, Color(tint, 0.24), 1, true)
+		for ally: Dictionary in world.enemies:
+			if ally.get("id", -1) == enemy.get("id", -2) or float(ally.get("hp", 0)) <= 0 or float(ally.get("hp", 0)) >= float(ally.get("max_hp", 1)):
+				continue
+			var target: Vector2 = CENTER + Vector2.from_angle(float(ally.angle)) * float(ally.distance)
+			if p.distance_to(target) <= 105:
+				draw_line(p, target, Color(tint, 0.35 + progress * 0.25), 1.5, true)
+				draw_arc(target, 17, 0, TAU, 20, Color(tint, 0.55), 1, true)
+		var sigil: Vector2 = p + Vector2(0, 4)
+		_poly([sigil + Vector2(0, -15), sigil + Vector2(16, 0), sigil + Vector2(0, 13), sigil + Vector2(-16, 0)], Color(tint, 0.13))
+		draw_arc(sigil, 20, 0, TAU, 6, Color(tint, 0.75), 2, true)
+		draw_line(sigil - Vector2(8, 0), sigil + Vector2(8, 0), tint, 2)
+		draw_line(sigil - Vector2(0, 8), sigil + Vector2(0, 8), tint, 2)
+	elif brute:
+		var inward: Vector2 = (CENTER - p).normalized()
+		var impact: Vector2 = p + inward * 29
+		var sideways: Vector2 = inward.orthogonal() * 24
+		_poly([p + sideways * 0.25, impact + inward * 12 + sideways, impact + inward * 12 - sideways, p - sideways * 0.25], Color(tint, 0.10 + progress * 0.15))
+		draw_line(impact + sideways, impact - sideways, Color(tint, 0.6 + progress * 0.35), 2 + progress * 2, true)
+		for crack in [-1, 1]:
+			draw_line(impact + sideways * crack, impact + sideways * crack + inward * 10, tint, 2, true)
 	else:
-		_poly([top + Vector2(0, -18), top + Vector2(-7, -5), top + Vector2(7, -5)], tint)
-		draw_line(top + Vector2(0, -14), top + Vector2(0, -10), Color("5d4938"), 2)
+		_ellipse(p + Vector2(0, 3), Vector2(16, 7), Color(tint, 0.16))
+	var top: Vector2 = p + Vector2(0, -75 if brute else -43)
+	draw_rect(Rect2(top + Vector2(-19, 0), Vector2(38, 6)), Color("27372e"))
+	draw_rect(Rect2(top + Vector2(-17, 2), Vector2(34 * progress, 2)), tint)
+	if healer or brute:
+		_intent_caption("CURA" if healer else "GOLPE", top + Vector2(0, -7), tint)
 
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	if float(enemy.hp) < float(enemy.max_hp):
@@ -379,6 +451,25 @@ func _draw_effects() -> void:
 	for pulse in pulses:
 		var progress := 1 - float(pulse.life) / 0.7
 		var radius: float = minf(280, maxf(35, float(pulse.radius)))
+		if pulse.kind == "interrupt":
+			var split: float = 5 + progress * 17
+			for sign_value in [-1, 1]:
+				var at: Vector2 = pulse.p + Vector2(sign_value * split, -17)
+				draw_arc(at, 11, -PI / 2 if sign_value > 0 else PI / 2, PI / 2 if sign_value > 0 else PI * 1.5, 12, Color("e7d9a3", 1 - progress), 2, true)
+				draw_line(at + Vector2(0, -12), at + Vector2(sign_value * 6, -3), Color("e7d9a3", 1 - progress), 2, true)
+			continue
+		if pulse.kind == "combo":
+			draw_arc(pulse.p, 12 + progress * 45, 0, TAU, 32, Color("edca79", 1 - progress), 3, true)
+			for ray in range(8):
+				var direction: Vector2 = Vector2.from_angle(ray * TAU / 8)
+				draw_line(pulse.p + direction * (12 + progress * 22), pulse.p + direction * (25 + progress * 32), Color("f4df9f", 1 - progress), 3, true)
+			continue
+		if pulse.kind == "defense":
+			var at: Vector2 = pulse.p
+			var edge: float = 10 + progress * 13
+			_poly([at + Vector2(-edge, -edge), at + Vector2(edge, -edge), at + Vector2(edge, 0), at + Vector2(0, edge), at + Vector2(-edge, 0)], Color(0.58, 0.82, 0.87, (1 - progress) * 0.3))
+			draw_arc(at, 10 + progress * 29, 0, TAU, 24, Color(0.96, 0.78, 0.43, 1 - progress), 2, true)
+			continue
 		if pulse.kind == "skill":
 			draw_arc(pulse.p, 12 + progress * 75, 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.7), 4, true)
 		else:
@@ -481,7 +572,7 @@ func _pixel_oval(p: Vector2, radius: Vector2, tint: Color) -> void:
 			draw_rect(Rect2((p + Vector2(-width, row)).snapped(Vector2(2, 2)), Vector2(width * 2, unit)), tint)
 		row += unit
 
-func _draw_crown(p: Vector2, scale_value: float, dark: bool) -> void:
+func _draw_crown(p: Vector2, scale_value: float, dark: bool, vitality: float = 1.0) -> void:
 	var lobes := [Vector3(-31, 0, 23), Vector3(28, 1, 25), Vector3(-14, -23, 26), Vector3(15, -24, 25), Vector3(0, 9, 26), Vector3(-37, -15, 18), Vector3(36, -15, 18)]
 	var colors := [Color("42633d"), Color("547544"), Color("759653"), Color("89a15b"), Color("63894b"), Color("557e47"), Color("6f914d")]
 	for i in range(lobes.size()):
@@ -489,7 +580,7 @@ func _draw_crown(p: Vector2, scale_value: float, dark: bool) -> void:
 		var c := p + Vector2(lobe.x, lobe.y) * scale_value
 		var r := Vector2(lobe.z, lobe.z * 0.72) * scale_value
 		_pixel_oval(c + Vector2(3, 7) * scale_value, r + Vector2(2, 2), Color("293f2d"))
-		var tint: Color = colors[i].darkened(0.17) if dark else colors[i]
+		var tint: Color = colors[i].darkened(0.17) if dark else Color("797255").lerp(colors[i], 0.35 + vitality * 0.65)
 		_pixel_oval(c, r, tint)
 		_pixel_oval(c + Vector2(-5, -6) * scale_value, r * Vector2(0.58, 0.38), tint.lightened(0.09))
 		for leaf in range(3):

@@ -1,6 +1,6 @@
-# Mundo Momoi — Iteración 04 · Guardianes del ritual
+# Mundo Momoi — Iteración 05 · Leer y responder
 
-Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de tres minutos.
+Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de dos minutos.
 
 ## Jugar y compartir
 
@@ -12,7 +12,7 @@ Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan
 ## Cómo funciona
 
 1. Elegir **exactamente dos de tres guardianes**, sus posiciones cardinales y un talento por guardián. Todo está disponible en el laboratorio.
-2. Defender durante **180 segundos de juego**, en tres fases continuas. Activar poderes con **1–4** o sus botones: el juego elige un objetivo útil. Cambiar de guardián con **Q/E**, flechas del carrusel o swipe sobre su retrato; el otro guardián sigue atacando.
+2. Defender durante **120 segundos de juego**, en tres fases continuas de 40 segundos. Activar poderes con **1–4** o sus botones: el juego elige un objetivo útil. Cambiar de guardián con **Q/E**, flechas del carrusel o swipe sobre su retrato; el otro guardián sigue atacando.
 3. Un anillo tiene cuatro segmentos con vida independiente. Una brecha deja pasar enemigos hacia el cristal desde ese sector; los otros segmentos siguen resistiendo.
 4. Ganar si el cristal sigue vivo al terminar el ritual; perder si su vida llega a cero. Reintentar o volver a preparar otra combinación.
 
@@ -55,7 +55,8 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 
 ## Historial y documentación
 
-- [Diseño y cambios de la iteración 04](docs/ITERACION_04_HUD.md): HUD, carrusel y objetivos automáticos.
+- [Diseño y cambios de la iteración 05](docs/ITERACION_05_TIMING.md): encuentros, timing, señales y HUD simplificado.
+- [Diseño histórico de la iteración 04](docs/ITERACION_04_HUD.md): carrusel y objetivos automáticos.
 - [Registro histórico de la iteración 03](docs/CAMBIOS_03.md).
 - [Wyatt Cheng, MDA y tipos de diversión](docs/WYATT_CHENG_Y_TIPOS_DE_DIVERSION.md): investigación aplicada y [catálogo de 53 piezas con estado de revisión](docs/CANDLESAN_CATALOGO.json). [Lectura compartida en Drive](https://docs.google.com/document/d/1iqsmr7M3ATar2SjUkcUe_xYnXcWed-5eDMpYZLtypjo/edit).
 - [Distribución y estado de compilaciones](docs/DISTRIBUCION.md).

@@ -1,10 +1,30 @@
 {
-  "ritual_duration":180,
-  "sector_health":180,
-  "core_health":240,
-  "waves":[
-    {"name":"Primeras señales", "interval":3.2, "composition":["sprout","sprout","runner","sprout","brute","sprout"], "sectors":[0,0,1,0,1,2]},
-    {"name":"Romper la guardia", "interval":2.7, "composition":["sprout","brute","runner","sprout","shaman","sprout","runner"], "sectors":[2,3,2,3,2,0,1]},
-    {"name":"El último minuto", "interval":2.2, "composition":["runner","sprout","brute","shaman","sprout","runner","brute","sprout"], "sectors":[0,1,2,2,3,0,1,3]}
+  "ritual_duration": 120,
+  "phase_duration": 40,
+  "sector_health": 180,
+  "core_health": 240,
+  "timing_note": "Cada at es relativo al inicio de su fase. Los grupos aparecen juntos con separación angular determinista.",
+  "waves": [
+    {"name": "Leer y responder", "events": [
+      {"at": 3, "sector": 0, "enemies": ["sprout", "sprout", "sprout"]},
+      {"at": 10, "sector": 1, "enemies": ["sprout", "brute", "sprout"]},
+      {"at": 18, "sector": 2, "enemies": ["sprout", "sprout", "sprout"]},
+      {"at": 26, "sector": 3, "enemies": ["runner", "runner", "sprout"]},
+      {"at": 33, "sector": 0, "enemies": ["sprout", "brute", "sprout"]}
+    ]},
+    {"name": "Cortar el apoyo", "events": [
+      {"at": 2, "sector": 2, "enemies": ["sprout", "shaman", "sprout", "sprout"]},
+      {"at": 9, "sector": 3, "enemies": ["sprout", "brute", "sprout"]},
+      {"at": 17, "sector": 0, "enemies": ["sprout", "sprout", "sprout"]},
+      {"at": 25, "sector": 1, "enemies": ["sprout", "shaman", "brute", "sprout"]},
+      {"at": 33, "sector": 2, "enemies": ["runner", "runner", "sprout"]}
+    ]},
+    {"name": "Sostener el ritual", "events": [
+      {"at": 1, "sector": 0, "enemies": ["sprout", "brute", "sprout"]},
+      {"at": 8, "sector": 1, "enemies": ["sprout", "shaman", "sprout", "sprout"]},
+      {"at": 16, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "runner"]},
+      {"at": 24, "sector": 2, "enemies": ["sprout", "brute", "sprout"]},
+      {"at": 31, "sector": 0, "enemies": ["runner", "runner", "sprout"]}
+    ]}
   ]
 }

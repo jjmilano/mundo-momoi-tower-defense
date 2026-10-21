@@ -51,7 +51,14 @@ var dock_role: Label
 var main_skill_buttons: Array[Button] = []
 var main_skill_labels: Array[Label] = []
 var main_skill_meters: Array[ProgressBar] = []
-var quick_buttons: Array[Button] = []
+var companion_buttons: Array[Button] = []
+var companion_labels: Array[Label] = []
+var companion_icons: Array[Control] = []
+var companion_portrait: Variant = null
+var companion_name: Label
+var main_skill_icons: Array[Control] = []
+var main_skill_targets: Array[Label] = []
+var opportunity_label: Label
 var swipe_start: Vector2 = Vector2.ZERO
 var portrait_tween: Tween
 var formation: Dictionary = {"archer": 0, "mage": 2, "sentinel": 1}
@@ -224,7 +231,12 @@ func _clear_screen() -> void:
 	main_skill_buttons.clear()
 	main_skill_labels.clear()
 	main_skill_meters.clear()
-	quick_buttons.clear()
+	companion_buttons.clear()
+	companion_labels.clear()
+	companion_icons.clear()
+	main_skill_icons.clear()
+	main_skill_targets.clear()
+	companion_portrait = null
 	dock_portrait = null
 	skill_buttons.clear()
 	ring_bars.clear()
@@ -400,15 +412,21 @@ func _toggle_motion() -> void:
 			world.set_reduced_motion(reduced_motion)
 	content.modulate = Color.WHITE
 
-func _on_game_feedback(kind: String, _point: Vector2, _amount: float, _tint: Color) -> void:
-	var cue: String = "hit" if kind == "wall_hit" else kind
-	if kind == "heal":
-		cue = "magic"
+func _on_game_feedback(kind: String, _point: Vector2, amount: float, _tint: Color) -> void:
+	var cue: String = kind
+	if kind == "skill":
+		var index: int = int(amount)
+		if index >= 0 and index < selected_team.size() * 2:
+			var powers: Array = unit_info[str(selected_team[index / 2])].get("skills", [])
+			if index % 2 < powers.size():
+				cue = str(powers[index % 2].get("kind", "skill"))
+	elif kind == "heal":
+		cue = "mend"
 	audio.play_cue(cue)
 	if kind == "ring":
-		set_notice("Una muralla cayó. El cristal queda expuesto en ese sector: concentra allí tus defensas.")
+		set_notice("Una muralla cayó. El cristal queda expuesto en ese frente.")
 	elif kind == "wave":
-		set_notice("Nueva oleada: observa las entradas y reserva los poderes para los grupos más peligrosos.")
+		set_notice("Nueva fase: observa los encuentros y reserva tus poderes para una ventana útil.")
 
 func _toggle_unit(unit_id: String) -> void:
 	var next_team: Array = selected_team.duplicate()
@@ -443,7 +461,7 @@ func start_run() -> void:
 	wave_label = _label("RITUAL DEL CLARO", 20)
 	wave_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(wave_label)
-	timer_label = _label("03:00", 20, GOLD)
+	timer_label = _label("02:00", 20, GOLD)
 	top.add_child(timer_label)
 	top.add_child(_compact_button("×1 / ×2", _toggle_speed))
 	top.add_child(_compact_button("Sonido", _toggle_sound))
@@ -494,6 +512,11 @@ func start_run() -> void:
 	heart.add_child(_label("CORAZÓN DEL ÁRBOL", 10, Color("f5e8bf")))
 	core_bar = _meter(heart)
 	_spacer(hud)
+	opportunity_label = _label("", 15, Color("f3d894"))
+	opportunity_label.add_theme_color_override("font_shadow_color", Color("101b26"))
+	opportunity_label.add_theme_constant_override("shadow_offset_y", 2)
+	opportunity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(opportunity_label)
 	objective_label = _paragraph("", 13, Color("f5e8bf"))
 	objective_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	objective_label.add_theme_constant_override("shadow_offset_x", 1)
@@ -512,7 +535,7 @@ func start_run() -> void:
 	dock.add_child(dock_portrait)
 	dock_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 	var identity: VBoxContainer = VBoxContainer.new()
-	identity.custom_minimum_size.x = 145
+	identity.custom_minimum_size.x = 118
 	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dock.add_child(identity)
 	dock_name = _label("", 25)
@@ -520,7 +543,6 @@ func start_run() -> void:
 	dock_role = _label("", 10, MINT)
 	identity.add_child(dock_role)
 	identity.add_child(_label("Q / E · cambiar aliado", 11, MUTED))
-	identity.add_child(_compact_button("Cambiar guardián  ›", _change_hero.bind(1)))
 	for ability: int in range(2):
 		var power_stack: VBoxContainer = VBoxContainer.new()
 		power_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -535,39 +557,94 @@ func start_run() -> void:
 		power.focus_exited.connect(_preview_skill.bind(-1))
 		power_stack.add_child(power)
 		main_skill_buttons.append(power)
-		var power_label: Label = _paragraph("Poder", 15, Color("132136"))
-		power_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		power_label.offset_left = 8
-		power_label.offset_right = -8
-		power_label.offset_top = 5
-		power_label.offset_bottom = -5
-		power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		power_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		power.add_child(power_label)
-		main_skill_labels.append(power_label)
+		var visuals: Array = _power_contents(power, 38, 15)
+		main_skill_icons.append(visuals[0])
+		main_skill_labels.append(visuals[1])
+		main_skill_targets.append(visuals[2])
 		main_skill_meters.append(_meter(power_stack))
 	dock.add_child(_compact_button("›", _change_hero.bind(1)))
-	var quick_row: HBoxContainer = HBoxContainer.new()
-	quick_row.add_theme_constant_override("separation", 8)
-	content.add_child(quick_row)
-	quick_row.add_child(_label("ACCESO RÁPIDO", 10, MUTED))
-	for index: int in range(4):
-		var quick: Button = _compact_button("", activate_skill.bind(index))
-		quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		quick.mouse_entered.connect(_preview_skill.bind(index))
+	var companion: HBoxContainer = HBoxContainer.new()
+	companion.custom_minimum_size.x = 218
+	companion.add_theme_constant_override("separation", 8)
+	companion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dock.add_child(companion)
+	companion_portrait = _portrait(str(selected_team[1]), Vector2(45, 52))
+	companion_portrait.size_flags_horizontal = Control.SIZE_FILL
+	companion_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	companion_portrait.gui_input.connect(_companion_input)
+	companion.add_child(companion_portrait)
+	companion_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+	companion_portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var companion_stack: VBoxContainer = VBoxContainer.new()
+	companion_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	companion_stack.add_theme_constant_override("separation", 3)
+	companion.add_child(companion_stack)
+	companion_name = _label("", 13, INK)
+	companion_stack.add_child(companion_name)
+	for ability: int in range(2):
+		var quick: Button = _compact_button("", _activate_companion.bind(ability))
+		quick.custom_minimum_size.y = 32
+		quick.mouse_entered.connect(_preview_companion.bind(ability))
 		quick.mouse_exited.connect(_preview_skill.bind(-1))
-		quick.focus_entered.connect(_preview_skill.bind(index))
+		quick.focus_entered.connect(_preview_companion.bind(ability))
 		quick.focus_exited.connect(_preview_skill.bind(-1))
-		quick_row.add_child(quick)
-		quick_buttons.append(quick)
+		companion_stack.add_child(quick)
+		companion_buttons.append(quick)
+		var visuals: Array = _power_contents(quick, 20, 11)
+		companion_icons.append(visuals[0])
+		companion_labels.append(visuals[1])
+		visuals[2].hide()
 	battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array()})
 	battle.set_reduced_motion(reduced_motion)
 	battle.start_battle()
 	_resize_battle.call_deferred(arena)
 	_update_selected_hero()
-	set_notice("Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: acceso rápido · Q/E: aliado · Espacio: pausa.")
+	set_notice("Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")
 	_reveal_screen()
+
+func _power_contents(button: Button, icon_size: int, font_size: int) -> Array:
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for edge: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + edge, 6)
+	button.add_child(margin)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(row)
+	var icon: Control = load("res://scripts/skill_icon.gd").new()
+	icon.custom_minimum_size = Vector2(icon_size, icon_size)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var text: VBoxContainer = VBoxContainer.new()
+	text.add_theme_constant_override("separation", 2)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(text)
+	var name_label: Label = _label("", font_size)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(name_label)
+	var target_label: Label = _label("", 11)
+	target_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	target_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(target_label)
+	return [icon, name_label, target_label]
+
+func _activate_companion(ability: int) -> void:
+	activate_skill((1 - selected_slot) * 2 + ability)
+
+func _preview_companion(ability: int) -> void:
+	_preview_skill((1 - selected_slot) * 2 + ability)
+
+func _companion_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_change_hero(1)
+	elif event is InputEventScreenTouch and event.pressed:
+		_change_hero(1)
 
 func _activate_selected(ability: int) -> void:
 	activate_skill(selected_slot * 2 + ability)
@@ -600,6 +677,11 @@ func _update_selected_hero() -> void:
 		dock_portrait.set_hero(hero_id)
 	dock_name.text = str(unit_info[hero_id]["name"])
 	dock_role.text = str(unit_info[hero_id]["tag"])
+	var companion_id: String = str(selected_team[1 - selected_slot])
+	if is_instance_valid(companion_portrait):
+		companion_portrait.set_hero(companion_id)
+	companion_name.text = str(unit_info[companion_id]["name"]) + "  ↗"
+	companion_portrait.tooltip_text = "Ver poderes de " + str(unit_info[companion_id]["name"])
 
 func _dock_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -637,15 +719,22 @@ func _on_status(status: Dictionary) -> void:
 	if screen != "battle":
 		return
 	last_status = status
-	wave_label.text = "RITUAL DEL CLARO · %d / 3" % int(status.get("wave", 1))
-	var remaining: int = ceili(float(status.get("ritual_remaining", 180)))
+	wave_label.text = "RITUAL DEL CLARO · %d / %d" % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
+	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	var next_sector: int = int(status.get("next_sector", -1))
 	var next_kind: String = str(status.get("next_kind", ""))
 	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Bruto", "shaman": "Chamán"}
 	objective_label.text = "%s  ·  %d amenazas" % [str(status.get("wave_name", "")), int(status.get("enemies", 0))]
 	if next_sector >= 0 and next_sector < 4 and not next_kind.is_empty():
-		objective_label.text += "\nEn %.1f s: %s desde el %s" % [float(status.get("next_spawn", 0)), str(kind_names.get(next_kind, next_kind)), ["norte", "este", "sur", "oeste"][next_sector]]
+		objective_label.text += "  ·  En %.1f s: %s desde el %s" % [float(status.get("next_spawn", 0)), str(kind_names.get(next_kind, next_kind)), ["norte", "este", "sur", "oeste"][next_sector]]
+	opportunity_label.text = str(status.get("opportunity", ""))
+	opportunity_label.visible = not opportunity_label.text.is_empty()
+	var encounter_alert: String = str(status.get("next_encounter_alert", ""))
+	if not encounter_alert.is_empty():
+		var approach: String = " · desde el %s" % ["norte", "este", "sur", "oeste"][next_sector] if next_sector >= 0 and next_sector < 4 else ""
+		var count: int = int(status.get("enemies", 0))
+		objective_label.text = "%s%s · %s" % [encounter_alert, approach, "1 amenaza activa" if count == 1 else "%d amenazas activas" % count]
 	var rings: Array = status.get("rings", [1.0, 1.0, 1.0, 1.0])
 	for i: int in range(mini(ring_bars.size(), rings.size())):
 		ring_bars[i].value = float(rings[i])
@@ -663,21 +752,33 @@ func _on_status(status: Dictionary) -> void:
 		var ready_text: String = ("LISTO" if valid else "Sin blanco") if cd <= 0 else "%.1f s" % cd
 		var target_text: String = str(target.get("label", "Sin objetivo útil"))
 		var name_text: String = str(definition.get("name", "Poder"))
-		var quick: Button = quick_buttons[index]
-		quick.text = "[%d] %s · %s" % [index + 1, name_text, ready_text]
-		quick.tooltip_text = "%s: %s\n%s · Objetivo: %s" % [str(unit_info[hero_id]["name"]), str(definition.get("description", "")), "Recarga lista" if cd <= 0 else "Recargando", target_text]
-		quick.disabled = paused or cd > 0 or not bool(status.get("running", false))
-		quick.add_theme_color_override("font_color", GOLD if index / 2 == selected_slot else MUTED)
+		var disabled: bool = paused or cd > 0 or not bool(status.get("running", false))
+		var tooltip: String = "%s: %s\n%s · Objetivo: %s" % [str(unit_info[hero_id]["name"]), str(definition.get("description", "")), "Recarga lista" if cd <= 0 else "Recargando", target_text]
 		if index / 2 == selected_slot:
 			var ability: int = index % 2
-			var button: Button = main_skill_buttons[ability]
 			main_skill_labels[ability].text = "[%d] %s\n%s" % [index + 1, name_text, ready_text]
-			if valid:
-				main_skill_labels[ability].text += "\n" + target_text
-			button.tooltip_text = str(definition.get("description", ""))
-			button.disabled = paused or cd > 0 or not bool(status.get("running", false))
-			main_skill_labels[ability].add_theme_color_override("font_color", MUTED if button.disabled else Color("132136"))
+			main_skill_targets[ability].text = target_text if valid else ""
+			main_skill_buttons[ability].tooltip_text = tooltip
+			main_skill_buttons[ability].disabled = disabled
+			var actionable: bool = valid and not disabled
+			var tint: Color = Color("132136") if actionable else (MUTED if disabled else INK)
+			main_skill_buttons[ability].add_theme_stylebox_override("normal", _box(GOLD if actionable else PANEL, GOLD if actionable else BORDER, 5, 12))
+			main_skill_buttons[ability].add_theme_stylebox_override("hover", _box(Color("ebd3a7") if actionable else Color("21334c"), GOLD, 5, 12))
+			main_skill_labels[ability].add_theme_color_override("font_color", tint)
+			main_skill_targets[ability].add_theme_color_override("font_color", tint)
+			main_skill_icons[ability].kind = str(definition.get("kind", ""))
+			main_skill_icons[ability].tint = tint
+			main_skill_icons[ability].queue_redraw()
 			main_skill_meters[ability].value = 1.0 - cd / maxf(0.1, float(maximums[index])) if index < maximums.size() else 1.0
+		else:
+			var ability: int = index % 2
+			companion_labels[ability].text = "[%d] %s · %s" % [index + 1, name_text, ready_text]
+			companion_buttons[ability].tooltip_text = tooltip
+			companion_buttons[ability].disabled = disabled
+			companion_labels[ability].add_theme_color_override("font_color", MUTED if disabled else INK)
+			companion_icons[ability].kind = str(definition.get("kind", ""))
+			companion_icons[ability].tint = MUTED if disabled else GOLD
+			companion_icons[ability].queue_redraw()
 
 func _select_sector(sector: int) -> void:
 	if is_instance_valid(battle):
@@ -768,7 +869,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	var won: bool = bool(result.get("won", false))
 	card.add_child(_label("INCURSIÓN COMPLETADA" if won else "EL ÁRBOL CAYÓ", 13, MINT if won else GOLD))
 	card.add_child(_label("El bosque resiste." if won else "Una nueva build. Otro intento.", 32))
-	card.add_child(_paragraph("Tus decisiones protegieron el cristal hasta completar el ritual." if won else "Revisa tu equipo y guarda los poderes para cuando se acumulen las amenazas.", 16))
+	card.add_child(_paragraph("El cristal resistió hasta completar el ritual de dos minutos." if won else "Revisa tu equipo y guarda los poderes para cuando se acumulen las amenazas.", 16))
 	var elapsed: int = int(result.get("elapsed", 0.0))
 	card.add_child(_label("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
 	card.add_child(_label("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
@@ -777,6 +878,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 		card.add_child(_paragraph("Daño recibido por frente · Norte %d · Este %d · Sur %d · Oeste %d" % [roundi(float(sector_damage[0])), roundi(float(sector_damage[1])), roundi(float(sector_damage[2])), roundi(float(sector_damage[3]))], 14, INK))
 	if result.has("damage_prevented") or result.has("healing_real"):
 		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
+	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
 	card.add_child(_label("Laboratorio · sin recompensas ni gasto persistente", 17, GOLD))
 	card.add_child(_button("REINTENTAR CON ESTA BUILD", start_run, true))
 	card.add_child(_button("VOLVER A MI ÁRBOL  >", show_hub, true))
@@ -788,7 +890,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
-	dialog.dialog_text = "PREPARA\nElige exactamente 2 de los 3 guardianes y un talento para cada uno.\nAsigna su posición: priorizan ese frente, aunque pueden atacar a otros.\nTodos están disponibles: no hay presupuesto, compras ni niveles.\n\nDEFIENDE\nProtege el cristal durante 3 minutos mientras se completa el ritual.\nUn anillo tiene cuatro murallas independientes: norte, este, sur y oeste.\nSi una muralla cae, los enemigos de ese frente pueden alcanzar el cristal.\nLos ataques normales son automáticos. Cada guardián tiene 2 poderes.\nActiva poderes con 1, 2, 3 o 4: seleccionan su objetivo automáticamente.\nQ/E, flechas, clic en retrato o deslizar: cambia el guardián del panel.\nEspacio: pausa. Velocidad: ×1 / ×2. Recargas por tiempo, sin moneda.\n\nLEE LAS AMENAZAS\nLos corredores llegan rápido; los brutos resisten; los chamanes curan.\nObserva los avisos de fase y los efectos para elegir el momento del poder.\n\nEXPERIMENTA\nReintenta con otra pareja o talento para comparar. Esta es una prueba\nde combate: no modifica ni recompensa el progreso del prototipo anterior."
+	dialog.dialog_text = "PREPARA\nElige exactamente 2 de los 3 guardianes y un talento para cada uno.\nAsigna su posición: priorizan ese frente, aunque pueden atacar a otros.\nTodos están disponibles: no hay presupuesto, compras ni niveles.\n\nDEFIENDE\nProtege el cristal durante 2 minutos mientras se completa el ritual.\nUn anillo tiene cuatro murallas independientes: norte, este, sur y oeste.\nSi una muralla cae, los enemigos de ese frente pueden alcanzar el cristal.\nLos ataques normales son automáticos. Cada guardián tiene 2 poderes.\nActiva poderes con 1, 2, 3 o 4: seleccionan su objetivo automáticamente.\nQ/E, flechas, clic en retrato o deslizar: cambia el guardián del panel.\nEspacio: pausa. Velocidad: ×1 / ×2. Recargas por tiempo, sin moneda.\n\nLEE LAS AMENAZAS\nLos corredores llegan rápido; los brutos resisten; los chamanes curan.\nLas tres fases tienen grupos y ventanas distintas. Observa preparaciones\nde golpes, curaciones y grupos ralentizados para interrumpir o combinar.\n\nEXPERIMENTA\nReintenta con otra pareja o talento para comparar. Esta es una prueba\nde combate: no modifica ni recompensa el progreso del prototipo anterior."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)

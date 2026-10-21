@@ -56,6 +56,11 @@ var damage_prevented: float = 0.0
 var healing_real: float = 0.0
 var core_damage: float = 0.0
 var skill_uses: Array[int] = [0, 0, 0, 0]
+var phase_duration: float = 40.0
+var encounter_schedule: Array[Dictionary] = []
+var encounter_cursor: int = 0
+var interrupts_confirmed: int = 0
+var combo_hits: int = 0
 
 func _ready() -> void:
 	visual = load("res://scripts/battle_view.gd").new()
@@ -108,6 +113,18 @@ func setup(config: Dictionary) -> void:
 	core_max = float(wave_defs.get("core_health", 240))
 	core = core_max
 	ritual_duration = float(wave_defs.get("ritual_duration", 180))
+	phase_duration = maxf(1.0, float(wave_defs.get("phase_duration", 40)))
+	encounter_schedule.clear()
+	var phases: Array = wave_defs.get("waves", [])
+	for phase_index: int in range(phases.size()):
+		for event: Dictionary in phases[phase_index].get("events", []):
+			var scheduled: Dictionary = event.duplicate(true)
+			scheduled["at"] = phase_index * phase_duration + float(event["at"])
+			encounter_schedule.append(scheduled)
+	encounter_schedule.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["at"]) < float(b["at"]))
+	encounter_cursor = 0
+	interrupts_confirmed = 0
+	combo_hits = 0
 	running = false
 	paused = false
 	finished = false
@@ -184,24 +201,26 @@ func step(dt: float) -> void:
 		status_timer = 0.1
 		_emit_status()
 
-func _advance_waves(dt: float) -> void:
+func _advance_waves(_dt: float) -> void:
 	var phases: Array = wave_defs.get("waves", [])
 	if phases.is_empty(): return
-	var phase: int = mini(phases.size(), int(elapsed / 60.0) + 1)
+	var phase: int = mini(phases.size(), int(elapsed / phase_duration) + 1)
 	if phase != wave:
 		wave = phase
 		phase_spawned = 0
 		wave_banner_timer = 2.5
 		feedback.emit("wave", CENTER, float(wave), Color("e7b76d"))
-	var definition: Dictionary = phases[wave - 1]
-	spawn_timer -= dt
-	if spawn_timer <= 0.0 and elapsed < ritual_duration - 6.0:
-		var composition: Array = definition["composition"]
-		var entries: Array = definition["sectors"]
-		_spawn_enemy(false, str(composition[phase_spawned % composition.size()]), int(entries[phase_spawned % entries.size()]))
+	while encounter_cursor < encounter_schedule.size() and elapsed >= float(encounter_schedule[encounter_cursor]["at"]):
+		var event: Dictionary = encounter_schedule[encounter_cursor]
+		var kinds: Array = event["enemies"]
+		for member: int in range(kinds.size()):
+			_spawn_enemy(false, str(kinds[member]), int(event["sector"]))
+			# Tight authored packs remain within a radius-75 skill area.
+			enemies[-1]["angle"] = int(event["sector"]) * PI / 2.0 - PI / 2.0 + (member - (kinds.size() - 1) * 0.5) * 0.075
+			spawned += 1
 		phase_spawned += 1
-		spawned += 1
-		spawn_timer += float(definition["interval"])
+		encounter_cursor += 1
+	spawn_timer = maxf(0.0, float(encounter_schedule[encounter_cursor]["at"]) - elapsed) if encounter_cursor < encounter_schedule.size() else 0.0
 
 func choose_blessing(_choice: String) -> bool: return false
 func reduce_cooldown(_index: int) -> bool: return false
@@ -210,7 +229,7 @@ func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1) -> voi
 	var kind: String = chosen_kind if enemy_defs.has(chosen_kind) else ("brute" if brute else "sprout")
 	var definition: Dictionary = enemy_defs[kind]
 	var entry_sector: int = entry if entry >= 0 and entry < 4 else rng.randi_range(0, 3)
-	enemies.append({"id": next_enemy_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "stun_time": 0.0, "marked": 0.0, "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "heal_timer": 5.0})
+	enemies.append({"id": next_enemy_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "stun_time": 0.0, "marked": 0.0, "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "heal_timer": 6.0})
 	next_enemy_id += 1
 
 func _enemy_position(enemy: Dictionary) -> Vector2:
@@ -220,10 +239,20 @@ func _slot_position(slot: int) -> Vector2:
 	var assigned: int = defender_sectors[slot] if slot < defender_sectors.size() else slot * 2
 	var angle: float = float(assigned) * PI / 2.0 - PI / 2.0
 	if defender_sectors.count(assigned) > 1: angle += -0.25 if slot == 0 else 0.25
-	return CENTER + Vector2.from_angle(angle) * 78.0
+	# Inner-ring stations keep defenders clear of the tree crown and make formation matter.
+	return CENTER + Vector2.from_angle(angle) * 145.0
+
+func _healable_allies(healer: Dictionary) -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	var radius: float = float(enemy_defs["shaman"].get("heal_radius", 105.0))
+	for ally: Dictionary in enemies:
+		if int(ally["id"]) == int(healer["id"]) or float(ally["hp"]) <= 0.0 or float(ally["hp"]) >= float(ally["max_hp"]): continue
+		if _enemy_position(healer).distance_to(_enemy_position(ally)) <= radius: targets.append(ally)
+	return targets
 
 func _update_enemy(enemy: Dictionary, dt: float) -> void:
 	for key: String in ["hit", "slow_time", "stun_time", "marked"]: enemy[key] = maxf(0.0, float(enemy[key]) - dt)
+	if str(enemy["kind"]) == "shaman": enemy["heal_timer"] = maxf(0.0, float(enemy["heal_timer"]) - dt)
 	if float(enemy["stun_time"]) > 0.0: return
 	if str(enemy["action"]) == "recover":
 		enemy["recover"] = float(enemy["recover"]) - dt
@@ -234,22 +263,21 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 		enemy["windup"] = float(enemy["windup"]) - dt
 		if float(enemy["windup"]) <= 0.0:
 			if str(enemy["action"]) == "heal":
-				for ally: Dictionary in enemies:
-					if int(ally["id"]) != int(enemy["id"]) and float(ally["hp"]) > 0.0 and int(ally["sector"]) == int(enemy["sector"]):
-						ally["hp"] = minf(float(ally["max_hp"]), float(ally["hp"]) + 16.0)
-						feedback.emit("heal", _enemy_position(ally), 16.0, Color("d6a3c8"))
+				for ally: Dictionary in _healable_allies(enemy):
+					var actual_heal: float = minf(float(ally["max_hp"]) - float(ally["hp"]), float(definition.get("heal_amount", 20.0)))
+					ally["hp"] = float(ally["hp"]) + actual_heal
+					feedback.emit("heal", _enemy_position(ally), actual_heal, Color("d6a3c8"))
 			else: _enemy_impact(enemy)
 			enemy["action"] = "recover"
 			enemy["recover"] = float(definition["recovery"])
 		return
 	if str(enemy["kind"]) == "shaman":
-		enemy["heal_timer"] = float(enemy["heal_timer"]) - dt
-		if float(enemy["heal_timer"]) <= 0.0:
-			enemy["heal_timer"] = 6.0
+		if float(enemy["heal_timer"]) <= 0.0 and not _healable_allies(enemy).is_empty():
+			enemy["heal_timer"] = float(definition.get("heal_interval", 6.0))
 			enemy["action"] = "heal"
-			enemy["windup"] = 1.4
-			enemy["action_duration"] = 1.4
-			feedback.emit("warning", _enemy_position(enemy), 1.4, Color("d6a3c8"))
+			enemy["windup"] = float(definition.get("heal_windup", 2.0))
+			enemy["action_duration"] = float(enemy["windup"])
+			feedback.emit("warning", _enemy_position(enemy), float(enemy["windup"]), Color("d6a3c8"))
 			return
 	var target_radius: float = RING_RADIUS if rings[int(enemy["sector"])] > 0.0 else 38.0
 	if float(enemy["distance"]) > target_radius + 12.0:
@@ -327,11 +355,15 @@ func _deal_damage(enemy: Dictionary, damage: float, tint: Color) -> void:
 	feedback.emit("hit", _enemy_position(enemy), damage, tint)
 
 func _interrupt(enemy: Dictionary, duration: float) -> void:
+	if float(enemy["hp"]) <= 0.0: return
+	var confirmed: bool = str(enemy["action"]) in ["windup", "heal"] and float(enemy["windup"]) > 0.0 and float(enemy["stun_time"]) <= 0.0
 	enemy["action"] = "recover"
-	enemy["recover"] = 0.7
+	enemy["recover"] = 2.0 if confirmed else 0.7
 	enemy["windup"] = 0.0
 	enemy["stun_time"] = duration
-	feedback.emit("interrupt", _enemy_position(enemy), duration, Color("ead8a5"))
+	if confirmed:
+		interrupts_confirmed += 1
+		feedback.emit("interrupt", _enemy_position(enemy), duration, Color("ead8a5"))
 
 func _remove_dead() -> void:
 	for index: int in range(enemies.size() - 1, -1, -1):
@@ -405,7 +437,14 @@ func _select_skill_target(index: int) -> Dictionary:
 				if kind == "roots" and float(enemy["slow_time"]) <= 0.0: score += 15.0
 		if score > best_score:
 			best_score = score
-			var label: String = "%s · amenaza prioritaria" % str(enemy_defs[str(candidate["kind"])].get("name", candidate["kind"])) if kind == "piercing" else "%d enemigos agrupados" % ids.size()
+			var label: String = "%s · amenaza prioritaria" % str(enemy_defs[str(candidate["kind"])].get("name", candidate["kind"])) if kind == "piercing" else ("1 enemigo" if ids.size() == 1 else "%d enemigos agrupados" % ids.size())
+			if kind in ["roots", "piercing"]:
+				for affected: Dictionary in enemies:
+					if int(affected["id"]) not in ids or float(affected["hp"]) <= 0.0 or float(affected["stun_time"]) > 0.0: continue
+					if str(affected["action"]) == "heal":
+						label = "Chamán canaliza · interrumpe"
+						break
+					if str(affected["action"]) == "windup" and str(affected["kind"]) == "brute": label = "Demoledor prepara golpe · corta o protege"
 			selection.merge({"position": point, "label": label, "valid": true, "radius": 0.0 if kind == "piercing" else 75.0, "target_ids": ids}, true)
 	return selection
 
@@ -440,7 +479,12 @@ func cast_ability(index: int) -> bool:
 		var before: int = kills
 		for enemy: Dictionary in targets:
 			var damage: float = float(skill.get("damage", 0))
-			if kind == "burst" and float(enemy["slow_time"]) > 0.0: damage *= 1.6
+			if kind == "burst" and float(enemy["slow_time"]) > 0.0:
+				var bonus_real: float = minf(float(enemy["hp"]), damage * 1.6) - minf(float(enemy["hp"]), damage)
+				damage *= 1.6
+				if bonus_real > 0.0:
+					combo_hits += 1
+					feedback.emit("combo", _enemy_position(enemy), bonus_real, tint)
 			_deal_damage(enemy, damage, tint)
 			if kind == "roots":
 				enemy["slow_time"] = float(skill["duration"]) + (2.0 if talent == 0 else 0.0)
@@ -471,15 +515,34 @@ func get_status() -> Dictionary:
 	var definition: Dictionary = phases[clampi(wave - 1, 0, phases.size() - 1)] if not phases.is_empty() else {}
 	var next_kind: String = ""
 	var next_sector: int = -1
-	if not phases.is_empty() and elapsed + maxf(0.0, spawn_timer) < ritual_duration - 6.0:
-		var next_phase: int = mini(phases.size() - 1, int((elapsed + maxf(0.0, spawn_timer)) / 60.0))
-		var next_definition: Dictionary = phases[next_phase]
-		var next_index: int = phase_spawned if next_phase == maxi(0, wave - 1) else 0
-		var composition: Array = next_definition["composition"]
-		var entries: Array = next_definition["sectors"]
-		next_kind = str(composition[next_index % composition.size()])
-		next_sector = int(entries[next_index % entries.size()])
-	return {"wave": wave, "wave_total": 3, "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, 60.0) / 60.0, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets}
+	var next_encounter: Dictionary = {}
+	var next_encounter_alert: String = "Últimas amenazas · completa el ritual"
+	if encounter_cursor < encounter_schedule.size():
+		var upcoming: Dictionary = encounter_schedule[encounter_cursor]
+		var kinds: Array = upcoming["enemies"]
+		next_kind = str(kinds[0]) if not kinds.is_empty() else ""
+		next_sector = int(upcoming["sector"])
+		var label: String = "Grupo de %d enemigos" % kinds.size()
+		if "shaman" in kinds: label = "Chamán con escolta"
+		elif "brute" in kinds: label = "Demoledor con escolta"
+		next_encounter_alert = "%s en %d s" % [label, ceili(maxf(0.0, float(upcoming["at"]) - elapsed))]
+		next_encounter = {"at": upcoming["at"], "in": maxf(0.0, float(upcoming["at"]) - elapsed), "sector": next_sector, "enemies": kinds.duplicate(), "count": kinds.size(), "label": label}
+	var opportunity: String = "Reserva poderes para la próxima amenaza"
+	var urgent_time: float = INF
+	for enemy: Dictionary in enemies:
+		if float(enemy["hp"]) <= 0.0 or float(enemy["stun_time"]) > 0.0: continue
+		if str(enemy["action"]) == "heal" and float(enemy["windup"]) < urgent_time:
+			urgent_time = float(enemy["windup"])
+			opportunity = "Chamán canaliza · interrumpe"
+		elif str(enemy["kind"]) == "brute" and str(enemy["action"]) == "windup" and float(enemy["windup"]) < urgent_time:
+			urgent_time = float(enemy["windup"])
+			opportunity = "Demoledor prepara golpe · corta o protege"
+	if urgent_time == INF:
+		for target: Dictionary in skill_targets:
+			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
+				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
+				break
+	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits}
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
@@ -489,7 +552,7 @@ func _finish(won: bool) -> void:
 	running = false
 	_emit_status()
 	feedback.emit("win" if won else "lose", CENTER, 0.0, Color("e7b76d"))
-	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate()})
+	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits})
 
 func debug_win() -> void: _finish(true)
 func debug_lose() -> void:
