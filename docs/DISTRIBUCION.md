@@ -1,6 +1,16 @@
 # Distribución del prototipo
 
-## Iteración 09 — publicación vigente (21/10/2026)
+## Iteración 10 — publicación vigente (21/10/2026)
+
+- Demo: https://mundo-momoi-demo.tempestsouthern.chatgpt.site — acceso público autorizado conservado.
+- Ronda 10, Sites **11**; despliegue final `appgdep_6ad916dda5888191bec55827ab373415`, **succeeded**. La primera publicación de esta ronda fue Sites 10; se corrigió un separador sin glifo en web.
+- Código `c59aae0a6f366de237c973a1ea6445db3542fb6c`; fuente Sites `07cb2cfa0c695009967b42b99d99aec86731ba6b`.
+- Web y Windows release con salida 0; registros sin errores de script/exportación. ZIP: `exports/mundo-momoi-v10-web.zip` y `exports/mundo-momoi-v10-windows.zip`, licencias conservadas.
+- [Diseño, simulación y límites](ITERACION_10_GUARDIA.md): intercepción, retirada, movimiento por rol, pulso de control, fichas visuales, HUD compacto y shaders del mundo.
+- Capturas nativas en tres composiciones. Armería pública vertical revisada, separador corregido y registro consultado sin errores/advertencias. No certifica táctil físico, diversión ni balance humano.
+- Git privado actualizado en la misma rama, PR en borrador sin merge. Drive actualizado y leído de vuelta, sin reemplazar el Doc de Carlos ni enviar mensajes.
+
+## Iteración 09 — publicación anterior (21/10/2026)
 
 - Demo: https://mundo-momoi-demo.tempestsouthern.chatgpt.site — audiencia pública conservada.
 - Sites **9**, despliegue `appgdep_6ad9082a107c81919a3cffd9498ab389`, **succeeded**.
@@ -116,4 +126,3 @@ Las licencias externas deben acompañar ambos ZIP: Godot MIT, Kenney CC0 y Pixel
 - La exportación web inició y mostró el hub en Chrome desde un servidor HTTP local, sin errores de consola. El funcionamiento dentro de itch.io y una partida humana completa allí siguen pendientes.
 
 No se han modificado ni reiniciado perfiles de progreso como parte de la exportación.
-

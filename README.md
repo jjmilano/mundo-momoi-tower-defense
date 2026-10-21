@@ -1,10 +1,10 @@
 # Mundo Momoi — Iteración 10 · Guardia y movimiento
 
-Laboratorio de defensa táctica en Godot 4 / GDScript. La iteración 10 está en desarrollo y todavía no se publicó. La demo pública sigue correspondiendo a la iteración 09; esta ronda ajusta el combate, el refugio, el HUD y la presentación del bosque.
+Laboratorio de defensa táctica en Godot 4 / GDScript. La iteración 10 está publicada. Ajusta el combate, el refugio, el HUD y la presentación del bosque; su balance sigue en evaluación.
 
 ## Jugar y compartir
 
-- [Demo pública temporal (iteración 09)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
+- [Demo pública temporal (iteración 10)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
 - Código e historial en este repositorio privado. No se cambia su visibilidad.
 - Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.
 - [Documento de diseño del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
@@ -35,7 +35,7 @@ Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe potente anu
 
 En preparación se pueden activar por separado y sin coste los guardianes móviles y dos brotes defensores; funcionan en Anillo y Árbol sin muros. Los guardianes avanzan hasta 145 unidades de mundo por segundo: 100 de leash para Vigía y Tejedor, 155 para el Paladín, que mantiene su distancia de combate según rol. Cada brote norte o sur ataca a un objetivo válido de su semiplano dentro de 220 unidades, por 10 de daño cada 1,8 segundos.
 
-El pulso manual del árbol hace 16 de daño, tiene una recarga de 1,8 segundos, empuja y puede interrumpir. No cambia el objetivo automático de los poderes. El refugio presenta Guardianes y Armería en tarjetas con métricas comparables y detalles plegables. En móvil, el HUD de combate reserva menos alto de pantalla; los shaders de bosque y árbol incluyen una opción de movimiento reducido. La importación local y una captura de shaders con GLES3/NVIDIA salieron sin errores; sigue pendiente la recaptura final del refugio móvil y comprobar la experiencia en dispositivos reales.
+El pulso manual del árbol hace 16 de daño, tiene una recarga de 1,8 segundos, empuja y puede interrumpir. No cambia el objetivo automático de los poderes. El refugio presenta Guardianes y Armería en tarjetas con métricas comparables y detalles plegables. En móvil, el HUD de combate reserva menos alto de pantalla; los shaders de bosque y árbol incluyen una opción de movimiento reducido. La importación local y una captura de shaders con GLES3/NVIDIA salieron sin errores; el refugio móvil fue recapturado tras corregir un desborde de texto; queda comprobar la experiencia en dispositivos reales.
 
 No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios. En Mi árbol puede elegirse la prueba sin muros de Carlos, también en incursión (recompensa provisional). [Comparación, crítica y plan 07](docs/ITERACION_07_CARLOS.md). La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
 

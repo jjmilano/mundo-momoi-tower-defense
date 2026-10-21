@@ -1,6 +1,6 @@
 # Iteración 10 — guardia móvil y una lectura más clara
 
-**21/10/2026 · En curso; no publicada.** Esta nota registra el corte local de la iteración 10. La demo pública sigue en la iteración 09, cuyo historial queda preservado en [Oleadas y apoyos](ITERACION_09_OLEADAS.md).
+**21/10/2026 · Publicada.** La iteración 10 está disponible en la misma URL. El historial de la 09 queda preservado en [Oleadas y apoyos](ITERACION_09_OLEADAS.md).
 
 ## Motivo y criterio
 
@@ -69,5 +69,10 @@ La misma corrida registra bloqueo efectivo: las seis combinaciones con Paladín 
 
 La importación del corte terminó sin errores y una captura con GLES3 en GPU NVIDIA no registró errores de shader. Root revisó capturas de Guardianes y Armería en escritorio, y de combate móvil vertical y horizontal. La recaptura final del refugio móvil muestra sus paneles ampliados; el botón Entrenar queda fijo. La acción Preparar prueba gratis equipa Ligero sin gastar la luz del perfil de captura (30). Estas comprobaciones acotadas no equivalen a un playtest ni a pruebas táctiles o de rendimiento en dispositivos reales; tampoco certifican todas las orientaciones y tamaños. Falta confirmar que el espacio adicional del refugio ayude a elegir sin volver a abrumar con información, y que el HUD deje ver suficiente campo en cada orientación.
 
-La iteración no reemplaza la demo pública ni se presenta como publicada. El resultado a observar con personas es si la intercepción, el pulso y las señales visuales hacen más comprensibles los momentos de riesgo y ofrecen decisiones útiles sin convertir la pelea en una secuencia de botones.
+La iteración reemplaza la demo pública con la misma audiencia autorizada. El resultado a observar con personas es si la intercepción, el pulso y las señales visuales hacen más comprensibles los momentos de riesgo y ofrecen decisiones útiles sin convertir la pelea en una secuencia de botones.
 
+## Publicación final
+
+Disponible en la [demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site/), misma audiencia autorizada. Ronda 10, Sites 11 (corrección de un glifo del separador de daño): despliegue `appgdep_6ad916dda5888191bec55827ab373415`, `succeeded`. Código `c59aae0a6f366de237c973a1ea6445db3542fb6c`; fuente Sites `07cb2cfa0c695009967b42b99d99aec86731ba6b`.
+
+Web y Windows release compilados sin errores de script/exportación; licencias y ZIP actualizados. [Armería pública vertical](media/iteracion-10-web-armeria.jpg) revisada; título 10 y registro consultado sin errores/advertencias. Git privado y Drive actualizados sin merge ni comunicaciones externas. Las capturas y la simulación siguen sin sustituir un playtest físico/humano.
