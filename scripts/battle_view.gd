@@ -138,8 +138,9 @@ func _draw() -> void:
 				draw_rect(Rect2(p.round() + Vector2(3, -5), Vector2(3, 3)), Color("c5b67d"))
 	if not preview_mode:
 		_draw_sector()
-	for wall_sector in range(4):
-		_draw_wall(wall_sector)
+	if str(world.get("defense_mode")) != "tree":
+		for wall_sector in range(4):
+			_draw_wall(wall_sector)
 	_draw_shields()
 	_draw_tree()
 	for slot in range(world.team.size()):
@@ -217,6 +218,7 @@ func _draw_shields() -> void:
 	var shields: Variant = world.get("shields")
 	if not shields is Array:
 		return
+	var shield_radius: float = 65.0 if str(world.get("defense_mode")) == "tree" else WALL_RADIUS + 18.0
 	for index in range(mini(4, shields.size())):
 		var remaining: float = float(shields[index])
 		if remaining <= 0:
@@ -224,9 +226,9 @@ func _draw_shields() -> void:
 		var first: float = _sector_start(index) + 0.045
 		var end: float = first + PI / 2 - 0.09
 		var opacity: float = 0.85 if reduced_motion else 0.68 + sin(clock * 5) * 0.12
-		draw_arc(CENTER, WALL_RADIUS + 18, first, end, 36, Color(0.56, 0.82, 0.84, opacity), 5, true)
-		draw_arc(CENTER, WALL_RADIUS + 23, first, end, 36, Color(0.77, 0.94, 0.88, opacity * 0.5), 1, true)
-		var p: Vector2 = CENTER + Vector2.from_angle(first + (end - first) / 2) * (WALL_RADIUS + 39)
+		draw_arc(CENTER, shield_radius, first, end, 36, Color(0.56, 0.82, 0.84, opacity), 5, true)
+		draw_arc(CENTER, shield_radius + 5, first, end, 36, Color(0.77, 0.94, 0.88, opacity * 0.5), 1, true)
+		var p: Vector2 = CENTER + Vector2.from_angle(first + (end - first) / 2) * (shield_radius + 21)
 		_poly([p + Vector2(-8, -10), p + Vector2(8, -10), p + Vector2(8, 0), p + Vector2(0, 9), p + Vector2(-8, 0)], Color("a4d2cf"))
 		draw_line(p + Vector2(0, -7), p + Vector2(0, 4), Color("426b67"), 2)
 		draw_string(ThemeDB.fallback_font, p + Vector2(-10, 25), "%.1f" % remaining, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d5e9d4"))

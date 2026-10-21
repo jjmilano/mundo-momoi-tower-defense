@@ -1,4 +1,4 @@
-# Mundo Momoi — Iteración 06 · Claro vivo
+# Mundo Momoi — Iteración 07 · Refugio y builds
 
 Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de dos minutos.
 
@@ -11,7 +11,7 @@ Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan
 
 ## Cómo funciona
 
-1. Elegir **exactamente dos de tres guardianes**, sus posiciones cardinales y un talento por guardián. Todo está disponible en el laboratorio.
+1. Desde **Mi árbol**, entrar a Guardianes para elegir **exactamente dos de tres guardianes**, sus posiciones cardinales y un talento por guardián. Todos los héroes y talentos están disponibles. En Armería se elige el equipo; entrenamiento permite probarlo gratis.
 2. Defender durante **120 segundos de juego**, en tres fases continuas de 40 segundos. Activar poderes con **1–4** o sus botones: el juego elige un objetivo útil. Cambiar de guardián con **Q/E**, flechas del carrusel o swipe sobre su retrato; el otro guardián sigue atacando.
 3. Un anillo tiene cuatro segmentos con vida independiente. Una brecha deja pasar enemigos hacia el cristal desde ese sector; los otros segmentos siguen resistiendo.
 4. Ganar si el cristal sigue vivo al terminar el ritual; perder si su vida llega a cero. Reintentar o volver a preparar otra combinación.
@@ -32,7 +32,7 @@ Los talentos cambian efectos concretos: interrumpir, marcar, prolongar control, 
 
 Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe potente anunciado e interrumpible. Chamán: curación preparada visible. Sus combinaciones y entradas se editan en `data/waves.json`; sus atributos, en `data/enemies.json`.
 
-No hay compras, luz para acelerar recargas ni recompensas persistentes en esta iteración. La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
+Hay dos modos: entrenamiento gratuito con todo el equipo disponible, e incursión con equipo adquirido y +15 luz por victoria (30 iniciales). La armería ofrece alternativas de cadencia por 20 luz. No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios. En Mi árbol puede elegirse la prueba sin muros de Carlos, solo en entrenamiento. [Comparación, crítica y plan 07](docs/ITERACION_07_CARLOS.md). La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
 
 ## Arquitectura
 

@@ -31,3 +31,7 @@
 ## Comunicación de una propuesta importante
 
 Expresar brevemente: recomendación, motivo, alternativa descartada solo si es relevante, y qué resultado permitiría evaluar si funcionó. Si una propuesta del agente tampoco aporta al juego, descartarla con el mismo rigor.
+
+## Preferencia de delegación (21/10/2026)
+
+José solicita Luna con razonamiento máximo y modo rápido para subagentes. Aplicar `gpt-6-luna` / `max` en nuevas delegaciones; usar rápido cuando la herramienta lo permita, sin afirmar que se seleccionó si no expone ese ajuste. El agente principal coordina, revisa e integra.

@@ -11,6 +11,7 @@ const RING_RADIUS: float = 175.0
 const SECTOR_NAMES: Array[String] = ["NORTE", "ESTE", "SUR", "OESTE"]
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
+var equipment_defs: Dictionary = {}
 var wave_defs: Dictionary = {}
 var team: Array[String] = []
 var enemies: Array[Dictionary] = []
@@ -21,11 +22,13 @@ var shields: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var damage_by_sector: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var core: float = 240.0
 var core_max: float = 240.0
+var defense_mode: String = "wall"
 var cooldowns: Array[float] = []
 var cooldown_max: Array[float] = []
 var attack_timers: Array[float] = []
 var defender_sectors: Array[int] = []
 var talents: Dictionary = {}
+var equipment: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var running: bool = false
 var paused: bool = false
@@ -79,7 +82,9 @@ func _load_json(path: String) -> Dictionary:
 func setup(config: Dictionary) -> void:
 	enemy_defs = _load_json("res://data/enemies.json")
 	unit_defs = _load_json("res://data/units.json")
+	equipment_defs = _load_json("res://data/equipment.json")
 	wave_defs = _load_json("res://data/waves.json")
+	defense_mode = "tree" if str(config.get("defense_mode", "wall")) == "tree" else "wall"
 	team.clear()
 	for entry: Variant in config.get("team", ["archer", "mage"]):
 		var key: String = str(entry)
@@ -91,6 +96,11 @@ func setup(config: Dictionary) -> void:
 	for key: String in team:
 		var choice: Variant = requested_talents.get(key, 0)
 		talents[key] = clampi(int(choice), 0, 1) if str(choice).is_valid_int() else (1 if str(choice) in ["volley", "burst", "repair"] else 0)
+	equipment.clear()
+	var requested_equipment: Variant = config.get("equipment", {})
+	for key: String in team:
+		var gear_id: String = str(requested_equipment.get(key, "balanced")) if requested_equipment is Dictionary else "balanced"
+		equipment[key] = gear_id if equipment_defs.has(gear_id) else "balanced"
 	rng.seed = int(config.get("seed", 42))
 	enemies.clear()
 	effects.clear()
@@ -106,11 +116,11 @@ func setup(config: Dictionary) -> void:
 			cooldowns.append(0.0)
 			cooldown_max.append(float(skill["cooldown"]))
 	for index: int in range(4):
-		ring_max[index] = float(wave_defs.get("sector_health", 180))
-		rings[index] = ring_max[index]
+		ring_max[index] = 180.0 if defense_mode == "tree" else float(wave_defs.get("sector_health", 180))
+		rings[index] = ring_max[index] if defense_mode == "wall" else 0.0
 		shields[index] = 0.0
 		damage_by_sector[index] = 0.0
-	core_max = float(wave_defs.get("core_health", 240))
+	core_max = 600.0 if defense_mode == "tree" else float(wave_defs.get("core_health", 240))
 	core = core_max
 	ritual_duration = float(wave_defs.get("ritual_duration", 180))
 	phase_duration = maxf(1.0, float(wave_defs.get("phase_duration", 40)))
@@ -189,7 +199,7 @@ func step(dt: float) -> void:
 		attack_timers[slot] -= dt
 		if attack_timers[slot] <= 0.0:
 			_auto_attack(slot)
-			attack_timers[slot] += float(unit_defs[team[slot]]["interval"])
+			attack_timers[slot] += float(unit_defs[team[slot]]["interval"]) * _equipment_modifier(slot, "interval_multiplier")
 	_update_effects(dt)
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) > 0.0: _update_enemy(enemy, dt)
@@ -310,6 +320,11 @@ func _enemy_impact(enemy: Dictionary) -> void:
 		core_damage += actual
 	feedback.emit("wall_hit", _enemy_position(enemy), damage, Color("d09b6d"))
 
+func _equipment_modifier(slot: int, modifier: String) -> float:
+	# Keep unit data immutable: only normal-attack damage and cadence use gear.
+	var gear: Dictionary = equipment_defs.get(str(equipment.get(team[slot], "balanced")), {})
+	return maxf(0.01, float(gear.get(modifier, 1.0)))
+
 func _auto_attack(slot: int) -> void:
 	var definition: Dictionary = unit_defs[team[slot]]
 	var nearest: Dictionary = {}
@@ -324,7 +339,7 @@ func _auto_attack(slot: int) -> void:
 	if nearest.is_empty(): return
 	var duration: float = maxf(0.12, _slot_position(slot).distance_to(_enemy_position(nearest)) / 650.0)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
-	effects.append({"from": _slot_position(slot), "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": float(definition.get("splash", 0)), "target_id": int(nearest["id"]), "damage": float(definition["damage"])})
+	effects.append({"from": _slot_position(slot), "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": float(definition.get("splash", 0)), "target_id": int(nearest["id"]), "damage": float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier")})
 	feedback.emit("magic" if kind == "magic" else "shot", _slot_position(slot), float(slot), Color(str(definition["color"])))
 
 func _update_effects(dt: float) -> void:
@@ -389,7 +404,7 @@ func _select_skill_target(index: int) -> Dictionary:
 	selection["kind"] = kind
 	if kind == "mend":
 		if core < core_max:
-			selection.merge({"position": CENTER, "label": "Cristal herido", "valid": true}, true)
+			selection.merge({"position": CENTER, "label": "Árbol herido" if defense_mode == "tree" else "Cristal herido", "valid": true}, true)
 			return selection
 		var most_missing: float = 0.0
 		for side: int in range(4):
@@ -465,7 +480,8 @@ func cast_ability(index: int) -> bool:
 	if kind == "mend":
 		var actual_heal: float = 0.0
 		if target_sector < 0:
-			actual_heal = minf(core_max - core, float(skill["heal"]))
+			var emergency_tree_repair: float = 1.5 if defense_mode == "tree" and talent == 1 and core < core_max * 0.5 else 1.0
+			actual_heal = minf(core_max - core, float(skill["heal"]) * emergency_tree_repair)
 			core += actual_heal
 		else:
 			var repair: float = float(skill["heal"]) * (1.5 if talent == 1 and rings[target_sector] < ring_max[target_sector] * 0.5 else 1.0)
@@ -542,7 +558,7 @@ func get_status() -> Dictionary:
 			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
 				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
 				break
-	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits}
+	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits}
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
@@ -552,7 +568,7 @@ func _finish(won: bool) -> void:
 	running = false
 	_emit_status()
 	feedback.emit("win" if won else "lose", CENTER, 0.0, Color("e7b76d"))
-	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits})
+	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits})
 
 func debug_win() -> void: _finish(true)
 func debug_lose() -> void:

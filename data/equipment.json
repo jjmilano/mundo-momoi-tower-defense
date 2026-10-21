@@ -1,0 +1,23 @@
+{
+  "balanced": {
+    "name": "Equipo equilibrado",
+    "description": "Sin modificadores: conserva el daño y el intervalo de los ataques automáticos. Los poderes no cambian.",
+    "cost": 0,
+    "damage_multiplier": 1.0,
+    "interval_multiplier": 1.0
+  },
+  "swift": {
+    "name": "Equipo ligero",
+    "description": "Golpes un 20 % más débiles con intervalos un 20 % menores. Menos daño desperdiciado al rematar; cada impacto pesa menos. Los poderes no cambian.",
+    "cost": 20,
+    "damage_multiplier": 0.8,
+    "interval_multiplier": 0.8
+  },
+  "focus": {
+    "name": "Equipo contundente",
+    "description": "Golpes un 40 % más fuertes con intervalos un 40 % mayores. Puede vencer una amenaza con menos impactos, pero tarda más en responder. Los poderes no cambian.",
+    "cost": 20,
+    "damage_multiplier": 1.4,
+    "interval_multiplier": 1.4
+  }
+}

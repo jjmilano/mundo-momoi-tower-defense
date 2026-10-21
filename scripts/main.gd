@@ -9,6 +9,13 @@ const GOLD: Color = Color("dec18a")
 const PANEL: Color = Color("17263b")
 const BORDER: Color = Color("354760")
 var unit_info: Dictionary = {}
+var expedition: RefCounted
+var gear_defs: Dictionary = {}
+var equipment: Dictionary = {"archer": "balanced", "mage": "balanced", "sentinel": "balanced"}
+var hub_page: String = "tree"
+var expedition_run: bool = false
+var reward_message: String = ""
+var defense_mode: String = "wall"
 
 var profile: RefCounted
 var selected_team: Array = []
@@ -80,6 +87,9 @@ const TALENT_OPTIONS: Dictionary = {
 func _ready() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	unit_info = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
+	gear_defs = JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment.json"))
+	expedition = load("res://scripts/expedition_store.gd").new("user://preview_expedition_profile.json" if capture else "user://expedition_profile.json")
+	equipment.merge(expedition.data.get("equipment", {}), true)
 	profile = ProfileStore.new("user://preview_lab_profile.json" if capture else "user://lab_profile.json")
 	if capture:
 		profile.data = profile.default_profile()
@@ -343,7 +353,7 @@ func _clear_screen() -> void:
 	skill_meters.clear()
 
 func _refresh_wallet() -> void:
-	balance_label.text = "LABORATORIO ABIERTO"
+	balance_label.text = "%d LUZ" % int(expedition.data.get("light", 0))
 
 func set_notice(message: String) -> void:
 	notice_label.text = message
@@ -354,6 +364,14 @@ func show_hub(message: String = "") -> void:
 	global_header.show()
 	screen = "hub"
 	paused = false
+	_refresh_wallet()
+	_build_hub_navigation()
+	if hub_page == "tree":
+		_show_tree(message)
+		return
+	if hub_page == "armory":
+		_show_armory(message)
+		return
 	if compact:
 		_show_compact_hub(message)
 		return
@@ -446,7 +464,7 @@ func show_hub(message: String = "") -> void:
 		var add: Button = _button("AÑADIR AL EQUIPO", _toggle_unit.bind(inspected_hero))
 		add.disabled = selected_team.size() >= 2
 		detail.add_child(add)
-	var start: Button = _button("DEFENDER EL SANTUARIO  >", start_run, true)
+	var start: Button = _button("ENTRENAR CON ESTA BUILD  >", _begin_mode.bind(false), true)
 	start.disabled = selected_team.size() != 2
 	detail.add_child(start)
 	set_notice(message if not message.is_empty() else "Todo está disponible. Inspecciona un guardián, elige su talento y prueba tu pareja. Arte y nombres provisionales.")
@@ -510,13 +528,149 @@ func _show_compact_hub(message: String) -> void:
 		var add: Button = _button("Añadir al equipo", _toggle_unit.bind(inspected_hero))
 		add.disabled = selected_team.size() >= 2
 		body.add_child(add)
-	var start: Button = _button("DEFENDER EL SANTUARIO", start_run, true)
+	var start: Button = _button("ENTRENAR CON ESTA BUILD", _begin_mode.bind(false), true)
 	start.custom_minimum_size.y = 48
 	start.add_theme_font_size_override("font_size", 16)
 	start.disabled = selected_team.size() != 2
 	content.add_child(start)
 	set_notice(message if not message.is_empty() else "Elige 2 aliados y su talento. Toca un poder para conocerlo.")
 	_reveal_screen()
+
+func _build_hub_navigation() -> void:
+	var navigation: HBoxContainer = HBoxContainer.new()
+	content.add_child(navigation)
+	for entry: Array in [["tree", "Mi árbol"], ["team", "Guardianes"], ["armory", "Armería"]]:
+		var tab: Button = _compact_button(str(entry[1]), _open_hub_page.bind(str(entry[0])))
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if hub_page == entry[0]:
+			tab.add_theme_color_override("font_color", GOLD)
+		navigation.add_child(tab)
+
+func _open_hub_page(page: String) -> void:
+	hub_page = page
+	show_hub()
+
+func _hub_scroll() -> VBoxContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 12)
+	scroll.add_child(body)
+	return body
+
+func _show_tree(message: String) -> void:
+	var body: VBoxContainer = _hub_scroll()
+	body.add_child(_label("Tu refugio en el claro", 27 if compact else 34))
+	body.add_child(_paragraph("%d luz  ·  %d victorias" % [int(expedition.data["light"]), int(expedition.data["victories"])], 18, GOLD))
+	var stage: Control = Control.new()
+	stage.custom_minimum_size.y = 190 if compact else 290
+	stage.clip_contents = true
+	body.add_child(stage)
+	hub_world = load("res://scripts/battle.gd").new()
+	stage.add_child(hub_world)
+	hub_world.setup({"team": selected_team.duplicate(), "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode})
+	hub_world.set_reduced_motion(reduced_motion)
+	stage.resized.connect(_resize_hub.bind(stage))
+	_resize_hub.call_deferred(stage)
+	var names: Array[String] = []
+	for hero_id: String in selected_team:
+		names.append(str(unit_info[hero_id]["name"]) + " · " + str(gear_defs[equipment.get(hero_id, "balanced")]["name"]))
+	body.add_child(_paragraph("GUARDIANES DEL ÁRBOL\n" + "\n".join(names), 16, INK))
+	body.add_child(_paragraph("La luz abre alternativas de equipo. Una victoria da 15; una derrota no quita luz. El equipo inicial puede completar el mismo ritual.", 16))
+	var variant: OptionButton = OptionButton.new()
+	variant.custom_minimum_size.y = 44
+	variant.add_item("Defensa actual · anillo por sectores")
+	variant.add_item("Prueba de Carlos · solo árbol")
+	variant.select(1 if defense_mode == "tree" else 0)
+	variant.item_selected.connect(func(index: int) -> void:
+		defense_mode = "tree" if index == 1 else "wall"
+		show_hub("Solo árbol: 600 de vida provisional. Sin muros ni recompensas; comparamos claridad y decisiones." if index == 1 else "Anillo: cuatro murallas con vida independiente y cristal central."))
+	body.add_child(variant)
+	body.add_child(_button("RECONOCER LA INCURSIÓN", _show_encounter_brief))
+	var expedition_button: Button = _button("INCURSIÓN · +15 LUZ SI GANAS", _begin_mode.bind(true), true)
+	expedition_button.disabled = selected_team.size() != 2 or expedition.read_only or defense_mode == "tree"
+	content.add_child(expedition_button)
+	content.add_child(_button("ENTRENAR · TODO EL EQUIPO GRATIS", _begin_mode.bind(false)))
+	set_notice(message if not message.is_empty() else (expedition.last_error if not expedition.last_error.is_empty() else "Progreso local en este navegador. Entrenar no modifica tu saldo."))
+	_reveal_screen()
+
+func _begin_mode(is_expedition: bool) -> void:
+	expedition_run = is_expedition
+	start_run()
+
+func _show_encounter_brief() -> void:
+	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/waves.json"))
+	var enemies_info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))
+	var text: String = "El árbol está en el centro. Las cuatro entradas permanecen activas.\nLas posiciones dan prioridad a un frente, no impiden atacar otros.\n\n"
+	var directions: Array[String] = ["norte", "este", "sur", "oeste"]
+	for phase_index: int in range(definitions.get("waves", []).size()):
+		var phase: Dictionary = definitions["waves"][phase_index]
+		text += "FASE %d · %s\n" % [phase_index + 1, str(phase.get("name", "Presión creciente"))]
+		for event: Dictionary in phase.get("events", []):
+			var names: Array[String] = []
+			for enemy_id: String in event.get("enemies", []):
+				names.append(str(enemies_info.get(enemy_id, {}).get("name", enemy_id)))
+			text += "%02d s · %s · %s\n" % [int(event.get("at", 0)) + phase_index * int(definitions.get("phase_duration", 40)), directions[clampi(int(event.get("sector", 0)), 0, 3)], ", ".join(names)]
+		text += "\n"
+	text += "Las familias con costumbres propias siguen pendientes; estas entradas son encuentros diseñados."
+	var dialog: AcceptDialog = AcceptDialog.new()
+	dialog.title = "Reconocimiento · mismo ritual en ambos modos"
+	add_child(dialog)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(minf(520, get_viewport_rect().size.x - 70), minf(450, get_viewport_rect().size.y - 170))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dialog.add_child(scroll)
+	scroll.add_child(_paragraph(text, 16))
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func _show_armory(message: String) -> void:
+	var body: VBoxContainer = _hub_scroll()
+	body.add_child(_label("Armería del claro", 28))
+	body.add_child(_paragraph("%d luz · Compra una vez para todos los guardianes. En entrenamiento puedes probar cualquier opción gratis." % int(expedition.data["light"]), 16, GOLD))
+	var hero_select: OptionButton = OptionButton.new()
+	hero_select.custom_minimum_size.y = 44
+	var heroes: Array[String] = ["archer", "mage", "sentinel"]
+	for hero_id: String in heroes:
+		hero_select.add_item(str(unit_info[hero_id]["name"]))
+	hero_select.select(heroes.find(inspected_hero))
+	hero_select.item_selected.connect(func(index: int) -> void:
+		inspected_hero = heroes[index]
+		show_hub())
+	body.add_child(hero_select)
+	for gear_id: String in ["balanced", "swift", "focus"]:
+		var item: Dictionary = gear_defs[gear_id]
+		var card: VBoxContainer = _panel(body)
+		card.get_parent().size_flags_vertical = Control.SIZE_FILL
+		var owned: bool = gear_id in expedition.data["owned"]
+		var equipped: bool = equipment.get(inspected_hero, "balanced") == gear_id
+		card.add_child(_label(str(item["name"]) + (" · ACTIVO" if equipped else ""), 21, GOLD if equipped else INK))
+		card.add_child(_paragraph(str(item["description"]), 16))
+		if not owned:
+			var buy: Button = _button("DESBLOQUEAR · %d LUZ" % int(item["cost"]), _buy_gear.bind(gear_id))
+			buy.disabled = int(expedition.data["light"]) < int(item["cost"]) or expedition.read_only
+			card.add_child(buy)
+		var equip_button: Button = _button("EQUIPADO" if equipped else ("EQUIPAR" if owned else "PROBAR EN ENTRENAMIENTO"), _equip_gear.bind(gear_id))
+		equip_button.disabled = equipped
+		card.add_child(equip_button)
+	set_notice(message if not message.is_empty() else "Mismo daño por segundo nominal; cambia la cadencia y el daño por impacto. El rendimiento real depende del encuentro.")
+	_reveal_screen()
+
+func _buy_gear(gear_id: String) -> void:
+	var success: bool = expedition.purchase_gear(gear_id)
+	show_hub("Equipo desbloqueado para todos. Elige a quién equiparlo." if success else expedition.last_error)
+
+func _equip_gear(gear_id: String) -> void:
+	if gear_id in expedition.data["owned"]:
+		if not expedition.equip(inspected_hero, gear_id):
+			show_hub(expedition.last_error)
+			return
+	equipment[inspected_hero] = gear_id
+	show_hub("%s usa %s.%s" % [unit_info[inspected_hero]["name"], gear_defs[gear_id]["name"], " Solo entrenamiento hasta desbloquearlo." if gear_id not in expedition.data["owned"] else ""])
 
 func _inspect_input(event: InputEvent, hero_id: String) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -613,6 +767,14 @@ func start_run() -> void:
 	if selected_team.size() != 2:
 		set_notice("Elige dos guardianes para defender el santuario.")
 		return
+	if expedition_run:
+		if defense_mode == "tree":
+			set_notice("La prueba sin muros está disponible en entrenamiento, sin recompensas.")
+			return
+		for hero_id: String in selected_team:
+			if equipment.get(hero_id, "balanced") not in expedition.data.get("owned", ["balanced"]):
+				set_notice("Compra ese equipo en la armería o elige Entrenamiento para probarlo gratis.")
+				return
 	profile.data["team"] = selected_team.duplicate()
 	profile.data["formation"] = formation.duplicate()
 	profile.data["talents"] = talents.duplicate()
@@ -681,15 +843,16 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	defense_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_row.add_theme_constant_override("separation", 6 if compact else 14)
 	hud.add_child(defense_row)
-	for sector: String in ["NORTE", "ESTE", "SUR", "OESTE"]:
-		var stack: VBoxContainer = VBoxContainer.new()
-		stack.add_theme_constant_override("separation", 3)
-		stack.custom_minimum_size.x = 40 if portrait else (56 if compact else 84)
-		stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		defense_row.add_child(stack)
-		stack.add_child(_label(sector.left(1) if portrait else sector, 12 if compact else 10, Color("f5e8bf")))
-		ring_bars.append(_meter(stack))
+	if defense_mode == "wall":
+		for sector: String in ["NORTE", "ESTE", "SUR", "OESTE"]:
+			var stack: VBoxContainer = VBoxContainer.new()
+			stack.add_theme_constant_override("separation", 3)
+			stack.custom_minimum_size.x = 40 if portrait else (56 if compact else 84)
+			stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			defense_row.add_child(stack)
+			stack.add_child(_label(sector.left(1) if portrait else sector, 12 if compact else 10, Color("f5e8bf")))
+			ring_bars.append(_meter(stack))
 	var flexible: Control = Control.new()
 	flexible.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flexible.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -699,7 +862,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	heart.add_theme_constant_override("separation", 3)
 	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_row.add_child(heart)
-	heart.add_child(_label("CRISTAL" if compact else "CORAZÓN DEL ÁRBOL", 12 if compact else 10, Color("f5e8bf")))
+	heart.add_child(_label("VIDA DEL ÁRBOL" if defense_mode == "tree" else ("CRISTAL" if compact else "CORAZÓN DEL ÁRBOL"), 12 if compact else 10, Color("f5e8bf")))
 	core_bar = _meter(heart)
 	_spacer(hud)
 	opportunity_label = _paragraph("", 15 if compact else 15, Color("f3d894"))
@@ -798,7 +961,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			companion_labels.append(visuals[1])
 			visuals[2].hide()
 	if not reuse:
-		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array()})
+		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode})
 		battle.set_reduced_motion(reduced_motion)
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
@@ -1166,12 +1329,16 @@ func _on_result(result: Dictionary) -> void:
 	if run_id in processed_runs or screen != "battle":
 		return
 	processed_runs[run_id] = true
+	reward_message = "Entrenamiento gratuito: sin gasto ni recompensas."
+	if expedition_run:
+		var rewarded: bool = expedition.reward(run_id, bool(result.get("won", false)))
+		reward_message = ("Victoria: +15 luz. Saldo: %d." % int(expedition.data.get("light", 0)) if bool(result.get("won", false)) else "Sin recompensa de victoria. No has perdido luz.") if rewarded else "No se pudo guardar la recompensa: " + expedition.last_error
 	last_result = result.duplicate(true)
 	var result_path: String = "user://preview_lab_last_result.json" if "--capture" in OS.get_cmdline_user_args() else "user://lab_last_result.json"
 	var result_file: FileAccess = FileAccess.open(result_path, FileAccess.WRITE)
 	var result_saved: bool = result_file != null
 	if result_saved:
-		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "formation": formation.duplicate(), "talents": talents.duplicate(), "seed": run_seed, "result": result.duplicate(true)}, "\t"))
+		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "result": result.duplicate(true)}, "\t"))
 		result_file.flush()
 		result_saved = result_file.get_error() == OK
 		result_file.close()
@@ -1206,7 +1373,8 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	if result.has("damage_prevented") or result.has("healing_real"):
 		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
-	card.add_child(_paragraph("Laboratorio · sin recompensas ni gasto persistente", 16, GOLD))
+	card.add_child(_paragraph(reward_message, 16, GOLD))
+	card.add_child(_paragraph("Defensa: solo árbol (experimental)" if str(result.get("defense_mode", "wall")) == "tree" else "Defensa: anillo por sectores", 14, MUTED))
 	card.add_child(_button("REINTENTAR CON ESTA BUILD", start_run, true))
 	card.add_child(_button("VOLVER A MI ÁRBOL  >", show_hub, true))
 	card.add_child(_paragraph("Prueba otro talento o pareja de guardianes. Cada poder debería cambiar una decisión durante la defensa. Arte, nombres y balance provisionales.", 13))
@@ -1217,7 +1385,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
-	dialog.dialog_text = "PREPARA\nElige exactamente 2 de los 3 guardianes y un talento para cada uno.\nAsigna su posición: priorizan ese frente, aunque pueden atacar a otros.\nTodos están disponibles: no hay presupuesto, compras ni niveles.\n\nDEFIENDE\nProtege el cristal durante 2 minutos mientras se completa el ritual.\nUn anillo tiene cuatro murallas independientes: norte, este, sur y oeste.\nSi una muralla cae, los enemigos de ese frente pueden alcanzar el cristal.\nLos ataques normales son automáticos. Cada guardián tiene 2 poderes.\nActiva poderes con 1, 2, 3 o 4: seleccionan su objetivo automáticamente.\nQ/E, flechas, clic en retrato o deslizar: cambia el guardián del panel.\nEspacio: pausa. Velocidad: ×1 / ×2. Recargas por tiempo, sin moneda.\n\nLEE LAS AMENAZAS\nLos corredores llegan rápido; los brutos resisten; los chamanes curan.\nLas tres fases tienen grupos y ventanas distintas. Observa preparaciones\nde golpes, curaciones y grupos ralentizados para interrumpir o combinar.\n\nEXPERIMENTA\nReintenta con otra pareja o talento para comparar. Esta es una prueba\nde combate: no modifica ni recompensa el progreso del prototipo anterior."
+	dialog.dialog_text = "PREPARA\nElige exactamente 2 de los 3 guardianes y un talento para cada uno.\nAsigna su posición: priorizan ese frente, aunque pueden atacar a otros.\nTodos los héroes están disponibles. La armería cambia ataques normales.\nEntrenamiento: prueba todo gratis. Incursión: usa equipo comprado; victoria +15 luz.\n\nDEFIENDE\nProtege el cristal durante 2 minutos mientras se completa el ritual.\nDefensa actual: anillo con cuatro murallas independientes.\nPrueba de Carlos: sin muros, una vida para el árbol; solo entrenamiento.\nSi una muralla cae, los enemigos de ese frente pueden alcanzar el cristal.\nLos ataques normales son automáticos. Cada guardián tiene 2 poderes.\nActiva poderes con 1, 2, 3 o 4: seleccionan su objetivo automáticamente.\nQ/E, flechas, clic en retrato o deslizar: cambia el guardián del panel.\nEspacio: pausa. Velocidad: ×1 / ×2. Recargas por tiempo, sin moneda.\n\nLEE LAS AMENAZAS\nLos corredores llegan rápido; los brutos resisten; los chamanes curan.\nLas tres fases tienen grupos y ventanas distintas. Observa preparaciones\nde golpes, curaciones y grupos ralentizados para interrumpir o combinar.\n\nEXPERIMENTA\nReintenta con otra pareja o talento para comparar. El progreso de incursión es local y separado del prototipo anterior.\nEntrenamiento no modifica tu luz; no hay anuncios ni premios diarios."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
