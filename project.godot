@@ -2,7 +2,7 @@
 config_version=5
 
 [application]
-config/name="Mundo Momoi — Leer y responder 05"
+config/name="Mundo Momoi — Claro vivo 06"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/description="Dos guardianes, cuatro poderes y un ritual. Tú eliges el momento; ellos encuentran el objetivo."
@@ -12,9 +12,13 @@ window/size/viewport_width=1440
 window/size/viewport_height=900
 window/size/window_width_override=1440
 window/size/window_height_override=900
-window/size/min_width=1180
-window/size/min_height=760
+window/size/min_width=320
+window/size/min_height=280
 window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

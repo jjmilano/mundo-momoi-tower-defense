@@ -2,6 +2,8 @@
 exports/
 artifacts/
 sites/
+.codex-remote-attachments/
+docs/media/*.import
 *.tmp
 *.bak
 .DS_Store

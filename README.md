@@ -1,4 +1,4 @@
-# Mundo Momoi — Iteración 05 · Leer y responder
+# Mundo Momoi — Iteración 06 · Claro vivo
 
 Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de dos minutos.
 
@@ -49,13 +49,14 @@ La simulación comunica estado, eventos visuales y resultado mediante señales. 
 
 [Diseño, investigación y evaluación de la iteración 03](docs/ITERACION_03_COMBATE.md): decisiones, contratos, mejores prácticas de Godot, fuentes primarias y protocolo de prueba con personas. Carlos es codiseñador de gameplay y responsable creativo; ninguna idea del equipo o de un referente se adopta por autoridad.
 
-El balance es una hipótesis de laboratorio. Compilar o simular no demuestra diversión, dificultad adecuada ni que todas las parejas estén equilibradas. La adaptación PC/móvil/web se mantiene como objetivo futuro: esta entrega no certifica móvil. El borrador de adaptación queda en `codex/portabilidad-borrador`.
+El balance es una hipótesis de laboratorio. Compilar o simular no demuestra diversión, dificultad adecuada ni que todas las parejas estén equilibradas. La iteración 06 incorpora una vista web móvil con composición vertical y horizontal compacta. Las capturas y el navegador emulado no certifican todos los dispositivos ni sustituyen probar en el teléfono real. El borrador de adaptación queda en `codex/portabilidad-borrador`.
 
 El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans (OFL). Las referencias Zelda, Sea of Stars y Final Fantasy Tactics Advance son de dirección; no se incorporan sus assets, personajes o música. [Licencias de assets](assets/vendor/README.md).
 
 ## Historial y documentación
 
-- [Diseño y cambios de la iteración 05](docs/ITERACION_05_TIMING.md): encuentros, timing, señales y HUD simplificado.
+- [Diseño y cambios de la iteración 06](docs/ITERACION_06_MOBILE.md): vista móvil real, legibilidad, controles y orientación.
+- [Diseño de combate de la iteración 05](docs/ITERACION_05_TIMING.md): encuentros, timing y señales.
 - [Diseño histórico de la iteración 04](docs/ITERACION_04_HUD.md): carrusel y objetivos automáticos.
 - [Registro histórico de la iteración 03](docs/CAMBIOS_03.md).
 - [Wyatt Cheng, MDA y tipos de diversión](docs/WYATT_CHENG_Y_TIPOS_DE_DIVERSION.md): investigación aplicada y [catálogo de 53 piezas con estado de revisión](docs/CANDLESAN_CATALOGO.json). [Lectura compartida en Drive](https://docs.google.com/document/d/1iqsmr7M3ATar2SjUkcUe_xYnXcWed-5eDMpYZLtypjo/edit).

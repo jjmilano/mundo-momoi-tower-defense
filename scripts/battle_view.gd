@@ -31,7 +31,7 @@ func setup(battle_node: Node2D) -> void:
 	_load_sprites()
 	visual_rng.seed = 44
 	decoration.clear()
-	for i in range(370):
+	for i in range(230):
 		var p := Vector2(visual_rng.randf_range(22, 878), visual_rng.randf_range(38, 660))
 		var d := p - CENTER
 		var path := minf(absf(d.x), absf(d.y)) < 23.0
@@ -122,9 +122,9 @@ func _draw() -> void:
 				near_wall = true
 		if near_wall or minf(absf(d.x), absf(d.y)) < 30 or radius < 78:
 			continue
-		if radius < 265 and float(item.shade) > 0.075:
+		if radius < 265 and float(item.shade) > 0.025:
 			continue
-		if radius >= 265 and float(item.shade) > 0.28:
+		if radius >= 265 and float(item.shade) > 0.16:
 			continue
 		var shade: float = item.shade
 		if int(item.type) == 2 and radius > 270:
@@ -153,8 +153,8 @@ func _draw() -> void:
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
-		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 1), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("17281f"))
-		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(item.color, minf(1, item.life * 3)))
+		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("17281f"))
+		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(item.color, minf(1, item.life * 3)))
 
 func _draw_sector() -> void:
 	var names := ["N", "E", "S", "O"]
@@ -162,7 +162,7 @@ func _draw_sector() -> void:
 		var p := CENTER + Vector2.from_angle(i * PI / 2 - PI / 2) * 303
 		var tint := Color("d5d6b4")
 		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], Color("304335"))
-		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
+		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, tint)
 
 func _sector_start(index: int) -> float:
 	return index * PI / 2 - PI * 0.75
@@ -209,7 +209,7 @@ func _draw_wall(index: int) -> void:
 		var marker: Vector2 = (CENTER + Vector2.from_angle(middle) * (WALL_RADIUS - 30)).round()
 		var caption: String = ["N", "E", "S", "O"][index] + (" BRECHA" if not alive else "")
 		var tint: Color = Color("e7b08b") if not alive else Color("d5d6ad")
-		draw_string(ThemeDB.fallback_font, marker + Vector2(-8 if alive else -30, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)
+		draw_string(ThemeDB.fallback_font, marker + Vector2(-8 if alive else -30, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
 
 func _draw_shields() -> void:
 	if preview_mode:
@@ -234,7 +234,11 @@ func _draw_shields() -> void:
 func _draw_tree() -> void:
 	var health: float = clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1)
 	_pixel_oval(CENTER + Vector2(7, 14), Vector2(76, 30), Color(0.06, 0.15, 0.1, 0.4))
-	_pixel_oval(CENTER + Vector2(-1, 9), Vector2(52, 24), Color("596441"))
+	_pixel_oval(CENTER + Vector2(-1, 9), Vector2(55, 25), Color("677457"))
+	for stone in range(8):
+		var at: Vector2 = CENTER + Vector2(cos(stone * TAU / 8) * 52, sin(stone * TAU / 8) * 24 + 8)
+		draw_rect(Rect2(at.snapped(Vector2(2, 2)) - Vector2(7, 3), Vector2(14, 6)), Color("87927a"))
+		draw_rect(Rect2(at.snapped(Vector2(2, 2)) - Vector2(6, 3), Vector2(12, 2)), Color("b4b99a"))
 	for index in range(7):
 		var angle: float = index * TAU / 7
 		var end: Vector2 = CENTER + Vector2(cos(angle) * 48, sin(angle) * 21 + 12)
@@ -270,7 +274,10 @@ func _draw_hero(slot: int) -> void:
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 1.0
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
-	draw_arc(base + Vector2(0, 3), 19, 0, TAU, 20, Color("cbbf8b"), 1.5, true)
+	draw_set_transform(p, 0, Vector2.ONE * 1.14)
+	p = Vector2.ZERO
+	draw_arc(Vector2(0, 3), 19, 0, TAU, 20, Color("d2c397"), 2, true)
+	_poly([Vector2(-13, 8), Vector2(-17, -7), Vector2(-11, -26), Vector2(-8, -34), Vector2(6, -35), Vector2(13, -25), Vector2(17, 7)], Color("26392f"))
 	draw_line(p + Vector2(-5, 1), p + Vector2(-6, 9), Color("382f27"), 5, true)
 	draw_line(p + Vector2(5, 1), p + Vector2(7, 9), Color("382f27"), 5, true)
 	if key == "archer":
@@ -299,11 +306,15 @@ func _draw_hero(slot: int) -> void:
 		draw_line(p + Vector2(-11, -14), p + Vector2(-11, -2), Color("d6ca8c"), 2, true)
 		draw_rect(Rect2(p + Vector2(-5, -29), Vector2(10, 3)), Color("53788b"))
 
+	draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
+	draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
+	draw_set_transform(Vector2.ZERO)
+
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
 	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
 	var size := 1.4 if brute else 1.0
-	_ellipse(p + Vector2(2, 6), Vector2(12, 5) * size, Color(0.05, 0.11, 0.07, 0.5))
+	_ellipse(p + Vector2(2, 6), Vector2(14, 6) * size, Color(0.05, 0.11, 0.07, 0.62))
 	var acting: bool = str(enemy.get("action", "move")) != "move"
 	var stride := 0.0 if reduced_motion or acting else sin(clock * 10 + float(enemy.angle) * 5) * 3
 	_draw_enemy_intent(enemy, p, brute)
@@ -322,7 +333,7 @@ func _draw_enemy(enemy: Dictionary) -> void:
 		if p.distance_to(flash.p) < 18:
 			tint = Color("fff2c8")
 	var enemy_key: String = str(enemy.get("kind", "brute" if brute else "sprout"))
-	if _sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(48, 48) if brute else Vector2(32, 32), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
+	if _outlined_sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(54, 54) if brute else Vector2(40, 40), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
 		_draw_enemy_health(enemy, p, brute)
 		return
 	for sign_value in [-1, 1]:
@@ -349,9 +360,9 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	_draw_enemy_health(enemy, p, brute)
 
 func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
-	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	draw_rect(Rect2(point + Vector2(-width / 2 - 4, -13), Vector2(width + 8, 18)), Color(0.10, 0.17, 0.15, 0.93))
-	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
+	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -19), Vector2(width + 10, 25)), Color(0.10, 0.17, 0.15, 0.93))
+	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, tint)
 
 func _draw_brute_weapon(enemy: Dictionary, p: Vector2) -> void:
 	var progress: float = clampf(1 - float(enemy.get("windup", 0)) / maxf(0.01, float(enemy.get("action_duration", 2))), 0, 1)
@@ -412,7 +423,7 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			draw_line(impact + sideways * crack, impact + sideways * crack + inward * 10, tint, 2, true)
 	else:
 		_ellipse(p + Vector2(0, 3), Vector2(16, 7), Color(tint, 0.16))
-	var top: Vector2 = p + Vector2(0, -75 if brute else -43)
+	var top: Vector2 = p + Vector2(0, -88 if brute else -64)
 	draw_rect(Rect2(top + Vector2(-19, 0), Vector2(38, 6)), Color("27372e"))
 	draw_rect(Rect2(top + Vector2(-17, 2), Vector2(34 * progress, 2)), tint)
 	if healer or brute:
@@ -420,9 +431,9 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	if float(enemy.hp) < float(enemy.max_hp):
-		var y := -36.0 if brute else -28.0
-		draw_line(p + Vector2(-12, y), p + Vector2(12, y), Color("26362c"), 3, true)
-		draw_line(p + Vector2(-12, y), p + Vector2(-12 + 24 * maxf(0, float(enemy.hp)) / float(enemy.max_hp), y), Color("d8a07d"), 2, true)
+		var y := -62.0 if brute else -47.0
+		draw_line(p + Vector2(-15, y), p + Vector2(15, y), Color("1d322c"), 7, true)
+		draw_line(p + Vector2(-14, y), p + Vector2(-14 + 28 * maxf(0, float(enemy.hp)) / float(enemy.max_hp), y), Color("e9ad84"), 4, true)
 
 func _draw_effects() -> void:
 	for effect: Dictionary in world.effects:
@@ -500,6 +511,13 @@ func _load_sprites() -> void:
 			if source_image != null and not source_image.is_empty():
 				sprite_textures[path] = ImageTexture.create_from_image(source_image)
 
+func _outlined_sprite(key: String, feet: Vector2, sprite_size: Vector2, modulation: Color = Color.WHITE) -> bool:
+	if not sprite_catalog.has(key):
+		return false
+	for edge: Vector2 in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+		_sprite(key, feet + edge, sprite_size, Color("253b31"))
+	return _sprite(key, feet, sprite_size, modulation)
+
 func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Color.WHITE) -> bool:
 	if not sprite_catalog.has(key) or not sprite_catalog[key] is Dictionary:
 		return false
@@ -520,16 +538,16 @@ func _draw_ground_tiles() -> void:
 	# The field extends to the stage edges; the combat coordinates remain stable.
 	var bounds := Rect2(CENTER - field_size / 2 - Vector2(20, 20), field_size + Vector2(40, 40))
 	draw_rect(bounds, Color("203b37"))
-	for patch in range(54):
+	for patch in range(20):
 		var p := Vector2(bounds.position.x + fmod(patch * 179.0, bounds.size.x), bounds.position.y + fmod(patch * 113.0, bounds.size.y))
 		_pixel_oval(p, Vector2(85 + patch % 4 * 15, 45), Color("294b40") if patch % 2 == 0 else Color("315344"))
 	if field_size.x > 1100:
 		_draw_sanctuary_edges()
 	_pixel_oval(CENTER + Vector2(-6, 10), Vector2(302, 285), Color("4f6850"))
 	_pixel_oval(CENTER + Vector2(7, 4), Vector2(274, 258), Color("83916a"))
-	_pixel_oval(CENTER + Vector2(-4, 2), Vector2(260, 245), Color("b8a17a"))
-	_pixel_oval(CENTER, Vector2(163, 154), Color("a4a278"))
-	_pixel_oval(CENTER, Vector2(112, 103), Color("86a073"))
+	_pixel_oval(CENTER + Vector2(-4, 2), Vector2(260, 245), Color("bca983"))
+	_pixel_oval(CENTER, Vector2(163, 154), Color("aaa681"))
+	_pixel_oval(CENTER, Vector2(112, 103), Color("91a17c"))
 	for side in range(4):
 		var direction := Vector2.from_angle(side * PI / 2 - PI / 2)
 		for step in range(10):
@@ -537,7 +555,8 @@ func _draw_ground_tiles() -> void:
 			var p := CENTER + direction * distance
 			var width := 19 + (step % 3) * 3
 			var size := Vector2(width * 2, 32) if side % 2 == 0 else Vector2(32, width * 2)
-			draw_rect(Rect2((p - size / 2).round(), size), Color("c4ad82"))
+			draw_rect(Rect2((p - size / 2 - Vector2(3, 3)).round(), size + Vector2(6, 6)), Color("b6a17c"))
+			draw_rect(Rect2((p - size / 2).round(), size), Color("cab48d"))
 			if step % 3 == 0:
 				draw_rect(Rect2(p.round() + Vector2(-5, 4), Vector2(9, 2)), Color("b2a17a"))
 	# Moss spreads in irregular patches beyond the defensive clearing.
@@ -554,7 +573,7 @@ func _draw_ground_tiles() -> void:
 		for halo in range(4, 0, -1):
 			draw_circle(p - Vector2(0, 24), halo * 8, Color(1.0, 0.77, 0.35, 0.025), true, -1, true)
 		draw_circle(p - Vector2(0, 24), 4, Color("ffe0a0"), true, -1, true)
-	for flower in range(74):
+	for flower in range(36):
 		var a := flower * 2.39996
 		var p := CENTER + Vector2(cos(a), sin(a)) * (277 + flower % 6 * 7)
 		if minf(absf(p.x - CENTER.x), absf(p.y - CENTER.y)) < 48:
@@ -583,7 +602,7 @@ func _draw_crown(p: Vector2, scale_value: float, dark: bool, vitality: float = 1
 		var tint: Color = colors[i].darkened(0.17) if dark else Color("797255").lerp(colors[i], 0.35 + vitality * 0.65)
 		_pixel_oval(c, r, tint)
 		_pixel_oval(c + Vector2(-5, -6) * scale_value, r * Vector2(0.58, 0.38), tint.lightened(0.09))
-		for leaf in range(3):
+		for leaf in range(2):
 			var leaf_p := c + Vector2(-9 + leaf * 8, -2 + (leaf % 2) * 5) * scale_value
 			draw_rect(Rect2(leaf_p.snapped(Vector2(2, 2)), Vector2(4, 2) * maxf(1, scale_value)), tint.lightened(0.13))
 

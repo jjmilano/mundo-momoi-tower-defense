@@ -24,6 +24,7 @@
 - Primero el núcleo de combate: roles, ataques, timing, enemigos, lectura y decisiones durante la pelea.
 - PC/móvil/web es un requisito futuro confirmado. José aclaró que portabilidad, adaptación de pantallas y el resto de la producción se retoman más adelante, cuando el juego esté definido. No reabrir ese frente por iniciativa propia mientras se trabaja el gameplay.
 - El borrador local de adaptación está preservado en `codex/portabilidad-borrador`; la demo publicada no se sustituyó con ese borrador.
+- Actualización explícita de José para la iteración 06: la captura móvil revela la vista de escritorio en miniatura; ahora sí se autoriza y prioriza composición móvil, controles táctiles y calidad visual. No importar el borrador antiguo sin revisión ni afirmar compatibilidad universal.
 - Bocetos, audios y documentos de diseño aportan propuestas y contexto. No convertir automáticamente cada sugerencia en una función aprobada.
 - Durante una petición de implementación, avanzar con autonomía en el alcance autorizado, conservar lo que funciona y comunicar límites reales. La crítica debe mejorar el resultado y ayudar a ejecutar, no reemplazar el trabajo con discusiones interminables.
 

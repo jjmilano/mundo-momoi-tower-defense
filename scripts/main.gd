@@ -19,6 +19,12 @@ var screen: String = "hub"
 var paused: bool = false
 var speed: float = 1.0
 var processed_runs: Dictionary = {}
+var compact: bool = false
+var portrait: bool = false
+var layout_key: String = ""
+var layout_pending: bool = false
+var viewport_adapter: Node
+var shell_margin: MarginContainer
 var shell: VBoxContainer
 var global_header: HBoxContainer
 var content: VBoxContainer
@@ -34,6 +40,7 @@ var sector_buttons: Array[Button] = []
 var pause_button: Button
 var last_status: Dictionary = {}
 var last_result: Dictionary = {}
+var last_result_saved: bool = false
 var audio: Variant = null
 var hub_world: Variant = null
 var muted: bool = false
@@ -83,20 +90,64 @@ func _ready() -> void:
 		selected_team = ["archer", "mage"]
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
-	get_window().title = "Mundo Momoi — Laboratorio de combate"
+	get_window().title = str(ProjectSettings.get_setting("application/config/name", "Mundo Momoi"))
 	RenderingServer.set_default_clear_color(Color("0c1728"))
 	audio = load("res://scripts/game_audio.gd").new()
 	add_child(audio)
 	if capture:
 		muted = true
 		audio.set_muted(true)
+	viewport_adapter = load("res://scripts/viewport_adapter.gd").new()
+	add_child(viewport_adapter)
+	_detect_layout()
 	_build_theme()
 	_build_shell()
 	show_hub()
+	get_viewport().size_changed.connect(_queue_layout_refresh)
 	if not profile.last_error.is_empty():
 		set_notice(profile.last_error)
 	if capture:
 		_capture_previews()
+
+func _detect_layout() -> void:
+	var dimensions: Vector2 = get_viewport_rect().size
+	compact = dimensions.x < 1000.0
+	portrait = dimensions.x < 760.0 and dimensions.y > dimensions.x
+	layout_key = "portrait" if portrait else ("compact" if compact else "desktop")
+
+func _queue_layout_refresh() -> void:
+	if layout_pending:
+		return
+	layout_pending = true
+	_refresh_layout.call_deferred()
+
+func _refresh_layout() -> void:
+	layout_pending = false
+	var old_key: String = layout_key
+	_detect_layout()
+	if old_key == layout_key or not is_instance_valid(shell_margin):
+		return
+	var old_screen: String = screen
+	var old_notice: String = notice_label.text
+	var saved_battle: Variant = battle
+	var was_processing: bool = false
+	if old_screen == "battle" and is_instance_valid(saved_battle):
+		was_processing = saved_battle.is_processing()
+		saved_battle.set_process(false)
+		saved_battle.get_parent().remove_child(saved_battle)
+	_clear_screen()
+	remove_child(shell_margin)
+	shell_margin.queue_free()
+	_build_shell()
+	if old_screen == "battle" and is_instance_valid(saved_battle):
+		screen = "battle"
+		_build_battle_ui(saved_battle)
+		saved_battle.set_process(was_processing)
+	elif old_screen == "result":
+		show_result(last_result, last_result_saved)
+	else:
+		show_hub()
+	set_notice(old_notice)
 
 func _build_theme() -> void:
 	var skin: Theme = Theme.new()
@@ -131,9 +182,14 @@ func _box(color: Color, border: Color, radius: int = 14, padding: int = 22) -> S
 
 func _build_shell() -> void:
 	var margin: MarginContainer = MarginContainer.new()
+	shell_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
+	var insets: Vector4i = viewport_adapter.safe_insets() if is_instance_valid(viewport_adapter) and viewport_adapter.has_method("safe_insets") else Vector4i.ZERO
+	var base: int = 10 if compact else 20
+	margin.add_theme_constant_override("margin_left", base + insets.x)
+	margin.add_theme_constant_override("margin_top", base + insets.y)
+	margin.add_theme_constant_override("margin_right", base + insets.z)
+	margin.add_theme_constant_override("margin_bottom", base + insets.w)
 	add_child(margin)
 	shell = VBoxContainer.new()
 	shell.add_theme_constant_override("separation", 8)
@@ -141,7 +197,7 @@ func _build_shell() -> void:
 	var header: HBoxContainer = HBoxContainer.new()
 	global_header = header
 	shell.add_child(header)
-	var logo: Label = _label("Mundo Momoi", 26)
+	var logo: Label = _label("Mundo Momoi", 22 if compact else 26)
 	logo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(logo)
 	balance_label = _label("LABORATORIO DE COMBATE", 11, GOLD)
@@ -150,18 +206,62 @@ func _build_shell() -> void:
 	header.add_child(sound_button)
 	motion_button = _compact_button("Movimiento: suave", _toggle_motion)
 	header.add_child(motion_button)
+	if compact:
+		balance_label.hide()
+		sound_button.hide()
+		motion_button.hide()
+		header.add_child(_menu_button(false))
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 10)
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(content)
-	notice_label = _paragraph("", 12, MUTED)
+	notice_label = _paragraph("", 14 if compact else 12, MUTED)
 	notice_label.custom_minimum_size.y = 18
+	notice_label.max_lines_visible = 2
 	shell.add_child(notice_label)
+
+func _menu_button(in_battle: bool) -> MenuButton:
+	var button: MenuButton = MenuButton.new()
+	button.text = "Menú"
+	button.flat = false
+	button.custom_minimum_size = Vector2(62, 44)
+	button.add_theme_font_size_override("font_size", 15)
+	button.add_theme_stylebox_override("normal", _box(PANEL, GOLD, 5, 7))
+	button.add_theme_stylebox_override("hover", _box(Color("21334c"), GOLD, 5, 7))
+	button.add_theme_stylebox_override("pressed", _box(Color("21334c"), GOLD, 5, 7))
+	var popup: PopupMenu = button.get_popup()
+	popup.about_to_popup.connect(_populate_menu.bind(popup, in_battle))
+	popup.id_pressed.connect(_menu_action)
+	_populate_menu(popup, in_battle)
+	return button
+
+func _populate_menu(popup: PopupMenu, in_battle: bool) -> void:
+	popup.clear()
+	if in_battle:
+		popup.add_item("Reanudar" if paused else "Pausar", 0)
+		popup.add_item("Velocidad ×1" if speed > 1 else "Velocidad ×2", 1)
+	popup.add_item("Sonido: no" if muted else "Sonido: sí", 2)
+	popup.add_item("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", 3)
+	popup.add_item("Cómo jugar", 4)
+	if in_battle:
+		popup.add_separator()
+		popup.add_item("Volver al equipo", 5)
+	popup.add_theme_constant_override("v_separation", 16)
+	popup.add_theme_font_size_override("font_size", 17)
+
+func _menu_action(id: int) -> void:
+	match id:
+		0: _toggle_pause()
+		1: _toggle_speed()
+		2: _toggle_sound()
+		3: _toggle_motion()
+		4: _show_help()
+		5: _ask_abandon()
 
 func _compact_button(text: String, callback: Callable) -> Button:
 	var button: Button = _button(text, callback)
-	button.custom_minimum_size.y = 32
-	button.add_theme_font_size_override("font_size", 12)
+	button.custom_minimum_size.y = 44 if compact else 32
+	button.add_theme_font_size_override("font_size", 14 if compact else 12)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, _box(PANEL, GOLD if state == "hover" else BORDER, 5, 6))
 	return button
@@ -248,12 +348,16 @@ func _refresh_wallet() -> void:
 
 func set_notice(message: String) -> void:
 	notice_label.text = message
+	notice_label.visible = not (compact and not portrait and screen == "battle")
 
 func show_hub(message: String = "") -> void:
 	_clear_screen()
 	global_header.show()
 	screen = "hub"
 	paused = false
+	if compact:
+		_show_compact_hub(message)
+		return
 	var heading: HBoxContainer = HBoxContainer.new()
 	content.add_child(heading)
 	var titles: VBoxContainer = VBoxContainer.new()
@@ -347,6 +451,72 @@ func show_hub(message: String = "") -> void:
 	start.disabled = selected_team.size() != 2
 	detail.add_child(start)
 	set_notice(message if not message.is_empty() else "Todo está disponible. Inspecciona un guardián, elige su talento y prueba tu pareja. Arte y nombres provisionales.")
+	_reveal_screen()
+
+func _show_compact_hub(message: String) -> void:
+	content.add_child(_label("Prepara tus guardianes", 25))
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 10)
+	scroll.add_child(body)
+	var heroes: HBoxContainer = HBoxContainer.new()
+	heroes.add_theme_constant_override("separation", 6)
+	body.add_child(heroes)
+	for hero_id: String in ["archer", "mage", "sentinel"]:
+		var card: VBoxContainer = _panel(heroes)
+		card.get_parent().add_theme_stylebox_override("panel", _box(PANEL, GOLD if hero_id == inspected_hero else BORDER, 5, 5))
+		card.get_parent().size_flags_vertical = Control.SIZE_FILL
+		var face: Control = _portrait(hero_id, Vector2(70, 78))
+		face.gui_input.connect(_inspect_input.bind(hero_id))
+		card.add_child(face)
+		face.mouse_filter = Control.MOUSE_FILTER_STOP
+		var choose: Button = _compact_button(str(unit_info[hero_id]["name"]), _inspect_hero.bind(hero_id))
+		choose.add_theme_font_size_override("font_size", 15)
+		card.add_child(choose)
+	body.add_child(_label("TU EQUIPO · %d / 2" % selected_team.size(), 13, GOLD))
+	var team_row: HBoxContainer = HBoxContainer.new()
+	team_row.add_theme_constant_override("separation", 6)
+	body.add_child(team_row)
+	for slot: int in range(2):
+		var member: String = str(selected_team[slot]) if slot < selected_team.size() else ""
+		var team_button: Button = _compact_button("Posición libre" if member.is_empty() else str(unit_info[member]["name"]) + " ×", _inspect_hero.bind(inspected_hero) if member.is_empty() else _toggle_unit.bind(member))
+		team_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		team_row.add_child(team_button)
+	var info: Dictionary = unit_info[inspected_hero]
+	body.add_child(_label(str(info["name"]), 27))
+	body.add_child(_paragraph(str(info["description"]), 16))
+	for power: Dictionary in info.get("skills", []):
+		var power_button: Button = _compact_button("%s · %d s" % [str(power.get("name", "Poder")), int(power.get("cooldown", 0))], _show_power_info.bind(power))
+		body.add_child(power_button)
+	body.add_child(_label("TALENTO", 13, GOLD))
+	var talent_defs: Array = info.get("talents", [])
+	for index: int in range(talent_defs.size()):
+		var chosen: bool = str(talents.get(inspected_hero, "")) == str(TALENT_OPTIONS[inspected_hero][index][0])
+		var talent_button: Button = _compact_button(("● " if chosen else "○ ") + str(talent_defs[index].get("name", "Talento")), _set_talent.bind(index, inspected_hero))
+		body.add_child(talent_button)
+		if chosen:
+			body.add_child(_paragraph(str(talent_defs[index].get("description", "")), 16, MINT))
+	var placement: OptionButton = OptionButton.new()
+	placement.custom_minimum_size.y = 44
+	for direction: String in ["Norte", "Este", "Sur", "Oeste"]:
+		placement.add_item("Frente inicial: " + direction)
+	placement.select(int(formation.get(inspected_hero, 0)))
+	placement.item_selected.connect(_set_formation.bind(inspected_hero))
+	body.add_child(placement)
+	if inspected_hero not in selected_team:
+		var add: Button = _button("Añadir al equipo", _toggle_unit.bind(inspected_hero))
+		add.disabled = selected_team.size() >= 2
+		body.add_child(add)
+	var start: Button = _button("DEFENDER EL SANTUARIO", start_run, true)
+	start.custom_minimum_size.y = 48
+	start.add_theme_font_size_override("font_size", 16)
+	start.disabled = selected_team.size() != 2
+	content.add_child(start)
+	set_notice(message if not message.is_empty() else "Elige 2 aliados y su talento. Toca un poder para conocerlo.")
 	_reveal_screen()
 
 func _inspect_input(event: InputEvent, hero_id: String) -> void:
@@ -456,151 +626,302 @@ func start_run() -> void:
 	selected_slot = 0
 	run_seed = 7 if "--capture" in OS.get_cmdline_user_args() else 42
 	run_id = "%d-%d" % [Time.get_ticks_usec(), randi()]
+	_build_battle_ui()
+
+func _build_battle_ui(existing_battle: Variant = null) -> void:
+	global_header.hide()
+	var reuse: bool = is_instance_valid(existing_battle)
 	var top: HBoxContainer = HBoxContainer.new()
 	content.add_child(top)
-	wave_label = _label("RITUAL DEL CLARO", 20)
+	wave_label = _label("Ritual", 17 if compact else 20)
 	wave_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wave_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(wave_label)
-	timer_label = _label("02:00", 20, GOLD)
+	timer_label = _label("02:00", 18 if compact else 20, GOLD)
 	top.add_child(timer_label)
-	top.add_child(_compact_button("×1 / ×2", _toggle_speed))
-	top.add_child(_compact_button("Sonido", _toggle_sound))
-	top.add_child(_compact_button("Movimiento", _toggle_motion))
-	pause_button = _compact_button("Pausar", _toggle_pause)
-	top.add_child(pause_button)
-	top.add_child(_compact_button("Volver", _ask_abandon))
+	if compact:
+		top.add_child(_menu_button(true))
+		pause_button = null
+	else:
+		top.add_child(_compact_button("×1 / ×2", _toggle_speed))
+		top.add_child(_compact_button("Sonido", _toggle_sound))
+		top.add_child(_compact_button("Movimiento", _toggle_motion))
+		pause_button = _compact_button("Pausar", _toggle_pause)
+		top.add_child(pause_button)
+		top.add_child(_compact_button("Volver", _ask_abandon))
+	var arena_parent: Node = content
+	if compact and not portrait:
+		var landscape_body: HBoxContainer = HBoxContainer.new()
+		landscape_body.add_theme_constant_override("separation", 8)
+		landscape_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		content.add_child(landscape_body)
+		arena_parent = landscape_body
 	var arena: Control = Control.new()
 	arena.clip_contents = true
-	arena.custom_minimum_size.y = 280
+	arena.custom_minimum_size.y = 240 if portrait else (0 if compact else 280)
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(arena)
-	battle = load("res://scripts/battle.gd").new()
+	arena.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arena_parent.add_child(arena)
+	battle = existing_battle if reuse else load("res://scripts/battle.gd").new()
 	arena.add_child(battle)
 	arena.resized.connect(_resize_battle.bind(arena))
-	battle.connect("status_changed", _on_status)
-	battle.connect("battle_finished", _on_result)
-	battle.connect("feedback", _on_game_feedback)
+	if not reuse:
+		battle.connect("status_changed", _on_status)
+		battle.connect("battle_finished", _on_result)
+		battle.connect("feedback", _on_game_feedback)
 	var overlay: MarginContainer = MarginContainer.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge: String in ["left", "right", "top", "bottom"]:
-		overlay.add_theme_constant_override("margin_" + edge, 12)
+		overlay.add_theme_constant_override("margin_" + edge, 6 if compact else 12)
 	arena.add_child(overlay)
 	var hud: VBoxContainer = VBoxContainer.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(hud)
 	var defense_row: HBoxContainer = HBoxContainer.new()
 	defense_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	defense_row.add_theme_constant_override("separation", 6 if compact else 14)
 	hud.add_child(defense_row)
 	for sector: String in ["NORTE", "ESTE", "SUR", "OESTE"]:
 		var stack: VBoxContainer = VBoxContainer.new()
 		stack.add_theme_constant_override("separation", 3)
-		stack.custom_minimum_size.x = 84
+		stack.custom_minimum_size.x = 40 if portrait else (56 if compact else 84)
+		stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		defense_row.add_child(stack)
-		stack.add_child(_label(sector, 10, Color("f5e8bf")))
+		stack.add_child(_label(sector.left(1) if portrait else sector, 12 if compact else 10, Color("f5e8bf")))
 		ring_bars.append(_meter(stack))
 	var flexible: Control = Control.new()
 	flexible.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flexible.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_row.add_child(flexible)
 	var heart: VBoxContainer = VBoxContainer.new()
-	heart.custom_minimum_size.x = 140
+	heart.custom_minimum_size.x = 84 if compact else 140
 	heart.add_theme_constant_override("separation", 3)
 	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_row.add_child(heart)
-	heart.add_child(_label("CORAZÓN DEL ÁRBOL", 10, Color("f5e8bf")))
+	heart.add_child(_label("CRISTAL" if compact else "CORAZÓN DEL ÁRBOL", 12 if compact else 10, Color("f5e8bf")))
 	core_bar = _meter(heart)
 	_spacer(hud)
-	opportunity_label = _label("", 15, Color("f3d894"))
+	opportunity_label = _paragraph("", 15 if compact else 15, Color("f3d894"))
+	opportunity_label.max_lines_visible = 2
 	opportunity_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	opportunity_label.add_theme_constant_override("shadow_offset_y", 2)
 	opportunity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(opportunity_label)
-	objective_label = _paragraph("", 13, Color("f5e8bf"))
+	objective_label = _paragraph("", 14 if compact else 13, Color("f5e8bf"))
+	objective_label.max_lines_visible = 2
 	objective_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	objective_label.add_theme_constant_override("shadow_offset_x", 1)
 	objective_label.add_theme_constant_override("shadow_offset_y", 2)
 	hud.add_child(objective_label)
 	var dock_panel: PanelContainer = PanelContainer.new()
-	dock_panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 7, 12))
-	content.add_child(dock_panel)
-	var dock: HBoxContainer = HBoxContainer.new()
-	dock.add_theme_constant_override("separation", 14)
-	dock_panel.add_child(dock)
-	dock.add_child(_compact_button("‹", _change_hero.bind(-1)))
-	dock_portrait = _portrait(str(selected_team[0]), Vector2(80, 96))
+	dock_panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 7, 8 if compact else 12))
+	if compact and not portrait:
+		dock_panel.custom_minimum_size.x = 220
+		dock_panel.size_flags_horizontal = Control.SIZE_FILL
+		dock_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		arena_parent.add_child(dock_panel)
+	else:
+		content.add_child(dock_panel)
+	if portrait:
+		_build_portrait_dock(dock_panel)
+	elif compact:
+		_build_landscape_dock(dock_panel)
+	else:
+		var dock: HBoxContainer = HBoxContainer.new()
+		dock.add_theme_constant_override("separation", 14)
+		dock_panel.add_child(dock)
+		dock.add_child(_compact_button("‹", _change_hero.bind(-1)))
+		dock_portrait = _portrait(str(selected_team[0]), Vector2(80, 96))
+		dock_portrait.size_flags_horizontal = Control.SIZE_FILL
+		dock_portrait.gui_input.connect(_dock_input)
+		dock.add_child(dock_portrait)
+		dock_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+		var identity: VBoxContainer = VBoxContainer.new()
+		identity.custom_minimum_size.x = 118
+		identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dock.add_child(identity)
+		dock_name = _label("", 25)
+		identity.add_child(dock_name)
+		dock_role = _label("", 10, MINT)
+		identity.add_child(dock_role)
+		identity.add_child(_label("Q / E · cambiar aliado", 11, MUTED))
+		for ability: int in range(2):
+			var power_stack: VBoxContainer = VBoxContainer.new()
+			power_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			power_stack.add_theme_constant_override("separation", 5)
+			dock.add_child(power_stack)
+			var power: Button = _button("", _activate_selected.bind(ability), true)
+			power.custom_minimum_size = Vector2(190, 80)
+			power.add_theme_font_size_override("font_size", 15)
+			power.mouse_entered.connect(_preview_selected.bind(ability))
+			power.mouse_exited.connect(_preview_skill.bind(-1))
+			power.focus_entered.connect(_preview_selected.bind(ability))
+			power.focus_exited.connect(_preview_skill.bind(-1))
+			power_stack.add_child(power)
+			main_skill_buttons.append(power)
+			var visuals: Array = _power_contents(power, 38, 15)
+			main_skill_icons.append(visuals[0])
+			main_skill_labels.append(visuals[1])
+			main_skill_targets.append(visuals[2])
+			main_skill_meters.append(_meter(power_stack))
+		dock.add_child(_compact_button("›", _change_hero.bind(1)))
+		var companion: HBoxContainer = HBoxContainer.new()
+		companion.custom_minimum_size.x = 218
+		companion.add_theme_constant_override("separation", 8)
+		companion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dock.add_child(companion)
+		companion_portrait = _portrait(str(selected_team[1]), Vector2(45, 52))
+		companion_portrait.size_flags_horizontal = Control.SIZE_FILL
+		companion_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		companion_portrait.gui_input.connect(_companion_input)
+		companion.add_child(companion_portrait)
+		companion_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+		companion_portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var companion_stack: VBoxContainer = VBoxContainer.new()
+		companion_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		companion_stack.add_theme_constant_override("separation", 3)
+		companion.add_child(companion_stack)
+		companion_name = _label("", 13, INK)
+		companion_stack.add_child(companion_name)
+		for ability: int in range(2):
+			var quick: Button = _compact_button("", _activate_companion.bind(ability))
+			quick.custom_minimum_size.y = 32
+			quick.mouse_entered.connect(_preview_companion.bind(ability))
+			quick.mouse_exited.connect(_preview_skill.bind(-1))
+			quick.focus_entered.connect(_preview_companion.bind(ability))
+			quick.focus_exited.connect(_preview_skill.bind(-1))
+			companion_stack.add_child(quick)
+			companion_buttons.append(quick)
+			var visuals: Array = _power_contents(quick, 20, 11)
+			companion_icons.append(visuals[0])
+			companion_labels.append(visuals[1])
+			visuals[2].hide()
+	if not reuse:
+		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array()})
+		battle.set_reduced_motion(reduced_motion)
+		battle.start_battle()
+	_resize_battle.call_deferred(arena)
+	_update_selected_hero()
+	_on_status(battle.get_status())
+	set_notice("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")
+	_reveal_screen()
+
+func _append_main_power(parent: Node, ability: int, icon_size: int, height: int) -> void:
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_theme_constant_override("separation", 3)
+	parent.add_child(stack)
+	var power: Button = _button("", _activate_selected.bind(ability), true)
+	power.custom_minimum_size = Vector2(0, height)
+	power.mouse_entered.connect(_preview_selected.bind(ability))
+	power.mouse_exited.connect(_preview_skill.bind(-1))
+	power.focus_entered.connect(_preview_selected.bind(ability))
+	power.focus_exited.connect(_preview_skill.bind(-1))
+	stack.add_child(power)
+	main_skill_buttons.append(power)
+	var visuals: Array = _power_contents(power, icon_size, 14)
+	main_skill_icons.append(visuals[0])
+	main_skill_labels.append(visuals[1])
+	main_skill_targets.append(visuals[2])
+	main_skill_meters.append(_meter(stack))
+
+func _append_companion_power(parent: Node, ability: int, height: int = 44) -> void:
+	var power: Button = _compact_button("", _activate_companion.bind(ability))
+	power.custom_minimum_size = Vector2(0, height)
+	power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	power.mouse_entered.connect(_preview_companion.bind(ability))
+	power.mouse_exited.connect(_preview_skill.bind(-1))
+	power.focus_entered.connect(_preview_companion.bind(ability))
+	power.focus_exited.connect(_preview_skill.bind(-1))
+	parent.add_child(power)
+	companion_buttons.append(power)
+	var visuals: Array = _power_contents(power, 20, 12)
+	companion_icons.append(visuals[0])
+	companion_labels.append(visuals[1])
+	visuals[2].hide()
+
+func _make_dock_portrait(parent: Node, dimensions: Vector2) -> void:
+	dock_portrait = _portrait(str(selected_team[selected_slot]), dimensions)
 	dock_portrait.size_flags_horizontal = Control.SIZE_FILL
+	dock_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dock_portrait.gui_input.connect(_dock_input)
-	dock.add_child(dock_portrait)
+	parent.add_child(dock_portrait)
 	dock_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
-	var identity: VBoxContainer = VBoxContainer.new()
-	identity.custom_minimum_size.x = 118
-	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dock.add_child(identity)
-	dock_name = _label("", 25)
-	identity.add_child(dock_name)
-	dock_role = _label("", 10, MINT)
-	identity.add_child(dock_role)
-	identity.add_child(_label("Q / E · cambiar aliado", 11, MUTED))
-	for ability: int in range(2):
-		var power_stack: VBoxContainer = VBoxContainer.new()
-		power_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		power_stack.add_theme_constant_override("separation", 5)
-		dock.add_child(power_stack)
-		var power: Button = _button("", _activate_selected.bind(ability), true)
-		power.custom_minimum_size = Vector2(190, 80)
-		power.add_theme_font_size_override("font_size", 15)
-		power.mouse_entered.connect(_preview_selected.bind(ability))
-		power.mouse_exited.connect(_preview_skill.bind(-1))
-		power.focus_entered.connect(_preview_selected.bind(ability))
-		power.focus_exited.connect(_preview_skill.bind(-1))
-		power_stack.add_child(power)
-		main_skill_buttons.append(power)
-		var visuals: Array = _power_contents(power, 38, 15)
-		main_skill_icons.append(visuals[0])
-		main_skill_labels.append(visuals[1])
-		main_skill_targets.append(visuals[2])
-		main_skill_meters.append(_meter(power_stack))
-	dock.add_child(_compact_button("›", _change_hero.bind(1)))
-	var companion: HBoxContainer = HBoxContainer.new()
-	companion.custom_minimum_size.x = 218
-	companion.add_theme_constant_override("separation", 8)
-	companion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dock.add_child(companion)
-	companion_portrait = _portrait(str(selected_team[1]), Vector2(45, 52))
+
+func _make_companion_portrait(parent: Node, dimensions: Vector2) -> void:
+	companion_portrait = _portrait(str(selected_team[1 - selected_slot]), dimensions)
 	companion_portrait.size_flags_horizontal = Control.SIZE_FILL
 	companion_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	companion_portrait.gui_input.connect(_companion_input)
-	companion.add_child(companion_portrait)
+	parent.add_child(companion_portrait)
 	companion_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 	companion_portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var companion_stack: VBoxContainer = VBoxContainer.new()
-	companion_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	companion_stack.add_theme_constant_override("separation", 3)
-	companion.add_child(companion_stack)
-	companion_name = _label("", 13, INK)
-	companion_stack.add_child(companion_name)
+
+func _build_portrait_dock(panel: PanelContainer) -> void:
+	var dock: VBoxContainer = VBoxContainer.new()
+	dock.add_theme_constant_override("separation", 6)
+	panel.add_child(dock)
+	var identity_row: HBoxContainer = HBoxContainer.new()
+	identity_row.add_theme_constant_override("separation", 8)
+	dock.add_child(identity_row)
+	_make_dock_portrait(identity_row, Vector2(56, 56))
+	var identity: VBoxContainer = VBoxContainer.new()
+	identity.add_theme_constant_override("separation", 2)
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	identity_row.add_child(identity)
+	dock_name = _label("", 22)
+	identity.add_child(dock_name)
+	dock_role = _label("", 12, MINT)
+	identity.add_child(dock_role)
+	_make_companion_portrait(identity_row, Vector2(45, 52))
+	companion_name = _label("", 12, MUTED)
+	companion_name.custom_minimum_size.x = 62
+	companion_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	identity_row.add_child(companion_name)
+	var main_row: HBoxContainer = HBoxContainer.new()
+	main_row.add_theme_constant_override("separation", 6)
+	dock.add_child(main_row)
 	for ability: int in range(2):
-		var quick: Button = _compact_button("", _activate_companion.bind(ability))
-		quick.custom_minimum_size.y = 32
-		quick.mouse_entered.connect(_preview_companion.bind(ability))
-		quick.mouse_exited.connect(_preview_skill.bind(-1))
-		quick.focus_entered.connect(_preview_companion.bind(ability))
-		quick.focus_exited.connect(_preview_skill.bind(-1))
-		companion_stack.add_child(quick)
-		companion_buttons.append(quick)
-		var visuals: Array = _power_contents(quick, 20, 11)
-		companion_icons.append(visuals[0])
-		companion_labels.append(visuals[1])
-		visuals[2].hide()
-	battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array()})
-	battle.set_reduced_motion(reduced_motion)
-	battle.start_battle()
-	_resize_battle.call_deferred(arena)
-	_update_selected_hero()
-	set_notice("Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")
-	_reveal_screen()
+		_append_main_power(main_row, ability, 24, 76)
+	var companion_row: HBoxContainer = HBoxContainer.new()
+	companion_row.add_theme_constant_override("separation", 6)
+	dock.add_child(companion_row)
+	for ability: int in range(2):
+		_append_companion_power(companion_row, ability)
+
+func _build_landscape_dock(panel: PanelContainer) -> void:
+	var dock: VBoxContainer = VBoxContainer.new()
+	dock.add_theme_constant_override("separation", 6)
+	panel.add_child(dock)
+	var identity: HBoxContainer = HBoxContainer.new()
+	identity.add_theme_constant_override("separation", 6)
+	dock.add_child(identity)
+	_make_dock_portrait(identity, Vector2(48, 52))
+	var name_stack: VBoxContainer = VBoxContainer.new()
+	name_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_stack.add_theme_constant_override("separation", 2)
+	identity.add_child(name_stack)
+	dock_name = _label("", 16)
+	name_stack.add_child(dock_name)
+	dock_role = _label("", 10)
+	name_stack.add_child(dock_role)
+	dock_role.hide()
+	_make_companion_portrait(identity, Vector2(45, 52))
+	companion_name = _label("", 11, MUTED)
+	name_stack.add_child(companion_name)
+	companion_name.hide()
+	for ability: int in range(2):
+		_append_main_power(dock, ability, 24, 68)
+	_spacer(dock)
+	var powers: HBoxContainer = HBoxContainer.new()
+	powers.add_theme_constant_override("separation", 4)
+	dock.add_child(powers)
+	for ability: int in range(2):
+		_append_companion_power(powers, ability, 44)
 
 func _power_contents(button: Button, icon_size: int, font_size: int) -> Array:
 	var margin: MarginContainer = MarginContainer.new()
@@ -643,8 +964,6 @@ func _preview_companion(ability: int) -> void:
 func _companion_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_change_hero(1)
-	elif event is InputEventScreenTouch and event.pressed:
-		_change_hero(1)
 
 func _activate_selected(ability: int) -> void:
 	activate_skill(selected_slot * 2 + ability)
@@ -684,12 +1003,8 @@ func _update_selected_hero() -> void:
 	companion_portrait.tooltip_text = "Ver poderes de " + str(unit_info[companion_id]["name"])
 
 func _dock_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			swipe_start = event.position
-		elif absf(event.position.x - swipe_start.x) > 45:
-			_change_hero(-1 if event.position.x > swipe_start.x else 1)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	# Godot emulates the same mouse stream for touch. Handling both would double-switch.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			swipe_start = event.position
 		else:
@@ -705,12 +1020,12 @@ func _meter(parent: Node) -> ProgressBar:
 	return meter
 
 func _resize_battle(stage: Control) -> void:
-	if not is_instance_valid(battle) or stage.size.y <= 0:
+	if not is_instance_valid(battle) or stage.size.y <= 0 or stage.size.x <= 0:
 		return
 	# Frame the defensive clearing more closely; arrivals enter from the canopy.
-	var ratio: float = stage.size.y / 630.0
+	var ratio: float = minf(stage.size.x / 690.0, stage.size.y / 630.0)
 	battle.scale = Vector2.ONE * ratio
-	battle.position = (stage.size - Vector2(900, 690) * ratio) * 0.5
+	battle.position = stage.size * 0.5 - Vector2(450, 350) * ratio
 	if is_instance_valid(battle.visual):
 		battle.visual.field_size = stage.size / ratio
 		battle.visual.queue_redraw()
@@ -719,7 +1034,7 @@ func _on_status(status: Dictionary) -> void:
 	if screen != "battle":
 		return
 	last_status = status
-	wave_label.text = "RITUAL DEL CLARO · %d / %d" % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
+	wave_label.text = ("Ritual · %d/%d" if compact else "RITUAL DEL CLARO · %d / %d") % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	var next_sector: int = int(status.get("next_sector", -1))
@@ -764,6 +1079,7 @@ func _on_status(status: Dictionary) -> void:
 			var tint: Color = Color("132136") if actionable else (MUTED if disabled else INK)
 			main_skill_buttons[ability].add_theme_stylebox_override("normal", _box(GOLD if actionable else PANEL, GOLD if actionable else BORDER, 5, 12))
 			main_skill_buttons[ability].add_theme_stylebox_override("hover", _box(Color("ebd3a7") if actionable else Color("21334c"), GOLD, 5, 12))
+			main_skill_buttons[ability].add_theme_stylebox_override("pressed", _box(GOLD.darkened(0.12) if actionable else Color("21334c"), GOLD, 5, 12))
 			main_skill_labels[ability].add_theme_color_override("font_color", tint)
 			main_skill_targets[ability].add_theme_color_override("font_color", tint)
 			main_skill_icons[ability].kind = str(definition.get("kind", ""))
@@ -772,7 +1088,7 @@ func _on_status(status: Dictionary) -> void:
 			main_skill_meters[ability].value = 1.0 - cd / maxf(0.1, float(maximums[index])) if index < maximums.size() else 1.0
 		else:
 			var ability: int = index % 2
-			companion_labels[ability].text = "[%d] %s · %s" % [index + 1, name_text, ready_text]
+			companion_labels[ability].text = ("[%d] %s\n%s" if compact else "[%d] %s · %s") % [index + 1, name_text, ready_text]
 			companion_buttons[ability].tooltip_text = tooltip
 			companion_buttons[ability].disabled = disabled
 			companion_labels[ability].add_theme_color_override("font_color", MUTED if disabled else INK)
@@ -811,7 +1127,8 @@ func _toggle_pause() -> void:
 		return
 	paused = not paused
 	battle.set_paused(paused)
-	pause_button.text = "Reanudar [espacio]" if paused else "Pausar [espacio]"
+	if is_instance_valid(pause_button):
+		pause_button.text = "Reanudar [espacio]" if paused else "Pausar [espacio]"
 	_on_status(battle.get_status())
 	set_notice("EN PAUSA · El combate y las recargas están detenidos." if paused else "Defensa reanudada.")
 
@@ -840,7 +1157,11 @@ func _ask_abandon() -> void:
 		if not was_paused and is_instance_valid(battle):
 			_toggle_pause()
 		dialog.queue_free())
-	dialog.popup_centered()
+	if compact:
+		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dialog.popup_centered(Vector2i(mini(480, int(get_viewport_rect().size.x) - 24), 180))
+	else:
+		dialog.popup_centered()
 
 func _on_result(result: Dictionary) -> void:
 	if run_id in processed_runs or screen != "battle":
@@ -858,28 +1179,35 @@ func _on_result(result: Dictionary) -> void:
 	show_result(result, result_saved)
 
 func show_result(result: Dictionary, recorded: bool) -> void:
+	last_result_saved = recorded
 	_clear_screen()
 	global_header.show()
 	screen = "result"
-	var center: CenterContainer = CenterContainer.new()
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(center)
-	var card: VBoxContainer = _panel(center, 680)
-	card.get_parent().size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var holder: Control
+	if compact:
+		var scroll: ScrollContainer = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		holder = scroll
+	else:
+		holder = CenterContainer.new()
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(holder)
+	var card: VBoxContainer = _panel(holder, 0 if compact else 680)
+	card.get_parent().size_flags_vertical = Control.SIZE_FILL if compact else Control.SIZE_SHRINK_CENTER
 	var won: bool = bool(result.get("won", false))
 	card.add_child(_label("INCURSIÓN COMPLETADA" if won else "EL ÁRBOL CAYÓ", 13, MINT if won else GOLD))
-	card.add_child(_label("El bosque resiste." if won else "Una nueva build. Otro intento.", 32))
+	card.add_child(_paragraph("El bosque resiste." if won else "Una nueva build. Otro intento.", 26 if compact else 32, INK))
 	card.add_child(_paragraph("El cristal resistió hasta completar el ritual de dos minutos." if won else "Revisa tu equipo y guarda los poderes para cuando se acumulen las amenazas.", 16))
 	var elapsed: int = int(result.get("elapsed", 0.0))
-	card.add_child(_label("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
-	card.add_child(_label("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
+	card.add_child(_paragraph("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
+	card.add_child(_paragraph("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
 	var sector_damage: Array = result.get("damage_by_sector", [])
 	if sector_damage.size() == 4:
 		card.add_child(_paragraph("Daño recibido por frente · Norte %d · Este %d · Sur %d · Oeste %d" % [roundi(float(sector_damage[0])), roundi(float(sector_damage[1])), roundi(float(sector_damage[2])), roundi(float(sector_damage[3]))], 14, INK))
 	if result.has("damage_prevented") or result.has("healing_real"):
 		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
-	card.add_child(_label("Laboratorio · sin recompensas ni gasto persistente", 17, GOLD))
+	card.add_child(_paragraph("Laboratorio · sin recompensas ni gasto persistente", 16, GOLD))
 	card.add_child(_button("REINTENTAR CON ESTA BUILD", start_run, true))
 	card.add_child(_button("VOLVER A MI ÁRBOL  >", show_hub, true))
 	card.add_child(_paragraph("Prueba otro talento o pareja de guardianes. Cada poder debería cambiar una decisión durante la defensa. Arte, nombres y balance provisionales.", 13))
@@ -895,7 +1223,12 @@ func _show_help() -> void:
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(810, 620))
+	if compact:
+		dialog.dialog_text = "Defiende el cristal durante 2 minutos.\n\nAtaques normales automáticos. Toca un poder cuando quieras activarlo: elige solo su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián. Siempre tienes sus cuatro poderes disponibles.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido.\n\nEn Menú puedes pausar, cambiar velocidad, sonido o volver al equipo."
+		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dialog.popup_centered(Vector2i(mini(500, int(get_viewport_rect().size.x) - 24), mini(560, int(get_viewport_rect().size.y) - 24)))
+	else:
+		dialog.popup_centered(Vector2i(810, 620))
 
 func _input(event: InputEvent) -> void:
 	if screen != "battle" or not event is InputEventKey or not event.pressed or event.echo:
