@@ -9,6 +9,8 @@ const CENTER: Vector2 = Vector2(450, 350)
 const RADII: Array[float] = [100.0, 175.0, 245.0]
 const RING_RADIUS: float = 175.0
 const SECTOR_NAMES: Array[String] = ["NORTE", "ESTE", "SUR", "OESTE"]
+const TREE_ATTACK_TARGET_RADIUS: float = 65.0
+const TREE_ATTACK_COOLDOWN_MAX: float = 0.65
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
 var equipment_defs: Dictionary = {}
@@ -64,6 +66,9 @@ var encounter_schedule: Array[Dictionary] = []
 var encounter_cursor: int = 0
 var interrupts_confirmed: int = 0
 var combo_hits: int = 0
+var tree_cooldown: float = 0.0
+var tree_shots: int = 0
+var tree_damage_real: float = 0.0
 
 func _ready() -> void:
 	visual = load("res://scripts/battle_view.gd").new()
@@ -135,6 +140,9 @@ func setup(config: Dictionary) -> void:
 	encounter_cursor = 0
 	interrupts_confirmed = 0
 	combo_hits = 0
+	tree_cooldown = 0.0
+	tree_shots = 0
+	tree_damage_real = 0.0
 	running = false
 	paused = false
 	finished = false
@@ -178,6 +186,27 @@ func select_sector(value: int) -> void:
 	sector = clampi(value, 0, 3)
 	_emit_status()
 
+func tree_attack_at(world_position: Vector2) -> bool:
+	if not running or paused or finished or tree_cooldown > 0.0: return false
+	var target: Dictionary = {}
+	var nearest_distance: float = TREE_ATTACK_TARGET_RADIUS
+	for enemy: Dictionary in enemies:
+		if float(enemy["hp"]) <= 0.0: continue
+		var distance_to_click: float = world_position.distance_to(_enemy_position(enemy))
+		if distance_to_click <= nearest_distance:
+			nearest_distance = distance_to_click
+			target = enemy
+	if target.is_empty(): return false
+	var tint: Color = Color("b9dba7")
+	var target_position: Vector2 = _enemy_position(target)
+	var duration: float = maxf(0.12, CENTER.distance_to(target_position) / 650.0)
+	effects.append({"from": CENTER, "to": target_position, "life": duration, "duration": duration, "kind": "magic", "color": tint, "splash": 0.0, "target_id": int(target["id"]), "damage": 12.0, "origin": "tree"})
+	tree_cooldown = TREE_ATTACK_COOLDOWN_MAX
+	tree_shots += 1
+	feedback.emit("magic", CENTER, 0.0, tint)
+	_emit_status()
+	return true
+
 func _unhandled_input(_event: InputEvent) -> void:
 	pass # Powers select their own targets; arena clicks are not commands.
 
@@ -194,6 +223,7 @@ func step(dt: float) -> void:
 	wave_banner_timer = maxf(0.0, wave_banner_timer - dt)
 	for index: int in range(4): shields[index] = maxf(0.0, shields[index] - dt)
 	for index: int in range(cooldowns.size()): cooldowns[index] = maxf(0.0, cooldowns[index] - dt)
+	tree_cooldown = maxf(0.0, tree_cooldown - dt)
 	_advance_waves(dt)
 	for slot: int in range(team.size()):
 		attack_timers[slot] -= dt
@@ -359,7 +389,11 @@ func _update_effects(dt: float) -> void:
 			var impact: Vector2 = effect["to"]
 			for enemy: Dictionary in enemies:
 				if int(enemy["id"]) == int(target["id"]) or (float(effect["splash"]) > 0.0 and impact.distance_to(_enemy_position(enemy)) <= float(effect["splash"])):
-					_deal_damage(enemy, float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0), effect["color"])
+					var hp_before: float = float(enemy["hp"])
+					var impact_damage: float = float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0)
+					_deal_damage(enemy, impact_damage, effect["color"])
+					if str(effect.get("origin", "")) == "tree":
+						tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
 	effects = effects.filter(func(effect: Dictionary) -> bool: return float(effect["life"]) > 0.0)
 	_remove_dead()
 
@@ -558,7 +592,7 @@ func get_status() -> Dictionary:
 			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
 				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
 				break
-	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits}
+	return {"wave": wave, "wave_total": phases.size(), "wave_name": str(definition.get("name", "Preparación")), "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_cooldown, "tree_cooldown_max": TREE_ATTACK_COOLDOWN_MAX, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real}
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
@@ -568,7 +602,7 @@ func _finish(won: bool) -> void:
 	running = false
 	_emit_status()
 	feedback.emit("win" if won else "lose", CENTER, 0.0, Color("e7b76d"))
-	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits})
+	battle_finished.emit({"won": won, "kills": kills, "elapsed": elapsed, "waves": wave, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_prevented": damage_prevented, "healing_real": healing_real, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real})
 
 func debug_win() -> void: _finish(true)
 func debug_lose() -> void:

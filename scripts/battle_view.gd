@@ -17,6 +17,8 @@ var flashes: Array[Dictionary] = []
 var shake := 0.0
 var visual_rng := RandomNumberGenerator.new()
 var field_size := Vector2(900, 690)
+var terrain_texture: Texture2D
+var oak_texture: Texture2D
 var hover_skill_index := -1
 var core_flash := 0.0
 var previous_core := -1.0
@@ -27,6 +29,10 @@ func set_preview_skill(index: int) -> void:
 
 func setup(battle_node: Node2D) -> void:
 	world = battle_node
+	if ResourceLoader.exists("res://assets/maps/clearwood-08.png"):
+		terrain_texture = load("res://assets/maps/clearwood-08.png")
+	if ResourceLoader.exists("res://assets/maps/heart-oak-08.png"):
+		oak_texture = load("res://assets/maps/heart-oak-08.png")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_load_sprites()
 	visual_rng.seed = 44
@@ -111,7 +117,8 @@ func _draw() -> void:
 	if world == null:
 		return
 	_draw_ground_tiles()
-	_draw_border_groves()
+	if terrain_texture == null:
+		_draw_border_groves()
 	for item in decoration:
 		var p: Vector2 = item.p
 		var d := p - CENTER
@@ -235,6 +242,16 @@ func _draw_shields() -> void:
 
 func _draw_tree() -> void:
 	var health: float = clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1)
+	if oak_texture != null:
+		_pixel_oval(CENTER + Vector2(2, 18), Vector2(72, 23), Color(0.08, 0.14, 0.05, 0.4))
+		var tint: Color = Color.WHITE.lerp(Color("b7aa85"), (1.0 - health) * 0.65)
+		if core_flash > 0:
+			tint = Color("ffd4ad")
+		draw_texture_rect(oak_texture, Rect2(CENTER + Vector2(-95, -150), Vector2(190, 175)), false, tint)
+		if not preview_mode:
+			draw_rect(Rect2(CENTER + Vector2(-34, -165), Vector2(68, 7)), Color("26382e"))
+			draw_rect(Rect2(CENTER + Vector2(-32, -163), Vector2(64 * health, 3)), Color("e6c879") if health > 0.35 else Color("d69978"))
+		return
 	_pixel_oval(CENTER + Vector2(7, 14), Vector2(76, 30), Color(0.06, 0.15, 0.1, 0.4))
 	_pixel_oval(CENTER + Vector2(-1, 9), Vector2(55, 25), Color("677457"))
 	for stone in range(8):
@@ -537,6 +554,9 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 	return true
 
 func _draw_ground_tiles() -> void:
+	if terrain_texture != null:
+		draw_texture_rect(terrain_texture, Rect2(CENTER - Vector2(800, 800), Vector2(1600, 1600)), false)
+		return
 	# The field extends to the stage edges; the combat coordinates remain stable.
 	var bounds := Rect2(CENTER - field_size / 2 - Vector2(20, 20), field_size + Vector2(40, 40))
 	draw_rect(bounds, Color("203b37"))

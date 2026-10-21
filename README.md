@@ -1,4 +1,4 @@
-# Mundo Momoi — Iteración 07 · Refugio y builds
+# Mundo Momoi — Iteración 08 · El claro despierta
 
 Laboratorio de defensa táctica en **Godot 4 / GDScript**. Dos guardianes atacan automáticamente; elegimos el momento de sus cuatro poderes con objetivo automático inteligente para proteger el cristal durante un ritual de dos minutos.
 
@@ -32,11 +32,15 @@ Los talentos cambian efectos concretos: interrumpir, marcar, prolongar control, 
 
 Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe potente anunciado e interrumpible. Chamán: curación preparada visible. Sus combinaciones y entradas se editan en `data/waves.json`; sus atributos, en `data/enemies.json`.
 
-Hay dos modos: entrenamiento gratuito con todo el equipo disponible, e incursión con equipo adquirido y +15 luz por victoria (30 iniciales). La armería ofrece alternativas de cadencia por 20 luz. No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios. En Mi árbol puede elegirse la prueba sin muros de Carlos, solo en entrenamiento. [Comparación, crítica y plan 07](docs/ITERACION_07_CARLOS.md). La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
+Hay dos modos: entrenamiento gratuito con todo el equipo disponible, e incursión con equipo adquirido y +15 luz por victoria (30 iniciales). La armería ofrece alternativas de cadencia por 20 luz. El refugio y HUD se componen sobre un mapa continuo, con ficha lateral o inferior según orientación. Toca/clic cerca de un enemigo para lanzar el pulso del árbol; arrastra o usa WASD/flechas para mirar y F/Centrar para volver. No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios. En Mi árbol puede elegirse la prueba sin muros de Carlos, también en incursión (recompensa provisional). [Comparación, crítica y plan 07](docs/ITERACION_07_CARLOS.md). La selección se guarda en `user://lab_profile.json`; el anterior `user://profile.json` se conserva aparte. La pelea no se reanuda al cerrar.
+
+[Cambios, verificación y límites de 08](docs/ITERACION_08_CLARO.md).
 
 ## Arquitectura
 
-- `scripts/main.gd`: preparación, HUD, carrusel de guardianes, controles y resultado.
+- `scripts/main.gd`: composición del HUD, navegación y resultado.
+- `scripts/refuge_ui.gd`: presentación del refugio, guardianes y armería.
+- `scripts/arena_camera.gd`: cámara, arrastre y conversión del clic al mundo.
 - `scripts/hero_portrait.gd` y `assets/portraits`: retratos SVG originales, reemplazables.
 - `scripts/battle.gd`: simulación a paso fijo, amenazas, poderes, sectores y ritual.
 - `scripts/battle_view.gd`: sprites y señales visuales; no decide daño.
