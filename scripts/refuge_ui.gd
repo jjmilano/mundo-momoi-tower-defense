@@ -603,12 +603,12 @@ func _build_armory_page() -> void:
 
 	if not owned:
 		if read_only:
-			_body.add_child(_label("Guardado protegido · esta prueba solo modifica la sesión de entrenamiento.", 11, ERROR_INK))
+			_body.add_child(_paragraph("Guardado protegido · la prueba solo afecta a esta sesión de entrenamiento.", 11, ERROR_INK))
 		elif item_cost > 0 and _light_total() >= item_cost:
 			_body.add_child(_action_button("Desbloquear · %d luz" % item_cost, _invoke.bind("_buy_gear", [selected_gear]), "quiet"))
 		elif item_cost > 0:
 			_body.add_child(_label("Desbloqueo · %d luz (faltan %d)" % [item_cost, item_cost - _light_total()], 11, MUTED))
-		_body.add_child(_label("La prueba gratuita solo sirve para Entrenar; una Incursión requiere equipo desbloqueado.", 11, MUTED))
+		_body.add_child(_paragraph("Prueba gratis solo en Entrenar; la Incursión requiere equipo desbloqueado.", 11, MUTED))
 
 
 func _build_loadout_card(parent: Node, hero_id: String, gear_id: String, eyebrow: String, is_equipped: bool, is_proposal: bool) -> Control:
