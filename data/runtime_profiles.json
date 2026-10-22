@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "default_profile_id": "legacy-reference",
+  "profiles": [
+    {
+      "profile_id": "legacy-reference",
+      "max_deployed_guardians": 2,
+      "status": "legacy-default",
+      "fixture_only": false
+    },
+    {
+      "profile_id": "desktop-fixture-pending",
+      "max_deployed_guardians": 6,
+      "status": "pending-measurement",
+      "fixture_only": true,
+      "notes": "Límite para fixtures sintéticos de arquitectura; no es un benchmark ni una promesa de rendimiento."
+    },
+    {
+      "profile_id": "mobile-fixture-pending",
+      "max_deployed_guardians": 4,
+      "status": "pending-measurement",
+      "fixture_only": true,
+      "notes": "Límite para fixtures sintéticos de arquitectura; no es un benchmark ni una promesa de compatibilidad."
+    }
+  ]
+}

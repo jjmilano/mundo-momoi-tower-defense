@@ -1,0 +1,103 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteration 13 combat checks ===
+PASS | carga las definiciones, los puestos y la tabla de IDs
+PASS | legacy_static sigue siendo el modo por defecto
+PASS | legacy conserva sus dos habilidades por cada guardián
+PASS | cast_ability(flat_index) sigue activando la habilidad legacy
+PASS | el índice legacy resuelve su ID aunque se reordene skills
+PASS | Descarga aplica el objetivo y mantiene su estadística de uso
+PASS | acepta roster explícito con IDs de instancia y puesto
+PASS | v13 mantiene una recarga firma por instancia
+PASS | cast_signature activa directamente la instancia por ID
+PASS | la firma conserva identidad al reordenar los datos de skills
+PASS | emite un evento de firma ligado a la instancia y sus objetivos
+PASS | el cast firma daña y el adaptador de ordinal queda cerrado en v13
+PASS | una instancia desconocida no consume recarga
+PASS | una firma sin objetivo útil no consume recarga
+PASS | el log v13 se versiona por separado del log legacy
+PASS | fixture sintético N=2 pasa la validación de contenido y runtime
+PASS | N=2 produce una firma activa por instancia
+PASS | N=2 expone todos los guardianes por ID
+PASS | N=2 no repite roster_instance_id
+PASS | N=2 no repite roster_instance_id
+PASS | fixture sintético N=3 pasa la validación de contenido y runtime
+PASS | N=3 produce una firma activa por instancia
+PASS | N=3 expone todos los guardianes por ID
+PASS | N=3 no repite roster_instance_id
+PASS | N=3 no repite roster_instance_id
+PASS | N=3 no repite roster_instance_id
+PASS | fixture sintético N=4 pasa la validación de contenido y runtime
+PASS | N=4 produce una firma activa por instancia
+PASS | N=4 expone todos los guardianes por ID
+PASS | N=4 no repite roster_instance_id
+PASS | N=4 no repite roster_instance_id
+PASS | N=4 no repite roster_instance_id
+PASS | N=4 no repite roster_instance_id
+PASS | fixture sintético N=6 pasa la validación de contenido y runtime
+PASS | N=6 produce una firma activa por instancia
+PASS | N=6 expone todos los guardianes por ID
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 no repite roster_instance_id
+PASS | N=6 separa subpuestos repetidos
+ERROR: guardian_capacity debe ser un entero positivo.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _configuration_error (res://scripts/battle.gd:419)
+       [1] _configure_roster (res://scripts/battle.gd:509)
+       [2] setup (res://scripts/battle.gd:583)
+       [3] _new_battle (res://tests/iteration_13_combat.gd:24)
+PASS | rechaza guardian_capacity no entero
+ERROR: guardian_capacity supera la cantidad de guardianes elegibles.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _configuration_error (res://scripts/battle.gd:419)
+       [1] _configure_roster (res://scripts/battle.gd:526)
+       [2] setup (res://scripts/battle.gd:583)
+       [3] _new_battle (res://tests/iteration_13_combat.gd:24)
+PASS | rechaza capacidad mayor al roster elegible
+ERROR: guardian_capacity supera el límite declarado por el perfil de runtime.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _configuration_error (res://scripts/battle.gd:419)
+       [1] _configure_roster (res://scripts/battle.gd:523)
+       [2] setup (res://scripts/battle.gd:583)
+       [3] _new_battle (res://tests/iteration_13_combat.gd:24)
+PASS | rechaza capacidad mayor al perfil de runtime
+ERROR: El puesto north no tiene subpuestos suficientes para el roster.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _configuration_error (res://scripts/battle.gd:419)
+       [1] _configure_roster (res://scripts/battle.gd:492)
+       [2] setup (res://scripts/battle.gd:583)
+       [3] _new_battle (res://tests/iteration_13_combat.gd:24)
+PASS | rechaza más guardianes en un puesto que sus subpuestos seguros
+PASS | el modo assigned_posts prepara la batalla
+PASS | la adquisición es un estado visible antes de acercarse
+PASS | el desplazamiento mantiene cada segmento fuera del núcleo
+PASS | el guardián respeta su leash en todos los pasos
+PASS | el guardián conserva despeje del árbol en todos los pasos
+PASS | el paladín se mueve para interceptar una amenaza local
+PASS | el HUD recibe la fase activa del paladín
+PASS | el blanco y el puesto pertenecen a la instancia correcta
+PASS | el estado expone temporizador, cadencia y amenaza del blanco
+PASS | el log registra recorrido y tiempo fuera del puesto por instancia
+PASS | el historial registra progreso o llegada de la ruta
+PASS | la ventana de 0,6 s evita cambiar de blanco por fotograma
+PASS | un blanco que sale del radio/leash se libera inmediatamente
+PASS | la muerte elimina una asignación de blanco persistida
+PASS | el log distingue la liberación por muerte
+PASS | el validador rechaza un trayecto que atraviesa el árbol
+PASS | la variante estática conserva la misma configuración de puestos
+PASS | el control estático retiene su blanco sin desplazarse
+PASS | el control estático conserva estados y autoataque local
+PASS | STALLED prueba los dos desvíos deterministas
+PASS | ambos desvíos fallidos liberan y ponen en cuarentena el blanco 1,5 s
+PASS | la recuperación queda registrada en el log
+PASS | la guardia rota vuelve hacia su ancla
+PASS | la guardia del paladín se repone tras seis segundos
+RESULT | PASS | 71 focused checks

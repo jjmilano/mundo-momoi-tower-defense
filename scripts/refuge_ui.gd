@@ -63,7 +63,10 @@ func build(app: Control) -> void:
 	var preview = load("res://scripts/battle.gd").new()
 	_app.hub_world = preview
 	map_stage.add_child(preview)
-	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", [])})
+	var preview_mode: String = _training_mode()
+	var preview_roster: Array = _app._roster_for_run() if _app.has_method("_roster_for_run") else []
+	var preview_capacity: int = _capacity()
+	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", []), "deployment_mode": preview_mode, "guardian_capacity": preview_capacity, "eligible_guardian_count": int(_app.call("get_eligible_guardian_count")) if _app.has_method("get_eligible_guardian_count") else preview_roster.size(), "runtime_profile_id": str(_read("runtime_profile_id", "legacy-reference")), "roster": preview_roster})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
@@ -171,7 +174,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 	if _mobile_sheet:
 		var sticky_play: Button = _action_button("Entrenar · " + _mode_name(str(_read("defense_mode", "tree"))), _invoke.bind("_begin_mode", [false]), "primary")
 		sticky_play.custom_minimum_size.y = 46
-		sticky_play.disabled = _team().size() != 2
+		sticky_play.disabled = not _can_train()
 		panel_layout.add_child(sticky_play)
 
 	var message: String = str(_read("hub_message", ""))
@@ -201,23 +204,34 @@ func _build_tree_page() -> void:
 	modes.add_child(_mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall"))
 	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
 	_add_divider(_body)
+	_body.add_child(_label("Modo de entrenamiento", 18, INK))
+	var deployment_row: HBoxContainer = HBoxContainer.new()
+	deployment_row.add_theme_constant_override("separation", 6)
+	_body.add_child(deployment_row)
+	var deployment_mode: String = _training_mode()
+	deployment_row.add_child(_deployment_mode_button("Puestos · 13E", "assigned_posts", "Entrenamiento experimental 13E: puestos, movimiento acotado y una firma por retrato. La incursión conserva el calendario 12.2.", deployment_mode == "assigned_posts"))
+	deployment_row.add_child(_deployment_mode_button("Legacy · 12.2", "legacy_static", "Entrenamiento estático del calendario histórico 12.2. Los perfiles anteriores continúan aquí.", deployment_mode == "legacy_static"))
+	_body.add_child(_paragraph("13E cambia solo el Entrenamiento al elegir Puestos; la Incursión conserva el calendario histórico 12.2.", 11, MUTED))
+	_add_divider(_body)
 	_build_addon_slots()
 	_add_divider(_body)
 	_body.add_child(_label("Guardianes instalados", 18, INK))
 	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
-	_body.add_child(_paragraph("Incursión: con dos guardianes, +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
+	_body.add_child(_paragraph("Incursión 12.2: dos guardianes · +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
 	var training: Button = _action_button("Entrenar · %s" % _mode_name(active_mode), _invoke.bind("_begin_mode", [false]), "primary")
-	training.disabled = _team().size() != 2
+	training.disabled = not _can_train()
 	if not _mobile_sheet:
 		_body.add_child(training)
 	else:
 		training.free()
 	var expedition: Variant = _read("expedition")
 	var incursion: Button = _action_button("Incursión · equipo listo", _invoke.bind("_begin_mode", [true]), "secondary")
-	incursion.disabled = _team().size() != 2 or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
+	incursion.disabled = not _can_expedition() or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
 	_body.add_child(incursion)
-	if _team().size() != 2:
-		_body.add_child(_paragraph("Elige dos guardianes antes de entrenar o salir de incursión.", 14, MUTED))
+	if not _can_train():
+		_body.add_child(_paragraph("Completa la plantilla de dos guardianes para la defensa estática o la incursión.", 14, MUTED))
+	elif not _can_expedition():
+		_body.add_child(_paragraph("La incursión 12.2 requiere exactamente dos guardianes.", 14, MUTED))
 	elif is_instance_valid(expedition) and bool(expedition.get("read_only")):
 		_body.add_child(_paragraph("El guardado está protegido; puedes entrenar sin registrar una recompensa.", 14, ERROR_INK))
 	_body.add_child(_action_button("Reconocer la incursión", _invoke.bind("_show_encounter_brief", []), "quiet"))
@@ -252,8 +266,17 @@ func _mode_button(mode: String, title: String, detail: String, active: bool) -> 
 	return button
 
 
+func _deployment_mode_button(title: String, mode: String, detail: String, active: bool) -> Button:
+	var button: Button = _action_button(title + (" · activo" if active else ""), _invoke.bind("_set_training_deployment_mode", [mode]), "selected" if active else "quiet")
+	button.custom_minimum_size = Vector2(0, 46)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 11 if _mobile_sheet else 12)
+	button.tooltip_text = detail
+	return button
+
+
 func _build_guardians_page() -> void:
-	_page_heading("Guardianes", "Elige dos y combínalos.")
+	_page_heading("Guardianes", "Forma el roster y asigna sus puestos antes de salir.")
 	_build_hero_picker()
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	var info: Dictionary = _hero_info(hero_id)
@@ -268,7 +291,7 @@ func _build_guardians_page() -> void:
 	var mode: String = str(_read("defense_mode", "tree"))
 	if not _mobile_sheet:
 		var training: Button = _action_button("Entrenar · %s" % _mode_name(mode), _invoke.bind("_begin_mode", [false]), "primary")
-		training.disabled = _team().size() != 2
+		training.disabled = not _can_train()
 		_body.add_child(training)
 
 
@@ -301,11 +324,13 @@ func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
 	var team: Array = _team()
 	var in_team: bool = hero_id in team
 	var seat: int = team.find(hero_id)
-	var seat_name: String = "izquierda" if seat == 0 else "derecha"
-	var team_action: Button = _action_button(("Quitar · " + seat_name) if in_team else "Añadir al árbol", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
-	team_action.disabled = not in_team and _team().size() >= 2
+	var seat_name: String = _post_name(int(_formation().get(hero_id, 0))) if in_team else ""
+	if in_team and str(_read("training_deployment_mode", "legacy_static")) != "assigned_posts":
+		seat_name = "guardia %d" % (seat + 1)
+	var team_action: Button = _action_button(("Quitar · " + seat_name) if in_team else "Añadir al roster", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
+	team_action.disabled = not in_team and _team().size() >= _capacity()
 	if team_action.disabled:
-		team_action.tooltip_text = "Quita a un guardián para hacerle lugar a este."
+		team_action.tooltip_text = "Capacidad actual: %d. Quita a un guardián para hacerle lugar." % _capacity()
 	identity.add_child(team_action)
 	_maybe_reveal_selection(face, "hero", hero_id)
 	_build_hero_stats(hero_id, info, equipped_id)
@@ -372,7 +397,9 @@ func _build_hero_picker() -> void:
 	for hero_id: String in HEROES:
 		var info: Dictionary = _hero_info(hero_id)
 		var member_index: int = _team().find(hero_id)
-		var state_text: String = ("Izquierda" if member_index == 0 else "Derecha") if member_index >= 0 else "Libre"
+		var state_text: String = "Libre"
+		if member_index >= 0:
+			state_text = _post_name(int(_formation().get(hero_id, 0))) if str(_read("training_deployment_mode", "legacy_static")) == "assigned_posts" else ("Guardia %d" % (member_index + 1))
 		var card: Button = Button.new()
 		card.text = ""
 		card.tooltip_text = "%s · %s" % [str(info.get("name", HERO_NAMES[hero_id])), state_text]
@@ -406,11 +433,15 @@ func _build_hero_picker() -> void:
 
 func _build_team_slots() -> void:
 	var team: Array = _team()
-	_body.add_child(_label("Pareja · %d/2" % team.size(), 17, INK))
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 7)
+	var capacity: int = _capacity()
+	var assigned_posts: bool = str(_read("training_deployment_mode", "legacy_static")) == "assigned_posts"
+	_body.add_child(_label("Roster · %d/%d" % [team.size(), capacity], 17, INK))
+	var row: GridContainer = GridContainer.new()
+	row.columns = 2 if _mobile_sheet else mini(maxi(1, capacity), 3)
+	row.add_theme_constant_override("h_separation", 7)
+	row.add_theme_constant_override("v_separation", 6)
 	_body.add_child(row)
-	for slot: int in range(2):
+	for slot: int in range(capacity):
 		var card: PanelContainer = PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.custom_minimum_size.y = 64
@@ -432,14 +463,26 @@ func _build_team_slots() -> void:
 			identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			identity.add_theme_constant_override("separation", 1)
 			contents.add_child(identity)
-			identity.add_child(_label("PUESTO %d · %s" % [slot + 1, "IZQUIERDA" if slot == 0 else "DERECHA"], 9, MOSS))
+			var sector: int = int(_formation().get(member, slot % 4))
+			identity.add_child(_label(("PUESTO · " if assigned_posts else "SECTOR · ") + _post_name(sector).to_upper(), 9, MOSS))
 			identity.add_child(_label(str(info.get("name", HERO_NAMES.get(member, member))), 13, INK))
+			if assigned_posts:
+				var post_selector: OptionButton = OptionButton.new()
+				post_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				post_selector.custom_minimum_size.y = 40
+				for post_name: String in ["Norte", "Este", "Sur", "Oeste"]:
+					post_selector.add_item(post_name)
+				post_selector.select(clampi(sector, 0, 3))
+				post_selector.item_selected.connect(_select_post.bind(member))
+				post_selector.tooltip_text = "Asigna a este guardián a un puesto antes de la incursión."
+				_style_option_button(post_selector)
+				identity.add_child(post_selector)
 		else:
 			var vacancy: VBoxContainer = VBoxContainer.new()
 			vacancy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			vacancy.add_theme_constant_override("separation", 1)
 			contents.add_child(vacancy)
-			vacancy.add_child(_label("PUESTO %d · %s" % [slot + 1, "IZQUIERDA" if slot == 0 else "DERECHA"], 9, MUTED))
+			vacancy.add_child(_label("PUESTO %d" % (slot + 1), 9, MUTED))
 			vacancy.add_child(_label("Vacante", 13, MUTED))
 
 
@@ -837,15 +880,13 @@ func _percent_change(current: float, proposed: float) -> String:
 func _team_summary() -> String:
 	var team: Array = _team()
 	var descriptions: Array[String] = []
-	for slot: int in range(2):
-		var side: String = "Izquierda" if slot == 0 else "Derecha"
-		if slot >= team.size():
-			descriptions.append("%s: vacante" % side)
-			continue
+	var assigned_posts: bool = _training_mode() == "assigned_posts"
+	for slot: int in range(team.size()):
 		var hero_id: String = str(team[slot])
 		var gear: Dictionary = _gear_info(_equipped_id(hero_id))
-		descriptions.append("%s: %s · %s" % [side, str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), str(gear.get("name", "Equipo equilibrado"))])
-	return " / ".join(descriptions)
+		var place: String = _post_name(int(_formation().get(hero_id, slot % 4))) if assigned_posts else "Guardia %d" % (slot + 1)
+		descriptions.append("%s: %s · %s" % [place, str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), str(gear.get("name", "Equipo equilibrado"))])
+	return " / ".join(descriptions) if not descriptions.is_empty() else "Sin guardianes desplegados."
 
 
 func _mode_name(mode: String) -> String:
@@ -859,6 +900,39 @@ func _light_total() -> int:
 func _team() -> Array:
 	var value: Variant = _read("selected_team", [])
 	return value if value is Array else []
+
+
+func _capacity() -> int:
+	if is_instance_valid(_app) and _app.has_method("get_guardian_capacity"):
+		return int(_app.call("get_guardian_capacity"))
+	return 2
+
+
+func _training_mode() -> String:
+	var mode: String = str(_read("training_deployment_mode", "legacy_static"))
+	return mode if mode in ["legacy_static", "assigned_posts"] else "legacy_static"
+
+
+func _can_train() -> bool:
+	var team_size: int = _team().size()
+	return team_size >= 2 and team_size <= _capacity()
+
+
+func _can_expedition() -> bool:
+	return _team().size() == 2
+
+
+func _formation() -> Dictionary:
+	var value: Variant = _read("formation", {})
+	return value if value is Dictionary else {}
+
+
+func _post_name(sector: int) -> String:
+	return ["Norte", "Este", "Sur", "Oeste"][clampi(sector, 0, 3)]
+
+
+func _select_post(sector: int, hero_id: String) -> void:
+	_invoke("_set_formation", [sector, hero_id])
 
 
 func _expedition_data() -> Dictionary:

@@ -1,5 +1,6 @@
 {
   "archer": {
+    "signature_ability_id": "ability:archer:volley",
     "name": "Vigía",
     "tag": "PRECISIÓN",
     "cost": 3,
@@ -14,6 +15,7 @@
     "ability_description": "Al activarla, elige automáticamente un grupo cercano.",
     "skills": [
       {
+        "ability_id": "ability:archer:volley",
         "name": "Descarga",
         "kind": "volley",
         "cooldown": 12,
@@ -21,6 +23,7 @@
         "description": "40 de daño en un círculo de radio 75 alrededor del grupo de mayor valor. El objetivo se elige automáticamente."
       },
       {
+        "ability_id": "ability:archer:piercing",
         "name": "Tiro penetrante",
         "kind": "piercing",
         "cooldown": 18,
@@ -40,6 +43,7 @@
     ]
   },
   "mage": {
+    "signature_ability_id": "ability:mage:roots",
     "name": "Tejedor",
     "tag": "ÁREA Y CONTROL",
     "cost": 4,
@@ -55,6 +59,7 @@
     "ability_description": "Al activar Raíces o Estallido, el objetivo se selecciona automáticamente.",
     "skills": [
       {
+        "ability_id": "ability:mage:roots",
         "name": "Raíces",
         "kind": "roots",
         "cooldown": 16,
@@ -63,6 +68,7 @@
         "description": "18 de daño y ralentización del 55 % durante 4 s en radio 75. Prioriza grupos con ataques o curaciones en preparación e interrumpe."
       },
       {
+        "ability_id": "ability:mage:burst",
         "name": "Estallido",
         "kind": "burst",
         "cooldown": 22,
@@ -82,6 +88,7 @@
     ]
   },
   "sentinel": {
+    "signature_ability_id": "ability:sentinel:ward",
     "name": "Paladín",
     "tag": "MELEE Y CASTEO",
     "cost": 4,
@@ -98,6 +105,7 @@
     "ability_description": "Al activar Amparo, protege la guardia del paladín y el sector de mayor presión.",
     "skills": [
       {
+        "ability_id": "ability:sentinel:ward",
         "name": "Amparo",
         "kind": "ward",
         "cooldown": 18,
@@ -105,6 +113,7 @@
         "description": "Reduce 75 % el daño de un sector y también protege la guardia si recibe ataques durante 4 s. Elige automáticamente la presión más urgente."
       },
       {
+        "ability_id": "ability:sentinel:mend",
         "name": "Savia",
         "kind": "mend",
         "cooldown": 20,

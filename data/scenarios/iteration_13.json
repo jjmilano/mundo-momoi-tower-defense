@@ -1,0 +1,43 @@
+{
+  "scenario_id": "iteration_13_90s_two_fronts_52",
+  "content_version": "13.0-experimental",
+  "source_fixture_id": "plan13_90s_two_fronts_52",
+  "ritual_duration": 90,
+  "phase_duration": 30,
+  "sector_health": 180,
+  "core_health": 240,
+  "intent": "Corte inicial experimental 13E: 52 enemigos en dos frentes, con tres fases de 30 s y ventanas de limpieza antes de las nuevas entradas. Requiere prueba humana; no modifica la campaña histórica 12.2.",
+  "balance_note": "Seed 42: sin firmas se pierde; una o dos firmas resultan ganables con más de 10% de núcleo en las pruebas deterministas. Estos resultados no sustituyen una prueba de diversión con jugadores.",
+  "diagnostic_scenarios": [
+    { "id": "learning_13", "wave_index": 0, "seed": 42 }
+  ],
+  "waves": [
+    {
+      "id": "learn_two_lanes",
+      "name": "Dos senderos",
+      "events": [
+        { "at": 2, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner"] },
+        { "at": 12, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "runner", "runner"] },
+        { "at": 22, "sector": 0, "enemies": ["brute", "sprout"] }
+      ]
+    },
+    {
+      "id": "cross_pressure",
+      "name": "Presión cruzada",
+      "events": [
+        { "at": 10, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner"] },
+        { "at": 12, "sector": 0, "enemies": ["brute", "sprout", "sprout", "sprout", "sprout"] },
+        { "at": 18, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner"] }
+      ]
+    },
+    {
+      "id": "breach_read",
+      "name": "Leer la ruptura",
+      "events": [
+        { "at": 11, "sector": 0, "enemies": ["brute", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout"] },
+        { "at": 14, "sector": 2, "enemies": ["brute", "runner", "runner", "runner", "runner", "runner"] },
+        { "at": 17, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner"] }
+      ]
+    }
+  ]
+}

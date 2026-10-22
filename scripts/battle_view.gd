@@ -27,8 +27,17 @@ var hover_skill_index := -1
 var threat_cues: Dictionary = {}
 var core_flash := 0.0
 var previous_core := -1.0
-var hero_previous: Dictionary = {}
 var hero_motion: Dictionary = {}
+var hero_motion_direction: Dictionary = {}
+var guardian_visual_states: Array[Dictionary] = []
+var guardians_by_slot: Dictionary = {}
+var guardians_by_id: Dictionary = {}
+var guardian_trails: Dictionary = {}
+var guardian_previous_by_id: Dictionary = {}
+var guardian_attack_cues: Dictionary = {}
+var signature_target_cues: Dictionary = {}
+var impact_marks: Array[Dictionary] = []
+var latest_status: Dictionary = {}
 
 func set_preview_skill(index: int) -> void:
 	hover_skill_index = index
@@ -38,6 +47,14 @@ func setup(battle_node: Node2D) -> void:
 	world = battle_node
 	if not world.threat_started.is_connected(_on_threat_started): world.threat_started.connect(_on_threat_started)
 	if not world.threat_resolved.is_connected(_on_threat_resolved): world.threat_resolved.connect(_on_threat_resolved)
+	if world.has_signal("guardian_state_changed") and not world.is_connected("guardian_state_changed", _on_guardian_state_changed):
+		world.connect("guardian_state_changed", _on_guardian_state_changed)
+	if world.has_signal("guardian_target_changed") and not world.is_connected("guardian_target_changed", _on_guardian_target_changed):
+		world.connect("guardian_target_changed", _on_guardian_target_changed)
+	if world.has_signal("signature_cast") and not world.is_connected("signature_cast", _on_signature_cast):
+		world.connect("signature_cast", _on_signature_cast)
+	if world.has_signal("status_changed") and not world.is_connected("status_changed", _on_world_status_changed):
+		world.connect("status_changed", _on_world_status_changed)
 	if ResourceLoader.exists("res://assets/maps/clearwood-08.png"):
 		terrain_texture = load("res://assets/maps/clearwood-08.png")
 	if ResourceLoader.exists("res://assets/maps/heart-oak-08.png"):
@@ -54,6 +71,7 @@ func setup(battle_node: Node2D) -> void:
 		decoration.append({"p": p, "size": visual_rng.randf_range(2, 9), "type": visual_rng.randi_range(0, 4), "shade": visual_rng.randf(), "path": path})
 	if world.has_signal("feedback") and not world.is_connected("feedback", _feedback):
 		world.connect("feedback", _feedback)
+	_refresh_guardian_states(world.get_status() if world.has_method("get_status") else {})
 	queue_redraw()
 
 func _build_shader_sprites() -> void:
@@ -78,6 +96,212 @@ func _build_shader_sprites() -> void:
 		oak_sprite.material = oak_material
 		add_child(oak_sprite)
 
+func _refresh_guardian_states(status: Dictionary = {}) -> void:
+	guardian_visual_states.clear()
+	guardians_by_slot.clear()
+	guardians_by_id.clear()
+	if world == null:
+		latest_status.clear()
+		return
+	latest_status = status if not status.is_empty() else (world.get_status() if world.has_method("get_status") else {})
+	var raw_states: Variant = latest_status.get("guardians", latest_status.get("guardian_states", []))
+	if not raw_states is Array and world.has_method("get_guardian_states"):
+		raw_states = world.get_guardian_states()
+	if raw_states is Array:
+		for index: int in range(raw_states.size()):
+			if not raw_states[index] is Dictionary:
+				continue
+			var guardian: Dictionary = raw_states[index]
+			var slot: int = int(guardian.get("slot", index))
+			var identity: String = _guardian_identity(guardian, slot)
+			guardian["_visual_identity"] = identity
+			guardian_visual_states.append(guardian)
+			guardians_by_slot[slot] = guardian
+			guardians_by_id[identity] = guardian
+
+func _guardian_for_slot(slot: int) -> Dictionary:
+	return guardians_by_slot.get(slot, {})
+
+func _guardian_identity(guardian: Dictionary, slot: int) -> String:
+	var identity: String = str(guardian.get("roster_instance_id", ""))
+	return identity if not identity.is_empty() else "slot:%d" % slot
+
+func _guardian_position(slot: int, guardian: Dictionary) -> Vector2:
+	if world != null and slot >= 0 and world.has_method("_slot_position"):
+		return world._slot_position(slot)
+	var value: Variant = guardian.get("position", null)
+	if value is Vector2:
+		return value
+	return CENTER
+
+func _guardian_anchor(slot: int, guardian: Dictionary) -> Vector2:
+	if world != null and slot >= 0 and world.has_method("_home_position"):
+		return world._home_position(slot)
+	var value: Variant = guardian.get("anchor", null)
+	if value is Vector2:
+		return value
+	return _guardian_position(slot, guardian)
+
+func _enemy_by_id(enemy_id: int) -> Dictionary:
+	if world == null or enemy_id < 0:
+		return {}
+	for enemy: Dictionary in world.enemies:
+		if int(enemy.get("id", -1)) == enemy_id and float(enemy.get("hp", 0.0)) > 0.0:
+			return enemy
+	return {}
+
+func _enemy_world_position(enemy: Dictionary) -> Vector2:
+	return CENTER + Vector2.from_angle(float(enemy.get("angle", 0.0))) * float(enemy.get("distance", 0.0))
+
+func _guardian_state_color(state: String) -> Color:
+	match state:
+		"ACQUIRE": return Color("c8cf91")
+		"APPROACH": return Color("d6be78")
+		"ENGAGE": return Color("d59b70")
+		"RETURN": return Color("9cc7b4")
+		"STALLED": return Color("e7a47c")
+		"GUARD_BROKEN": return Color("dfb476")
+		_: return Color("c4d0a2")
+
+func _draw_guardian_anchors() -> void:
+	for guardian: Dictionary in guardian_visual_states:
+		var slot: int = int(guardian.get("slot", -1))
+		var anchor: Vector2 = _guardian_anchor(slot, guardian)
+		var position_now: Vector2 = _guardian_position(slot, guardian)
+		var displaced: bool = position_now.distance_to(anchor) > 13.0
+		var tint: Color = Color("dfc98a", 0.72 if displaced else 0.38)
+		_ellipse(anchor + Vector2(0, 4), Vector2(15, 6), Color(0.08, 0.14, 0.1, 0.48))
+		draw_arc(anchor, 13, 0, TAU, 20, tint, 1.6, true)
+		for angle: float in [0.0, PI / 2.0, PI, PI * 1.5]:
+			var direction: Vector2 = Vector2.from_angle(angle)
+			draw_line(anchor + direction * 8, anchor + direction * 13, tint, 1.5, true)
+		_poly([anchor + Vector2(0, -4), anchor + Vector2(4, 0), anchor + Vector2(0, 4), anchor + Vector2(-4, 0)], Color("a88c57", 0.8 if displaced else 0.5))
+
+func _draw_guardian_trails() -> void:
+	if reduced_motion:
+		return
+	for identity: Variant in guardian_trails.keys():
+		var trail: Array = guardian_trails[identity]
+		var newest: Dictionary = {}
+		for segment: Dictionary in trail:
+			var alpha: float = clampf(float(segment.get("life", 0.0)) / 0.38, 0.0, 1.0)
+			var tint: Color = Color("dfc27b", alpha * 0.36) if str(segment.get("state", "")) == "APPROACH" else Color("a8d0bb", alpha * 0.36)
+			draw_line(segment.from, segment.to, tint, 2.8, true)
+			newest = segment
+		if not newest.is_empty():
+			var end_point: Vector2 = newest.to
+			var direction: Vector2 = (newest.to - newest.from).normalized()
+			if direction.length_squared() > 0.0:
+				var head: Vector2 = end_point - direction * 7.0
+				var side: Vector2 = direction.orthogonal() * 4.0
+				var alpha: float = clampf(float(newest.life) / 0.38, 0.0, 1.0)
+				var color: Color = Color("e1ca8e", alpha * 0.72) if str(newest.state) == "APPROACH" else Color("a8d0bb", alpha * 0.72)
+				_poly([end_point, head + side, head - side], color)
+
+func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, identity: String) -> void:
+	var state: String = str(guardian.get("state", "GUARD"))
+	var tint: Color = _guardian_state_color(state)
+	var icon: Vector2 = position_now + Vector2(0, -48)
+	var direction: Vector2 = hero_motion_direction.get(identity, Vector2.UP)
+	match state:
+		"ACQUIRE":
+			draw_arc(icon, 8, -PI * 0.75, PI * 0.75, 12, tint, 2, true)
+			draw_arc(icon, 13, -PI * 0.48, PI * 0.48, 12, Color(tint, 0.6), 1.5, true)
+			draw_circle(icon + Vector2(0, -9), 2, tint, true, -1, true)
+		"APPROACH":
+			if float(hero_motion.get(identity, 0.0)) > 0.05:
+				var tip: Vector2 = position_now + direction * 18.0 + Vector2(0, -9)
+				var side: Vector2 = direction.orthogonal() * 5.0
+				draw_line(position_now + Vector2(0, -9), tip - direction * 5.0, tint, 2.5, true)
+				_poly([tip, tip - direction * 8.0 + side, tip - direction * 8.0 - side], tint)
+		"ENGAGE":
+			draw_line(icon + Vector2(-6, -6), icon + Vector2(6, 6), tint, 2.5, true)
+			draw_line(icon + Vector2(6, -6), icon + Vector2(-6, 6), tint, 2.5, true)
+			draw_circle(icon + Vector2(-7, -7), 2, tint, true, -1, true)
+			draw_circle(icon + Vector2(7, 7), 2, tint, true, -1, true)
+		"RETURN":
+			draw_arc(icon, 10, -PI * 0.92, PI * 0.56, 18, tint, 2, true)
+			var arrow: Vector2 = icon + Vector2(-8, 5)
+			_poly([arrow, arrow + Vector2(8, -1), arrow + Vector2(3, 6)], tint)
+		"STALLED":
+			draw_line(icon + Vector2(-8, -7), icon + Vector2(-2, -2), tint, 2.5, true)
+			draw_line(icon + Vector2(2, 2), icon + Vector2(8, 7), tint, 2.5, true)
+			draw_line(icon + Vector2(-2, 8), icon + Vector2(3, 3), tint, 2.5, true)
+			draw_line(icon + Vector2(3, -3), icon + Vector2(8, -8), tint, 2.5, true)
+			draw_string(ThemeDB.fallback_font, icon + Vector2(-4, 5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, tint)
+		"GUARD_BROKEN":
+			if float(hero_motion.get(identity, 0.0)) > 0.05:
+				var tip: Vector2 = position_now + direction * 17.0 + Vector2(0, -9)
+				var side: Vector2 = direction.orthogonal() * 4.5
+				draw_line(position_now + Vector2(0, -9), tip - direction * 5.0, Color("a8d0bb"), 2.2, true)
+				_poly([tip, tip - direction * 8.0 + side, tip - direction * 8.0 - side], Color("a8d0bb"))
+			_poly([icon + Vector2(-9, -8), icon + Vector2(8, -8), icon + Vector2(7, 4), icon, icon + Vector2(-7, 4)], Color(tint, 0.2))
+			draw_polyline(PackedVector2Array([icon + Vector2(-9, -8), icon + Vector2(8, -8), icon + Vector2(7, 4), icon, icon + Vector2(-7, 4), icon + Vector2(-9, -8)]), tint, 2, true)
+			draw_line(icon + Vector2(1, -7), icon + Vector2(-2, -2), Color("314138"), 2)
+			draw_line(icon + Vector2(-2, -2), icon + Vector2(2, 2), Color("314138"), 2)
+	var target_threat: Dictionary = guardian.get("target_threat", {})
+	if bool(target_threat.get("active", false)):
+		var alert: Vector2 = position_now + Vector2(16, -39)
+		_poly([alert + Vector2(0, -7), alert + Vector2(7, 0), alert + Vector2(0, 7), alert + Vector2(-7, 0)], Color("df9274"))
+		draw_string(ThemeDB.fallback_font, alert + Vector2(-3, 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("263a32"))
+	var attack: Dictionary = guardian_attack_cues.get(identity, {})
+	if not attack.is_empty():
+		var progress: float = 0.0 if reduced_motion else 1.0 - float(attack.life) / 0.22
+		var attack_direction: Vector2 = attack.get("direction", Vector2.RIGHT)
+		var angle: float = attack_direction.angle()
+		var opacity: float = 1.0 if reduced_motion else clampf(float(attack.life) / 0.22, 0.0, 1.0)
+		if str(attack.get("kind", "")) == "slash":
+			draw_arc(position_now + Vector2(0, -14), 24, angle - 0.7 + progress * 0.35, angle + 0.7 + progress * 0.35, 18, Color("f7df9e", opacity), 3.5, true)
+		else:
+			var hand: Vector2 = position_now + Vector2(0, -21) + attack_direction * 10.0
+			draw_circle(hand, 5.0 + progress * 4.0, Color("f2d27f", opacity * 0.45), true, -1, true)
+			draw_arc(hand, 8.0 + progress * 3.0, 0, TAU, 14, Color("fff0bd", opacity), 1.5, true)
+
+func _draw_guardian_target_cues() -> void:
+	for guardian: Dictionary in guardian_visual_states:
+		var state: String = str(guardian.get("state", "GUARD"))
+		if state not in ["APPROACH", "ENGAGE", "STALLED"]:
+			continue
+		var target: Dictionary = _enemy_by_id(int(guardian.get("target_id", -1)))
+		if target.is_empty():
+			continue
+		var slot: int = int(guardian.get("slot", -1))
+		var line_start: Vector2 = _guardian_position(slot, guardian) + Vector2(0, -8)
+		var line_end: Vector2 = _enemy_world_position(target) + Vector2(0, -5)
+		var color: Color = Color("e1a17c", 0.34) if state == "STALLED" else (Color("dfc27b", 0.2) if state == "APPROACH" else Color("e4ad7f", 0.32))
+		_draw_dashed_line(line_start, line_end, color, 1.6, 9.0, 7.0)
+		var radius: float = 15.0
+		for direction: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var corner: Vector2 = line_end + direction * radius
+			draw_line(corner, corner + Vector2(-direction.x * 6.0, 0), Color(color, 0.9), 2.0, true)
+			draw_line(corner, corner + Vector2(0, -direction.y * 6.0), Color(color, 0.9), 2.0, true)
+
+func _draw_dashed_line(start_point: Vector2, end_point: Vector2, color: Color, width: float, dash_length: float, gap_length: float) -> void:
+	var distance: float = start_point.distance_to(end_point)
+	if distance <= 0.1:
+		return
+	var direction: Vector2 = (end_point - start_point) / distance
+	var cursor: float = 0.0
+	while cursor < distance:
+		var stop: float = minf(distance, cursor + dash_length)
+		draw_line(start_point + direction * cursor, start_point + direction * stop, color, width, true)
+		cursor = stop + gap_length
+
+func _draw_signature_target_cues() -> void:
+	for raw_id: Variant in signature_target_cues.keys():
+		var target_id: int = int(raw_id)
+		var enemy: Dictionary = _enemy_by_id(target_id)
+		if enemy.is_empty():
+			continue
+		var cue: Dictionary = signature_target_cues[raw_id]
+		var progress: float = 0.0 if reduced_motion else 1.0 - float(cue.life) / 0.48
+		var opacity: float = 1.0 if reduced_motion else clampf(float(cue.life) / 0.48, 0.0, 1.0)
+		var point: Vector2 = _enemy_world_position(enemy) + Vector2(0, -4)
+		draw_arc(point, 10.0 + progress * 20.0, 0, TAU, 32, Color("f2d481", opacity), 2.5, true)
+		for ray: int in range(4):
+			var direction: Vector2 = Vector2.from_angle(ray * PI / 2 + PI / 4)
+			draw_line(point + direction * 16.0, point + direction * (22.0 + progress * 4.0), Color("fff0bb", opacity * 0.8), 1.7, true)
+
 func set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
 	shake = 0.0
@@ -90,16 +314,35 @@ func _process(delta: float) -> void:
 		var dt: float = delta * float(world.time_scale)
 		clock += dt
 		for slot: int in range(world.team.size()):
-			var at: Vector2 = world._slot_position(slot)
-			var before: Vector2 = hero_previous.get(slot, at)
-			hero_motion[slot] = lerpf(float(hero_motion.get(slot, 0.0)), 1.0 if before.distance_to(at) > 0.1 else 0.0, minf(1.0, dt * 12.0))
-			hero_previous[slot] = at
+			var state: Dictionary = _guardian_for_slot(slot)
+			var identity: String = _guardian_identity(state, slot)
+			var at: Vector2 = _guardian_position(slot, state)
+			var before: Vector2 = guardian_previous_by_id.get(identity, at)
+			var displacement: Vector2 = at - before
+			var state_name: String = str(state.get("state", "GUARD"))
+			var moving: bool = state_name in ["APPROACH", "RETURN", "GUARD_BROKEN"]
+			hero_motion[identity] = lerpf(float(hero_motion.get(identity, 0.0)), 1.0 if displacement.length() > 0.1 else 0.0, minf(1.0, dt * 12.0))
+			if displacement.length() > 0.5:
+				hero_motion_direction[identity] = displacement.normalized()
+			if moving and displacement.length() >= 1.2 and not reduced_motion:
+				var trail: Array = guardian_trails.get(identity, [])
+				trail.append({"from": before, "to": at, "life": 0.38, "state": state_name})
+				while trail.size() > 18: trail.pop_front()
+				guardian_trails[identity] = trail
+			guardian_previous_by_id[identity] = at
+		for id: Variant in guardian_trails.keys():
+			var trail_items: Array = guardian_trails[id]
+			for item: Dictionary in trail_items: item.life = float(item.life) - dt
+			for index: int in range(trail_items.size() - 1, -1, -1):
+				if float(trail_items[index].life) <= 0.0: trail_items.remove_at(index)
+			if trail_items.is_empty(): guardian_trails.erase(id)
+			else: guardian_trails[id] = trail_items
 		core_flash = maxf(0.0, core_flash - dt)
 		if previous_core >= 0.0 and float(world.core) < previous_core:
 			core_flash = 0.32
 		previous_core = float(world.core)
 		shake = maxf(0, shake - dt * 18)
-		for pool in [particles, labels, pulses, flashes]:
+		for pool in [particles, labels, pulses, flashes, impact_marks]:
 			for item: Dictionary in pool:
 				item.life -= dt
 				if item.has("velocity") and not reduced_motion:
@@ -112,6 +355,16 @@ func _process(delta: float) -> void:
 			cue["life"] = float(cue.get("life", 0.0)) - dt
 			if float(cue["life"]) <= 0.0: threat_cues.erase(raw_id)
 			else: threat_cues[raw_id] = cue
+		for cue_id: Variant in guardian_attack_cues.keys():
+			var attack_cue: Dictionary = guardian_attack_cues[cue_id]
+			attack_cue["life"] = maxf(0.0, float(attack_cue.get("life", 0.0)) - dt)
+			if float(attack_cue["life"]) <= 0.0: guardian_attack_cues.erase(cue_id)
+			else: guardian_attack_cues[cue_id] = attack_cue
+		for target_id: Variant in signature_target_cues.keys():
+			var signature_cue: Dictionary = signature_target_cues[target_id]
+			signature_cue["life"] = maxf(0.0, float(signature_cue.get("life", 0.0)) - dt)
+			if float(signature_cue["life"]) <= 0.0: signature_target_cues.erase(target_id)
+			else: signature_target_cues[target_id] = signature_cue
 	if forest_material != null:
 		forest_material.set_shader_parameter("phase_time", clock)
 		forest_material.set_shader_parameter("motion_amount", 0.0 if reduced_motion else 1.0)
@@ -131,7 +384,63 @@ func _on_threat_resolved(enemy_id: int, outcome: String) -> void:
 	threat_cues[enemy_id] = {"life": 0.35, "kind": "", "outcome": outcome}
 	queue_redraw()
 
+func _on_guardian_state_changed(roster_instance_id: Variant, _from_state: String, to_state: String) -> void:
+	var identity: String = str(roster_instance_id)
+	var guardian: Dictionary = guardians_by_id.get(identity, {})
+	if not guardian.is_empty(): guardian["state"] = to_state
+	var slot: int = int(guardian.get("slot", -1))
+	var point: Vector2 = _guardian_position(slot, guardian) if slot >= 0 else CENTER
+	if not reduced_motion:
+		var tint: Color = _guardian_state_color(to_state)
+		pulses.append({"p": point, "life": 0.32, "color": tint, "kind": "guardian_state", "radius": 26, "sector": 0})
+	queue_redraw()
+
+func _on_guardian_target_changed(roster_instance_id: Variant, target_id: int) -> void:
+	var guardian: Dictionary = guardians_by_id.get(str(roster_instance_id), {})
+	if not guardian.is_empty(): guardian["target_id"] = target_id
+	var slot: int = int(guardian.get("slot", -1))
+	var point: Vector2 = _guardian_position(slot, guardian) if slot >= 0 else CENTER
+	var target: Dictionary = _enemy_by_id(target_id)
+	var target_point: Vector2 = _enemy_world_position(target) if not target.is_empty() else point
+	if not reduced_motion:
+		pulses.append({"p": target_point, "life": 0.38, "color": Color("d6be78"), "kind": "target_lock", "radius": 18, "sector": 0})
+	queue_redraw()
+
+func _on_signature_cast(roster_instance_id: Variant, ability_id: String, target_ids: Array) -> void:
+	var guardian: Dictionary = guardians_by_id.get(str(roster_instance_id), {})
+	var slot: int = int(guardian.get("slot", -1))
+	var origin: Vector2 = _guardian_position(slot, guardian) if slot >= 0 else CENTER
+	for raw_id: Variant in target_ids:
+		var target_id: int = int(raw_id)
+		var enemy: Dictionary = _enemy_by_id(target_id)
+		if enemy.is_empty():
+			continue
+		signature_target_cues[target_id] = {"life": 0.48, "ability_id": ability_id, "origin": origin}
+	queue_redraw()
+
+func _on_world_status_changed(status: Dictionary) -> void:
+	_refresh_guardian_states(status)
+	queue_redraw()
+
+
+func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
+	if slot < 0 or slot >= world.team.size():
+		return
+	var guardian: Dictionary = _guardian_for_slot(slot)
+	if guardian.is_empty() or _guardian_position(slot, guardian).distance_to(origin) > 2.0:
+		return
+	var identity: String = _guardian_identity(guardian, slot)
+	var target: Vector2 = origin + Vector2.RIGHT
+	for effect: Dictionary in world.effects:
+		var effect_origin: Vector2 = effect.get("from", origin)
+		if effect_origin.distance_to(origin) <= 2.0:
+			target = effect.get("to", target)
+			break
+	guardian_attack_cues[identity] = {"life": 0.22, "kind": kind, "direction": (target - origin).normalized()}
+
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	if kind in ["shot", "magic"]:
+		_track_guardian_attack(kind, point, roundi(amount))
 	if kind in ["guard_break", "guard_return"]:
 		labels.append({"p": point + Vector2(-28, -50), "velocity": Vector2(0, -10), "life": 1.0, "text": "RETIRADA" if kind == "guard_break" else "GUARDIA LISTA", "color": Color("e5c27d")})
 	if kind == "guard_hit":
@@ -151,6 +460,8 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 		pulses.pop_front()
 	if kind == "hit":
 		flashes.append({"p": point, "life": 0.16})
+		impact_marks.append({"p": point, "life": 0.28, "color": tint, "amount": amount})
+		if impact_marks.size() > 24: impact_marks.pop_front()
 	if kind in ["hit", "heal"] and labels.size() < 8:
 		var crowded: bool = false
 		for label: Dictionary in labels:
@@ -217,6 +528,8 @@ func _draw() -> void:
 	_draw_shields()
 	_draw_tree()
 	_draw_tree_addons()
+	_draw_guardian_anchors()
+	_draw_guardian_trails()
 	for slot in range(world.team.size()):
 		_draw_hero(slot)
 	var ordered: Array = world.enemies.duplicate()
@@ -224,6 +537,8 @@ func _draw() -> void:
 	for enemy: Dictionary in ordered:
 		_draw_enemy(enemy)
 	_draw_effects()
+	_draw_guardian_target_cues()
+	_draw_signature_target_cues()
 	_draw_target_preview()
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
@@ -234,11 +549,26 @@ func _draw() -> void:
 
 func _draw_sector() -> void:
 	var names := ["N", "E", "S", "O"]
+	var counts: Array = latest_status.get("threats", [0, 0, 0, 0])
+	var priority: Dictionary = latest_status.get("priority_threat", {})
 	for i in range(4):
 		var p := CENTER + Vector2.from_angle(i * PI / 2 - PI / 2) * 303
-		var tint := Color("d5d6b4")
-		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], Color("304335"))
-		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, tint)
+		var count: int = int(counts[i]) if i < counts.size() else 0
+		var urgent: bool = int(priority.get("sector", -1)) == i
+		var tint := Color("e4c07d") if urgent else (Color("d4d6b7") if count > 0 else Color("9ca993"))
+		var pulse: float = 1.0 if reduced_motion else 0.84 + sin(clock * 5.0) * 0.12
+		draw_circle(p, 19, Color("1b302a", 0.88), true, -1, true)
+		draw_arc(p, 18, 0, TAU, 24, Color(tint, pulse if urgent else 0.64), 2.0 if urgent else 1.2, true)
+		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], tint.darkened(0.25))
+		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
+		if count > 0:
+			draw_circle(p + Vector2(0, 23), 9, Color("263d31"), true, -1, true)
+			draw_string(ThemeDB.fallback_font, p + Vector2(-4, 27), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f0e3bd"))
+		if urgent:
+			var alert := p + Vector2(15, -15)
+			_poly([alert + Vector2(0, -7), alert + Vector2(7, 0), alert + Vector2(0, 7), alert + Vector2(-7, 0)], Color("dc9371"))
+			draw_line(alert + Vector2(0, -3), alert + Vector2(0, 1), Color("2d382f"), 2)
+			draw_circle(alert + Vector2(0, 4), 1, Color("2d382f"), true, -1, true)
 
 func _sector_start(index: int) -> float:
 	return index * PI / 2 - PI * 0.75
@@ -317,9 +647,6 @@ func _draw_tree() -> void:
 			tint = Color("ffd4ad")
 		if not is_instance_valid(oak_sprite):
 			draw_texture_rect(oak_texture, Rect2(CENTER + Vector2(-95, -150), Vector2(190, 175)), false, tint)
-		if not preview_mode:
-			draw_rect(Rect2(CENTER + Vector2(-34, -165), Vector2(68, 7)), Color("26382e"))
-			draw_rect(Rect2(CENTER + Vector2(-32, -163), Vector2(64 * health, 3)), Color("e6c879") if health > 0.35 else Color("d69978"))
 		return
 	_pixel_oval(CENTER + Vector2(7, 14), Vector2(76, 30), Color(0.06, 0.15, 0.1, 0.4))
 	_pixel_oval(CENTER + Vector2(-1, 9), Vector2(55, 25), Color("677457"))
@@ -351,11 +678,6 @@ func _draw_tree() -> void:
 	if health < 0.5:
 		draw_line(gem + Vector2(1, -11), gem + Vector2(-4, -2), Color("705644"), 2)
 		draw_line(gem + Vector2(-4, -2), gem + Vector2(3, 7), Color("705644"), 2)
-	# Small in-world meter identifies the objective without covering the crown.
-	if not preview_mode:
-		draw_rect(Rect2(CENTER + Vector2(-31, 31), Vector2(62, 7)), Color("26382e"))
-		draw_rect(Rect2(CENTER + Vector2(-29, 33), Vector2(58 * health, 3)), Color("d7bb73") if health > 0.35 else Color("d69978"))
-
 func _draw_tree_addons() -> void:
 	if not bool(world.get("tree_addons")) or not world.has_method("get_addon_positions"):
 		return
@@ -379,23 +701,22 @@ func _draw_tree_addons() -> void:
 
 func _draw_hero(slot: int) -> void:
 	var key: String = world.team[slot]
-	var base: Vector2 = world._slot_position(slot)
+	var guardian: Dictionary = _guardian_for_slot(slot)
+	var identity: String = _guardian_identity(guardian, slot)
+	var base: Vector2 = _guardian_position(slot, guardian)
 	var boosts: Array = world.get("hero_damage_boost_timers")
 	if slot < boosts.size() and float(boosts[slot]) > 0:
 		draw_arc(base, 25, 0, TAU, 24, Color("e8cf87"), 2, true)
-	var movement: float = float(hero_motion.get(slot, 0.0))
+	var movement: float = float(hero_motion.get(identity, 0.0))
 	var stride: float = 0.0 if reduced_motion else sin(clock * 9.0 + slot) * movement * 2.5
-	var guard: Dictionary = {}
-	if world.has_method("get_guardian_states"):
-		var states: Array = world.get_guardian_states()
-		if slot < states.size(): guard = states[slot]
-	if float(guard.get("guard_max", 0)) > 0:
-		var fraction: float = float(guard.get("guard", 0)) / float(guard.get("guard_max", 1))
+	if float(guardian.get("guard_max", 0)) > 0:
+		var fraction: float = float(guardian.get("guard", 0)) / float(guardian.get("guard_max", 1))
 		draw_rect(Rect2(base + Vector2(-19, 16), Vector2(38, 5)), Color("28352c"))
 		draw_rect(Rect2(base + Vector2(-18, 17), Vector2(36 * fraction, 3)), Color("b6d6d3") if fraction > 0.3 else Color("d9a25e"))
-		if bool(guard.get("retreating", false)):
-			draw_string(ThemeDB.fallback_font, base + Vector2(-22, 34), "Guardia %.0f" % ceilf(float(guard.get("retreat_remaining", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ead7a5"))
-		elif int(guard.get("blocked_enemies", 0)) > 0:
+		if str(guardian.get("state", "")) == "GUARD_BROKEN" or bool(guardian.get("retreating", false)):
+			var remaining: float = float(guardian.get("retreat_timer", guardian.get("retreat_remaining", 0.0)))
+			draw_string(ThemeDB.fallback_font, base + Vector2(-22, 34), " %.0f s" % ceilf(remaining), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ead7a5"))
+		elif int(guardian.get("blocked_enemies", 0)) > 0:
 			draw_arc(base, 24, -PI * 0.9, -PI * 0.1, 16, Color("d9c184"), 2, true)
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
@@ -440,12 +761,13 @@ func _draw_hero(slot: int) -> void:
 	draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_set_transform(Vector2.ZERO)
+	_draw_guardian_state_overlay(guardian, base, identity)
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
 	var blocker: int = int(enemy.get("blocked_by", -1))
 	if blocker >= 0 and blocker < world.team.size():
-		draw_line(p + Vector2(0, 5), world._slot_position(blocker) + Vector2(0, 5), Color(0.83, 0.75, 0.43, 0.45), 2, true)
+		draw_line(p + Vector2(0, 5), _guardian_position(blocker, _guardian_for_slot(blocker)) + Vector2(0, 5), Color(0.83, 0.75, 0.43, 0.45), 2, true)
 		_ellipse(p + Vector2(0, 7), Vector2(18, 7), Color(0.83, 0.75, 0.43, 0.3))
 	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
 	var size := 1.4 if brute else 1.0
@@ -510,9 +832,9 @@ func _draw_enemy_cues(enemy: Dictionary, p: Vector2) -> void:
 		draw_arc(p + Vector2(0, 4), 26, -PI / 2, -PI / 2 + TAU * remaining, 36, Color("f0d689"), 3, true)
 
 func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
-	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -19), Vector2(width + 10, 25)), Color(0.10, 0.17, 0.15, 0.93))
-	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, tint)
+	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -17), Vector2(width + 10, 22)), Color(0.10, 0.17, 0.15, 0.88))
+	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
 
 func _draw_brute_weapon(enemy: Dictionary, p: Vector2) -> void:
 	var progress: float = clampf(1 - float(enemy.get("windup", 0)) / maxf(0.01, float(enemy.get("action_duration", 2))), 0, 1)
@@ -577,7 +899,12 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	draw_rect(Rect2(top + Vector2(-19, 0), Vector2(38, 6)), Color("27372e"))
 	draw_rect(Rect2(top + Vector2(-17, 2), Vector2(34 * progress, 2)), tint)
 	if healer or brute:
-		_intent_caption("CURA" if healer else "GOLPE", top + Vector2(0, -7), tint)
+		var caption_point: Vector2 = top + Vector2(0, -7)
+		var from_tree: Vector2 = p - CENTER
+		if from_tree.length() < 160.0:
+			var away_from_tree: Vector2 = from_tree.normalized() if from_tree.length() > 0.01 else Vector2.DOWN
+			caption_point = p + away_from_tree * (86.0 if brute else 70.0) + Vector2(0, -6)
+		_intent_caption("CURA" if healer else "GOLPE", caption_point, tint)
 
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	if float(enemy.hp) < float(enemy.max_hp):
@@ -642,6 +969,16 @@ func _draw_effects() -> void:
 			draw_arc(pulse.p, 12 + progress * 75, 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.7), 4, true)
 		else:
 			draw_arc(pulse.p, maxf(2, radius * progress), 0, TAU, 48, Color(pulse.color, (1 - progress) * 0.65), 2, true)
+	for mark: Dictionary in impact_marks:
+		var age: float = 0.0 if reduced_motion else 1.0 - clampf(float(mark.life) / 0.28, 0.0, 1.0)
+		var point: Vector2 = mark.p
+		var opacity: float = 1.0 if reduced_motion else clampf(float(mark.life) / 0.28, 0.0, 1.0)
+		var tint: Color = Color(mark.color, opacity)
+		var radius: float = 5.0 + age * 12.0
+		draw_arc(point, radius, 0, TAU, 20, tint, 2.2, true)
+		for ray: int in range(4):
+			var direction: Vector2 = Vector2.from_angle(ray * PI / 2 + PI / 4)
+			draw_line(point + direction * (radius + 2.0), point + direction * (radius + 6.0), tint, 1.7, true)
 
 
 
@@ -830,7 +1167,7 @@ func _draw_sanctuary_edges() -> void:
 func _draw_target_preview() -> void:
 	if hover_skill_index < 0 or preview_mode:
 		return
-	var targets: Array = world.get_status().get("skill_targets", [])
+	var targets: Array = latest_status.get("skill_targets", [])
 	if hover_skill_index >= targets.size() or not targets[hover_skill_index].get("valid", false):
 		return
 	var target: Dictionary = targets[hover_skill_index]

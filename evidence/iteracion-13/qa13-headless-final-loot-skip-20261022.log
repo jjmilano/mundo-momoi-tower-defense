@@ -1,0 +1,130 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Mundo Momoi headless checks ===
+Godot: 4.7.2-stable (official)
+-- ProfileStore --
+PASS | uses a unique test-only profile path
+PASS | starts with 30 light
+PASS | rejects negative spend
+PASS | cannot spend below zero
+PASS | spend persists without negative light
+PASS | recruits sentinel with sufficient light
+PASS | recruit spends exactly once
+PASS | duplicate recruit does not spend again
+PASS | accepts a 7-point team of 2
+PASS | rejects more than 2 team slots
+PASS | rejects locked sentinel before recruitment
+PASS | rejects duplicate team members
+PASS | recruits sentinel with sufficient balance
+PASS | accepts recruited archer and sentinel at exactly 7 points
+PASS | rejects mage and sentinel above 7 points
+PASS | saves isolated test profile before upgrades
+PASS | allows two upgrades
+PASS | upgrade purchases charge 20 each
+PASS | upgrade limit blocks a third purchase
+PASS | records a victory and reward
+PASS | same run result is idempotent
+PASS | result and reward survive reload once
+PASS | creates initial persisted state for backup test
+PASS | second save creates a backup
+PASS | invalid primary profile recovers previous backup snapshot
+PASS | backup recovery reports recovery state
+PASS | missing primary recovers from an available backup
+PASS | missing-primary recovery is reported
+-- Battle --
+PASS | pause freezes time and waves
+PASS | cannot activate ability while paused
+PASS | ability activates while ready
+PASS | cooldown prevents a second activation
+PASS | legacy cooldown rush is disabled and does not change the timer
+PASS | ready ability can activate again
+PASS | second activation after reset again starts cooldown
+PASS | a breach advances into the core in the same sector without retargeting another wall
+PASS | victory and defeat are mutually exclusive
+PASS | carga el calendario de encuentros y las fases vigentes
+PASS | la primera frontera avanza por calendario y deja encuentros futuros
+PASS | los encuentros aún no programados impiden terminar antes de tiempo
+PASS | el calendario vigente no abre intermisiones ni bendiciones
+PASS | la última entrada ocurre antes de limpiar sus enemigos
+PASS | termina solo después de consumir el calendario y limpiar las fases
+PASS | same seed repeats enemy sectors and positions in one runtime
+PASS | mage skill activates
+PASS | mage roots controls its highest-value group without a sector-selection command
+PASS | skill feedback follows the automatically selected group
+PASS | status reports threat counts by sector
+PASS | archer piercing skill activates
+PASS | archer skill does not apply mage slow
+PASS | archer skill damages only the selected sector
+PASS | slow reduces movement to 45 percent before expiry
+PASS | enemy returns to full speed when slow expires
+PASS | skill kill scenario activates
+PASS | skill and kill counters increment exactly once
+PASS | cooldown retry cannot double count skill use or kills
+PASS | renderer visual randomness does not alter gameplay RNG
+PASS | visual particle pool stays capped
+PASS | visual pulse pool stays capped
+PASS | floating label pool stays capped
+PASS | reduced motion suppresses camera shake
+PASS | procedural audio initializes voices in headless mode
+PASS | headless audio can play a generated cue
+PASS | mute stops every active audio voice
+PASS | Savia activates when a living wall needs healing
+PASS | Savia heals the most damaged living ring
+PASS | sentinel never revives a destroyed ring
+PASS | Savia heals the core when no living wall remains
+PASS | Savia cannot spend cooldown when all defenses are healthy
+PASS | a natural battle reaches one finite terminal result
+PASS | terminal outcome is explicitly victory or defeat
+-- V2 systems --
+PASS | accepts optional cardinal formation
+PASS | formation persists on reload
+PASS | rejects formation outside cardinal sectors
+PASS | rejects unknown formation unit
+PASS | formation changes defender positions west and east
+PASS | intermission and blessing API are retired from the current calendar
+PASS | legacy cooldown rush cannot bypass the timed encounter flow
+PASS | capture scenario defaults to seed 42 and preserves an explicit seed override
+PASS | run bonuses remain neutral in a new setup
+PASS | shaman telegraph heals only a nearby damaged ally, not itself or a distant target
+PASS | runner uses distinct fast fragile definition
+-- Balance samples: no persistent light spent --
+PASS | balance sample terminates seed=42 active=false
+BALANCE | seed=42 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=42 active=true
+BALANCE | seed=42 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+PASS | balance sample terminates seed=7319 active=false
+BALANCE | seed=7319 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=7319 active=true
+BALANCE | seed=7319 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+PASS | balance sample terminates seed=20261020 active=false
+BALANCE | seed=20261020 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=20261020 active=true
+BALANCE | seed=20261020 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+-- Main integration --
+PASS | isolates the legacy run mode in a test-only profile
+PASS | starts run and creates battle node
+PASS | E changes the selected legacy guardian in the battle scene
+PASS | Q returns to the first legacy guardian
+PASS | 1 activates the first legacy guardian power against a valid target
+PASS | legacy_static ignores a duplicate drop for the same wave
+PASS | legacy_static loot choice opens and pauses the battle
+PASS | legacy_static loot pause freezes clock, spawns, cooldowns and timer display
+PASS | legacy_static applying loot closes the overlay and resumes combat
+PASS | legacy combat can skip a spark and resume without loot deadlock
+PASS | space shortcut pauses battle before GUI handling
+PASS | space shortcut resumes battle
+PASS | return to hub clears the battle reference
+PASS | stores assigned_posts in an isolated training profile
+PASS | starts the assigned-posts mode through the main scene
+PASS | assigned scene builds one visible signature control per deployed guardian
+PASS | assigned run loads the promoted 52-enemy, 90-second scenario
+PASS | 1 activates the first assigned guardian signature by instance ID
+PASS | assigned_posts ignores a duplicate drop for the same wave
+PASS | assigned_posts loot choice opens and pauses the battle
+PASS | assigned_posts loot pause freezes clock, spawns, cooldowns and timer display
+PASS | assigned_posts applying loot closes the overlay and resumes combat
+PASS | spark with ready signatures and no sprouts offers skip while loot pause prevents deadlock
+PASS | skipping unusable spark consumes it without effect and resumes combat
+PASS | Space pauses assigned-posts combat
+PASS | Space resumes assigned-posts combat
+RESULT | PASS | all checks passed

@@ -1,0 +1,50 @@
+{
+  "id": "plan13_90s_two_fronts_52",
+  "status": "test-fixture-only",
+  "seed": 42,
+  "team": ["archer", "mage"],
+  "defense_mode": "tree",
+  "loadout": {
+    "equipment": "balanced",
+    "talents": {"archer": 0, "mage": 0},
+    "tree_addons": true,
+    "addon_loadout": ["thorn", "thorn"]
+  },
+  "phase_duration_s": 30,
+  "total_duration_s": 90,
+  "breather_target_s": 8,
+  "breather_note": "Tras despejar cada grupo final, dejar una ventana sin nuevas entradas antes de la primera entrada del acto siguiente. Verificar el tiempo real de limpieza en ambas variantes.",
+  "manual_policy": "Una firma de Vigía y una de Tejedor, en su primera oportunidad válida dentro de ventanas fijas; elegir botín pendiente antes de reanudar.",
+  "fronts": ["north", "south"],
+  "phases": [
+    {
+      "id": "learn_two_lanes",
+      "name": "Dos senderos",
+      "events": [
+        {"at": 2, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner"]},
+        {"at": 12, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "runner", "runner"]},
+        {"at": 22, "sector": 0, "enemies": ["brute", "sprout"]}
+      ]
+    },
+    {
+      "id": "cross_pressure",
+      "name": "Presión cruzada",
+      "events": [
+        {"at": 10, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner"]},
+        {"at": 12, "sector": 0, "enemies": ["brute", "sprout", "sprout", "sprout", "sprout"]},
+        {"at": 18, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner"]}
+      ]
+    },
+    {
+      "id": "breach_read",
+      "name": "Leer la ruptura",
+      "events": [
+        {"at": 11, "sector": 0, "enemies": ["brute", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout"]},
+        {"at": 14, "sector": 2, "enemies": ["brute", "runner", "runner", "runner", "runner", "runner"]},
+        {"at": 17, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner"]}
+      ]
+    }
+  ],
+  "total_enemies": 52,
+  "intent": "Variante suavizada para el corte inicial 13E: quita dos Brotes del último grupo. Conserva fases, dos frentes, emergencia de respiros y el calendario histórico data/waves.json; validar la combinación y el margen con jugadores."
+}

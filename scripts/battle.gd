@@ -5,6 +5,9 @@ signal status_changed(status: Dictionary)
 signal feedback(kind: String, position: Vector2, amount: float, tint: Color)
 signal threat_started(enemy_id: int, kind: String, duration: float)
 signal threat_resolved(enemy_id: int, outcome: String)
+signal guardian_state_changed(roster_instance_id: String, from_state: String, to_state: String)
+signal guardian_target_changed(roster_instance_id: String, target_id: int)
+signal signature_cast(roster_instance_id: String, ability_id: String, target_ids: Array)
 signal intermission_started(next_wave: int) # Retained for older callers; ritual has no intermission.
 
 const CENTER: Vector2 = Vector2(450, 350)
@@ -42,15 +45,34 @@ const RANGED_STANDOFF_FACTOR: float = 0.58
 const BRUTE_EXPOSED_DURATION: float = 2.5
 const BRUTE_EXPOSED_DAMAGE_MULTIPLIER: float = 1.25
 const COMBAT_LOG_SCHEMA_VERSION: int = 1
+const RUNTIME_VERSION: String = "13.0"
 const PERFECT_WARD_WINDOW: float = 0.8
+const GUARDIAN_STATES: Array[String] = ["GUARD", "ACQUIRE", "APPROACH", "ENGAGE", "STALLED", "RETURN", "GUARD_BROKEN"]
+const GUARDIAN_TARGET_LOCK: float = 0.6
+const GUARDIAN_STALL_THRESHOLD: float = 0.6
+const GUARDIAN_STALL_MIN_PROGRESS: float = 2.0
+const GUARDIAN_INACCESSIBLE_DURATION: float = 1.5
+const GUARDIAN_DETOUR_DISTANCE: float = 46.0
+const DEFAULT_GUARDIAN_POSTS: Array[String] = ["north", "east", "south", "west"]
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
 var equipment_defs: Dictionary = {}
 var wave_defs: Dictionary = {}
+var formation_defs: Dictionary = {}
+var runtime_profile_defs: Dictionary = {}
+var legacy_ability_slots: Dictionary = {}
+var runtime_profile_id: String = "legacy-reference"
+var deployment_mode: String = "legacy_static"
+var assigned_movement_enabled: bool = true
+var guardian_capacity: int = 2
+var roster_instances: Array[Dictionary] = []
+var cooldown_bindings: Array[Dictionary] = []
+var guardian_motion: Array[Dictionary] = []
 var active_waves: Array = []
 var content_errors: Array[String] = []
 var content_valid: bool = false
 var diagnostic_scenario_id: String = ""
+var active_scenario_id: String = "campaign"
 var content_version: String = ""
 var combat_run_id: String = ""
 var combat_seed: int = 42
@@ -114,6 +136,8 @@ var damage_useful: float = 0.0
 var perfect_blocks: int = 0
 var core_damage: float = 0.0
 var skill_uses: Array[int] = [0, 0, 0, 0]
+var ability_use_counts: Dictionary = {}
+var simulation_tick: int = 0
 var phase_duration: float = 40.0
 var encounter_schedule: Array[Dictionary] = []
 var encounter_cursor: int = 0
@@ -137,6 +161,7 @@ var wave_event_totals: Array[int] = []
 var wave_events_spawned: Array[int] = []
 var pending_loot: Array[Dictionary] = []
 var loot_applied: int = 0
+var loot_skipped: int = 0
 var hero_damage_boost_timers: Array[float] = []
 var skill_target_cache: Array[Dictionary] = []
 var skill_target_locks: Array[float] = []
@@ -161,9 +186,173 @@ func _is_number_value(value: Variant) -> bool:
 func _is_integer_value(value: Variant) -> bool:
 	return _is_number_value(value) and is_equal_approx(float(value), float(int(value)))
 
+func _vector_from_data(value: Variant, fallback: Vector2 = Vector2.ZERO) -> Vector2:
+	if not value is Array or value.size() < 2 or not _is_number_value(value[0]) or not _is_number_value(value[1]): return fallback
+	return Vector2(float(value[0]), float(value[1]))
+
+func _ability_by_id(definition_id: String, ability_id: String) -> Dictionary:
+	var definition: Dictionary = unit_defs.get(definition_id, {})
+	for raw_skill: Variant in definition.get("skills", []):
+		if raw_skill is Dictionary and str(raw_skill.get("ability_id", "")) == ability_id: return raw_skill
+	return {}
+
+func _legacy_ability_id(definition_id: String, ordinal: int) -> String:
+	var slots: Dictionary = legacy_ability_slots.get("slots", {})
+	var mapped: Variant = slots.get(definition_id, [])
+	if mapped is Array and ordinal >= 0 and ordinal < mapped.size(): return str(mapped[ordinal])
+	return ""
+
+func _formation_position(post_id: String, subpost_index: int = 0) -> Vector2:
+	var posts: Dictionary = formation_defs.get("post_lookup", {})
+	var post: Dictionary = posts.get(post_id, {})
+	if post.is_empty(): return CENTER
+	var anchor: Vector2 = _vector_from_data(post.get("anchor", []), CENTER)
+	var radial: Vector2 = (anchor - CENTER).normalized()
+	if radial.is_zero_approx(): radial = Vector2.UP
+	var tangent: Vector2 = radial.orthogonal()
+	var subposts: Array = post.get("subposts", [])
+	var index: int = posmod(subpost_index, maxi(1, subposts.size()))
+	var offset: float = float(subposts[index].get("tangent_offset", 0.0)) if index < subposts.size() else 0.0
+	return anchor + tangent * offset
+
+func _formation_sector(post_id: String) -> int:
+	var post: Dictionary = formation_defs.get("post_lookup", {}).get(post_id, {})
+	return int(post.get("sector", -1))
+
+func _formation_subpost_count() -> int:
+	var total: int = 0
+	for post: Dictionary in formation_defs.get("posts", []): total += post.get("subposts", []).size()
+	return total
+
+func _build_formation_lookup() -> void:
+	var lookup: Dictionary = {}
+	for raw_post: Variant in formation_defs.get("posts", []):
+		if raw_post is Dictionary:
+			var post: Dictionary = raw_post.duplicate(true)
+			lookup[str(post.get("post_id", ""))] = post
+	formation_defs["post_lookup"] = lookup
+
+func _post_subindex_for_slot(slot: int) -> int:
+	if slot < 0 or slot >= roster_instances.size(): return 0
+	var post_id: String = str(roster_instances[slot].get("post_id", ""))
+	var subindex: int = 0
+	for previous_slot: int in range(slot):
+		if str(roster_instances[previous_slot].get("post_id", "")) == post_id: subindex += 1
+	return subindex
+
 func _validate_content() -> Array[String]:
 	var errors: Array[String] = []
 	if enemy_defs.is_empty(): errors.append("No hay definiciones de enemigos.")
+	var ability_ids: Dictionary = {}
+	for definition_id: Variant in unit_defs.keys():
+		if str(definition_id) == "addons": continue
+		var unit: Variant = unit_defs[definition_id]
+		if not unit is Dictionary:
+			errors.append("Unidad %s: definición inválida." % str(definition_id))
+			continue
+		var skills: Variant = unit.get("skills", [])
+		if not skills is Array or skills.size() != 2:
+			errors.append("Unidad %s: debe conservar dos habilidades legacy." % str(definition_id))
+			continue
+		for skill: Variant in skills:
+			if not skill is Dictionary:
+				errors.append("Unidad %s: habilidad inválida." % str(definition_id))
+				continue
+			var ability_id: String = str(skill.get("ability_id", ""))
+			if not ability_id.begins_with("ability:%s:" % str(definition_id)) or ability_ids.has(ability_id):
+				errors.append("Unidad %s: ability_id ausente, duplicado o sin namespace." % str(definition_id))
+			else:
+				ability_ids[ability_id] = true
+		var signature_id: String = str(unit.get("signature_ability_id", ""))
+		var signature_found: bool = false
+		for skill: Variant in skills:
+			if skill is Dictionary and str(skill.get("ability_id", "")) == signature_id: signature_found = true
+		if not signature_found: errors.append("Unidad %s: signature_ability_id no apunta a una habilidad propia." % str(definition_id))
+	var legacy_slots: Variant = legacy_ability_slots.get("slots", {})
+	if not legacy_slots is Dictionary:
+		errors.append("Falta el adaptador de ordinales legacy.")
+	else:
+		for definition_id: Variant in unit_defs.keys():
+			if str(definition_id) == "addons": continue
+			var mapped: Variant = legacy_slots.get(str(definition_id), [])
+			if not mapped is Array or mapped.size() != 2:
+				errors.append("Unidad %s: el adaptador legacy debe tener dos IDs." % str(definition_id))
+				continue
+			for mapped_id: Variant in mapped:
+				if not _ability_by_id(str(definition_id), str(mapped_id)).is_empty(): continue
+				errors.append("Unidad %s: el adaptador legacy apunta a una habilidad inexistente." % str(definition_id))
+	if formation_defs.is_empty() or not formation_defs.get("posts", []) is Array or formation_defs.get("posts", []).is_empty():
+		errors.append("No hay puestos de formación válidos.")
+	else:
+		var arena: Dictionary = formation_defs.get("arena", {})
+		var bounds: Variant = arena.get("ground_bounds", [])
+		var center: Vector2 = _vector_from_data(arena.get("center", []), CENTER)
+		var clearance: float = float(arena.get("tree_clearance", MOBILE_TREE_CLEARANCE))
+		var minimum_separation: float = float(arena.get("minimum_separation", 0.0))
+		var footprint_radius: Variant = arena.get("footprint_radius")
+		var positions: Array[Vector2] = []
+		var seen_post_ids: Dictionary = {}
+		var bounds_valid: bool = bounds is Array and bounds.size() >= 4
+		var footprint_valid: bool = _is_number_value(footprint_radius) and float(footprint_radius) > 0.0 and minimum_separation >= float(footprint_radius) * 2.0
+		if not bounds_valid or minimum_separation <= 0.0:
+			errors.append("La arena debe definir límites y separación positiva.")
+		if not footprint_valid:
+			errors.append("La separación mínima debe cubrir dos radios del footprint.")
+		if bounds_valid and minimum_separation > 0.0 and footprint_valid:
+			for post: Variant in formation_defs.get("posts", []):
+				if not post is Dictionary: continue
+				var post_id: String = str(post.get("post_id", ""))
+				var post_sector: Variant = post.get("sector")
+				var post_leash: Variant = post.get("leash_radius")
+				if post_id.is_empty() or seen_post_ids.has(post_id):
+					errors.append("Los puestos requieren post_id único y no vacío.")
+				else:
+					seen_post_ids[post_id] = true
+				if not _is_integer_value(post_sector) or int(post_sector) < 0 or int(post_sector) > 3:
+					errors.append("Puesto %s: sector inválido." % post_id)
+				if not _is_number_value(post_leash) or float(post_leash) <= 0.0:
+					errors.append("Puesto %s: leash_radius debe ser positivo." % post_id)
+				var anchor: Vector2 = _vector_from_data(post.get("anchor", []), Vector2(-1.0, -1.0))
+				var radial: Vector2 = (anchor - center).normalized()
+				if radial.is_zero_approx(): radial = Vector2.UP
+				var subposts: Variant = post.get("subposts", [])
+				if not subposts is Array or subposts.is_empty():
+					errors.append("Puesto %s: faltan subpuestos." % str(post.get("post_id", "")))
+					continue
+				var seen_subpost_ids: Dictionary = {}
+				for subpost: Variant in subposts:
+					if not subpost is Dictionary: continue
+					var subpost_id: String = str(subpost.get("subpost_id", ""))
+					var tangent_offset: Variant = subpost.get("tangent_offset")
+					if subpost_id.is_empty() or seen_subpost_ids.has(subpost_id):
+						errors.append("Puesto %s: subpost_id vacío o duplicado." % post_id)
+					else:
+						seen_subpost_ids[subpost_id] = true
+					if not _is_number_value(tangent_offset):
+						errors.append("Subpuesto %s: tangent_offset debe ser numérico." % subpost_id)
+						continue
+					var point: Vector2 = anchor + radial.orthogonal() * float(tangent_offset)
+					if point.x < float(bounds[0]) or point.y < float(bounds[1]) or point.x > float(bounds[2]) or point.y > float(bounds[3]):
+						errors.append("Subpuesto %s: queda fuera del suelo." % str(subpost.get("subpost_id", "")))
+					if point.distance_to(center) < clearance:
+						errors.append("Subpuesto %s: invade el núcleo del árbol." % str(subpost.get("subpost_id", "")))
+					for other: Vector2 in positions:
+						if point.distance_to(other) < minimum_separation:
+							errors.append("Los subpuestos no respetan la separación mínima.")
+							break
+					positions.append(point)
+	var profiles: Variant = runtime_profile_defs.get("profiles", [])
+	if not profiles is Array or profiles.is_empty():
+		errors.append("No hay perfiles de runtime para validar capacidad.")
+	var profile_ids: Dictionary = {}
+	if profiles is Array:
+		for profile: Variant in profiles:
+			if not profile is Dictionary: continue
+			var profile_id: String = str(profile.get("profile_id", ""))
+			var limit: Variant = profile.get("max_deployed_guardians")
+			if profile_id.is_empty() or profile_ids.has(profile_id) or not _is_integer_value(limit) or int(limit) <= 0:
+				errors.append("Perfil de runtime con ID o capacidad inválidos.")
+			else: profile_ids[profile_id] = true
 	for enemy_id: Variant in enemy_defs.keys():
 		var definition: Variant = enemy_defs[enemy_id]
 		if not definition is Dictionary:
@@ -224,11 +413,135 @@ func _validate_content() -> Array[String]:
 			scenario_ids.append(scenario_id)
 	return errors
 
+func _configuration_error(message: String) -> void:
+	content_valid = false
+	content_errors.append(message)
+	push_error(message)
+
+func _configure_roster(config: Dictionary) -> bool:
+	deployment_mode = str(config.get("deployment_mode", config.get("mode", "legacy_static")))
+	if deployment_mode not in ["legacy_static", "assigned_posts"]:
+		_configuration_error("Modo de despliegue inválido: %s." % deployment_mode)
+		return false
+	runtime_profile_id = str(config.get("runtime_profile_id", runtime_profile_defs.get("default_profile_id", "legacy-reference")))
+	var profiles_by_id: Dictionary = {}
+	for profile: Dictionary in runtime_profile_defs.get("profiles", []): profiles_by_id[str(profile.get("profile_id", ""))] = profile
+	if not profiles_by_id.has(runtime_profile_id):
+		_configuration_error("No existe el perfil de runtime %s." % runtime_profile_id)
+		return false
+	var runtime_profile: Dictionary = profiles_by_id[runtime_profile_id]
+	var laboratory_fixture: bool = bool(config.get("laboratory_fixture", false))
+	if bool(runtime_profile.get("fixture_only", false)) and not laboratory_fixture:
+		_configuration_error("El perfil %s solo admite fixtures de laboratorio." % runtime_profile_id)
+		return false
+	roster_instances.clear()
+	var raw_roster: Variant = config.get("roster", null)
+	var raw_team: Variant = config.get("team", ["archer", "mage"])
+	var raw_sectors: Variant = config.get("defender_sectors", [])
+	if raw_roster is Array:
+		for raw_entry: Variant in raw_roster:
+			if not raw_entry is Dictionary:
+				_configuration_error("La lista roster contiene una entrada inválida.")
+				return false
+			var entry: Dictionary = raw_entry.duplicate(true)
+			var definition_id: String = str(entry.get("definition_id", ""))
+			var instance_id: String = str(entry.get("roster_instance_id", ""))
+			var post_id: String = str(entry.get("post_id", ""))
+			if not unit_defs.has(definition_id) or definition_id == "addons" or instance_id.is_empty():
+				_configuration_error("El roster contiene una definición o roster_instance_id inválido.")
+				return false
+			if deployment_mode == "assigned_posts" and not formation_defs.get("post_lookup", {}).has(post_id):
+				_configuration_error("El guardián %s refiere un post_id inexistente." % instance_id)
+				return false
+			if not entry.has("post_id"):
+				var fallback_sector: int = int(entry.get("sector", raw_sectors[roster_instances.size()] if raw_sectors is Array and roster_instances.size() < raw_sectors.size() else roster_instances.size() * 2))
+				post_id = DEFAULT_GUARDIAN_POSTS[posmod(fallback_sector, DEFAULT_GUARDIAN_POSTS.size())]
+				entry["post_id"] = post_id
+			if not entry.has("signature_ability_id"):
+				entry["signature_ability_id"] = str(unit_defs[definition_id].get("signature_ability_id", ""))
+			if _ability_by_id(definition_id, str(entry["signature_ability_id"])).is_empty():
+				_configuration_error("El guardián %s refiere una firma ajena o inexistente." % instance_id)
+				return false
+			entry["definition_id"] = definition_id
+			entry["roster_instance_id"] = instance_id
+			entry["post_id"] = post_id
+			entry["combat_entity_id"] = roster_instances.size() + 1
+			roster_instances.append(entry)
+	else:
+		if not raw_team is Array:
+			_configuration_error("El roster legacy debe ser una lista.")
+			return false
+		var max_team_size: int = raw_team.size() if deployment_mode == "assigned_posts" else 2
+		for entry_index: int in range(mini(raw_team.size(), max_team_size)):
+			var definition_id: String = str(raw_team[entry_index])
+			if not unit_defs.has(definition_id) or definition_id == "addons": continue
+			var assigned_sector: int = int(raw_sectors[entry_index]) if raw_sectors is Array and entry_index < raw_sectors.size() else entry_index * 2
+			var post_id: String = DEFAULT_GUARDIAN_POSTS[posmod(assigned_sector, DEFAULT_GUARDIAN_POSTS.size())]
+			roster_instances.append({"roster_instance_id": "legacy:%s" % definition_id, "definition_id": definition_id, "post_id": post_id, "signature_ability_id": str(unit_defs[definition_id].get("signature_ability_id", "")), "combat_entity_id": roster_instances.size() + 1})
+		if roster_instances.is_empty():
+			for definition_id: String in ["archer", "mage"]:
+				roster_instances.append({"roster_instance_id": "legacy:%s" % definition_id, "definition_id": definition_id, "post_id": DEFAULT_GUARDIAN_POSTS[roster_instances.size()], "signature_ability_id": str(unit_defs[definition_id].get("signature_ability_id", "")), "combat_entity_id": roster_instances.size() + 1})
+	if deployment_mode == "assigned_posts":
+		var post_counts: Dictionary = {}
+		for entry: Dictionary in roster_instances:
+			var post_id: String = str(entry.get("post_id", ""))
+			post_counts[post_id] = int(post_counts.get(post_id, 0)) + 1
+			var post: Dictionary = formation_defs.get("post_lookup", {}).get(post_id, {})
+			var subposts: Variant = post.get("subposts", [])
+			if not subposts is Array or int(post_counts[post_id]) > subposts.size():
+				_configuration_error("El puesto %s no tiene subpuestos suficientes para el roster." % post_id)
+				return false
+	var seen_instances: Dictionary = {}
+	var seen_definitions: Dictionary = {}
+	for entry: Dictionary in roster_instances:
+		var instance_id: String = str(entry["roster_instance_id"])
+		var definition_id: String = str(entry["definition_id"])
+		if seen_instances.has(instance_id):
+			_configuration_error("roster_instance_id duplicado: %s." % instance_id)
+			return false
+		seen_instances[instance_id] = true
+		if seen_definitions.has(definition_id) and not laboratory_fixture:
+			_configuration_error("No se permiten copias de una definición fuera de un fixture de laboratorio.")
+			return false
+		seen_definitions[definition_id] = true
+	var capacity_value: Variant = config.get("guardian_capacity", roster_instances.size())
+	if not _is_integer_value(capacity_value) or int(capacity_value) <= 0:
+		_configuration_error("guardian_capacity debe ser un entero positivo.")
+		return false
+	guardian_capacity = int(capacity_value)
+	var eligible_value: Variant = config.get("eligible_guardian_count", roster_instances.size())
+	if not _is_integer_value(eligible_value) or int(eligible_value) < roster_instances.size():
+		_configuration_error("eligible_guardian_count no puede ser menor que el roster desplegado.")
+		return false
+	if roster_instances.size() > guardian_capacity:
+		_configuration_error("El roster desplegado supera guardian_capacity.")
+		return false
+	if guardian_capacity > _formation_subpost_count():
+		_configuration_error("guardian_capacity supera la cantidad de subpuestos seguros.")
+		return false
+	if guardian_capacity > int(runtime_profile.get("max_deployed_guardians", 0)):
+		_configuration_error("guardian_capacity supera el límite declarado por el perfil de runtime.")
+		return false
+	if guardian_capacity > int(eligible_value):
+		_configuration_error("guardian_capacity supera la cantidad de guardianes elegibles.")
+		return false
+	if laboratory_fixture and not bool(runtime_profile.get("fixture_only", false)) and roster_instances.size() > 2:
+		_configuration_error("Las copias sintéticas requieren un perfil explícito de fixture.")
+		return false
+	return true
+
 func setup(config: Dictionary) -> void:
 	enemy_defs = _load_json("res://data/enemies.json")
 	unit_defs = _load_json("res://data/units.json")
 	equipment_defs = _load_json("res://data/equipment.json")
 	wave_defs = _load_json("res://data/waves.json")
+	var scenario_file: String = str(config.get("scenario_file", ""))
+	if not scenario_file.is_empty():
+		wave_defs = _load_json(scenario_file)
+	formation_defs = _load_json("res://data/formations.json")
+	runtime_profile_defs = _load_json("res://data/runtime_profiles.json")
+	legacy_ability_slots = _load_json("res://data/legacy_ability_slots.json")
+	_build_formation_lookup()
 	content_errors = _validate_content()
 	content_valid = content_errors.is_empty()
 	if not content_valid:
@@ -239,6 +552,7 @@ func setup(config: Dictionary) -> void:
 	var raw_phases: Array = wave_defs.get("waves", []).duplicate(true)
 	active_waves = raw_phases
 	diagnostic_scenario_id = str(config.get("diagnostic_scenario_id", ""))
+	active_scenario_id = str(config.get("scenario_id", wave_defs.get("scenario_id", "campaign")))
 	var scenario_seed: int = 42
 	if not diagnostic_scenario_id.is_empty():
 		var scenario_found: bool = false
@@ -257,6 +571,7 @@ func setup(config: Dictionary) -> void:
 			return
 	defense_mode = "tree" if str(config.get("defense_mode", "wall")) == "tree" else "wall"
 	mobile_defenders = bool(config.get("mobile_defenders", false))
+	assigned_movement_enabled = bool(config.get("assigned_movement_enabled", true))
 	tree_addons = bool(config.get("tree_addons", false))
 	addon_loadout.clear()
 	var addon_definitions: Dictionary = unit_defs.get("addons", {})
@@ -265,11 +580,8 @@ func setup(config: Dictionary) -> void:
 		var requested_addon: String = str(requested_addons[index]) if requested_addons is Array and index < requested_addons.size() else "thorn"
 		addon_loadout.append(requested_addon if addon_definitions.has(requested_addon) else "empty")
 	team.clear()
-	for entry: Variant in config.get("team", ["archer", "mage"]):
-		var key: String = str(entry)
-		if unit_defs.has(key) and key not in team and team.size() < 2: team.append(key)
-	for key: String in ["archer", "mage", "sentinel"]:
-		if team.size() < 2 and key not in team: team.append(key)
+	if not _configure_roster(config): return
+	for entry: Dictionary in roster_instances: team.append(str(entry["definition_id"]))
 	talents.clear()
 	var requested_talents: Dictionary = config.get("talents", config.get("talent_choices", {}))
 	for key: String in team:
@@ -293,20 +605,43 @@ func setup(config: Dictionary) -> void:
 	guardian_retreat_timers.clear()
 	guardian_block_ids.clear()
 	hero_damage_boost_timers.clear()
-	var formation: Array = config.get("defender_sectors", [])
+	cooldown_bindings.clear()
+	guardian_motion.clear()
+	skill_uses.clear()
+	ability_use_counts.clear()
+	var movement_enabled: bool = deployment_mode == "assigned_posts"
 	for slot: int in range(team.size()):
 		attack_timers.append(0.2)
-		defender_sectors.append(clampi(int(formation[slot]), 0, 3) if slot < formation.size() else slot * 2)
+		var roster_entry: Dictionary = roster_instances[slot]
+		var post_id: String = str(roster_entry.get("post_id", DEFAULT_GUARDIAN_POSTS[posmod(slot * 2, 4)]))
+		defender_sectors.append(_formation_sector(post_id))
 		mobile_target_ids.append(-1)
 		hero_damage_boost_timers.append(0.0)
 		guardian_guard.append(PALADIN_GUARD_MAX if team[slot] == "sentinel" else 0.0)
 		guardian_retreat_timers.append(0.0)
 		guardian_block_ids.append([-1, -1])
-		for skill: Dictionary in unit_defs[team[slot]]["skills"]:
+		guardian_motion.append({"state": "GUARD", "target_id": -1, "target_lock": 0.0, "stalled_elapsed": 0.0, "last_position": Vector2.ZERO, "detour_side": 0, "inaccessible": {}, "distance_travelled": 0.0, "time_outside_post": 0.0, "max_distance_from_post": 0.0, "progress_since_event": 0.0, "target_acquisitions": 0, "retargets": 0, "target_releases": 0, "arrivals": 0, "returns": 0, "stalls": 0, "inaccessible_targets": 0, "last_measure_position": Vector2.ZERO})
+		var bound_ability_ids: Array[String] = []
+		if deployment_mode == "assigned_posts":
+			bound_ability_ids.append(str(roster_entry.get("signature_ability_id", "")))
+		else:
+			bound_ability_ids.append_array([_legacy_ability_id(team[slot], 0), _legacy_ability_id(team[slot], 1)])
+		for ability_id: String in bound_ability_ids:
+			var skill: Dictionary = _ability_by_id(team[slot], ability_id)
+			if skill.is_empty():
+				_configuration_error("No se pudo resolver %s para %s." % [ability_id, team[slot]])
+				return
 			cooldowns.append(0.0)
-			cooldown_max.append(float(skill["cooldown"]))
+			cooldown_max.append(float(skill.get("cooldown", 0.0)))
+			skill_uses.append(0)
+			var binding_index: int = cooldown_bindings.size()
+			cooldown_bindings.append({"guardian_slot": slot, "roster_instance_id": str(roster_entry["roster_instance_id"]), "ability_id": ability_id, "skill_ordinal": unit_defs[team[slot]]["skills"].find(skill)})
+			ability_use_counts["%s|%s" % [str(roster_entry["roster_instance_id"]), ability_id]] = 0
 	defender_positions.clear()
-	for slot: int in range(team.size()): defender_positions.append(_home_position(slot))
+	for slot: int in range(team.size()):
+		defender_positions.append(_formation_position(str(roster_instances[slot].get("post_id", "")), _post_subindex_for_slot(slot)) if movement_enabled else _home_position(slot))
+		guardian_motion[slot]["last_position"] = defender_positions[slot]
+		guardian_motion[slot]["last_measure_position"] = defender_positions[slot]
 	addon_rng.seed = combat_seed + ADDON_RNG_SEED_OFFSET
 	addon_timers.clear()
 	addon_haste_timers.clear()
@@ -354,6 +689,7 @@ func setup(config: Dictionary) -> void:
 	completed_wave_ids.clear()
 	pending_loot.clear()
 	loot_applied = 0
+	loot_skipped = 0
 	running = false
 	paused = false
 	finished = false
@@ -377,10 +713,14 @@ func setup(config: Dictionary) -> void:
 	enemy_healing_effective = 0.0
 	damage_useful = 0.0
 	core_damage = 0.0
-	skill_uses = [0, 0, 0, 0]
+	for index: int in range(skill_uses.size()): skill_uses[index] = 0
 	blessings.clear()
 	combat_events.clear()
-	combat_loadout = {"team": team.duplicate(), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "defender_sectors": defender_sectors.duplicate(), "defense_mode": defense_mode, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
+	ability_use_counts.clear()
+	for binding: Dictionary in cooldown_bindings:
+		ability_use_counts["%s|%s" % [str(binding["roster_instance_id"]), str(binding["ability_id"])]] = 0
+	simulation_tick = 0
+	combat_loadout = {"team": team.duplicate(), "defender_sectors": defender_sectors.duplicate(), "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "roster": roster_instances.duplicate(true), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "defense_mode": defense_mode, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
 	skill_target_cache.clear()
 	skill_target_locks.clear()
 	for skill_index: int in range(cooldowns.size()):
@@ -394,22 +734,28 @@ func start_battle() -> void:
 	running = true
 	wave = 1
 	wave_banner_timer = 2.5
-	_record_event("battle_started", {"scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign"})
+	_record_event("battle_started", {"scenario_id": _scenario_name(), "runtime_version": RUNTIME_VERSION, "experiment_id": _experiment_id()})
 	feedback.emit("wave", CENTER, 1.0, Color("e7b76d"))
 	_emit_status()
 
 func _record_event(event_type: String, details: Dictionary = {}) -> void:
-	var event: Dictionary = {"time_s": snappedf(elapsed, 0.001), "type": event_type}
+	var event: Dictionary = {"time_s": snappedf(elapsed, 0.001), "tick": simulation_tick, "type": event_type}
 	event.merge(details, true)
 	combat_events.append(event)
 
+func _scenario_name() -> String:
+	return diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else active_scenario_id
+
+func _experiment_id() -> String:
+	return "assigned_posts" if deployment_mode == "assigned_posts" else "legacy_static"
+
 func get_combat_record(result: Dictionary = {}) -> Dictionary:
 	var outcome: String = str(result.get("outcome", "victory" if bool(result.get("won", false)) else "defeat"))
-	return {
-		"schema_version": COMBAT_LOG_SCHEMA_VERSION,
+	var record: Dictionary = {
+		"schema_version": 2 if deployment_mode == "assigned_posts" else COMBAT_LOG_SCHEMA_VERSION,
 		"run_id": combat_run_id,
 		"seed": combat_seed,
-		"scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign",
+		"scenario_id": _scenario_name(),
 		"content_version": content_version,
 		"loadout": combat_loadout.duplicate(true),
 		"events": combat_events.duplicate(true),
@@ -427,10 +773,22 @@ func get_combat_record(result: Dictionary = {}) -> Dictionary:
 			"perfect_blocks": perfect_blocks,
 			"abilities_used": abilities_used,
 			"tree_emergency_uses": tree_emergency_uses,
-			"loot_consumed": loot_applied,
+			"loot_consumed": loot_applied + loot_skipped,
+			"loot_skipped": loot_skipped,
 			"core_remaining": snappedf(core, 0.001)
 		}
 	}
+	record["runtime_version"] = RUNTIME_VERSION
+	record["experiment_id"] = _experiment_id()
+	if deployment_mode == "assigned_posts": record["guardian_metrics"] = _guardian_metrics_snapshot()
+	return record
+
+func _guardian_metrics_snapshot() -> Array[Dictionary]:
+	var metrics: Array[Dictionary] = []
+	for slot: int in range(roster_instances.size()):
+		var motion: Dictionary = guardian_motion[slot] if slot < guardian_motion.size() else {}
+		metrics.append({"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "combat_entity_id": int(roster_instances[slot].get("combat_entity_id", slot + 1)), "definition_id": str(roster_instances[slot].get("definition_id", "")), "post_id": str(roster_instances[slot].get("post_id", "")), "distance_travelled": snappedf(float(motion.get("distance_travelled", 0.0)), 0.01), "time_outside_post_s": snappedf(float(motion.get("time_outside_post", 0.0)), 0.01), "max_distance_from_post": snappedf(float(motion.get("max_distance_from_post", 0.0)), 0.01), "target_acquisitions": int(motion.get("target_acquisitions", 0)), "retargets": int(motion.get("retargets", 0)), "target_releases": int(motion.get("target_releases", 0)), "arrivals": int(motion.get("arrivals", 0)), "returns": int(motion.get("returns", 0)), "stalls": int(motion.get("stalls", 0)), "inaccessible_targets": int(motion.get("inaccessible_targets", 0))})
+	return metrics
 
 func abort_battle() -> Dictionary:
 	if finished: return get_combat_record({"outcome": "abandoned", "won": false})
@@ -551,6 +909,7 @@ func _process(delta: float) -> void:
 
 func step(dt: float) -> void:
 	if not running or paused or finished: return
+	simulation_tick += 1
 	elapsed += dt
 	wave_banner_timer = maxf(0.0, wave_banner_timer - dt)
 	for index: int in range(4): shields[index] = maxf(0.0, shields[index] - dt)
@@ -562,6 +921,7 @@ func step(dt: float) -> void:
 	_advance_waves(dt)
 	_update_guardian_timers(dt)
 	_update_mobile_defenders(dt)
+	_measure_assigned_guardian_progress(dt)
 	_update_guardian_blocks()
 	_update_tree_addons(dt)
 	for slot: int in range(team.size()):
@@ -639,6 +999,12 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 			break
 	if drop_index < 0: return false
 	var loot_kind: String = str(pending_loot[drop_index].get("kind", ""))
+	if target_kind == "skip":
+		pending_loot.remove_at(drop_index)
+		loot_skipped += 1
+		_record_event("loot_skipped", {"drop_id": drop_id, "loot_kind": loot_kind})
+		_emit_status()
+		return true
 	var applied: bool = false
 	if target_kind == "hero":
 		if target_slot < 0 or target_slot >= team.size(): return false
@@ -655,13 +1021,12 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 				feedback.emit("skill", _slot_position(target_slot), 38.0, Color(str(unit_defs[team[target_slot]]["color"])))
 			applied = true
 		elif loot_kind == "spark":
-			var first_skill: int = target_slot * 2
-			var last_skill: int = mini(first_skill + 2, cooldowns.size())
+			var hero_skill_indices: Array[int] = _cooldown_indices_for_guardian(target_slot)
 			var has_cooldown: bool = false
-			for skill_index: int in range(first_skill, last_skill):
+			for skill_index: int in hero_skill_indices:
 				if cooldowns[skill_index] > 0.0: has_cooldown = true
 			if not has_cooldown: return false
-			for skill_index: int in range(first_skill, last_skill): cooldowns[skill_index] *= 0.75
+			for skill_index: int in hero_skill_indices: cooldowns[skill_index] *= 0.75
 			feedback.emit("skill", _slot_position(target_slot), 38.0, Color(str(unit_defs[team[target_slot]]["color"])))
 			applied = true
 	elif target_kind == "addon":
@@ -716,6 +1081,8 @@ func _enemy_position(enemy: Dictionary) -> Vector2:
 	return CENTER + Vector2.from_angle(float(enemy["angle"])) * float(enemy["distance"])
 
 func _home_position(slot: int) -> Vector2:
+	if deployment_mode == "assigned_posts" and slot >= 0 and slot < roster_instances.size():
+		return _formation_position(str(roster_instances[slot].get("post_id", "")), _post_subindex_for_slot(slot))
 	if defense_mode == "tree" and not mobile_defenders:
 		return CENTER + (Vector2(-35.0, -12.0) if slot == 0 else Vector2(35.0, -12.0))
 	var assigned: int = defender_sectors[slot] if slot < defender_sectors.size() else slot * 2
@@ -725,7 +1092,7 @@ func _home_position(slot: int) -> Vector2:
 	return CENTER + Vector2.from_angle(angle) * 145.0
 
 func _slot_position(slot: int) -> Vector2:
-	if mobile_defenders and slot >= 0 and slot < defender_positions.size(): return defender_positions[slot]
+	if (mobile_defenders or deployment_mode == "assigned_posts") and slot >= 0 and slot < defender_positions.size(): return defender_positions[slot]
 	return _home_position(slot)
 
 func _closest_mobile_threat(slot: int) -> Dictionary:
@@ -769,6 +1136,9 @@ func _clamp_mobile_position(slot: int, position: Vector2) -> Vector2:
 	return position
 
 func _update_mobile_defenders(dt: float) -> void:
+	if deployment_mode == "assigned_posts":
+		_update_assigned_guardians(dt)
+		return
 	if not mobile_defenders: return
 	for slot: int in range(team.size()):
 		if slot >= defender_positions.size(): continue
@@ -786,6 +1156,303 @@ func _update_mobile_defenders(dt: float) -> void:
 		destination = _clamp_mobile_position(slot, destination)
 		var moved_position: Vector2 = defender_positions[slot].move_toward(destination, MOBILE_MOVE_SPEED * dt)
 		defender_positions[slot] = _clamp_mobile_position(slot, moved_position)
+
+func _measure_assigned_guardian_progress(dt: float) -> void:
+	if deployment_mode != "assigned_posts": return
+	for slot: int in range(team.size()):
+		var motion: Dictionary = guardian_motion[slot]
+		var position: Vector2 = defender_positions[slot]
+		var previous: Vector2 = motion.get("last_measure_position", position)
+		var moved: float = previous.distance_to(position)
+		var cumulative: float = float(motion.get("distance_travelled", 0.0)) + moved
+		var progress_since_event: float = float(motion.get("progress_since_event", 0.0)) + moved
+		motion["distance_travelled"] = cumulative
+		motion["progress_since_event"] = progress_since_event
+		motion["last_measure_position"] = position
+		var from_post: float = position.distance_to(_home_position(slot))
+		motion["max_distance_from_post"] = maxf(float(motion.get("max_distance_from_post", 0.0)), from_post)
+		if from_post > 2.0: motion["time_outside_post"] = float(motion.get("time_outside_post", 0.0)) + dt
+		if progress_since_event >= 40.0:
+			_record_event("guardian_progress", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "post_id": str(roster_instances[slot].get("post_id", "")), "target_id": int(motion.get("target_id", -1)), "position": [position.x, position.y], "distance_from_post": snappedf(from_post, 0.01), "distance_travelled": snappedf(cumulative, 0.01)})
+			motion["progress_since_event"] = 0.0
+
+func _guardian_state(slot: int) -> String:
+	return str(guardian_motion[slot].get("state", "GUARD")) if slot >= 0 and slot < guardian_motion.size() else "GUARD"
+
+func _set_guardian_state(slot: int, new_state: String) -> void:
+	if slot < 0 or slot >= guardian_motion.size() or new_state not in GUARDIAN_STATES: return
+	var old_state: String = str(guardian_motion[slot].get("state", "GUARD"))
+	if old_state == new_state: return
+	guardian_motion[slot]["state"] = new_state
+	guardian_motion[slot]["state_elapsed"] = 0.0
+	if deployment_mode == "assigned_posts":
+		if new_state == "STALLED": guardian_motion[slot]["stalls"] = int(guardian_motion[slot].get("stalls", 0)) + 1
+		if new_state == "ENGAGE": guardian_motion[slot]["arrivals"] = int(guardian_motion[slot].get("arrivals", 0)) + 1
+		if old_state == "RETURN" and new_state == "GUARD": guardian_motion[slot]["returns"] = int(guardian_motion[slot].get("returns", 0)) + 1
+	guardian_state_changed.emit(str(roster_instances[slot].get("roster_instance_id", "")), old_state, new_state)
+	_record_event("guardian_state_changed", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "combat_entity_id": int(roster_instances[slot].get("combat_entity_id", -1)), "post_id": str(roster_instances[slot].get("post_id", "")), "from_state": old_state, "to_state": new_state, "target_id": int(guardian_motion[slot].get("target_id", -1))})
+	if deployment_mode == "assigned_posts" and new_state == "ENGAGE":
+		var position: Vector2 = _slot_position(slot)
+		_record_event("guardian_arrived", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "post_id": str(roster_instances[slot].get("post_id", "")), "target_id": int(guardian_motion[slot].get("target_id", -1)), "position": [position.x, position.y]})
+	elif deployment_mode == "assigned_posts" and old_state == "RETURN" and new_state == "GUARD":
+		var returned_position: Vector2 = _slot_position(slot)
+		_record_event("guardian_returned", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "post_id": str(roster_instances[slot].get("post_id", "")), "position": [returned_position.x, returned_position.y], "distance_travelled": snappedf(float(guardian_motion[slot].get("distance_travelled", 0.0)), 0.01)})
+
+func _set_guardian_target(slot: int, enemy_id: int) -> void:
+	if slot < 0 or slot >= guardian_motion.size(): return
+	var old_id: int = int(guardian_motion[slot].get("target_id", -1))
+	if old_id == enemy_id: return
+	guardian_motion[slot]["target_id"] = enemy_id
+	guardian_motion[slot]["target_lock"] = GUARDIAN_TARGET_LOCK if enemy_id >= 0 else 0.0
+	guardian_motion[slot]["stalled_elapsed"] = 0.0
+	guardian_motion[slot]["detour_waypoint"] = Vector2.ZERO
+	if deployment_mode == "assigned_posts":
+		if enemy_id >= 0:
+			if old_id < 0: guardian_motion[slot]["target_acquisitions"] = int(guardian_motion[slot].get("target_acquisitions", 0)) + 1
+			else: guardian_motion[slot]["retargets"] = int(guardian_motion[slot].get("retargets", 0)) + 1
+		else: guardian_motion[slot]["target_releases"] = int(guardian_motion[slot].get("target_releases", 0)) + 1
+	mobile_target_ids[slot] = enemy_id
+	guardian_target_changed.emit(str(roster_instances[slot].get("roster_instance_id", "")), enemy_id)
+	_record_event("guardian_target_changed", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "combat_entity_id": int(roster_instances[slot].get("combat_entity_id", -1)), "post_id": str(roster_instances[slot].get("post_id", "")), "from_target_id": old_id, "target_id": enemy_id})
+
+func _assigned_attack_position(slot: int, enemy: Dictionary) -> Vector2:
+	var origin: Vector2 = CENTER
+	var direction: Vector2 = _enemy_position(enemy) - origin
+	if direction.is_zero_approx(): direction = _home_position(slot) - origin
+	direction = direction.normalized()
+	var definition: Dictionary = unit_defs[team[slot]]
+	var unit_range: float = float(definition.get("range", 180.0))
+	var standoff: float = PALADIN_STANDOFF if str(definition.get("attack_kind", "ranged")) == "melee" else clampf(unit_range * RANGED_STANDOFF_FACTOR, 105.0, 170.0)
+	return _clamp_assigned_position(slot, _enemy_position(enemy) - direction * standoff)
+
+func _clamp_assigned_position(slot: int, position: Vector2) -> Vector2:
+	var home: Vector2 = _home_position(slot)
+	var leash: float = _assigned_leash(slot)
+	var offset: Vector2 = position - home
+	if offset.length() > leash: position = home + offset.normalized() * leash
+	var arena: Dictionary = formation_defs.get("arena", {})
+	var center: Vector2 = _vector_from_data(arena.get("center", []), CENTER)
+	var radial: Vector2 = position - center
+	var clearance: float = float(arena.get("tree_clearance", MOBILE_TREE_CLEARANCE))
+	if radial.length() < clearance:
+		if radial.is_zero_approx(): radial = home - center
+		position = center + radial.normalized() * clearance
+		offset = position - home
+		if offset.length() > leash: position = home
+	var bounds: Array = arena.get("ground_bounds", [])
+	if bounds.size() >= 4:
+		position.x = clampf(position.x, float(bounds[0]), float(bounds[2]))
+		position.y = clampf(position.y, float(bounds[1]), float(bounds[3]))
+	return position
+
+func _assigned_leash(slot: int) -> float:
+	var definition: Dictionary = unit_defs[team[slot]]
+	var unit_leash: float = float(definition.get("mobile_leash", MOBILE_HOME_LEASH))
+	var post_id: String = str(roster_instances[slot].get("post_id", ""))
+	var post: Dictionary = formation_defs.get("post_lookup", {}).get(post_id, {})
+	return minf(unit_leash, float(post.get("leash_radius", unit_leash)))
+
+func _segment_respects_tree_clearance(from_position: Vector2, to_position: Vector2) -> bool:
+	var arena: Dictionary = formation_defs.get("arena", {})
+	var center: Vector2 = _vector_from_data(arena.get("center", []), CENTER)
+	var delta: Vector2 = to_position - from_position
+	var closest: Vector2 = from_position
+	if delta.length_squared() > 0.0001:
+		var amount: float = clampf((center - from_position).dot(delta) / delta.length_squared(), 0.0, 1.0)
+		closest = from_position + delta * amount
+	return closest.distance_to(center) >= float(arena.get("tree_clearance", MOBILE_TREE_CLEARANCE)) - 0.01
+
+func _enemy_impact_eta(enemy: Dictionary) -> float:
+	var action: String = str(enemy.get("action", ""))
+	if action in ["windup", "heal"] and bool(enemy.get("threat_active", false)):
+		return maxf(0.0, float(enemy.get("windup", 0.0)))
+	var side: int = int(enemy.get("sector", 0))
+	var radius: float = RING_RADIUS if rings[side] > 0.0 else 38.0
+	var travel: float = maxf(0.0, float(enemy.get("distance", 0.0)) - radius - 12.0) / maxf(1.0, float(enemy.get("speed", 1.0)))
+	return travel + float(enemy_defs.get(str(enemy.get("kind", "")), {}).get("windup", 0.0))
+
+func _assigned_target_class(slot: int, enemy: Dictionary) -> int:
+	var threatening_action: bool = (str(enemy.get("kind", "")) == "brute" and str(enemy.get("action", "")) == "windup") or (str(enemy.get("kind", "")) == "shaman" and str(enemy.get("action", "")) == "heal")
+	if not threatening_action: return 2
+	var travel_time: float = _slot_position(slot).distance_to(_assigned_attack_position(slot, enemy)) / MOBILE_MOVE_SPEED
+	if _enemy_impact_eta(enemy) <= travel_time + GUARDIAN_TARGET_LOCK: return 0
+	return 1 if bool(enemy.get("threat_active", false)) else 2
+
+func _assigned_target_is_valid(slot: int, enemy: Dictionary) -> bool:
+	if enemy.is_empty() or float(enemy.get("hp", 0.0)) <= 0.0: return false
+	if _home_position(slot).distance_to(_enemy_position(enemy)) > MOBILE_THREAT_RADIUS: return false
+	var enemy_id: int = int(enemy.get("id", -1))
+	if float(guardian_motion[slot].get("inaccessible", {}).get(enemy_id, 0.0)) > 0.0: return false
+	var target_position: Vector2 = _assigned_attack_position(slot, enemy)
+	var leash: float = _assigned_leash(slot)
+	return _home_position(slot).distance_to(target_position) <= leash + 0.01
+
+func _choose_assigned_target(slot: int) -> Dictionary:
+	var best: Dictionary = {}
+	var best_class: int = 2147483647
+	var best_cost: float = INF
+	var best_sector_penalty: float = INF
+	var best_id: int = 2147483647
+	var assigned_sector: int = defender_sectors[slot]
+	for enemy: Dictionary in enemies:
+		if not _assigned_target_is_valid(slot, enemy): continue
+		var priority_class: int = _assigned_target_class(slot, enemy)
+		var travel: float = _slot_position(slot).distance_to(_assigned_attack_position(slot, enemy))
+		var sector_penalty: float = 0.0 if int(enemy.get("sector", -1)) == assigned_sector else 18.0
+		var enemy_id: int = int(enemy.get("id", -1))
+		var better: bool = priority_class < best_class
+		if priority_class == best_class and travel + sector_penalty < best_cost + best_sector_penalty - 0.001: better = true
+		if priority_class == best_class and is_equal_approx(travel + sector_penalty, best_cost + best_sector_penalty) and enemy_id < best_id: better = true
+		if better:
+			best = enemy
+			best_class = priority_class
+			best_cost = travel
+			best_sector_penalty = sector_penalty
+			best_id = enemy_id
+	return best
+
+func _assigned_candidate_should_replace(slot: int, current: Dictionary, candidate: Dictionary) -> bool:
+	if candidate.is_empty(): return false
+	if current.is_empty(): return true
+	var current_class: int = _assigned_target_class(slot, current)
+	var candidate_class: int = _assigned_target_class(slot, candidate)
+	if candidate_class != current_class: return candidate_class < current_class
+	var current_cost: float = _slot_position(slot).distance_to(_assigned_attack_position(slot, current)) + (0.0 if int(current.get("sector", -1)) == defender_sectors[slot] else 18.0)
+	var candidate_cost: float = _slot_position(slot).distance_to(_assigned_attack_position(slot, candidate)) + (0.0 if int(candidate.get("sector", -1)) == defender_sectors[slot] else 18.0)
+	return candidate_cost < current_cost - 22.0
+
+func _find_assigned_detour(slot: int, from_position: Vector2, destination: Vector2) -> Vector2:
+	var motion: Dictionary = guardian_motion[slot]
+	if bool(motion.get("route_reject_all_test", false)): return Vector2.ZERO
+	var direction: Vector2 = destination - from_position
+	if direction.is_zero_approx(): return Vector2.ZERO
+	var center: Vector2 = _vector_from_data(formation_defs.get("arena", {}).get("center", []), CENTER)
+	var current_radial: Vector2 = from_position - center
+	var target_radial: Vector2 = destination - center
+	var radius: float = maxf(float(formation_defs.get("arena", {}).get("tree_clearance", MOBILE_TREE_CLEARANCE)) + 40.0, maxf(current_radial.length(), target_radial.length()))
+	var base_angle: float = current_radial.angle()
+	for side: int in [1, -1]:
+		var point: Vector2 = center + Vector2.from_angle(base_angle + float(side) * PI / 3.0) * radius
+		point = _clamp_assigned_position(slot, point)
+		if not _segment_respects_tree_clearance(from_position, point): continue
+		if not _segment_respects_tree_clearance(point, destination): continue
+		if point.distance_to(_home_position(slot)) > _assigned_leash(slot) + 0.01: continue
+		return point
+	return Vector2.ZERO
+
+func _assigned_unreachable(slot: int, enemy_id: int) -> void:
+	var inaccessible: Dictionary = guardian_motion[slot].get("inaccessible", {})
+	inaccessible[enemy_id] = GUARDIAN_INACCESSIBLE_DURATION
+	guardian_motion[slot]["inaccessible"] = inaccessible
+	guardian_motion[slot]["inaccessible_targets"] = int(guardian_motion[slot].get("inaccessible_targets", 0)) + 1
+	_record_event("guardian_target_inaccessible", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "enemy_id": enemy_id, "duration_s": GUARDIAN_INACCESSIBLE_DURATION})
+	_set_guardian_target(slot, -1)
+	_set_guardian_state(slot, "RETURN")
+
+func _move_assigned_guardian(slot: int, destination: Vector2, dt: float) -> void:
+	var current: Vector2 = defender_positions[slot]
+	var requested: Vector2 = _clamp_assigned_position(slot, destination)
+	var saved_waypoint: Vector2 = guardian_motion[slot].get("detour_waypoint", Vector2.ZERO)
+	if not saved_waypoint.is_zero_approx():
+		if current.distance_to(saved_waypoint) > 3.0: requested = saved_waypoint
+		else:
+			guardian_motion[slot]["detour_waypoint"] = Vector2.ZERO
+			_set_guardian_state(slot, "APPROACH" if int(guardian_motion[slot].get("target_id", -1)) >= 0 else "RETURN")
+	if bool(guardian_motion[slot].get("route_reject_all_test", false)):
+		requested = current
+	var next_waypoint: Vector2 = requested
+	if not _segment_respects_tree_clearance(current, requested):
+		_set_guardian_state(slot, "STALLED")
+		var detour: Vector2 = _find_assigned_detour(slot, current, requested)
+		if detour.is_zero_approx():
+			var target_id: int = int(guardian_motion[slot].get("target_id", -1))
+			if target_id >= 0: _assigned_unreachable(slot, target_id)
+			return
+		guardian_motion[slot]["detour_side"] = 1 if detour.distance_to(_home_position(slot)) < _home_position(slot).distance_to(requested) else -1
+		guardian_motion[slot]["detour_waypoint"] = detour
+		next_waypoint = detour
+	var moved: Vector2 = current.move_toward(next_waypoint, MOBILE_MOVE_SPEED * dt)
+	if not _segment_respects_tree_clearance(current, moved): moved = current
+	defender_positions[slot] = _clamp_assigned_position(slot, moved)
+	var progress: float = current.distance_to(defender_positions[slot])
+	if progress >= GUARDIAN_STALL_MIN_PROGRESS:
+		guardian_motion[slot]["stalled_elapsed"] = 0.0
+		guardian_motion[slot]["last_position"] = defender_positions[slot]
+		if _guardian_state(slot) == "STALLED" and guardian_motion[slot].get("detour_waypoint", Vector2.ZERO).is_zero_approx():
+			_set_guardian_state(slot, "APPROACH" if int(guardian_motion[slot].get("target_id", -1)) >= 0 else "RETURN")
+	else:
+		guardian_motion[slot]["stalled_elapsed"] = float(guardian_motion[slot].get("stalled_elapsed", 0.0)) + dt
+		if float(guardian_motion[slot]["stalled_elapsed"]) >= GUARDIAN_STALL_THRESHOLD and _guardian_state(slot) != "STALLED":
+			_set_guardian_state(slot, "STALLED")
+	if defender_positions[slot].distance_to(next_waypoint) <= 2.0 and not saved_waypoint.is_zero_approx(): guardian_motion[slot]["detour_waypoint"] = Vector2.ZERO
+
+func _update_assigned_guardians(dt: float) -> void:
+	for slot: int in range(team.size()):
+		var motion: Dictionary = guardian_motion[slot]
+		motion["state_elapsed"] = float(motion.get("state_elapsed", 0.0)) + dt
+		motion["target_lock"] = maxf(0.0, float(motion.get("target_lock", 0.0)) - dt)
+		var inaccessible: Dictionary = motion.get("inaccessible", {})
+		for raw_id: Variant in inaccessible.keys():
+			inaccessible[raw_id] = maxf(0.0, float(inaccessible[raw_id]) - dt)
+			if float(inaccessible[raw_id]) <= 0.0: inaccessible.erase(raw_id)
+		motion["inaccessible"] = inaccessible
+		var home: Vector2 = _home_position(slot)
+		if _guardian_is_retreating(slot):
+			_set_guardian_target(slot, -1)
+			_set_guardian_state(slot, "GUARD_BROKEN")
+			if assigned_movement_enabled: _move_assigned_guardian(slot, home, dt)
+			continue
+		if _guardian_state(slot) == "GUARD_BROKEN":
+			_set_guardian_state(slot, "ACQUIRE")
+		var current_target: Dictionary = _find_enemy_by_id(int(motion.get("target_id", -1)))
+		if not _assigned_target_is_valid(slot, current_target):
+			if not current_target.is_empty() or int(motion.get("target_id", -1)) >= 0: _set_guardian_target(slot, -1)
+			current_target = {}
+		if current_target.is_empty() or _guardian_state(slot) == "GUARD" or (float(motion.get("target_lock", 0.0)) <= 0.0 and not current_target.is_empty()):
+			var candidate: Dictionary = _choose_assigned_target(slot)
+			if _assigned_candidate_should_replace(slot, current_target, candidate):
+				current_target = candidate
+				_set_guardian_target(slot, int(candidate.get("id", -1)))
+				_set_guardian_state(slot, "ACQUIRE")
+				continue
+			elif current_target.is_empty():
+				_set_guardian_target(slot, -1)
+				_set_guardian_state(slot, "RETURN" if defender_positions[slot].distance_to(home) > 2.0 else "GUARD")
+			elif _guardian_state(slot) in ["GUARD", "ACQUIRE"]:
+				_set_guardian_state(slot, "APPROACH")
+		elif _guardian_state(slot) == "ACQUIRE":
+			_set_guardian_state(slot, "APPROACH")
+		if _guardian_state(slot) == "RETURN":
+			var local_target: Dictionary = _choose_assigned_target(slot)
+			if not local_target.is_empty():
+				_set_guardian_target(slot, int(local_target["id"]))
+				_set_guardian_state(slot, "APPROACH")
+			else:
+				if assigned_movement_enabled: _move_assigned_guardian(slot, home, dt)
+				if defender_positions[slot].distance_to(home) <= 2.0: _set_guardian_state(slot, "GUARD")
+				continue
+		if _guardian_state(slot) == "STALLED":
+			var target_id: int = int(motion.get("target_id", -1))
+			var stalled_target: Dictionary = _find_enemy_by_id(target_id)
+			var stalled_destination: Vector2 = home if stalled_target.is_empty() else _assigned_attack_position(slot, stalled_target)
+			if bool(motion.get("route_reject_all_test", false)):
+				motion["detour_attempts"] = int(motion.get("detour_attempts", 0)) + 2
+				if float(motion.get("stalled_elapsed", 0.0)) >= GUARDIAN_STALL_THRESHOLD:
+					if target_id >= 0: _assigned_unreachable(slot, target_id)
+					else: _set_guardian_state(slot, "RETURN")
+				continue
+			_move_assigned_guardian(slot, stalled_destination, dt)
+			continue
+		if not current_target.is_empty():
+			var target_position: Vector2 = _enemy_position(current_target)
+			if defender_positions[slot].distance_to(target_position) <= float(unit_defs[team[slot]].get("range", 180.0)):
+				_set_guardian_state(slot, "ENGAGE")
+			else:
+				_set_guardian_state(slot, "APPROACH")
+				if assigned_movement_enabled: _move_assigned_guardian(slot, _assigned_attack_position(slot, current_target), dt)
+		else:
+			_set_guardian_state(slot, "RETURN" if defender_positions[slot].distance_to(home) > 2.0 else "GUARD")
+			if _guardian_state(slot) == "RETURN" and assigned_movement_enabled: _move_assigned_guardian(slot, home, dt)
 
 func _find_enemy_by_id(enemy_id: int) -> Dictionary:
 	if enemy_id < 0: return {}
@@ -811,6 +1478,9 @@ func _begin_guardian_retreat(slot: int) -> void:
 	guardian_guard[slot] = 0.0
 	guardian_retreat_timers[slot] = PALADIN_RETREAT_DURATION
 	_clear_guardian_blocks(slot)
+	if deployment_mode == "assigned_posts":
+		_set_guardian_target(slot, -1)
+		_set_guardian_state(slot, "GUARD_BROKEN")
 	feedback.emit("guard_break", _slot_position(slot), PALADIN_RETREAT_DURATION, Color(str(unit_defs[team[slot]]["color"])))
 
 func _update_guardian_timers(dt: float) -> void:
@@ -981,15 +1651,23 @@ func _hero_damage_multiplier(slot: int) -> float:
 func _auto_attack(slot: int) -> void:
 	var definition: Dictionary = unit_defs[team[slot]]
 	var nearest: Dictionary = {}
-	var priority: float = INF
-	for enemy: Dictionary in enemies:
-		if float(enemy["hp"]) <= 0.0: continue
-		var distance: float = _slot_position(slot).distance_to(_enemy_position(enemy))
-		var focus_bonus: float = 55.0 if slot < mobile_target_ids.size() and int(enemy["id"]) == mobile_target_ids[slot] else 0.0
-		var rank: float = distance - focus_bonus - (24.0 if int(enemy["sector"]) == defender_sectors[slot] else 0.0)
-		if distance <= float(definition["range"]) and rank < priority:
-			priority = rank
-			nearest = enemy
+	if deployment_mode == "assigned_posts":
+		# Autonomous targeting owns the current target until its lock ends or the
+		# state machine releases it; do not let attack cadence silently retarget.
+		var locked_target: Dictionary = _find_enemy_by_id(int(guardian_motion[slot].get("target_id", -1)))
+		if not locked_target.is_empty() and _assigned_target_is_valid(slot, locked_target):
+			var locked_distance: float = _slot_position(slot).distance_to(_enemy_position(locked_target))
+			if locked_distance <= float(definition["range"]): nearest = locked_target
+	else:
+		var priority: float = INF
+		for enemy: Dictionary in enemies:
+			if float(enemy["hp"]) <= 0.0: continue
+			var distance: float = _slot_position(slot).distance_to(_enemy_position(enemy))
+			var focus_bonus: float = 55.0 if slot < mobile_target_ids.size() and int(enemy["id"]) == mobile_target_ids[slot] else 0.0
+			var rank: float = distance - focus_bonus - (24.0 if int(enemy["sector"]) == defender_sectors[slot] else 0.0)
+			if distance <= float(definition["range"]) and rank < priority:
+				priority = rank
+				nearest = enemy
 	if nearest.is_empty(): return
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		var origin: Vector2 = _slot_position(slot)
@@ -1086,6 +1764,17 @@ func _remove_dead() -> void:
 			var dead_id: int = int(enemies[index]["id"])
 			feedback.emit("death", _enemy_position(enemies[index]), 0.0, enemies[index]["color"])
 			enemies.remove_at(index)
+			for slot: int in range(mobile_target_ids.size()):
+				if mobile_target_ids[slot] != dead_id: continue
+				mobile_target_ids[slot] = -1
+				if slot >= guardian_motion.size(): continue
+				guardian_motion[slot]["target_id"] = -1
+				guardian_motion[slot]["target_lock"] = 0.0
+				guardian_motion[slot]["stalled_elapsed"] = 0.0
+				if deployment_mode == "assigned_posts":
+					guardian_target_changed.emit(str(roster_instances[slot].get("roster_instance_id", "")), -1)
+					_record_event("guardian_target_changed", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "combat_entity_id": int(roster_instances[slot].get("combat_entity_id", -1)), "post_id": str(roster_instances[slot].get("post_id", "")), "from_target_id": dead_id, "target_id": -1, "reason": "enemy_dead"})
+					_set_guardian_state(slot, "ACQUIRE")
 			for slot: int in range(guardian_block_ids.size()):
 				for block_index: int in range(guardian_block_ids[slot].size()):
 					if int(guardian_block_ids[slot][block_index]) == dead_id: guardian_block_ids[slot][block_index] = -1
@@ -1099,11 +1788,21 @@ func _enemy_threat(enemy: Dictionary) -> float:
 	var breach_bonus: float = 65.0 if rings[int(enemy["sector"])] <= 0.0 else 0.0
 	return action_bonus + breach_bonus + maxf(0.0, 315.0 - float(enemy["distance"])) * 0.55 + float(enemy["hp"]) * 0.15
 
+func _cooldown_indices_for_guardian(slot: int) -> Array[int]:
+	var result: Array[int] = []
+	for index: int in range(cooldown_bindings.size()):
+		if int(cooldown_bindings[index].get("guardian_slot", -1)) == slot: result.append(index)
+	return result
+
+func _binding_for_cooldown_index(index: int) -> Dictionary:
+	return cooldown_bindings[index] if index >= 0 and index < cooldown_bindings.size() else {}
+
 func _select_skill_target(index: int) -> Dictionary:
 	var selection: Dictionary = {"kind": "", "position": CENTER, "label": "Sin objetivo útil", "valid": false, "radius": 0.0, "sector": -1, "target_ids": []}
-	if index < 0 or index >= cooldowns.size(): return selection
-	var slot: int = index / 2
-	var skill: Dictionary = unit_defs[team[slot]]["skills"][index % 2]
+	var binding: Dictionary = _binding_for_cooldown_index(index)
+	if binding.is_empty(): return selection
+	var slot: int = int(binding["guardian_slot"])
+	var skill: Dictionary = _ability_by_id(team[slot], str(binding["ability_id"]))
 	var kind: String = str(skill["kind"])
 	selection["kind"] = kind
 	if kind == "mend":
@@ -1246,9 +1945,26 @@ func _refresh_skill_targets(dt: float, force: bool = false) -> void:
 			skill_target_locks[index] = 0.15
 
 func cast_ability(index: int) -> bool:
-	if not running or paused or finished or index < 0 or index >= cooldowns.size() or cooldowns[index] > 0.0: return false
-	var slot: int = index / 2
-	var skill: Dictionary = unit_defs[team[slot]]["skills"][index % 2]
+	if deployment_mode != "legacy_static": return false
+	return _cast_bound_ability(index)
+
+func cast_signature(roster_instance_id: String) -> bool:
+	if deployment_mode != "assigned_posts" or not running or paused or finished: return false
+	for slot: int in range(roster_instances.size()):
+		if str(roster_instances[slot].get("roster_instance_id", "")) != roster_instance_id: continue
+		var ability_id: String = str(roster_instances[slot].get("signature_ability_id", ""))
+		for index: int in _cooldown_indices_for_guardian(slot):
+			if str(cooldown_bindings[index].get("ability_id", "")) == ability_id: return _cast_bound_ability(index)
+		return false
+	return false
+
+func _cast_bound_ability(index: int) -> bool:
+	var binding: Dictionary = _binding_for_cooldown_index(index)
+	if not running or paused or finished or binding.is_empty() or cooldowns[index] > 0.0: return false
+	var slot: int = int(binding["guardian_slot"])
+	var ability_id: String = str(binding["ability_id"])
+	var skill: Dictionary = _ability_by_id(team[slot], ability_id)
+	if skill.is_empty(): return false
 	var kind: String = str(skill["kind"])
 	var talent: int = int(talents.get(team[slot], 0))
 	var tint: Color = Color(str(unit_defs[team[slot]]["color"]))
@@ -1314,9 +2030,12 @@ func cast_ability(index: int) -> bool:
 	abilities_used += 1
 	skill_uses[index] += 1
 	var logged_target_ids: Array = selection.get("target_ids", []).duplicate()
-	_record_event("ability_used", {"ability_id": str(skill.get("id", kind)), "unit": team[slot], "slot": index, "target_ids": logged_target_ids, "target_sector": target_sector, "perfect_block_enemy_id": int(perfect_ward_target.get("id", -1)), "target_valid": bool(selection.get("valid", false))})
+	var roster_instance_id: String = str(roster_instances[slot].get("roster_instance_id", "legacy:%s" % team[slot]))
+	_record_event("ability_used", {"ability_id": ability_id, "roster_instance_id": roster_instance_id, "unit": team[slot], "slot": index, "target_ids": logged_target_ids, "target_sector": target_sector, "perfect_block_enemy_id": int(perfect_ward_target.get("id", -1)), "target_valid": bool(selection.get("valid", false))})
+	ability_use_counts["%s|%s" % [roster_instance_id, ability_id]] = int(ability_use_counts.get("%s|%s" % [roster_instance_id, ability_id], 0)) + 1
 	_refresh_skill_targets(0.0, true)
 	feedback.emit("skill", target_position, float(index), tint)
+	if deployment_mode == "assigned_posts": signature_cast.emit(roster_instance_id, ability_id, logged_target_ids)
 	_emit_status()
 	return true
 
@@ -1330,7 +2049,25 @@ func get_guardian_states() -> Array[Dictionary]:
 				if int(raw_id) >= 0: blocked_ids.append(int(raw_id))
 		var guard_hp: float = guardian_guard[slot] if is_paladin and slot < guardian_guard.size() else 0.0
 		var retreat_remaining: float = guardian_retreat_timers[slot] if is_paladin and slot < guardian_retreat_timers.size() else 0.0
-		states.append({"slot": slot, "unit": team[slot], "position": _slot_position(slot), "guard": guard_hp, "guard_max": PALADIN_GUARD_MAX if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
+		var entry: Dictionary = roster_instances[slot] if slot < roster_instances.size() else {}
+		var signature_id: String = str(entry.get("signature_ability_id", ""))
+		var signature_index: int = -1
+		for index: int in _cooldown_indices_for_guardian(slot):
+			if str(cooldown_bindings[index].get("ability_id", "")) == signature_id:
+				signature_index = index
+				break
+		var signature_cooldown: float = cooldowns[signature_index] if signature_index >= 0 else 0.0
+		var signature_max: float = cooldown_max[signature_index] if signature_index >= 0 else 0.0
+		var signature_target_valid: bool = bool(_select_skill_target(signature_index).get("valid", false)) if signature_index >= 0 else false
+		var target_id: int = int(guardian_motion[slot].get("target_id", -1)) if slot < guardian_motion.size() else -1
+		var target: Dictionary = _find_enemy_by_id(target_id)
+		var target_threat: Dictionary = {"active": false, "kind": "", "remaining_s": 0.0}
+		if not target.is_empty():
+			target_threat = {"active": bool(target.get("threat_active", false)), "kind": str(target.get("threat_kind", "")), "remaining_s": maxf(0.0, float(target.get("windup", 0.0)))}
+		var attack_timer: float = maxf(0.0, float(attack_timers[slot])) if slot < attack_timers.size() else 0.0
+		var attack_interval: float = float(unit_defs[team[slot]].get("interval", 1.0)) * _equipment_modifier(slot, "interval_multiplier")
+		var current_state: String = _guardian_state(slot)
+		states.append({"slot": slot, "roster_instance_id": str(entry.get("roster_instance_id", "legacy:%s" % team[slot])), "combat_entity_id": int(entry.get("combat_entity_id", slot + 1)), "definition_id": team[slot], "unit": team[slot], "post_id": str(entry.get("post_id", "")), "sector": defender_sectors[slot], "state": current_state, "state_elapsed": float(guardian_motion[slot].get("state_elapsed", 0.0)) if slot < guardian_motion.size() else 0.0, "position": _slot_position(slot), "anchor": _home_position(slot), "target_id": target_id, "target_threat": target_threat, "signature_ability_id": signature_id, "signature_cooldown": signature_cooldown, "signature_cooldown_max": signature_max, "signature_ready": running and not paused and signature_cooldown <= 0.0 and signature_target_valid and not _guardian_is_retreating(slot), "attack_timer": attack_timer, "attack_interval": attack_interval, "attack_phase": "READY" if attack_timer <= 0.0 else "COOLDOWN", "guard": guard_hp, "guard_max": PALADIN_GUARD_MAX if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_timer": retreat_remaining, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
 	return states
 
 func _priority_threat_status() -> Dictionary:
@@ -1403,7 +2140,9 @@ func get_status() -> Dictionary:
 				break
 	var pending_loot_status: Array[Dictionary] = []
 	for drop: Dictionary in pending_loot: pending_loot_status.append(drop.duplicate())
-	var status: Dictionary = {"wave": wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign", "content_version": content_version, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "priority_threat": priority_threat, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied}
+	var status: Dictionary = {"wave": wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused, "threats": threats, "priority_threat": priority_threat, "wave_progress": fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": false, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped}
+	status["runtime_version"] = RUNTIME_VERSION
+	status["experiment_id"] = _experiment_id()
 	var guardian_states: Array[Dictionary] = get_guardian_states()
 	var paladin_guard: float = 0.0
 	var paladin_guard_max: float = 0.0
@@ -1415,7 +2154,7 @@ func get_status() -> Dictionary:
 			paladin_guard = float(guardian["guard"])
 			paladin_guard_max = float(guardian["guard_max"])
 			paladin_retreat = bool(guardian["retreating"])
-	status.merge({"paladin_guard": paladin_guard, "paladin_guard_max": paladin_guard_max, "paladin_retreat": paladin_retreat, "blocked_enemies": blocked_enemies, "guardian_states": guardian_states}, true)
+	status.merge({"paladin_guard": paladin_guard, "paladin_guard_max": paladin_guard_max, "paladin_retreat": paladin_retreat, "blocked_enemies": blocked_enemies, "guardian_states": guardian_states, "guardians": guardian_states}, true)
 	return status
 
 func _emit_status() -> void: status_changed.emit(get_status())
@@ -1432,7 +2171,10 @@ func _finish(won: bool) -> void:
 	var drops_earned: int = 0
 	for completed_wave_id: int in completed_wave_ids:
 		if completed_wave_id <= 2: drops_earned += 1
-	var result: Dictionary = {"won": won, "outcome": "victory" if won else "defeat", "run_id": combat_run_id, "seed": combat_seed, "scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign", "content_version": content_version, "kills": kills, "elapsed": elapsed, "waves": wave, "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "drops_earned": drops_earned, "loot_applied": loot_applied, "pending_loot": pending_loot.duplicate(true), "tree_emergency_uses": tree_emergency_uses, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_useful": damage_useful, "damage_prevented": damage_prevented, "healing_real": healing_real, "healing_effective": healing_effective, "enemy_healing_effective": enemy_healing_effective, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "addon_shots": addon_shots, "addon_damage_real": addon_damage_real}
+	var result: Dictionary = {"won": won, "outcome": "victory" if won else "defeat", "run_id": combat_run_id, "seed": combat_seed, "scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign", "content_version": content_version, "kills": kills, "elapsed": elapsed, "waves": wave, "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "drops_earned": drops_earned, "loot_applied": loot_applied, "loot_skipped": loot_skipped, "pending_loot": pending_loot.duplicate(true), "tree_emergency_uses": tree_emergency_uses, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_useful": damage_useful, "damage_prevented": damage_prevented, "healing_real": healing_real, "healing_effective": healing_effective, "enemy_healing_effective": enemy_healing_effective, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "addon_shots": addon_shots, "addon_damage_real": addon_damage_real}
+	result["scenario_id"] = _scenario_name()
+	result["runtime_version"] = RUNTIME_VERSION
+	result["experiment_id"] = _experiment_id()
 	result["perfect_blocks"] = perfect_blocks
 	battle_finished.emit(result)
 

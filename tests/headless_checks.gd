@@ -30,6 +30,72 @@ func _cleanup_test_files() -> void:
 			if FileAccess.file_exists(candidate):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
 
+func _send_key(keycode: Key) -> void:
+	var pressed: InputEventKey = InputEventKey.new()
+	pressed.keycode = keycode
+	pressed.pressed = true
+	Input.parse_input_event(pressed)
+	await process_frame
+	var released: InputEventKey = InputEventKey.new()
+	released.keycode = keycode
+	released.pressed = false
+	Input.parse_input_event(released)
+	await process_frame
+
+func _test_loot_pause_roundtrip(app: Variant, mode_label: String) -> void:
+	var active_battle: Variant = app.battle
+	active_battle._grant_wave_loot(1)
+	active_battle._grant_wave_loot(1)
+	_check(active_battle.pending_loot.size() == 1, "%s ignores a duplicate drop for the same wave" % mode_label)
+	app._on_status(active_battle.get_status())
+	await process_frame
+	var elapsed_before: float = float(active_battle.elapsed)
+	var tick_before: int = int(active_battle.simulation_tick)
+	var spawned_before: int = int(active_battle.spawned)
+	var spawn_timer_before: float = float(active_battle.spawn_timer)
+	var cooldown_before: float = float(active_battle.cooldowns[0])
+	var timer_text_before: String = str(app.timer_label.text)
+	_check(bool(app.loot_pause_active) and bool(app.loot_panel.visible) and bool(active_battle.get_status().get("paused", false)), "%s loot choice opens and pauses the battle" % mode_label)
+	active_battle.step(1.0)
+	app._on_status(active_battle.get_status())
+	_check(is_equal_approx(float(active_battle.elapsed), elapsed_before) and int(active_battle.simulation_tick) == tick_before and int(active_battle.spawned) == spawned_before and is_equal_approx(float(active_battle.spawn_timer), spawn_timer_before) and is_equal_approx(float(active_battle.cooldowns[0]), cooldown_before) and str(app.timer_label.text) == timer_text_before, "%s loot pause freezes clock, spawns, cooldowns and timer display" % mode_label)
+	var loot_applied_before: int = int(active_battle.loot_applied)
+	app._assign_loot("hero", 0)
+	await process_frame
+	_check(active_battle.pending_loot.is_empty() and int(active_battle.loot_applied) == loot_applied_before + 1 and not bool(app.loot_pause_active) and not bool(app.loot_panel.visible) and not bool(active_battle.get_status().get("paused", true)), "%s applying loot closes the overlay and resumes combat" % mode_label)
+
+func _test_spark_skip_with_no_valid_targets(app: Variant) -> void:
+	var active_battle: Variant = app.battle
+	app.tree_addons = false
+	app.addon_loadout = ["empty", "empty"]
+	active_battle.tree_addons = false
+	active_battle.addon_loadout[0] = "empty"
+	active_battle.addon_loadout[1] = "empty"
+	for index: int in range(active_battle.cooldowns.size()):
+		active_battle.cooldowns[index] = 0.0
+	active_battle._grant_wave_loot(2)
+	app._on_status(active_battle.get_status())
+	await process_frame
+	var every_target_disabled: bool = true
+	for button: Button in app.loot_target_buttons:
+		every_target_disabled = every_target_disabled and button.disabled
+	_check(every_target_disabled and not app.loot_skip_button.disabled and app.loot_panel.visible and bool(app.loot_pause_active) and bool(active_battle.get_status().get("paused", false)), "spark with ready signatures and no sprouts offers skip while loot pause prevents deadlock")
+	var applied_before: int = int(active_battle.loot_applied)
+	var skipped_before: int = int(active_battle.loot_skipped)
+	app._skip_loot()
+	await process_frame
+	_check(active_battle.pending_loot.is_empty() and int(active_battle.loot_applied) == applied_before and int(active_battle.loot_skipped) == skipped_before + 1 and not bool(app.loot_pause_active) and not bool(app.loot_panel.visible) and not bool(active_battle.get_status().get("paused", true)), "skipping unusable spark consumes it without effect and resumes combat")
+
+func _test_loot_skip_legacy(app: Variant) -> void:
+	var active_battle: Variant = app.battle
+	active_battle._grant_wave_loot(2)
+	app._on_status(active_battle.get_status())
+	await process_frame
+	var skipped_before: int = int(active_battle.loot_skipped)
+	app._skip_loot()
+	await process_frame
+	_check(active_battle.pending_loot.is_empty() and int(active_battle.loot_skipped) == skipped_before + 1 and not bool(app.loot_pause_active) and not bool(app.loot_panel.visible) and not bool(active_battle.get_status().get("paused", true)), "legacy combat can skip a spark and resume without loot deadlock")
+
 func _run() -> void:
 	print("=== Mundo Momoi headless checks ===")
 	print("Godot: ", Engine.get_version_info().string)
@@ -108,6 +174,13 @@ func _make_battle(seed_value: int = 42) -> Variant:
 	battle.setup({"team": ["archer", "mage"], "seed": seed_value})
 	return battle
 
+func _spawn_fixture_enemy(battle: Variant, kind: String, sector: int, distance: float, angle_offset: float = 0.0) -> Dictionary:
+	battle._spawn_enemy(false, kind, sector, -1)
+	var enemy: Dictionary = battle.enemies.back()
+	enemy["distance"] = distance
+	enemy["angle"] = float(sector) * PI / 2.0 - PI / 2.0 + angle_offset
+	return enemy
+
 func _test_battle() -> void:
 	print("-- Battle --")
 	var battle: Variant = _make_battle()
@@ -119,25 +192,31 @@ func _test_battle() -> void:
 	_check(is_equal_approx(battle.elapsed, elapsed_before) and battle.spawned == spawn_before, "pause freezes time and waves")
 	_check(not battle.cast_ability(0), "cannot activate ability while paused")
 	battle.set_paused(false)
-	battle.enemies.append({"angle": 0.0, "sector": 0, "distance": 100.0, "hp": 999.0, "max_hp": 999.0, "speed": 0.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE})
+	var archer_target: Dictionary = _spawn_fixture_enemy(battle, "sprout", 0, 100.0)
+	archer_target["hp"] = 999.0
+	archer_target["max_hp"] = 999.0
+	archer_target["speed"] = 0.0
+	archer_target["damage"] = 0.0
 	_check(battle.cast_ability(0), "ability activates while ready")
 	var cooldown_after_cast: float = float(battle.cooldowns[0])
 	_check(not battle.cast_ability(0) and is_equal_approx(float(battle.cooldowns[0]), cooldown_after_cast), "cooldown prevents a second activation")
-	_check(battle.reduce_cooldown(0), "active cooldown can be reduced")
-	_check(is_equal_approx(float(battle.cooldowns[0]), 0.0), "reduced cooldown becomes ready")
-	_check(not battle.reduce_cooldown(0), "ready cooldown cannot be reduced again")
+	_check(not battle.reduce_cooldown(0) and is_equal_approx(float(battle.cooldowns[0]), cooldown_after_cast), "legacy cooldown rush is disabled and does not change the timer")
+	battle.cooldowns[0] = 0.0
 	_check(battle.cast_ability(0), "ready ability can activate again")
 	_check(not battle.cast_ability(0), "second activation after reset again starts cooldown")
 	battle.free()
 
-	var rings_battle: Variant = _make_battle()
+	var rings_battle: Variant = Battle.new()
+	rings_battle.setup({"team": ["archer", "mage"], "defense_mode": "wall", "seed": 42})
 	rings_battle.start_battle()
-	rings_battle.wave = 0
 	rings_battle.rings[2] = 0.0
-	rings_battle.enemies.append({"angle": 0.0, "sector": 0, "distance": 150.0, "hp": 999.0, "max_hp": 999.0, "speed": 100.0, "damage": 10.0, "radius": 10.0, "color": Color.WHITE})
-	var middle_before: float = float(rings_battle.rings[1])
-	rings_battle._process(1.0)
-	_check(float(rings_battle.rings[1]) < middle_before and is_equal_approx(float(rings_battle.rings[2]), 0.0), "enemy retargets the next active ring")
+	var breached_enemy: Dictionary = _spawn_fixture_enemy(rings_battle, "sprout", 2, 50.0)
+	breached_enemy["damage"] = 10.0
+	rings_battle._begin_enemy_threat(breached_enemy, "windup", 0.5)
+	var core_before_breach: float = float(rings_battle.core)
+	var adjacent_ring_before: float = float(rings_battle.rings[1])
+	rings_battle._enemy_impact(breached_enemy)
+	_check(is_equal_approx(float(rings_battle.rings[2]), 0.0) and is_equal_approx(float(rings_battle.rings[1]), adjacent_ring_before) and is_equal_approx(float(rings_battle.core), core_before_breach - 10.0), "a breach advances into the core in the same sector without retargeting another wall")
 	rings_battle.free()
 
 	var result_battle: Variant = _make_battle()
@@ -150,21 +229,26 @@ func _test_battle() -> void:
 
 	var waves_battle: Variant = _make_battle()
 	waves_battle.start_battle()
-	waves_battle.wave = 1
-	waves_battle.spawned = 12
-	waves_battle.enemies.clear()
-	waves_battle._advance_waves(0.01)
-	_check(not waves_battle.finished and int(waves_battle.wave) == 2, "next wave does not finish the run early")
-	_check(waves_battle.awaiting_choice, "cleared wave waits for a blessing choice")
-	_check(waves_battle.choose_blessing("focus"), "valid blessing resumes next wave")
-	waves_battle.wave = 3
-	waves_battle.spawned = 21
-	waves_battle.enemies.clear()
-	waves_battle._advance_waves(0.01)
-	_check(not waves_battle.finished, "final wave does not finish before required spawns")
-	waves_battle.spawned = 22
-	waves_battle._advance_waves(0.01)
-	_check(waves_battle.finished, "final wave finishes only after all spawns and enemies are cleared")
+	var scheduled_encounters: Array = waves_battle.encounter_schedule.duplicate(true)
+	_check(not scheduled_encounters.is_empty() and int(waves_battle.get_status().get("wave_total", 0)) == waves_battle.active_waves.size(), "carga el calendario de encuentros y las fases vigentes")
+	waves_battle.elapsed = waves_battle.phase_duration
+	waves_battle._advance_waves(0.0)
+	var first_phase_cursor: int = int(waves_battle.encounter_cursor)
+	_check(int(waves_battle.wave) == 2 and first_phase_cursor > 0 and first_phase_cursor < scheduled_encounters.size(), "la primera frontera avanza por calendario y deja encuentros futuros")
+	for enemy: Dictionary in waves_battle.enemies: enemy["hp"] = 0.0
+	waves_battle._remove_dead()
+	waves_battle._update_completed_waves()
+	waves_battle.step(1.0 / 60.0)
+	_check(not waves_battle.finished and int(waves_battle.encounter_cursor) < scheduled_encounters.size(), "los encuentros aún no programados impiden terminar antes de tiempo")
+	_check(not waves_battle.awaiting_choice and not waves_battle.choose_blessing("focus") and waves_battle.get_status().get("blessings", []).is_empty(), "el calendario vigente no abre intermisiones ni bendiciones")
+	waves_battle.elapsed = float(scheduled_encounters.back().get("at", 0.0))
+	waves_battle._advance_waves(0.0)
+	_check(int(waves_battle.encounter_cursor) == scheduled_encounters.size() and not waves_battle.finished, "la última entrada ocurre antes de limpiar sus enemigos")
+	for enemy: Dictionary in waves_battle.enemies: enemy["hp"] = 0.0
+	waves_battle._remove_dead()
+	waves_battle._update_completed_waves()
+	waves_battle.step(1.0 / 60.0)
+	_check(waves_battle.finished and waves_battle.completed_waves == waves_battle.active_waves.size(), "termina solo después de consumir el calendario y limpiar las fases")
 	waves_battle.free()
 
 	var seed_a: Variant = _make_battle(89123)
@@ -181,24 +265,32 @@ func _test_battle() -> void:
 	var mage_battle: Variant = Battle.new()
 	mage_battle.setup({"team": ["mage"], "seed": 28})
 	mage_battle.start_battle()
-	mage_battle.wave = 0
-	mage_battle.select_sector(2)
-	mage_battle.enemies.append({"angle": 0.0, "sector": 2, "distance": 220.0, "hp": 300.0, "max_hp": 300.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
-	mage_battle.enemies.append({"angle": 1.0, "sector": 1, "distance": 220.0, "hp": 300.0, "max_hp": 300.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
+	var roots_first: Dictionary = _spawn_fixture_enemy(mage_battle, "sprout", 2, 220.0)
+	var roots_second: Dictionary = _spawn_fixture_enemy(mage_battle, "sprout", 2, 220.0, 0.1)
+	var roots_outside: Dictionary = _spawn_fixture_enemy(mage_battle, "sprout", 1, 220.0)
+	for enemy: Dictionary in [roots_first, roots_second, roots_outside]:
+		enemy["hp"] = 300.0
+		enemy["max_hp"] = 300.0
+		enemy["speed"] = 20.0
+		enemy["damage"] = 0.0
 	_check(mage_battle.cast_ability(0), "mage skill activates")
-	_check(is_equal_approx(float(mage_battle.enemies[0].slow_time), 4.0) and is_equal_approx(float(mage_battle.enemies[1].slow_time), 0.0), "mage slows enemies only in the selected sector")
-	_check(float(mage_battle.enemies[0].hit) > 0.0 and is_equal_approx(float(mage_battle.enemies[1].hit), 0.0), "skill hit feedback affects selected enemies only")
-	_check(int(mage_battle.get_status().threats[2]) == 1 and int(mage_battle.get_status().threats[1]) == 1, "status reports threat counts by sector")
+	_check(is_equal_approx(float(roots_first.slow_time), 6.0) and is_equal_approx(float(roots_second.slow_time), 6.0) and is_zero_approx(float(roots_outside.slow_time)), "mage roots controls its highest-value group without a sector-selection command")
+	_check(float(roots_first.hit) > 0.0 and float(roots_second.hit) > 0.0 and is_zero_approx(float(roots_outside.hit)), "skill feedback follows the automatically selected group")
+	_check(int(mage_battle.get_status().threats[2]) == 2 and int(mage_battle.get_status().threats[1]) == 1, "status reports threat counts by sector")
 	mage_battle.free()
 
 	var archer_battle: Variant = Battle.new()
 	archer_battle.setup({"team": ["archer"], "seed": 29})
 	archer_battle.start_battle()
-	archer_battle.wave = 0
-	archer_battle.select_sector(2)
-	archer_battle.enemies.append({"angle": 0.0, "sector": 2, "distance": 220.0, "hp": 300.0, "max_hp": 300.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
-	archer_battle.enemies.append({"angle": 1.0, "sector": 1, "distance": 220.0, "hp": 300.0, "max_hp": 300.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
-	_check(archer_battle.cast_ability(0), "archer skill activates")
+	var piercing_target: Dictionary = _spawn_fixture_enemy(archer_battle, "sprout", 2, 220.0)
+	var non_target: Dictionary = _spawn_fixture_enemy(archer_battle, "sprout", 1, 220.0)
+	for enemy: Dictionary in [piercing_target, non_target]:
+		enemy["hp"] = 300.0
+		enemy["max_hp"] = 300.0
+		enemy["speed"] = 20.0
+		enemy["damage"] = 0.0
+	# Legacy ordinal 1 is the piercing shot; it selects the leading threat automatically.
+	_check(archer_battle.cast_ability(1), "archer piercing skill activates")
 	_check(is_equal_approx(float(archer_battle.enemies[0].slow_time), 0.0) and is_equal_approx(float(archer_battle.enemies[1].slow_time), 0.0), "archer skill does not apply mage slow")
 	_check(float(archer_battle.enemies[0].hp) < 300.0 and is_equal_approx(float(archer_battle.enemies[1].hp), 300.0), "archer skill damages only the selected sector")
 	archer_battle.free()
@@ -206,23 +298,28 @@ func _test_battle() -> void:
 	var slow_battle: Variant = Battle.new()
 	slow_battle.setup({"team": ["mage"], "seed": 30})
 	slow_battle.start_battle()
-	slow_battle.wave = 0
 	slow_battle.attack_timers[0] = 100.0
-	slow_battle.enemies.append({"angle": 0.0, "sector": 0, "distance": 300.0, "hp": 300.0, "max_hp": 300.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 2.0, "hit": 0.0})
-	slow_battle._process(1.0)
-	var distance_after_slow: float = float(slow_battle.enemies[0].distance)
-	_check(is_equal_approx(distance_after_slow, 291.0) and is_equal_approx(float(slow_battle.enemies[0].slow_time), 1.0), "slow reduces movement to 45 percent before expiry")
-	slow_battle._process(1.0)
-	_check(is_equal_approx(float(slow_battle.enemies[0].distance), distance_after_slow - 20.0) and is_equal_approx(float(slow_battle.enemies[0].slow_time), 0.0), "enemy returns to full speed when slow expires")
+	var slowed_enemy: Dictionary = _spawn_fixture_enemy(slow_battle, "sprout", 0, 300.0)
+	slowed_enemy["slow_time"] = 2.0
+	slowed_enemy["slow_factor"] = 0.45
+	var distance_after_slow: float = float(slowed_enemy.distance)
+	slow_battle._update_enemy(slowed_enemy, 1.0)
+	var moved_distance_after_slow: float = float(slowed_enemy.distance)
+	_check(is_equal_approx(moved_distance_after_slow, distance_after_slow - 9.0) and is_equal_approx(float(slowed_enemy.slow_time), 1.0), "slow reduces movement to 45 percent before expiry")
+	slow_battle._update_enemy(slowed_enemy, 1.0)
+	_check(is_equal_approx(float(slowed_enemy.distance), moved_distance_after_slow - 20.0) and is_zero_approx(float(slowed_enemy.slow_time)), "enemy returns to full speed when slow expires")
 	slow_battle.free()
 
 	var counter_battle: Variant = Battle.new()
 	counter_battle.setup({"team": ["archer"], "seed": 31})
 	counter_battle.start_battle()
-	counter_battle.wave = 0
-	counter_battle.select_sector(0)
-	counter_battle.enemies.append({"angle": 0.0, "sector": 0, "distance": 220.0, "hp": 50.0, "max_hp": 50.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
-	counter_battle.enemies.append({"angle": 1.0, "sector": 1, "distance": 220.0, "hp": 50.0, "max_hp": 50.0, "speed": 20.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE, "slow_time": 0.0, "hit": 0.0})
+	var counter_target: Dictionary = _spawn_fixture_enemy(counter_battle, "sprout", 0, 220.0)
+	var counter_non_target: Dictionary = _spawn_fixture_enemy(counter_battle, "sprout", 1, 220.0)
+	for enemy: Dictionary in [counter_target, counter_non_target]:
+		enemy["hp"] = 20.0
+		enemy["max_hp"] = 20.0
+		enemy["speed"] = 0.0
+		enemy["damage"] = 0.0
 	_check(counter_battle.cast_ability(0), "skill kill scenario activates")
 	_check(int(counter_battle.abilities_used) == 1 and int(counter_battle.skill_kills) == 1 and int(counter_battle.kills) == 1, "skill and kill counters increment exactly once")
 	_check(not counter_battle.cast_ability(0) and int(counter_battle.abilities_used) == 1 and int(counter_battle.skill_kills) == 1, "cooldown retry cannot double count skill use or kills")
@@ -281,21 +378,18 @@ func _test_battle() -> void:
 	sentinel_battle.rings[2] = 0.0
 	sentinel_battle.rings[1] -= 60.0
 	sentinel_battle.rings[0] -= 20.0
-	sentinel_battle.enemies.append({"angle": 0.0, "sector": 0, "distance": 100.0, "hp": 100.0, "max_hp": 100.0, "speed": 0.0, "damage": 0.0, "radius": 10.0, "color": Color.WHITE})
-	var enemy_hp_before: float = float(sentinel_battle.enemies[0].hp)
 	var middle_health_before: float = float(sentinel_battle.rings[1])
-	_check(sentinel_battle.cast_ability(0), "sentinel ability activates when a defense needs healing")
-	_check(is_equal_approx(float(sentinel_battle.rings[1]), middle_health_before + 45.0), "sentinel heals the most damaged living ring")
+	_check(sentinel_battle.cast_ability(1), "Savia activates when a living wall needs healing")
+	_check(is_equal_approx(float(sentinel_battle.rings[1]), middle_health_before + 38.0), "Savia heals the most damaged living ring")
 	_check(is_equal_approx(float(sentinel_battle.rings[2]), 0.0), "sentinel never revives a destroyed ring")
-	_check(is_equal_approx(float(sentinel_battle.enemies[0].hp), enemy_hp_before), "sentinel healing does not damage enemies in the selected sector")
-	sentinel_battle.cooldowns[0] = 0.0
+	sentinel_battle.cooldowns[1] = 0.0
 	sentinel_battle.rings[1] = 0.0
 	sentinel_battle.rings[0] = 0.0
 	sentinel_battle.core -= 20.0
-	_check(sentinel_battle.cast_ability(0) and is_equal_approx(float(sentinel_battle.core), float(sentinel_battle.core_max)), "sentinel heals the core after all rings are destroyed")
-	sentinel_battle.cooldowns[0] = 0.0
+	_check(sentinel_battle.cast_ability(1) and is_equal_approx(float(sentinel_battle.core), float(sentinel_battle.core_max)), "Savia heals the core when no living wall remains")
+	sentinel_battle.cooldowns[1] = 0.0
 	sentinel_battle.core = sentinel_battle.core_max
-	_check(not sentinel_battle.cast_ability(0) and is_equal_approx(float(sentinel_battle.cooldowns[0]), 0.0), "sentinel cannot spend cooldown when all defenses are healthy")
+	_check(not sentinel_battle.cast_ability(1) and is_equal_approx(float(sentinel_battle.cooldowns[1]), 0.0), "Savia cannot spend cooldown when all defenses are healthy")
 	sentinel_battle.free()
 
 	var natural_battle: Variant = _make_battle(20261020)
@@ -327,58 +421,70 @@ func _test_main_integration() -> void:
 		return
 	var isolated_path: String = _new_test_path()
 	app.profile = ProfileStore.new(isolated_path)
+	app.training_deployment_mode = "legacy_static"
+	_check(app.profile.set_training_deployment_mode("legacy_static"), "isolates the legacy run mode in a test-only profile")
 	app.selected_team = ["archer", "mage"]
 	app.start_run()
 	_check(str(app.screen) == "battle" and app.battle != null, "starts run and creates battle node")
 	if app.battle == null:
 		app.queue_free()
 		return
-	var right_key: InputEventKey = InputEventKey.new()
-	right_key.keycode = KEY_RIGHT
-	right_key.pressed = true
-	Input.parse_input_event(right_key)
-	await process_frame
-	_check(int(app.battle.sector) == 1, "right-arrow shortcut changes sector while battle scene is active")
-	var space_key: InputEventKey = InputEventKey.new()
-	space_key.keycode = KEY_SPACE
-	space_key.pressed = true
-	Input.parse_input_event(space_key)
-	await process_frame
+	await _send_key(KEY_E)
+	_check(int(app.selected_slot) == 1, "E changes the selected legacy guardian in the battle scene", "selected_slot=%d, mode=%s, screen=%s" % [int(app.selected_slot), str(app.deployment_mode), str(app.screen)])
+	await _send_key(KEY_Q)
+	_check(int(app.selected_slot) == 0, "Q returns to the first legacy guardian")
+	var legacy_target: Dictionary = _spawn_fixture_enemy(app.battle, "sprout", 0, 180.0)
+	legacy_target["hp"] = 300.0
+	legacy_target["max_hp"] = 300.0
+	legacy_target["speed"] = 0.0
+	legacy_target["damage"] = 0.0
+	await _send_key(KEY_1)
+	_check(int(app.battle.ability_use_counts.get("legacy:archer|ability:archer:volley", 0)) == 1 and float(app.battle.cooldowns[0]) > 0.0, "1 activates the first legacy guardian power against a valid target")
+	await _test_loot_pause_roundtrip(app, "legacy_static")
+	await _test_loot_skip_legacy(app)
+	await _send_key(KEY_SPACE)
 	_check(bool(app.paused) and bool(app.battle.paused), "space shortcut pauses battle before GUI handling")
-	var resume_key: InputEventKey = InputEventKey.new()
-	resume_key.keycode = KEY_SPACE
-	resume_key.pressed = true
-	Input.parse_input_event(resume_key)
-	await process_frame
+	await _send_key(KEY_SPACE)
 	_check(not bool(app.paused) and not bool(app.battle.paused), "space shortcut resumes battle")
-	_check(app.activate_skill(0), "main activates a battle power")
-	var light_before_rush: int = int(app.profile.data.light)
-	app.battle.running = false
-	_check(not app.accelerate_skill(0) and int(app.profile.data.light) == light_before_rush, "finished battle cannot charge for cooldown acceleration")
-	app.battle.running = true
-	_check(app.accelerate_skill(0), "main accelerates active cooldown")
-	_check(int(app.profile.data.light) == light_before_rush - 5, "cooldown acceleration costs 5 persistent light")
-	var light_when_ready: int = int(app.profile.data.light)
-	_check(not app.accelerate_skill(0) and int(app.profile.data.light) == light_when_ready, "ready power cannot be accelerated or charged")
-	app.battle.wave = 1
-	app.battle.spawned = 12
-	app.battle.enemies.clear()
-	app.battle._advance_waves(0.01)
-	_check(app.battle.awaiting_choice and is_instance_valid(app.intermission_overlay), "main opens intermission choice overlay after clearing wave")
-	var light_before_choice: int = int(app.profile.data.light)
-	_check(not app.accelerate_skill(0) and int(app.profile.data.light) == light_before_choice, "intermission cannot charge persistent light")
-	app._choose_blessing("focus")
-	_check(not app.battle.awaiting_choice and int(app.profile.data.light) == light_before_choice, "main blessing resumes combat without charging light")
-	var run_id: String = str(app.run_id)
-	app._on_result({"won": true, "kills": 0, "elapsed": 1.0, "waves": 3, "reward": 20})
-	var result_light: int = int(app.profile.data.light)
-	app._on_result({"won": true, "kills": 0, "elapsed": 1.0, "waves": 3, "reward": 20})
-	_check(str(app.screen) == "result" and int(app.profile.data.attempts) == 1, "result callback records one run")
-	_check(int(app.profile.data.light) == result_light and run_id in app.profile.data.completed_runs, "duplicate result does not duplicate reward")
 	app.show_hub()
 	_check(str(app.screen) == "hub" and app.battle == null, "return to hub clears the battle reference")
 	app.audio.set_muted(true)
 	app.queue_free()
+	await process_frame
+	await process_frame
+
+	var assigned_app: Node = packed.instantiate()
+	root.add_child(assigned_app)
+	await process_frame
+	var assigned_profile_path: String = _new_test_path()
+	assigned_app.profile = ProfileStore.new(assigned_profile_path)
+	assigned_app.selected_team = ["archer", "mage"]
+	assigned_app.formation = assigned_app.profile.data.get("formation", {}).duplicate(true)
+	assigned_app.training_deployment_mode = "assigned_posts"
+	_check(assigned_app.profile.set_training_deployment_mode("assigned_posts"), "stores assigned_posts in an isolated training profile")
+	assigned_app.start_run()
+	_check(str(assigned_app.screen) == "battle" and assigned_app.battle != null and str(assigned_app.battle.deployment_mode) == "assigned_posts", "starts the assigned-posts mode through the main scene")
+	if assigned_app.battle != null:
+		_check(bool(assigned_app.battle.content_valid) and assigned_app.roster_signature_buttons.size() == 2, "assigned scene builds one visible signature control per deployed guardian")
+		var loaded_scenario_enemies: int = 0
+		for phase: Dictionary in assigned_app.battle.active_waves:
+			for event: Dictionary in phase.get("events", []):
+				loaded_scenario_enemies += event.get("enemies", []).size()
+		_check(str(assigned_app.battle.active_scenario_id) == "iteration_13_90s_two_fronts_52" and loaded_scenario_enemies == 52 and is_equal_approx(float(assigned_app.battle.ritual_duration), 90.0), "assigned run loads the promoted 52-enemy, 90-second scenario")
+		var assigned_target: Dictionary = _spawn_fixture_enemy(assigned_app.battle, "sprout", 0, 180.0)
+		assigned_target["hp"] = 300.0
+		assigned_target["max_hp"] = 300.0
+		assigned_target["speed"] = 0.0
+		assigned_target["damage"] = 0.0
+		await _send_key(KEY_1)
+		_check(int(assigned_app.battle.ability_use_counts.get("legacy:archer|ability:archer:volley", 0)) == 1 and float(assigned_app.battle.cooldowns[0]) > 0.0, "1 activates the first assigned guardian signature by instance ID")
+		await _test_loot_pause_roundtrip(assigned_app, "assigned_posts")
+		await _test_spark_skip_with_no_valid_targets(assigned_app)
+		await _send_key(KEY_SPACE)
+		_check(bool(assigned_app.battle.paused), "Space pauses assigned-posts combat")
+		await _send_key(KEY_SPACE)
+		_check(not bool(assigned_app.battle.paused), "Space resumes assigned-posts combat")
+	assigned_app.queue_free()
 	await process_frame
 	await process_frame
 
@@ -397,48 +503,32 @@ func _test_v2_systems() -> void:
 	b.setup({"team": ["archer", "mage"], "defender_sectors": [3, 1]})
 	_check(b._slot_position(0).x < b.CENTER.x and b._slot_position(1).x > b.CENTER.x, "formation changes defender positions west and east")
 	b.start_battle()
-	b.wave = 1
-	b.spawned = 12
-	b.enemies.clear()
-	b.cooldowns[0] = 9.0
-	b._advance_waves(0.01)
-	var time_before: float = b.elapsed
-	var timer_before: float = b.spawn_timer
-	b._process(10.0)
-	_check(b.awaiting_choice and is_equal_approx(b.elapsed, time_before) and is_equal_approx(b.spawn_timer, timer_before), "intermission freezes clock and spawn timer")
-	_check(not b.cast_ability(0) and not b.reduce_cooldown(0), "intermission blocks skills and cooldown rush")
-	_check(not b.choose_blessing("invalid") and b.awaiting_choice, "invalid blessing does not resume battle")
-	_check(b.choose_blessing("focus") and is_equal_approx(b.damage_multiplier, 1.15) and is_zero_approx(b.cooldowns[0]), "focus grants damage and resets skills")
-	_check(not b.choose_blessing("focus") and b.blessings.size() == 1 and is_equal_approx(b.damage_multiplier, 1.15), "one intermission cannot grant duplicate blessings")
-	b.awaiting_choice = true
-	_check(b.choose_blessing("haste") and is_equal_approx(b.cooldown_multiplier, 0.85), "haste reduces future cooldowns")
-	b.cast_ability(0)
-	_check(is_equal_approx(b.cooldowns[0], b.cooldown_max[0] * 0.85), "haste applies to actual skill cooldown")
-	b.rings[2] = 0.0
-	b.rings[1] = b.ring_max[1] - 100.0
-	b.core = b.core_max - 100.0
-	b.awaiting_choice = true
-	b.choose_blessing("roots")
-	_check(is_zero_approx(b.rings[2]) and is_equal_approx(b.rings[1], b.ring_max[1] - 28.0) and is_equal_approx(b.core, b.core_max - 52.0), "roots repairs living walls and core without reviving destroyed ring")
+	var no_blessing_status: Dictionary = b.get_status()
+	_check(not b.awaiting_choice and no_blessing_status.get("blessings", []).is_empty() and not b.choose_blessing("focus"), "intermission and blessing API are retired from the current calendar")
+	var previous_cooldown: float = float(b.cooldowns[0])
+	_check(not b.reduce_cooldown(0) and is_equal_approx(float(b.cooldowns[0]), previous_cooldown), "legacy cooldown rush cannot bypass the timed encounter flow")
+	var capture_default: Variant = Battle.new()
+	capture_default.setup({"team": ["archer", "mage"], "scenario_file": "res://data/scenarios/iteration_13.json", "diagnostic_scenario_id": "learning_13"})
+	var capture_override: Variant = Battle.new()
+	capture_override.setup({"team": ["archer", "mage"], "scenario_file": "res://data/scenarios/iteration_13.json", "diagnostic_scenario_id": "learning_13", "seed": 7319})
+	_check(capture_default.content_valid and int(capture_default.combat_seed) == 42 and capture_override.content_valid and int(capture_override.combat_seed) == 7319, "capture scenario defaults to seed 42 and preserves an explicit seed override")
+	capture_default.free()
+	capture_override.free()
 	b.setup({"team": ["archer", "mage"]})
-	_check(b.blessings.is_empty() and is_equal_approx(b.damage_multiplier, 1.0) and is_equal_approx(b.cooldown_multiplier, 1.0), "run bonuses reset in a new setup")
+	_check(b.blessings.is_empty() and is_equal_approx(b.damage_multiplier, 1.0) and is_equal_approx(b.cooldown_multiplier, 1.0), "run bonuses remain neutral in a new setup")
 	b.start_battle()
-	b.wave = 0
 	b.attack_timers[0] = 100.0
 	b.attack_timers[1] = 100.0
-	b._spawn_enemy(false, "shaman", 0)
-	b._spawn_enemy(false, "sprout", 0)
-	b._spawn_enemy(false, "sprout", 2)
-	for e: Dictionary in b.enemies:
-		e.speed = 0.0
-		e.damage = 0.0
-		e.hp = 20.0
-	b.enemies[0].angle = 0.0
-	b.enemies[1].angle = 0.1
-	b.enemies[2].angle = PI
-	b.enemies[0].heal_timer = 0.01
-	b._process(0.1)
-	_check(is_equal_approx(b.enemies[0].hp, 20.0) and is_equal_approx(b.enemies[1].hp, 28.0) and is_equal_approx(b.enemies[2].hp, 20.0), "shaman heals nearby ally only, excluding itself and distant units")
+	var shaman: Dictionary = _spawn_fixture_enemy(b, "shaman", 0, 210.0)
+	var nearby_ally: Dictionary = _spawn_fixture_enemy(b, "sprout", 0, 210.0, 0.1)
+	var distant_ally: Dictionary = _spawn_fixture_enemy(b, "sprout", 2, 210.0)
+	for enemy: Dictionary in [shaman, nearby_ally, distant_ally]: enemy["speed"] = 0.0
+	shaman["hp"] = 30.0
+	nearby_ally["hp"] = 30.0
+	distant_ally["hp"] = 30.0
+	b._begin_enemy_threat(shaman, "heal", 0.01)
+	b._update_enemy(shaman, 0.02)
+	_check(is_equal_approx(float(shaman.hp), 30.0) and is_equal_approx(float(nearby_ally.hp), 50.0) and is_equal_approx(float(distant_ally.hp), 30.0), "shaman telegraph heals only a nearby damaged ally, not itself or a distant target")
 	b._spawn_enemy(false, "runner", 1)
 	_check(b.enemies[-1].kind == "runner" and is_equal_approx(float(b.enemies[-1].speed), float(b.enemy_defs.runner.speed)) and float(b.enemies[-1].speed) > float(b.enemy_defs.sprout.speed) and b.enemies[-1].max_hp < b.enemies[1].max_hp, "runner uses distinct fast fragile definition")
 	b.free()

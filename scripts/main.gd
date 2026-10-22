@@ -16,6 +16,11 @@ var hub_page: String = "tree"
 var expedition_run: bool = false
 var reward_message: String = ""
 var defense_mode: String = "tree"
+var training_deployment_mode: String = "legacy_static"
+var deployment_mode: String = "legacy_static"
+var runtime_profile_id: String = "legacy-reference"
+var guardian_capacity: int = 2
+var selected_roster: Array[Dictionary] = []
 var arena_camera: Control
 var tree_attack_label: Label
 var hub_message: String = ""
@@ -27,6 +32,7 @@ var emergency_button: Button
 var loot_panel: PanelContainer
 var loot_label: Label
 var loot_target_buttons: Array[Button] = []
+var loot_skip_button: Button
 var shown_loot_id: int = -1
 
 var profile: RefCounted
@@ -36,6 +42,7 @@ var run_id: String = ""
 var run_seed: int = 42
 var screen: String = "hub"
 var paused: bool = false
+var loot_pause_active: bool = false
 var speed: float = 1.0
 var processed_runs: Dictionary = {}
 var compact: bool = false
@@ -54,6 +61,7 @@ var timer_label: Label
 var enemy_label: Label
 var ring_bars: Array[ProgressBar] = []
 var core_bar: ProgressBar
+var core_health_label: Label
 var skill_buttons: Array[Button] = []
 var sector_buttons: Array[Button] = []
 var pause_button: Button
@@ -89,6 +97,13 @@ var swipe_start: Vector2 = Vector2.ZERO
 var portrait_tween: Tween
 var formation: Dictionary = {"archer": 0, "mage": 2, "sentinel": 1}
 var transition_tween: Tween
+var roster_signature_buttons: Array[Button] = []
+var roster_signature_labels: Array[Label] = []
+var roster_signature_badges: Array[Label] = []
+var roster_signature_meters: Array[ProgressBar] = []
+var roster_signature_icons: Array[Control] = []
+var roster_signature_ids: Array[String] = []
+var roster_signature_details: Array[Label] = []
 var talents: Dictionary = {"archer": "precision", "mage": "roots", "sentinel": "shield"}
 const TALENT_OPTIONS: Dictionary = {
 	"archer": [["precision", "Precisión"], ["volley", "Descarga"]],
@@ -98,6 +113,7 @@ const TALENT_OPTIONS: Dictionary = {
 
 func _ready() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
+	var seed_option: Dictionary = _command_line_seed_option()
 	unit_info = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
 	gear_defs = JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment.json"))
 	expedition = load("res://scripts/expedition_store.gd").new("user://preview_expedition_profile.json" if capture else "user://expedition_profile.json")
@@ -105,12 +121,16 @@ func _ready() -> void:
 	profile = ProfileStore.new("user://preview_lab_profile.json" if capture else "user://lab_profile.json")
 	if capture:
 		profile.data = profile.default_profile()
+	run_seed = int(seed_option.get("value", 42))
 	selected_team = profile.data["team"].duplicate()
 	if capture:
 		selected_team = ["sentinel", "archer"]
-	profile.data["unlocked"] = ["archer", "mage", "sentinel"]
-	profile.data["upgrades"] = 0
-	if selected_team.size() != 2:
+		profile.data["unlocked"] = ["archer", "mage", "sentinel"]
+	profile.ensure_roster_instances()
+	training_deployment_mode = str(profile.data.get("training_deployment_mode", ProfileStore.DEFAULT_TRAINING_MODE))
+	if training_deployment_mode not in ["legacy_static", "assigned_posts"]:
+		training_deployment_mode = ProfileStore.DEFAULT_TRAINING_MODE
+	if selected_team.is_empty() or selected_team.size() > _guardian_capacity_for("legacy_static"):
 		selected_team = ["archer", "mage"]
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
@@ -259,7 +279,7 @@ func _menu_button(in_battle: bool) -> MenuButton:
 	var button: MenuButton = MenuButton.new()
 	button.text = "Menú"
 	button.flat = false
-	button.custom_minimum_size = Vector2(62, 44)
+	button.custom_minimum_size = Vector2(54 if _narrow_portrait() else 62, 44)
 	button.add_theme_font_size_override("font_size", 15)
 	button.add_theme_stylebox_override("normal", _box(PANEL, GOLD, 5, 7))
 	button.add_theme_stylebox_override("hover", _box(Color("21334c"), GOLD, 5, 7))
@@ -273,13 +293,15 @@ func _menu_button(in_battle: bool) -> MenuButton:
 func _populate_menu(popup: PopupMenu, in_battle: bool) -> void:
 	popup.clear()
 	if in_battle:
-		popup.add_item("Reanudar" if paused else "Pausar", 0)
+		if compact:
+			popup.add_item("Reanudar" if paused else "Pausar", 0)
 		popup.add_item("Velocidad ×1" if speed > 1 else "Velocidad ×2", 1)
 	popup.add_item("Sonido: no" if muted else "Sonido: sí", 2)
 	popup.add_item("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", 3)
 	popup.add_item("Cómo jugar", 4)
 	if in_battle:
 		popup.add_separator()
+		popup.add_item("Centrar arena", 6)
 		popup.add_item("Volver al equipo", 5)
 	popup.add_theme_constant_override("v_separation", 16)
 	popup.add_theme_font_size_override("font_size", 17)
@@ -292,6 +314,11 @@ func _menu_action(id: int) -> void:
 		3: _toggle_motion()
 		4: _show_help()
 		5: _ask_abandon()
+		6:
+			if is_instance_valid(arena_camera): arena_camera.center_view()
+
+func _narrow_portrait() -> bool:
+	return compact and portrait and get_viewport_rect().size.x < 380.0
 
 func _compact_button(text: String, callback: Callable) -> Button:
 	var button: Button = _button(text, callback)
@@ -373,6 +400,23 @@ func _clear_screen() -> void:
 	main_skill_targets.clear()
 	companion_portrait = null
 	dock_portrait = null
+	dock_name = null
+	dock_role = null
+	companion_name = null
+	roster_signature_buttons.clear()
+	roster_signature_labels.clear()
+	roster_signature_badges.clear()
+	roster_signature_meters.clear()
+	roster_signature_icons.clear()
+	roster_signature_ids.clear()
+	roster_signature_details.clear()
+	emergency_button = null
+	loot_panel = null
+	loot_label = null
+	loot_pause_active = false
+	objective_label = null
+	opportunity_label = null
+	tree_attack_label = null
 	skill_buttons.clear()
 	ring_bars.clear()
 	sector_buttons.clear()
@@ -406,6 +450,99 @@ func _open_hub_page(page: String) -> void:
 func _begin_mode(is_expedition: bool) -> void:
 	expedition_run = is_expedition
 	start_run()
+
+
+func _runtime_profile(profile_id: String = "") -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/runtime_profiles.json"))
+	if not parsed is Dictionary:
+		return {"profile_id": "legacy-reference", "max_deployed_guardians": 2, "fixture_only": false}
+	var requested_id: String = profile_id if not profile_id.is_empty() else str(parsed.get("default_profile_id", "legacy-reference"))
+	for entry: Variant in parsed.get("profiles", []):
+		if entry is Dictionary and str(entry.get("profile_id", "")) == requested_id:
+			if bool(entry.get("fixture_only", false)) and not ("--synthetic-roster-fixture" in OS.get_cmdline_user_args()):
+				break
+			return entry
+	for entry: Variant in parsed.get("profiles", []):
+		if entry is Dictionary and str(entry.get("profile_id", "")) == str(parsed.get("default_profile_id", "legacy-reference")):
+			return entry
+	return {"profile_id": "legacy-reference", "max_deployed_guardians": 2, "fixture_only": false}
+
+
+func _safe_post_capacity() -> int:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/formations.json"))
+	if not parsed is Dictionary:
+		return 4
+	var total: int = 0
+	for post: Variant in parsed.get("posts", []):
+		if not post is Dictionary:
+			continue
+		var subposts: Variant = post.get("subposts", [])
+		total += subposts.size() if subposts is Array else 1
+	return total
+
+
+func _guardian_capacity_for(mode: String, requested_profile_id: String = "") -> int:
+	var runtime: Dictionary = _runtime_profile(requested_profile_id)
+	var runtime_max: int = maxi(1, int(runtime.get("max_deployed_guardians", 2)))
+	var scenario_capacity: int = runtime_max
+	var scenario_path: String = "res://data/scenarios/iteration_13.json"
+	if mode == "assigned_posts" and FileAccess.file_exists(scenario_path):
+		var scenario: Variant = JSON.parse_string(FileAccess.get_file_as_string(scenario_path))
+		if scenario is Dictionary and scenario.has("guardian_capacity"):
+			scenario_capacity = maxi(1, int(scenario.get("guardian_capacity", runtime_max)))
+	var eligible_count: int = int(profile.data.get("roster_instances", []).size()) if profile.data.get("roster_instances", []) is Array else 0
+	if eligible_count <= 0:
+		return 0
+	return mini(scenario_capacity, mini(runtime_max, mini(_safe_post_capacity(), eligible_count)))
+
+
+func get_guardian_capacity() -> int:
+	return _guardian_capacity_for(training_deployment_mode)
+
+
+func get_eligible_guardian_count() -> int:
+	var instances: Variant = profile.data.get("roster_instances", [])
+	return instances.size() if instances is Array else 0
+
+
+func _post_id_for_sector(sector: int) -> String:
+	return ["north", "east", "south", "west"][clampi(sector, 0, 3)]
+
+
+func _roster_for_run() -> Array[Dictionary]:
+	var roster: Array[Dictionary] = profile.active_roster_for(selected_team, formation)
+	var sectors: Array = _formation_array()
+	for index: int in range(roster.size()):
+		var definition_id: String = str(roster[index].get("definition_id", ""))
+		var fallback_sector: int = int(sectors[index]) if index < sectors.size() else index % 4
+		roster[index]["post_id"] = _post_id_for_sector(int(formation.get(definition_id, fallback_sector)))
+		roster[index]["signature_ability_id"] = str(unit_info.get(definition_id, {}).get("signature_ability_id", profile.signature_for(definition_id)))
+	return roster
+
+
+func _persist_roster_configuration() -> bool:
+	if selected_team.is_empty() or profile.read_only:
+		return true
+	var previous_profile: Dictionary = profile.data.duplicate(true)
+	profile.data["formation"] = formation.duplicate()
+	var roster: Array[Dictionary] = _roster_for_run()
+	var runtime_max: int = int(_runtime_profile().get("max_deployed_guardians", 2))
+	if profile.set_active_roster(roster, _guardian_capacity_for(training_deployment_mode), runtime_max):
+		return true
+	profile.data = previous_profile
+	return false
+
+
+func _set_training_deployment_mode(mode: String) -> void:
+	if mode not in ["legacy_static", "assigned_posts"]:
+		return
+	var previous_mode: String = training_deployment_mode
+	training_deployment_mode = mode
+	if not profile.read_only and not profile.set_training_deployment_mode(mode):
+		training_deployment_mode = previous_mode
+		set_notice(profile.last_error)
+		return
+	show_hub("Modo de entrenamiento: %s." % ("puestos asignados · escenario experimental 13E" if mode == "assigned_posts" else "legacy estático · calendario 12.2"))
 
 func _toggle_defense_feature(feature: String) -> void:
 	if feature == "mobile":
@@ -492,7 +629,12 @@ func _formation_array() -> Array:
 	return values
 
 func _set_formation(sector: int, unit_id: String) -> void:
+	var previous_sector: int = int(formation.get(unit_id, 0))
 	formation[unit_id] = sector
+	if not _persist_roster_configuration():
+		formation[unit_id] = previous_sector
+		set_notice("No se guardó el puesto. " + profile.last_error)
+		return
 	show_hub("%s defenderá desde el %s y priorizará las amenazas de ese sector." % [unit_info[unit_id]["name"], ["norte", "este", "sur", "oeste"][sector]])
 
 func _set_talent(index: int, unit_id: String) -> void:
@@ -544,25 +686,43 @@ func _on_game_feedback(kind: String, _point: Vector2, amount: float, _tint: Colo
 
 func _toggle_unit(unit_id: String) -> void:
 	var next_team: Array = selected_team.duplicate()
+	var previous_team: Array = selected_team.duplicate()
 	if unit_id in next_team:
 		next_team.erase(unit_id)
 	else:
 		next_team.append(unit_id)
-	if next_team.size() > 2:
-		set_notice("Elige dos guardianes: quita uno para probar otra pareja.")
+	var capacity: int = _guardian_capacity_for(training_deployment_mode)
+	if next_team.size() > capacity:
+		set_notice("La formación admite %d guardian%s con los puestos y el perfil actuales." % [capacity, "es" if capacity != 1 else ""])
 		return
 	selected_team = next_team
+	if not _persist_roster_configuration():
+		selected_team = previous_team
+		set_notice("No se guardó el roster. " + profile.last_error)
+		return
 	show_hub()
 
 func start_run() -> void:
-	if selected_team.size() != 2:
-		set_notice("Elige dos guardianes para defender el santuario.")
+	deployment_mode = "legacy_static" if expedition_run else training_deployment_mode
+	runtime_profile_id = str(_runtime_profile().get("profile_id", "legacy-reference"))
+	guardian_capacity = _guardian_capacity_for(deployment_mode, runtime_profile_id)
+	var valid_roster_size: bool = selected_team.size() == 2 if deployment_mode == "legacy_static" else selected_team.size() >= 2
+	if not valid_roster_size or selected_team.size() > guardian_capacity:
+		set_notice("Prepara %s hasta %d guardianes antes de defender el santuario." % ["dos guardianes para la comparación estática" if deployment_mode == "legacy_static" else "un escuadrón dentro de su capacidad", guardian_capacity])
 		return
 	if expedition_run:
+		if selected_team.size() != 2:
+			set_notice("La incursión de la versión 12.2 conserva su pareja de dos guardianes.")
+			return
 		for hero_id: String in selected_team:
 			if equipment.get(hero_id, "balanced") not in expedition.data.get("owned", ["balanced"]):
 				set_notice("Compra ese equipo en la armería o elige Entrenamiento para probarlo gratis.")
 				return
+	selected_roster = _roster_for_run()
+	if selected_roster.size() != selected_team.size():
+		set_notice("No pude resolver todas las instancias del roster. Se conservó el perfil y no inició la partida.")
+		return
+	var previous_profile: Dictionary = profile.data.duplicate(true)
 	profile.data["team"] = selected_team.duplicate()
 	profile.data["formation"] = formation.duplicate()
 	profile.data["talents"] = talents.duplicate()
@@ -570,16 +730,42 @@ func start_run() -> void:
 	profile.data["mobile_defenders"] = mobile_defenders
 	profile.data["tree_addons"] = tree_addons
 	profile.data["addon_loadout"] = addon_loadout.duplicate()
-	profile.save_profile()
+	if not expedition_run:
+		profile.data["training_deployment_mode"] = training_deployment_mode
+	if not profile.read_only:
+		var runtime_max: int = int(_runtime_profile(runtime_profile_id).get("max_deployed_guardians", 2))
+		if not profile.set_active_roster(selected_roster, guardian_capacity, runtime_max):
+			profile.data = previous_profile
+			set_notice("El roster excede puestos, integrantes, perfil de ejecución o coste 7. " + profile.last_error)
+			return
+	else:
+		# A protected save may still run a free training session with in-memory state.
+		profile.data["active_roster"] = selected_roster.duplicate(true)
 	_clear_screen()
 	global_header.hide()
 	screen = "battle"
 	paused = false
+	loot_pause_active = false
 	speed = 1.0
 	selected_slot = 0
-	run_seed = 7 if "--capture" in OS.get_cmdline_user_args() else 42
+	run_seed = int(_command_line_seed_option().get("value", 42))
 	run_id = "%d-%d" % [Time.get_ticks_usec(), randi()]
 	_build_battle_ui()
+
+func _command_line_seed_option() -> Dictionary:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	for index: int in range(args.size()):
+		var argument: String = str(args[index])
+		var value: String = ""
+		if argument.begins_with("--seed="):
+			value = argument.trim_prefix("--seed=")
+		elif argument == "--seed" and index + 1 < args.size():
+			value = str(args[index + 1])
+		if not value.is_empty():
+			if value.is_valid_int():
+				return {"provided": true, "value": int(value)}
+			return {"provided": false, "value": 42}
+	return {"provided": false, "value": 42}
 
 func _build_battle_ui(existing_battle: Variant = null) -> void:
 	_set_full_bleed(true)
@@ -590,20 +776,18 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	content.add_child(top)
 	wave_label = _label("Ritual", 17 if compact else 20)
 	wave_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wave_label.custom_minimum_size.x = 64 if _narrow_portrait() else (92 if compact and portrait else 0)
 	wave_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(wave_label)
-	timer_label = _label("02:00", 18 if compact else 20, GOLD)
+	timer_label = _label("02:00", 14 if compact else 18, GOLD)
 	top.add_child(timer_label)
+	top.add_theme_constant_override("separation", 2 if _narrow_portrait() else (3 if compact and portrait else (5 if compact else 10)))
 	if compact:
-		top.add_child(_menu_button(true))
 		pause_button = null
 	else:
-		top.add_child(_compact_button("×1 / ×2", _toggle_speed))
-		top.add_child(_compact_button("Sonido", _toggle_sound))
-		top.add_child(_compact_button("Movimiento", _toggle_motion))
 		pause_button = _compact_button("Pausar", _toggle_pause)
 		top.add_child(pause_button)
-		top.add_child(_compact_button("Volver", _ask_abandon))
+	top.add_child(_menu_button(true))
 	var arena_parent: Node = content
 	if compact and not portrait:
 		var landscape_body: HBoxContainer = HBoxContainer.new()
@@ -631,9 +815,12 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge: String in ["left", "right", "top", "bottom"]:
 		overlay.add_theme_constant_override("margin_" + edge, 6 if compact else 12)
-	overlay.add_theme_constant_override("margin_top", 64)
-	overlay.add_theme_constant_override("margin_bottom", 198 if portrait else (58 if compact else 120))
-	if compact and not portrait:
+	overlay.add_theme_constant_override("margin_top", 62)
+	var bottom_margin: int = 198 if portrait else (58 if compact else 120)
+	if deployment_mode == "assigned_posts":
+		bottom_margin = 110
+	overlay.add_theme_constant_override("margin_bottom", bottom_margin)
+	if compact and not portrait and deployment_mode != "assigned_posts":
 		overlay.add_theme_constant_override("margin_right", 244)
 	arena.add_child(overlay)
 	var hud: VBoxContainer = VBoxContainer.new()
@@ -658,39 +845,61 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	flexible.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	defense_row.add_child(flexible)
 	var heart: VBoxContainer = VBoxContainer.new()
-	heart.custom_minimum_size.x = 84 if compact else 140
+	heart.custom_minimum_size.x = 68 if _narrow_portrait() else (80 if compact else 174)
+	if _narrow_portrait():
+		heart.size_flags_horizontal = Control.SIZE_SHRINK_END
 	heart.add_theme_constant_override("separation", 3)
 	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	defense_row.add_child(heart)
-	heart.add_child(_label("VIDA DEL ÁRBOL" if defense_mode == "tree" else ("CRISTAL" if compact else "CORAZÓN DEL ÁRBOL"), 12 if compact else 10, Color("f5e8bf")))
+	var heart_title: HBoxContainer = HBoxContainer.new()
+	heart_title.add_theme_constant_override("separation", 2 if _narrow_portrait() else 6)
+	heart_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heart.add_child(heart_title)
+	heart_title.add_child(_label("ÁRBOL" if defense_mode == "tree" else ("CRISTAL" if compact else "CORAZÓN"), 12 if compact else 11, Color("f5e8bf")))
+	core_health_label = _label("100%", 12 if compact else 13, GOLD)
+	core_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	core_health_label.size_flags_horizontal = Control.SIZE_SHRINK_END if _narrow_portrait() else Control.SIZE_EXPAND_FILL
+	core_health_label.custom_minimum_size.x = 30 if _narrow_portrait() else 0
+	heart_title.add_child(core_health_label)
+	if defense_mode != "tree":
+		defense_row.add_child(heart)
 	core_bar = _meter(heart)
-	_spacer(hud)
-	opportunity_label = _paragraph("", 15 if compact else 15, Color("f3d894"))
+	core_bar.custom_minimum_size.y = 7
+	if _narrow_portrait():
+		core_bar.custom_minimum_size.x = 64
+	if defense_mode == "tree":
+		top.add_child(heart)
+		top.move_child(heart, 2)
+		hud.remove_child(defense_row)
+		defense_row.queue_free()
+	opportunity_label = _paragraph("", 12 if compact else 13, Color("f3d894"))
 	opportunity_label.max_lines_visible = 2
 	opportunity_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	opportunity_label.add_theme_constant_override("shadow_offset_y", 2)
 	opportunity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(opportunity_label)
-	objective_label = _paragraph("", 14 if compact else 13, Color("f5e8bf"))
+	objective_label = _paragraph("", 12 if compact else 13, Color("f5e8bf"))
 	objective_label.max_lines_visible = 1
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	objective_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	objective_label.add_theme_constant_override("shadow_offset_x", 1)
 	objective_label.add_theme_constant_override("shadow_offset_y", 2)
 	hud.add_child(objective_label)
-	tree_attack_label = _paragraph("", 14, GOLD)
+	tree_attack_label = _paragraph("", 12 if compact else 13, GOLD)
 	tree_attack_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(tree_attack_label)
 	var dock_panel: PanelContainer = PanelContainer.new()
 	dock_panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 7, 8 if compact else 12))
-	if compact and not portrait:
+	if compact and not portrait and deployment_mode != "assigned_posts":
 		dock_panel.custom_minimum_size.x = 220
 		dock_panel.size_flags_horizontal = Control.SIZE_FILL
 		dock_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		arena_parent.add_child(dock_panel)
 	else:
 		content.add_child(dock_panel)
-	if portrait:
+	if deployment_mode == "assigned_posts":
+		_build_assigned_signature_dock(dock_panel)
+		_append_emergency(top)
+	elif portrait:
 		_build_portrait_dock(dock_panel)
 	elif compact:
 		_build_landscape_dock(dock_panel)
@@ -767,20 +976,28 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		_append_emergency(dock)
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
-		var battle_config: Dictionary = {"run_id": run_id, "team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
-		if "--capture" in OS.get_cmdline_user_args():
-			battle_config["diagnostic_scenario_id"] = "learning"
+		var battle_config: Dictionary = {"run_id": run_id, "team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "deployment_mode": deployment_mode, "guardian_capacity": guardian_capacity, "eligible_guardian_count": get_eligible_guardian_count(), "runtime_profile_id": runtime_profile_id, "roster": selected_roster.duplicate(true)}
+		if deployment_mode == "assigned_posts" and not expedition_run:
+			battle_config["scenario_file"] = "res://data/scenarios/iteration_13.json"
+		var capture_mode: bool = "--capture" in OS.get_cmdline_user_args()
+		var seed_option: Dictionary = _command_line_seed_option()
+		if capture_mode and not seed_option.get("provided", false):
+			battle_config.erase("seed")
+		if capture_mode:
+			battle_config["diagnostic_scenario_id"] = "learning_13" if deployment_mode == "assigned_posts" else "learning"
 		battle.setup(battle_config)
 		if not battle.content_valid:
 			var content_message: String = "No se pudo iniciar el combate: " + "; ".join(battle.content_errors)
 			show_hub(content_message)
 			return
+		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
-	_update_selected_hero()
+	if deployment_mode != "assigned_posts":
+		_update_selected_hero()
 	_on_status(battle.get_status())
-	set_notice("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")
+	set_notice("Cada retrato activa su firma; 1–9 son accesos directos." if deployment_mode == "assigned_posts" else ("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa."))
 	notice_label.hide()
 	_reveal_screen()
 
@@ -806,16 +1023,49 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var safe: Vector4i = viewport_adapter.safe_insets()
 	var bar: PanelContainer = PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", _box(Color(0.12, 0.14, 0.11, 0.94), BORDER, 6, 8))
+	var header_style: StyleBoxFlat = _box(Color(0.10, 0.15, 0.11, 0.88), Color("a7976b"), 16, 6)
+	header_style.content_margin_left = 10
+	header_style.content_margin_right = 10
+	header_style.content_margin_top = 3
+	header_style.content_margin_bottom = 3
+	bar.add_theme_stylebox_override("panel", header_style)
 	stage.add_child(bar)
-	bar.anchor_right = 1
-	bar.offset_left = 8 + safe.x
-	bar.offset_right = -8 - safe.z
+	var usable_width: float = maxf(0.0, get_viewport_rect().size.x - float(safe.x + safe.z) - 16.0)
+	var header_width: float = minf(usable_width, 920.0 if not compact else usable_width)
+	var header_bias: float = float(safe.x - safe.z) * 0.5
+	bar.anchor_left = 0.5
+	bar.anchor_right = 0.5
+	bar.offset_left = -header_width * 0.5 + header_bias
+	bar.offset_right = header_width * 0.5 + header_bias
 	bar.offset_top = 8 + safe.y
 	bar.add_child(top)
-	top.add_child(_compact_button("Centrar", func() -> void: arena.center_view()))
 	stage.add_child(dock)
-	if compact and not portrait:
+	if deployment_mode == "assigned_posts":
+		var safe_width: float = maxf(0.0, get_viewport_rect().size.x - float(safe.x + safe.z) - 16.0)
+		var portrait_width: float = 68.0 if compact and selected_roster.size() <= 4 else (60.0 if compact else (78.0 if selected_roster.size() <= 4 else 66.0))
+		var desired_width: float = float(selected_roster.size()) * portrait_width + maxf(0.0, float(selected_roster.size() - 1)) * 6.0 + 22.0
+		var dock_width: float = minf(desired_width, safe_width)
+		var center_bias: float = float(safe.x - safe.z) * 0.5
+		if compact and not portrait:
+			dock.anchor_left = 0
+			dock.anchor_right = 0
+			dock.offset_left = 8 + safe.x
+			dock.offset_right = 8 + safe.x + dock_width
+		else:
+			dock.anchor_left = 0.5
+			dock.anchor_right = 0.5
+		dock.anchor_top = 1
+		dock.anchor_bottom = 1
+		var dock_height: float = 108.0
+		if compact and portrait and selected_roster.size() > 4:
+			var dock_rows: int = ceili(float(selected_roster.size()) / 3.0)
+			dock_height = 12.0 + float(dock_rows) * 103.0
+		if not (compact and not portrait):
+			dock.offset_left = -dock_width * 0.5 + center_bias
+			dock.offset_right = dock_width * 0.5 + center_bias
+		dock.offset_top = -dock_height - safe.w
+		dock.offset_bottom = -8 - safe.w
+	elif compact and not portrait:
 		dock.anchor_left = 1
 		dock.anchor_right = 1
 		dock.anchor_bottom = 1
@@ -831,13 +1081,22 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 		dock.offset_right = -8 - safe.z
 		dock.offset_top = -(176 if portrait else 108) - safe.w
 		dock.offset_bottom = -8 - safe.w
-	dock.add_theme_stylebox_override("panel", _box(Color(0.16, 0.17, 0.12, 0.97), Color("a7976b"), 7, 8))
+	var dock_style: StyleBoxFlat = _box(Color(0.10, 0.15, 0.11, 0.90), Color("a7976b"), 16 if deployment_mode == "assigned_posts" else 7, 7)
+	if deployment_mode == "assigned_posts":
+		dock_style.content_margin_left = 8
+		dock_style.content_margin_right = 8
+		dock_style.content_margin_top = 5
+		dock_style.content_margin_bottom = 5
+	dock.add_theme_stylebox_override("panel", dock_style)
 	_build_loot_panel(stage)
 	arena.fit_world.call_deferred()
 
 func _append_emergency(parent: Node) -> void:
-	emergency_button = _compact_button("Árbol 1", _cast_emergency)
-	emergency_button.custom_minimum_size = Vector2(78, 44)
+	var assigned_posts: bool = deployment_mode == "assigned_posts"
+	var emergency_text: String = "SOS" if _narrow_portrait() else ("Emerg." if assigned_posts else "Árbol 1")
+	emergency_button = _compact_button(emergency_text, _cast_emergency)
+	var emergency_width: float = 44.0 if _narrow_portrait() else ((76.0 if compact else 96.0) if assigned_posts else 78.0)
+	emergency_button.custom_minimum_size = Vector2(emergency_width, 44)
 	emergency_button.tooltip_text = "Emergencia [R]: empuja y aturde amenazas cercanas. Una carga inicial; otra al limpiar la oleada 2. Máximo dos usos. Recarga: 45 s."
 	parent.add_child(emergency_button)
 
@@ -868,41 +1127,68 @@ func _build_loot_panel(stage: Control) -> void:
 	var choices := HBoxContainer.new()
 	choices.add_theme_constant_override("separation", 4)
 	stack.add_child(choices)
-	for slot: int in range(4):
-		var label: String = str(unit_info[str(selected_team[slot])]["name"]) if slot < 2 else ("Brote N" if slot == 2 else "Brote S")
-		var button := _compact_button(label, _assign_loot.bind("hero" if slot < 2 else "addon", slot % 2))
+	for target_index: int in range(selected_team.size() + 2):
+		var is_hero: bool = target_index < selected_team.size()
+		var target_slot: int = target_index if is_hero else target_index - selected_team.size()
+		var label: String = str(unit_info[str(selected_team[target_slot])]["name"]) if is_hero else ("Brote N" if target_slot == 0 else "Brote S")
+		var button := _compact_button(label, _assign_loot.bind("hero" if is_hero else "addon", target_slot))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
 		choices.add_child(button)
 		loot_target_buttons.append(button)
+	loot_skip_button = _compact_button("Omitir botín", _skip_loot)
+	loot_skip_button.custom_minimum_size.y = 44
+	stack.add_child(loot_skip_button)
 	loot_panel.hide()
 
 func _assign_loot(kind: String, slot: int) -> void:
-	if paused or not is_instance_valid(battle): return
-	battle.apply_battle_loot(shown_loot_id, kind, slot)
+	if (paused and not loot_pause_active) or not is_instance_valid(battle): return
+	if not battle.apply_battle_loot(shown_loot_id, kind, slot): return
+	_on_status(battle.get_status())
+
+func _skip_loot() -> void:
+	if (paused and not loot_pause_active) or not is_instance_valid(battle): return
+	if not battle.apply_battle_loot(shown_loot_id, "skip", -1): return
 	_on_status(battle.get_status())
 
 func _update_loot_panel(status: Dictionary) -> void:
 	if not is_instance_valid(loot_panel): return
 	var drops: Array = status.get("pending_loot", [])
+	if not drops.is_empty() and not loot_pause_active:
+		loot_pause_active = true
+		if not bool(status.get("paused", false)) and is_instance_valid(battle):
+			battle.set_paused(true)
+	elif drops.is_empty() and loot_pause_active:
+		loot_pause_active = false
+		if is_instance_valid(battle):
+			battle.set_paused(paused)
 	loot_panel.visible = not drops.is_empty()
+	if is_instance_valid(loot_skip_button):
+		loot_skip_button.disabled = (paused and not loot_pause_active) or drops.is_empty()
 	if drops.is_empty(): return
 	var drop: Dictionary = drops[0]
 	shown_loot_id = int(drop.id)
-	loot_label.text = "Botín · " + str(drop.name) + " · elige destino"
+	loot_label.text = "Botín · " + str(drop.name) + " · asigna u omite"
 	loot_label.tooltip_text = str(drop.description)
-	for slot: int in range(4):
-		var invalid_target: bool = slot >= 2 and (not tree_addons or str(addon_loadout[slot % 2]) == "empty")
-		if slot < 2 and str(drop.kind) == "ward" and str(selected_team[slot]) == "sentinel":
+	for target_index: int in range(loot_target_buttons.size()):
+		var is_hero: bool = target_index < selected_team.size()
+		var target_slot: int = target_index if is_hero else target_index - selected_team.size()
+		var hero_id: String = str(selected_team[target_slot]) if is_hero else ""
+		var invalid_target: bool = not is_hero and (not tree_addons or str(addon_loadout[target_slot]) == "empty")
+		if is_hero and str(drop.kind) == "ward" and hero_id == "sentinel":
 			invalid_target = bool(status.get("paladin_retreat", false)) or float(status.get("paladin_guard", 0)) >= float(status.get("paladin_guard_max", 120))
-		if slot < 2 and str(drop.kind) == "spark":
-			var cds: Array = status.get("cooldowns", [])
-			invalid_target = cds.size() < slot * 2 + 2 or (float(cds[slot * 2]) <= 0 and float(cds[slot * 2 + 1]) <= 0)
-		loot_target_buttons[slot].disabled = paused or invalid_target
-		var explanation: String = "Daño normal +20% durante 12 s" if slot < 2 else "Cadencia +20% durante 12 s"
-		if slot < 2 and str(selected_team[slot]) == "sentinel": explanation = "Restaura hasta 40 de guardia; requiere guardia incompleta y activa"
-		if str(drop.kind) == "spark": explanation = "Reduce 25% las recargas restantes" if slot < 2 else "Próximos 3 disparos con área"
-		loot_target_buttons[slot].tooltip_text = explanation
+		if is_hero and str(drop.kind) == "spark":
+			if deployment_mode == "assigned_posts":
+				var instance_id: String = str(selected_roster[target_slot].get("roster_instance_id", "")) if target_slot < selected_roster.size() else ""
+				invalid_target = float(_guardian_status(instance_id, status).get("signature_cooldown", 0.0)) <= 0.0
+			else:
+				var cds: Array = status.get("cooldowns", [])
+				invalid_target = cds.size() < target_slot * 2 + 2 or (float(cds[target_slot * 2]) <= 0 and float(cds[target_slot * 2 + 1]) <= 0)
+		loot_target_buttons[target_index].disabled = (paused and not loot_pause_active) or invalid_target
+		var explanation: String = "Daño normal +20% durante 12 s" if is_hero else "Cadencia +20% durante 12 s"
+		if is_hero and hero_id == "sentinel": explanation = "Restaura hasta 40 de guardia; requiere guardia incompleta y activa"
+		if str(drop.kind) == "spark": explanation = "Reduce la recarga de firma" if is_hero and deployment_mode == "assigned_posts" else ("Reduce 25% las recargas restantes" if is_hero else "Próximos 3 disparos con área")
+		loot_target_buttons[target_index].tooltip_text = explanation
 
 func _append_main_power(parent: Node, ability: int, icon_size: int, height: int) -> void:
 	var stack: VBoxContainer = VBoxContainer.new()
@@ -1024,6 +1310,242 @@ func _build_landscape_dock(panel: PanelContainer) -> void:
 		_append_companion_power(powers, ability, 44)
 	_append_emergency(dock)
 
+
+func _build_assigned_signature_dock(panel: PanelContainer) -> void:
+	roster_signature_buttons.clear()
+	roster_signature_labels.clear()
+	roster_signature_badges.clear()
+	roster_signature_meters.clear()
+	roster_signature_icons.clear()
+	roster_signature_ids.clear()
+	roster_signature_details.clear()
+	var multi_row: bool = compact and portrait and selected_roster.size() > 4
+	var tile_width: float = 68.0 if compact and selected_roster.size() <= 4 else (60.0 if compact else (78.0 if selected_roster.size() <= 4 else 66.0))
+	var row: Control
+	if multi_row:
+		var safe: Vector4i = viewport_adapter.safe_insets()
+		var available: float = get_viewport_rect().size.x - float(safe.x + safe.z) - 44.0
+		tile_width = maxf(44.0, available / 3.0)
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 6)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		panel.add_child(grid)
+		row = grid
+	else:
+		var scroll: ScrollContainer = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		scroll.custom_minimum_size.y = 92
+		scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+		panel.add_child(scroll)
+		var signature_row: HBoxContainer = HBoxContainer.new()
+		signature_row.add_theme_constant_override("separation", 6)
+		signature_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		signature_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		signature_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		scroll.add_child(signature_row)
+		row = signature_row
+	for entry: Dictionary in selected_roster:
+		var instance_id: String = str(entry.get("roster_instance_id", ""))
+		var definition_id: String = str(entry.get("definition_id", ""))
+		var definition: Dictionary = unit_info.get(definition_id, {})
+		var signature_id: String = str(entry.get("signature_ability_id", definition.get("signature_ability_id", "")))
+		var skill: Dictionary = _skill_by_id(definition_id, signature_id)
+		var kind: String = str(skill.get("kind", ""))
+		var tile: VBoxContainer = VBoxContainer.new()
+		tile.custom_minimum_size.x = tile_width
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL if multi_row else Control.SIZE_SHRINK_CENTER
+		tile.add_theme_constant_override("separation", 1)
+		row.add_child(tile)
+		var action: Button = Button.new()
+		action.name = "Signature_" + instance_id.validate_node_name()
+		var action_height: float = 64.0 if multi_row else (66.0 if compact else 70.0)
+		action.custom_minimum_size = Vector2(tile_width, action_height)
+		action.focus_mode = Control.FOCUS_ALL
+		action.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		action.tooltip_text = "%s · %s · firma" % [str(definition.get("name", definition_id)), str(skill.get("name", "Habilidad"))]
+		action.add_theme_stylebox_override("normal", _box(Color("26382e"), Color("81734c"), 14, 2))
+		action.add_theme_stylebox_override("hover", _box(Color("3b543b"), GOLD, 14, 2))
+		action.add_theme_stylebox_override("pressed", _box(Color("1b2e25"), GOLD, 14, 2))
+		action.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), GOLD, 14, 0))
+		action.pressed.connect(_activate_signature.bind(instance_id))
+		action.button_down.connect(_preview_signature.bind(instance_id))
+		action.mouse_exited.connect(_cancel_signature_preview)
+		action.focus_entered.connect(_preview_signature.bind(instance_id))
+		action.focus_exited.connect(_cancel_signature_preview)
+		tile.add_child(action)
+		var face_size: Vector2 = Vector2(tile_width - 10.0, action_height - 8.0)
+		var face: Control = _portrait(definition_id, face_size)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.anchor_left = 0.5
+		face.anchor_right = 0.5
+		face.anchor_top = 0.5
+		face.anchor_bottom = 0.5
+		face.offset_left = -face_size.x * 0.5
+		face.offset_right = face_size.x * 0.5
+		face.offset_top = -face_size.y * 0.5
+		face.offset_bottom = face_size.y * 0.5
+		action.add_child(face)
+		var icon: Control = load("res://scripts/skill_icon.gd").new()
+		icon.kind = kind
+		icon.tint = GOLD
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.anchor_left = 1.0
+		icon.anchor_right = 1.0
+		icon.anchor_top = 1.0
+		icon.anchor_bottom = 1.0
+		icon.offset_left = -25
+		icon.offset_right = -3
+		icon.offset_top = -25
+		icon.offset_bottom = -3
+		action.add_child(icon)
+		var badge: Label = _label("F", 12, GOLD)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.custom_minimum_size = Vector2(18, 18)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.anchor_left = 0.0
+		badge.anchor_right = 0.0
+		badge.anchor_top = 0.0
+		badge.anchor_bottom = 0.0
+		badge.offset_left = 2
+		badge.offset_right = 20
+		badge.offset_top = 2
+		badge.offset_bottom = 20
+		action.add_child(badge)
+		var detail: Label = _label("", 12, INK)
+		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		detail.custom_minimum_size.x = tile_width
+		tile.add_child(detail)
+		var ready: Label = _label("LISTO", 12, GOLD)
+		ready.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ready.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		tile.add_child(ready)
+		var meter: ProgressBar = _meter(tile)
+		meter.custom_minimum_size.y = 3
+		roster_signature_buttons.append(action)
+		roster_signature_labels.append(ready)
+		roster_signature_badges.append(badge)
+		roster_signature_meters.append(meter)
+		roster_signature_icons.append(icon)
+		roster_signature_ids.append(instance_id)
+		roster_signature_details.append(detail)
+
+
+func _skill_by_id(definition_id: String, ability_id: String) -> Dictionary:
+	var definition: Dictionary = unit_info.get(definition_id, {})
+	for skill: Variant in definition.get("skills", []):
+		if skill is Dictionary and str(skill.get("ability_id", "")) == ability_id:
+			return skill
+	return {}
+
+
+func _guardian_state_marker(state: String) -> String:
+	match state:
+		"GUARD": return "P"
+		"ACQUIRE": return "?"
+		"APPROACH": return "→"
+		"ENGAGE": return "C"
+		"RETURN": return "↩"
+		"STALLED": return "!"
+		"GUARD_BROKEN": return "×"
+		_: return "·"
+
+
+func _guardian_state_label(state: String) -> String:
+	match state:
+		"GUARD": return "Protege su puesto"
+		"ACQUIRE": return "Busca una amenaza local"
+		"APPROACH": return "Se aproxima al blanco"
+		"ENGAGE": return "En combate"
+		"RETURN": return "Regresa a su ancla"
+		"STALLED": return "Movimiento detenido"
+		"GUARD_BROKEN": return "Guardia rota · recuperándose"
+		_: return "Estado desconocido"
+
+
+func _activate_signature(instance_id: String) -> void:
+	if paused or not is_instance_valid(battle) or deployment_mode != "assigned_posts":
+		return
+	if not battle.has_method("cast_signature"):
+		set_notice("Esta batalla no expone firmas por instancia; no se activó ningún poder.")
+		return
+	if bool(battle.call("cast_signature", instance_id)):
+		set_notice("Firma activada. El guardián eligió su objetivo automáticamente.")
+		return
+	var guardian: Dictionary = _guardian_status(instance_id, battle.get_status())
+	var cooldown: float = float(guardian.get("signature_cooldown", 0.0))
+	set_notice("La firma recarga por %.1f s." % cooldown if cooldown > 0.0 else "No hay un objetivo útil para esa firma; no gastaste la recarga.")
+
+
+func _preview_signature(instance_id: String) -> void:
+	if not is_instance_valid(battle) or not is_instance_valid(battle.visual):
+		return
+	if battle.visual.has_method("set_preview_signature"):
+		battle.visual.call("set_preview_signature", instance_id)
+		return
+	var index: int = roster_signature_ids.find(instance_id)
+	if battle.visual.has_method("set_preview_skill"):
+		battle.visual.set_preview_skill(index * 2 if index >= 0 else -1)
+
+
+func _cancel_signature_preview() -> void:
+	if not is_instance_valid(battle) or not is_instance_valid(battle.visual):
+		return
+	if battle.visual.has_method("set_preview_signature"):
+		battle.visual.call("set_preview_signature", "")
+	elif battle.visual.has_method("set_preview_skill"):
+		battle.visual.set_preview_skill(-1)
+
+
+func _guardian_status(instance_id: String, status: Dictionary) -> Dictionary:
+	for guardian: Variant in status.get("guardians", []):
+		if guardian is Dictionary and str(guardian.get("roster_instance_id", "")) == instance_id:
+			return guardian
+	for guardian: Variant in status.get("guardian_states", []):
+		if guardian is Dictionary and str(guardian.get("roster_instance_id", "")) == instance_id:
+			return guardian
+	return {}
+
+
+func _update_assigned_signature_hud(status: Dictionary) -> void:
+	var post_names: Dictionary = {"north": "Norte", "east": "Este", "south": "Sur", "west": "Oeste"}
+	for index: int in range(roster_signature_buttons.size()):
+		var instance_id: String = roster_signature_ids[index]
+		var entry: Dictionary = selected_roster[index] if index < selected_roster.size() else {}
+		var guardian: Dictionary = _guardian_status(instance_id, status)
+		var state: String = str(guardian.get("state", "GUARD"))
+		var definition_id: String = str(entry.get("definition_id", ""))
+		var hero_name: String = str(unit_info.get(definition_id, {}).get("name", definition_id))
+		var skill: Dictionary = _skill_by_id(definition_id, str(entry.get("signature_ability_id", "")))
+		var cooldown: float = float(guardian.get("signature_cooldown", 0.0))
+		var maximum: float = maxf(0.1, float(guardian.get("signature_cooldown_max", skill.get("cooldown", 1.0))))
+		var ready: bool = bool(guardian.get("signature_ready", cooldown <= 0.0))
+		var target_id: int = int(guardian.get("target_id", -1))
+		var post_id: String = str(entry.get("post_id", guardian.get("post_id", "")))
+		var cooldown_text: String = ("LISTO" if ready else "SIN BLANCO") if cooldown <= 0.0 else "%ds" % ceili(cooldown)
+		var short_post: String = {"north": "N", "east": "E", "south": "S", "west": "O"}.get(post_id, str(post_names.get(post_id, post_id)))
+		var hero_short_name: String = hero_name
+		roster_signature_details[index].text = "%s · %s" % [hero_short_name, short_post]
+		roster_signature_labels[index].text = cooldown_text
+		roster_signature_badges[index].text = _guardian_state_marker(state)
+		var badge_tint: Color = GOLD if state in ["GUARD", "ENGAGE"] else (Color("e08063") if state in ["STALLED", "GUARD_BROKEN"] else MINT)
+		roster_signature_badges[index].add_theme_color_override("font_color", badge_tint)
+		roster_signature_buttons[index].disabled = paused or bool(status.get("paused", false)) or not bool(status.get("running", false))
+		roster_signature_buttons[index].tooltip_text = "%s · %s\nPuesto %s · %s\n%s%s" % [hero_name, str(skill.get("name", "Firma")), str(post_names.get(post_id, post_id)), _guardian_state_label(state), "Blanco #%d. " % target_id if target_id >= 0 else "Sin blanco fijado. ", "Lista para activar." if ready else ("Recarga: %.1f s." % cooldown if cooldown > 0.0 else "El objetivo automático todavía no es útil.")]
+		roster_signature_labels[index].add_theme_color_override("font_color", GOLD if ready else MUTED)
+		roster_signature_meters[index].max_value = maximum
+		roster_signature_meters[index].value = clampf(maximum - cooldown, 0.0, maximum)
+		roster_signature_icons[index].tint = GOLD if ready else MUTED
+		roster_signature_icons[index].queue_redraw()
+
 func _power_contents(button: Button, icon_size: int, font_size: int) -> Array:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1092,6 +1614,8 @@ func _change_hero(direction: int) -> void:
 		_on_status(battle.get_status())
 
 func _update_selected_hero() -> void:
+	if selected_team.is_empty() or not is_instance_valid(dock_name) or not is_instance_valid(companion_name):
+		return
 	var hero_id: String = str(selected_team[selected_slot])
 	if is_instance_valid(dock_portrait):
 		dock_portrait.set_hero(hero_id)
@@ -1138,9 +1662,16 @@ func _on_status(status: Dictionary) -> void:
 	if screen != "battle":
 		return
 	last_status = status
-	if is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
+	if deployment_mode != "assigned_posts" and is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
 		dock_role.text = "Guardia recuperándose" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
-	wave_label.text = "%s · %d/%d" % [str(status.get("wave_name", "Ritual")), int(status.get("wave", 1)), int(status.get("wave_total", 3))]
+	var wave_name: String = str(status.get("wave_name", "Ritual"))
+	var wave_index: int = int(status.get("wave", 1))
+	var wave_total: int = int(status.get("wave_total", 3))
+	wave_label.tooltip_text = "%s · Oleada %d/%d" % [wave_name, wave_index, wave_total]
+	if _narrow_portrait():
+		wave_label.text = "Ola %d/%d" % [wave_index, wave_total]
+	else:
+		wave_label.text = "Oleada %d/%d" % [wave_index, wave_total] if compact else "%s · %d/%d" % [wave_name, wave_index, wave_total]
 	if is_instance_valid(tree_attack_label):
 		tree_attack_label.text = ""
 		tree_attack_label.hide()
@@ -1153,13 +1684,17 @@ func _on_status(status: Dictionary) -> void:
 	if is_instance_valid(emergency_button):
 		var charges: int = int(status.get("tree_emergency_charges", 0))
 		var cooldown: float = float(status.get("tree_emergency_cooldown", 0))
-		emergency_button.text = "Árbol · %d/2" % charges if cooldown <= 0 else "Árbol · %ds" % ceili(cooldown)
+		if _narrow_portrait():
+			emergency_button.text = "SOS"
+		else:
+			var emergency_name: String = "Emerg." if deployment_mode == "assigned_posts" else "Árbol"
+			emergency_button.text = "%s %d/2" % [emergency_name, charges] if cooldown <= 0 else "%s %ds" % [emergency_name, ceili(cooldown)]
 		emergency_button.disabled = paused or not bool(status.get("tree_emergency_ready", false))
 	_update_loot_panel(status)
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
-	timer_label.text = "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
+	timer_label.text = "%02d:%02d" % [remaining / 60, remaining % 60] if compact else "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	if bool(status.get("cleanup_phase", false)):
-		timer_label.text = "Final · ×%d" % int(speed)
+		timer_label.text = "Final" if compact else "Final · ×%d" % int(speed)
 	var next_sector: int = int(status.get("next_sector", -1))
 	var next_kind: String = str(status.get("next_kind", ""))
 	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Demoledor", "shaman": "Chamán"}
@@ -1167,23 +1702,30 @@ func _on_status(status: Dictionary) -> void:
 	var opportunity: String = str(status.get("opportunity", ""))
 	if not priority_threat.is_empty():
 		if str(priority_threat.get("action", "")) == "heal":
-			objective_label.text = "Chamán · cura en %.1f s · interrumpe" % float(priority_threat.get("remaining_s", 0.0))
+			objective_label.text = ("Chamán cura · %.1f s · corta" % float(priority_threat.get("remaining_s", 0.0))) if compact else ("Chamán · cura en %.1f s · interrumpe" % float(priority_threat.get("remaining_s", 0.0)))
 		else:
 			var counter: String = "corta / Amparo" if "sentinel" in selected_team else "interrumpe"
-			objective_label.text = "Demoledor · golpe en %.1f s · %s" % [float(priority_threat.get("remaining_s", 0.0)), counter]
+			objective_label.text = ("Demoledor · %.1f s · corta" % float(priority_threat.get("remaining_s", 0.0))) if compact else ("Demoledor · golpe en %.1f s · %s" % [float(priority_threat.get("remaining_s", 0.0)), counter])
 	elif opportunity.begins_with("Demoledor expuesto"):
 		objective_label.text = opportunity
 	elif next_sector >= 0 and next_sector < 4 and not next_kind.is_empty():
 		var upcoming: Dictionary = status.get("next_encounter", {})
 		var next_label: String = str(upcoming.get("label", kind_names.get(next_kind, next_kind)))
-		objective_label.text = "Próximo: %s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), ["Norte", "Este", "Sur", "Oeste"][next_sector]]
+		var sector_label: String = ["Norte", "Este", "Sur", "Oeste"][next_sector]
+		objective_label.text = ("%s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), sector_label]) if compact else ("Próximo: %s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), sector_label])
 	else:
-		objective_label.text = "Elimina las %d amenazas restantes" % int(status.get("enemies", 0))
+		objective_label.text = ("Amenazas · %d" % int(status.get("enemies", 0))) if compact else ("Elimina las %d amenazas restantes" % int(status.get("enemies", 0)))
 	opportunity_label.hide()
 	var rings: Array = status.get("rings", [1.0, 1.0, 1.0, 1.0])
 	for i: int in range(mini(ring_bars.size(), rings.size())):
 		ring_bars[i].value = float(rings[i])
-	core_bar.value = float(status.get("core", 1.0))
+	var core_fraction: float = float(status.get("core", 1.0))
+	core_bar.value = core_fraction
+	if is_instance_valid(core_health_label):
+		core_health_label.text = "%d%%" % roundi(core_fraction * 100.0)
+	if deployment_mode == "assigned_posts":
+		_update_assigned_signature_hud(status)
+		return
 	var cooldowns: Array = status.get("cooldowns", [])
 	var maximums: Array = status.get("cooldown_max", [])
 	var targets: Array = status.get("skill_targets", [])
@@ -1257,7 +1799,7 @@ func _toggle_pause() -> void:
 	if bool(battle.get_status().get("awaiting_choice", false)):
 		return
 	paused = not paused
-	battle.set_paused(paused)
+	battle.set_paused(paused or loot_pause_active)
 	if is_instance_valid(pause_button):
 		pause_button.text = "Reanudar [espacio]" if paused else "Pausar [espacio]"
 	_on_status(battle.get_status())
@@ -1312,7 +1854,7 @@ func _on_result(result: Dictionary) -> void:
 	var result_file: FileAccess = FileAccess.open(result_path, FileAccess.WRITE)
 	var result_saved: bool = result_file != null
 	if result_saved:
-		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "combat_log_saved": log_saved, "combat_log_schema_version": ProfileStore.COMBAT_LOG_SCHEMA_VERSION, "result": result.duplicate(true)}, "\t"))
+		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "roster": selected_roster.duplicate(true), "deployment_mode": deployment_mode, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "combat_log_saved": log_saved, "combat_log_schema_version": int(combat_record.get("schema_version", ProfileStore.COMBAT_LOG_SCHEMA_VERSION)), "result": result.duplicate(true)}, "\t"))
 		result_file.flush()
 		result_saved = result_file.get_error() == OK
 		result_file.close()
@@ -1363,13 +1905,20 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
-	dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, talentos, equipo y dos brotes separados.\nLos guardianes permanecen dentro del árbol y atacan solos.\n\nELIGE EL MOMENTO\nActiva sus poderes; el objetivo se elige automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEMERGENCIA DEL ÁRBOL\nBotón Árbol o R: empuja e interrumpe a los enemigos cercanos.\nUna carga inicial y otra al limpiar la segunda oleada; máximo\ndos usos y 45 s de recarga. No consume sin enemigos cercanos.\nArrastra / WASD: cámara. Centrar o F: volver al árbol.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora\ntemporal a un guardián o brote. No cuesta luz.\nEntrenar es gratis y no da recompensas. Incursión: 15 luz por\nvictoria; derrota: 2 por oleada completada. Progreso local."
+	var assigned_posts: bool = deployment_mode == "assigned_posts"
+	if assigned_posts:
+		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes y asigna a cada uno un puesto: norte, este, sur u oeste. Se mueven dentro de una zona acotada y atacan solos.\n\nELIGE EL MOMENTO\nCada retrato activa la firma de ese guardián; el objetivo se elige automáticamente. 1–9: firmas asignadas.\n\nEMERGENCIA DEL ÁRBOL\nBotón SOS o R: empuja e interrumpe a los enemigos cercanos. Una carga inicial y otra al limpiar la segunda oleada; máximo dos usos y 45 s de recarga. No consume sin enemigos cercanos. Centrar o F: volver al árbol. Pausa y opciones: Menú.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora temporal a un guardián o brote, u omitirla. No cuesta luz. Entrenar es gratis y no da recompensas. Incursión 12.2: 15 luz por victoria; derrota: 2 por oleada completada. Progreso local."
+	else:
+		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, talentos, equipo y dos brotes separados.\nLos guardianes conservan su sector y atacan solos.\n\nELIGE EL MOMENTO\nActiva sus poderes; el objetivo se elige automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEMERGENCIA DEL ÁRBOL\nBotón Árbol o R: empuja e interrumpe a los enemigos cercanos.\nUna carga inicial y otra al limpiar la segunda oleada; máximo\ndos usos y 45 s de recarga. No consume sin enemigos cercanos.\nArrastra / WASD: cámara. Centrar o F: volver al árbol.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora\ntemporal a un guardián o brote, u omitirla. No cuesta luz.\nEntrenar es gratis y no da recompensas. Incursión: 15 luz por\nvictoria; derrota: 2 por oleada completada. Progreso local."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
-		dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. La emergencia del árbol tiene como máximo dos usos. El Paladín protege el núcleo y recupera su guardia sin abandonar su puesto.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
+		if assigned_posts:
+			dialog.dialog_text = "Derrota las tres fases y elimina sus refuerzos; el árbol debe seguir vivo.\n\nEn Guardianes asigna Norte, Este, Sur u Oeste. Los ataques normales son automáticos y cada retrato activa la firma de ese guardián; usa 1–9 como atajos.\n\nEl botón SOS o R interrumpe amenazas cercanas. Centrar o F vuelve al árbol; en Menú puedes pausar o volver al equipo.\n\nAnticipa golpes, interrumpe curaciones y combina habilidades. El botín entre oleadas se puede asignar o descartar."
+		else:
+			dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. La emergencia del árbol tiene como máximo dos usos. El Paladín protege el núcleo y recupera su guardia sin abandonar su puesto.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
 		dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dialog.popup_centered(Vector2i(mini(500, int(get_viewport_rect().size.x) - 24), mini(560, int(get_viewport_rect().size.y) - 24)))
 	else:
@@ -1379,6 +1928,21 @@ func _input(event: InputEvent) -> void:
 	if screen != "battle" or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if is_instance_valid(battle) and bool(battle.get_status().get("awaiting_choice", false)):
+		return
+	if deployment_mode == "assigned_posts":
+		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			var roster_index: int = int(event.keycode - KEY_1)
+			if roster_index < roster_signature_ids.size():
+				_activate_signature(roster_signature_ids[roster_index])
+				get_viewport().set_input_as_handled()
+				return
+		match event.keycode:
+			KEY_R: _cast_emergency()
+			KEY_F, KEY_HOME:
+				if is_instance_valid(arena_camera): arena_camera.center_view()
+			KEY_SPACE: _toggle_pause()
+			_: return
+		get_viewport().set_input_as_handled()
 		return
 	match event.keycode:
 		KEY_1: activate_skill(0)
