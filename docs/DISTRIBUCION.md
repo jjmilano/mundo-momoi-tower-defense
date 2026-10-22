@@ -1,4 +1,12 @@
-## Entrega actual — Iteración 12.2 (22/10/2026)
+## Entrega actual — Iteración 13 experimental (22/10/2026)
+
+- [Demo pública en la misma URL](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión **14**, despliegue `appgdep_6ada67550db881918ab9359ab1280818`, estado `succeeded`. `version.json` respondió HTTP 200 con iteración 13, contenido `13.0-experimental` y el commit esperado.
+- Código privado: `1655712de9c9bd222c84fecb6a30292081f8c87f` en `codex/combate-con-identidad-12`; fuente Sites: `93733754d5e1df9b9dada4c7e94067bb956dd04a`. No se fusionó a `main`.
+- Exportaciones Web y Windows con Godot 4.7.2, salida 0 y registros sin errores de script/exportación: `exports/v13/MundoMomoi-Web-13.zip` y `exports/v13/MundoMomoi-Windows-13.zip`. Incluyen licencias; se conservaron los ZIP 12.2.
+- Verificación final: 114 comprobaciones generales, 71 del combate 13 y 50 de regresión 12, todas con salida 0. Interacción Web N2 a 393×844: asignación de puestos, inicio y firma con recarga visible; fixtures N2/N6 a varias dimensiones. [Diseño y límites](ITERACION_13.md) · [QA visual](../evidence/iteracion-13/visual-qa-final.md).
+- El entrenamiento 13 usa un calendario propio de 52 enemigos y 90 s; el modo anterior conserva su calendario. El arte actual sigue lejos del concepto elegido. Quedan pendientes playtest humano sin guía, medición en teléfono físico y la producción de un conjunto artístico coherente. La CLI de captura headless se detuvo esperando un frame; no afectó las suites ni los exports.
+
+## Entrega anterior — Iteración 12.2 (22/10/2026)
 
 - Demo en la [misma URL pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión **13**, despliegue `appgdep_6ada2c86fe4081919833f3c5145c9c80`, `succeeded`. La ficha y el título de la página indican Iteración 12.
 - Código del juego `0028d219036915f046afc16f87fa2133fe3ff3bf`; fuente Sites `e87fefe2172a405251bbebda491fb22538b9eab0`. Código privado en `codex/combate-con-identidad-12`, sin merge a `main`.
