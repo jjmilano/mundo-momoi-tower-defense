@@ -45,7 +45,7 @@ La prueba acotada de Amparo repite temprano y perfecto con las tres semillas dia
 - Godot **4.7.2** importó el proyecto; las comprobaciones enfocadas pasaron **50/50**. El registro está en `evidence/iteracion-12/focused-checks-final-20261022-2.log`.
 - La simulación generó 24 campañas emparejadas y los tres grupos de escenario con `content_version: 12.2`; salida: `evidence/iteracion-12/balance-final-run-20261022.log` y [`balance_final12.json`](../evidence/iteracion-12/balance_final12.json).
 - También se ejecutó `tests/headless_checks.gd`: terminó con **21 fallos**. El log incluye llamadas y supuestos que no corresponden a la API vigente, por ejemplo `get_status().threats` y `Main.accelerate_skill`; no se cuenta como una suite aprobada ni se atribuye a un cambio de equilibrio de 12.2. Está preservado en `evidence/iteracion-12/headless-checks-final-20261022.log`.
-- Web y Windows se compilaron en release con Godot 4.7.2 en `exports/v12.2/`, incluidos los textos de licencia de Godot MIT, Kenney CC0, Pixelify Sans OFL y Atkinson Hyperlegible OFL. Los registros de compilación están en `evidence/iteracion-12/web-export-12.2-final.log` y `windows-export-12.2-final.log`.
+- Web y Windows se compilaron en release con Godot 4.7.2: carpetas y paquetes `exports/v12.2/web`, `exports/v12.2/windows`, `exports/v12.2/MundoMomoi-Web-12.2.zip` y `exports/v12.2/MundoMomoi-Windows-12.2.zip`. Ambos ZIP incluyen los seis avisos/textos de licencia de Godot MIT, Kenney CC0, Pixelify Sans OFL y Atkinson Hyperlegible OFL. Los registros están en `evidence/iteracion-12/web-export-12.2-final.log` y `windows-export-12.2-final.log`.
 
 Captura de la exportación Web local en navegador (fase 2/3, 37 s restantes, vista de enemigos y próxima entrada):
 
@@ -55,4 +55,12 @@ La captura muestra una partida puntual, no una sesión humana completa ni valida
 
 ## Publicación
 
-La entrega 12.2 usa la misma URL pública temporal: <https://mundo-momoi-demo.tempestsouthern.chatgpt.site>. El código del juego se mantiene en el repositorio privado y no se fusiona a `main`; la fuente publicada conserva el proyecto Sites existente y su audiencia pública.
+- La **versión 13 de Sites** quedó en estado `succeeded`, despliegue `appgdep_6ada2c86fe4081919833f3c5145c9c80`; URL pública conservada: <https://mundo-momoi-demo.tempestsouthern.chatgpt.site>. El título del Site y el de la página ahora indican Iteración 12.
+- El juego se entregó en el commit `0028d219036915f046afc16f87fa2133fe3ff3bf`, rama privada `codex/combate-con-identidad-12`; la fuente Sites quedó en `e87fefe2172a405251bbebda491fb22538b9eab0`. La versión guardada 13 apunta a ese snapshot exacto. El código no se fusionó a `main`.
+- El navegador cargó la publicación con título `Mundo Momoi — Guardianes del claro 12`; la consola consultada mostró cero errores y advertencias. `version.json` respondió HTTP 200 con `content_version: 12.2` y el commit del juego esperado.
+
+Captura de la página publicada:
+
+![Página publicada de Iteración 12.2](../output/playwright/captura-publicacion-12.2.png)
+
+La publicación confirma el artefacto y su carga en Chromium; no sustituye una partida humana completa ni una prueba en teléfono físico.

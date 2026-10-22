@@ -1,4 +1,13 @@
-## Entrega actual — Iteración 11 (21/10/2026)
+## Entrega actual — Iteración 12.2 (22/10/2026)
+
+- Demo en la [misma URL pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión **13**, despliegue `appgdep_6ada2c86fe4081919833f3c5145c9c80`, `succeeded`. La ficha y el título de la página indican Iteración 12.
+- Código del juego `0028d219036915f046afc16f87fa2133fe3ff3bf`; fuente Sites `e87fefe2172a405251bbebda491fb22538b9eab0`. Código privado en `codex/combate-con-identidad-12`, sin merge a `main`.
+- Web y Windows release con Godot 4.7.2: `exports/v12.2/MundoMomoi-Web-12.2.zip` y `exports/v12.2/MundoMomoi-Windows-12.2.zip`. Ambos contienen avisos y textos de las licencias aplicables; se preservó la exportación 12.1.
+- 50 comprobaciones enfocadas pasaron. La comparación final usa tres semillas emparejadas, cuatro políticas diferenciadas y dos parejas; resultados en [`balance_final12.json`](../evidence/iteracion-12/balance_final12.json). La suite general `headless_checks.gd` dejó 21 fallos por aserciones que no coinciden con la API actual; está descrito en [Iteración 12](ITERACION_12.md).
+- Chromium cargó la página publicada con cero errores y advertencias en la consola; `version.json` respondió HTTP 200 e informó contenido 12.2 y el commit esperado. Capturas: [combate local](../output/playwright/captura-web-12.2.png) y [página publicada](../output/playwright/captura-publicacion-12.2.png). Esto no certifica una partida humana ni un teléfono físico.
+- [Diseño, resultados y límites](ITERACION_12.md). El registro original de Carlos permanece intacto; el apéndice de Iteración 12 se añadió en Drive.
+
+## Entrega anterior — Iteración 11 (21/10/2026)
 
 - Publicada en la [misma URL pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión12, despliegue `appgdep_6ad942788f14819188efb4ec6a7a22fe`, estado `succeeded`.
 - Código del juego: `3059eb6032e78fcd6168227a6c6eedb4d1334aae`; fuente Sites: `70b0bf434d16bd28ee3c6e5bc91f6b1f89dcc975`. Repositorio privado, rama `codex/ritual-combate-03`; PR1 continúa en borrador, sin merge.
