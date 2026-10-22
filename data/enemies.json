@@ -29,6 +29,8 @@
     "damage": 38,
     "windup": 2.0,
     "recovery": 2.6,
+    "exposed_duration": 2.5,
+    "exposed_damage_multiplier": 1.25,
     "radius": 15,
     "color": "91639a"
   },

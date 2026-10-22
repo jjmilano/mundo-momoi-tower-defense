@@ -1,0 +1,143 @@
+{
+	"dataset": "iteration_12_pre_p1",
+	"engine": {
+		"build": "official",
+		"hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+		"hex": 263938,
+		"major": 4,
+		"minor": 7,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.7.2-stable (official)",
+		"timestamp": 0
+	},
+	"policies": [
+		"passive",
+		"immediate",
+		"responsive"
+	],
+	"results": [
+		{
+			"abilities_used": 0,
+			"core": 0.0,
+			"damage_prevented": 0.0,
+			"elapsed": 117.45,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 67,
+			"policy": "passive",
+			"seed": 42,
+			"spawned": 80,
+			"won": false
+		},
+		{
+			"abilities_used": 31,
+			"core": 1.0,
+			"damage_prevented": 0.0,
+			"elapsed": 122.267,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 80,
+			"policy": "immediate",
+			"seed": 42,
+			"spawned": 80,
+			"won": true
+		},
+		{
+			"abilities_used": 8,
+			"core": 0.0,
+			"damage_prevented": 0.0,
+			"elapsed": 134.15,
+			"healing_real": 0.0,
+			"interrupts": 6,
+			"kills": 75,
+			"policy": "responsive",
+			"seed": 42,
+			"spawned": 80,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"core": 0.0,
+			"damage_prevented": 0.0,
+			"elapsed": 115.317,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 63,
+			"policy": "passive",
+			"seed": 7319,
+			"spawned": 80,
+			"won": false
+		},
+		{
+			"abilities_used": 31,
+			"core": 1.0,
+			"damage_prevented": 0.0,
+			"elapsed": 122.267,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 80,
+			"policy": "immediate",
+			"seed": 7319,
+			"spawned": 80,
+			"won": true
+		},
+		{
+			"abilities_used": 9,
+			"core": 0.075,
+			"damage_prevented": 0.0,
+			"elapsed": 140.583,
+			"healing_real": 0.0,
+			"interrupts": 6,
+			"kills": 80,
+			"policy": "responsive",
+			"seed": 7319,
+			"spawned": 80,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"core": 0.0,
+			"damage_prevented": 0.0,
+			"elapsed": 112.467,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 62,
+			"policy": "passive",
+			"seed": 20261020,
+			"spawned": 80,
+			"won": false
+		},
+		{
+			"abilities_used": 31,
+			"core": 1.0,
+			"damage_prevented": 0.0,
+			"elapsed": 122.917,
+			"healing_real": 0.0,
+			"interrupts": 0,
+			"kills": 80,
+			"policy": "immediate",
+			"seed": 20261020,
+			"spawned": 80,
+			"won": true
+		},
+		{
+			"abilities_used": 7,
+			"core": 0.0,
+			"damage_prevented": 0.0,
+			"elapsed": 129.3,
+			"healing_real": 0.0,
+			"interrupts": 4,
+			"kills": 71,
+			"policy": "responsive",
+			"seed": 20261020,
+			"spawned": 80,
+			"won": false
+		}
+	],
+	"seeds": [
+		42,
+		7319,
+		20261020
+	]
+}

@@ -4,6 +4,7 @@ artifacts/
 sites/
 .codex-remote-attachments/
 docs/media/*.import
+evidence/**/*.import
 *.tmp
 *.bak
 .DS_Store

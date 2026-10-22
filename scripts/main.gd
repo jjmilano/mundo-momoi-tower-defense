@@ -106,6 +106,8 @@ func _ready() -> void:
 	if capture:
 		profile.data = profile.default_profile()
 	selected_team = profile.data["team"].duplicate()
+	if capture:
+		selected_team = ["sentinel", "archer"]
 	profile.data["unlocked"] = ["archer", "mage", "sentinel"]
 	profile.data["upgrades"] = 0
 	if selected_team.size() != 2:
@@ -670,7 +672,8 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	opportunity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(opportunity_label)
 	objective_label = _paragraph("", 14 if compact else 13, Color("f5e8bf"))
-	objective_label.max_lines_visible = 2
+	objective_label.max_lines_visible = 1
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	objective_label.add_theme_color_override("font_shadow_color", Color("101b26"))
 	objective_label.add_theme_constant_override("shadow_offset_x", 1)
 	objective_label.add_theme_constant_override("shadow_offset_y", 2)
@@ -764,7 +767,14 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		_append_emergency(dock)
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
-		battle.setup({"team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()})
+		var battle_config: Dictionary = {"run_id": run_id, "team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
+		if "--capture" in OS.get_cmdline_user_args():
+			battle_config["diagnostic_scenario_id"] = "learning"
+		battle.setup(battle_config)
+		if not battle.content_valid:
+			var content_message: String = "No se pudo iniciar el combate: " + "; ".join(battle.content_errors)
+			show_hub(content_message)
+			return
 		battle.set_reduced_motion(reduced_motion)
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
@@ -903,6 +913,7 @@ func _append_main_power(parent: Node, ability: int, icon_size: int, height: int)
 	power.custom_minimum_size = Vector2(0, height)
 	power.mouse_entered.connect(_preview_selected.bind(ability))
 	power.mouse_exited.connect(_preview_skill.bind(-1))
+	power.button_down.connect(_preview_selected.bind(ability))
 	power.focus_entered.connect(_preview_selected.bind(ability))
 	power.focus_exited.connect(_preview_skill.bind(-1))
 	stack.add_child(power)
@@ -919,6 +930,7 @@ func _append_companion_power(parent: Node, ability: int, height: int = 44) -> vo
 	power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	power.mouse_entered.connect(_preview_companion.bind(ability))
 	power.mouse_exited.connect(_preview_skill.bind(-1))
+	power.button_down.connect(_preview_companion.bind(ability))
 	power.focus_entered.connect(_preview_companion.bind(ability))
 	power.focus_exited.connect(_preview_skill.bind(-1))
 	parent.add_child(power)
@@ -1128,18 +1140,20 @@ func _on_status(status: Dictionary) -> void:
 	last_status = status
 	if is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
 		dock_role.text = "Guardia recuperándose" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
-	wave_label.text = ("ÁRBOL" if str(status.get("defense_mode", "wall")) == "tree" else "ANILLO") + " · %d/%d" % [int(status.get("wave", 1)), int(status.get("wave_total", 3))]
+	wave_label.text = "%s · %d/%d" % [str(status.get("wave_name", "Ritual")), int(status.get("wave", 1)), int(status.get("wave_total", 3))]
 	if is_instance_valid(tree_attack_label):
-		tree_attack_label.text = "Arrastra para mirar" if compact else "Arrastra / WASD: cámara · F: centrar · R: emergencia"
+		tree_attack_label.text = ""
+		tree_attack_label.hide()
 		var buffs: Array = status.get("active_buffs", [])
 		if not buffs.is_empty():
 			var buff: Dictionary = buffs[0]
 			var target_name: String = str(unit_info[str(selected_team[int(buff.target_slot)])]["name"]) if str(buff.target_kind) == "hero" else ("Brote N" if int(buff.target_slot) == 0 else "Brote S")
 			tree_attack_label.text = "Botín activo · " + target_name + (" · %ds" % ceili(float(buff.remaining)) if buff.has("remaining") else " · %d disparos" % int(buff.get("shots_remaining", 0)))
+			tree_attack_label.show()
 	if is_instance_valid(emergency_button):
 		var charges: int = int(status.get("tree_emergency_charges", 0))
 		var cooldown: float = float(status.get("tree_emergency_cooldown", 0))
-		emergency_button.text = "Árbol %d" % charges if cooldown <= 0 else "Árbol %ds" % ceili(cooldown)
+		emergency_button.text = "Árbol · %d/2" % charges if cooldown <= 0 else "Árbol · %ds" % ceili(cooldown)
 		emergency_button.disabled = paused or not bool(status.get("tree_emergency_ready", false))
 	_update_loot_panel(status)
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
@@ -1148,19 +1162,24 @@ func _on_status(status: Dictionary) -> void:
 		timer_label.text = "Final · ×%d" % int(speed)
 	var next_sector: int = int(status.get("next_sector", -1))
 	var next_kind: String = str(status.get("next_kind", ""))
-	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Bruto", "shaman": "Chamán"}
-	objective_label.text = "%s  ·  %d amenazas" % [str(status.get("wave_name", "")), int(status.get("enemies", 0))]
-	if next_sector >= 0 and next_sector < 4 and not next_kind.is_empty():
-		objective_label.text += "  ·  En %.1f s: %s desde el %s" % [float(status.get("next_spawn", 0)), str(kind_names.get(next_kind, next_kind)), ["norte", "este", "sur", "oeste"][next_sector]]
-	opportunity_label.text = str(status.get("opportunity", ""))
-	opportunity_label.visible = not opportunity_label.text.is_empty()
-	var encounter_alert: String = str(status.get("next_encounter_alert", ""))
-	if not encounter_alert.is_empty():
-		var approach: String = " · desde el %s" % ["norte", "este", "sur", "oeste"][next_sector] if next_sector >= 0 and next_sector < 4 else ""
-		var count: int = int(status.get("enemies", 0))
-		objective_label.text = "%s%s · %s" % [encounter_alert, approach, "1 amenaza activa" if count == 1 else "%d amenazas activas" % count]
-	if bool(status.get("cleanup_phase", false)):
-		objective_label.text = "Últimos refuerzos · elimina las %d amenazas restantes" % int(status.get("enemies", 0))
+	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Demoledor", "shaman": "Chamán"}
+	var priority_threat: Dictionary = status.get("priority_threat", {})
+	var opportunity: String = str(status.get("opportunity", ""))
+	if not priority_threat.is_empty():
+		if str(priority_threat.get("action", "")) == "heal":
+			objective_label.text = "Chamán · cura en %.1f s · interrumpe" % float(priority_threat.get("remaining_s", 0.0))
+		else:
+			var counter: String = "corta / Amparo" if "sentinel" in selected_team else "interrumpe"
+			objective_label.text = "Demoledor · golpe en %.1f s · %s" % [float(priority_threat.get("remaining_s", 0.0)), counter]
+	elif opportunity.begins_with("Demoledor expuesto"):
+		objective_label.text = opportunity
+	elif next_sector >= 0 and next_sector < 4 and not next_kind.is_empty():
+		var upcoming: Dictionary = status.get("next_encounter", {})
+		var next_label: String = str(upcoming.get("label", kind_names.get(next_kind, next_kind)))
+		objective_label.text = "Próximo: %s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), ["Norte", "Este", "Sur", "Oeste"][next_sector]]
+	else:
+		objective_label.text = "Elimina las %d amenazas restantes" % int(status.get("enemies", 0))
+	opportunity_label.hide()
 	var rings: Array = status.get("rings", [1.0, 1.0, 1.0, 1.0])
 	for i: int in range(mini(ring_bars.size(), rings.size())):
 		ring_bars[i].value = float(rings[i])
@@ -1263,7 +1282,10 @@ func _ask_abandon() -> void:
 	dialog.cancel_button_text = "Seguir defendiendo"
 	add_child(dialog)
 	dialog.confirmed.connect(func() -> void:
-		show_hub("Ritual interrumpido. Puedes preparar otra build.")
+		var abandoned_record: Dictionary = battle.abort_battle() if is_instance_valid(battle) and battle.has_method("abort_battle") else {}
+		var log_saved: bool = not abandoned_record.is_empty() and profile.record_combat_log(run_id, abandoned_record)
+		processed_runs[run_id] = true
+		show_hub("Ritual interrumpido sin recompensa. " + ("Registro local guardado." if log_saved else "No se pudo guardar el registro local."))
 		dialog.queue_free())
 	dialog.canceled.connect(func() -> void:
 		if not was_paused and is_instance_valid(battle):
@@ -1284,15 +1306,17 @@ func _on_result(result: Dictionary) -> void:
 		var rewarded: bool = expedition.reward(run_id, bool(result.get("won", false)), int(result.get("completed_waves", 0)))
 		reward_message = ("Victoria: +15 luz. Saldo: %d." % int(expedition.data.get("light", 0)) if bool(result.get("won", false)) else "Botín por avance: +%d luz (%d oleadas completas)." % [expedition.reward_amount_for(false, int(result.get("completed_waves", 0))), int(result.get("completed_waves", 0))]) if rewarded else "No se pudo guardar la recompensa: " + expedition.last_error
 	last_result = result.duplicate(true)
+	var combat_record: Dictionary = battle.get_combat_record(result) if is_instance_valid(battle) and battle.has_method("get_combat_record") else {}
+	var log_saved: bool = not combat_record.is_empty() and profile.record_combat_log(run_id, combat_record)
 	var result_path: String = "user://preview_lab_last_result.json" if "--capture" in OS.get_cmdline_user_args() else "user://lab_last_result.json"
 	var result_file: FileAccess = FileAccess.open(result_path, FileAccess.WRITE)
 	var result_saved: bool = result_file != null
 	if result_saved:
-		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "result": result.duplicate(true)}, "\t"))
+		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "combat_log_saved": log_saved, "combat_log_schema_version": ProfileStore.COMBAT_LOG_SCHEMA_VERSION, "result": result.duplicate(true)}, "\t"))
 		result_file.flush()
 		result_saved = result_file.get_error() == OK
 		result_file.close()
-	show_result(result, result_saved)
+	show_result(result, result_saved and log_saved)
 
 func show_result(result: Dictionary, recorded: bool) -> void:
 	last_result_saved = recorded
@@ -1322,9 +1346,9 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	var sector_damage: Array = result.get("damage_by_sector", [])
 	if sector_damage.size() == 4:
 		card.add_child(_paragraph("Daño recibido por frente · Norte %d · Este %d · Sur %d · Oeste %d" % [roundi(float(sector_damage[0])), roundi(float(sector_damage[1])), roundi(float(sector_damage[2])), roundi(float(sector_damage[3]))], 14, INK))
-	if result.has("damage_prevented") or result.has("healing_real"):
-		card.add_child(_paragraph("Daño evitado con Amparo: %d · Vida restaurada: %d" % [roundi(float(result.get("damage_prevented", 0))), roundi(float(result.get("healing_real", 0)))], 14, MINT))
-	card.add_child(_paragraph("Interrupciones efectivas: %d · Impactos con bonificación de combo: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("combo_hits", 0))], 14, MINT))
+	if result.has("damage_prevented") or result.has("healing_effective"):
+		card.add_child(_paragraph("Daño útil: %d · Vida efectiva: %d · Daño evitado: %d" % [roundi(float(result.get("damage_useful", 0))), roundi(float(result.get("healing_effective", 0))), roundi(float(result.get("damage_prevented", 0)))], 14, MINT))
+	card.add_child(_paragraph("Interrupciones efectivas: %d · Amparos perfectos: %d · Combos: %d" % [int(result.get("interrupts_confirmed", 0)), int(result.get("perfect_blocks", 0)), int(result.get("combo_hits", 0))], 14, MINT))
 	card.add_child(_paragraph("Emergencia del árbol: %d usos · %d de daño real" % [int(result.get("tree_shots", 0)), roundi(float(result.get("tree_damage_real", 0)))], 14, MINT))
 	card.add_child(_paragraph("Brotes defensores: %d disparos · %d de daño real" % [int(result.get("addon_shots", 0)), roundi(float(result.get("addon_damage_real", 0)))], 14, MINT))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
@@ -1378,12 +1402,21 @@ func _capture_previews() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("hub.png"))
 	start_run()
+	if is_instance_valid(battle):
+		battle.set_process(false)
+	for frame: int in range(3):
+		await get_tree().process_frame
+	if not is_instance_valid(battle) or not is_instance_valid(battle.visual):
+		push_error("No se pudo conservar la batalla para la captura visual.")
+		get_tree().quit(1)
+		return
 	battle.set_process(false)
-	for step: int in range(5400):
-		battle._process(1.0 / 60.0)
-		battle.visual._process(1.0 / 60.0)
-		if battle.enemies.size() >= 3 and battle.elapsed > 15.0:
-			break
+	battle._spawn_enemy(false, "brute", 0, 1)
+	var capture_brute: Dictionary = battle.enemies[-1]
+	capture_brute["distance"] = 50.0
+	battle._begin_enemy_threat(capture_brute, "windup", 0.6)
+	battle._refresh_skill_targets(0.0, true)
+	battle._emit_status()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("battle.png"))

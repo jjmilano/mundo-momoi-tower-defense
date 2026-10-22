@@ -1,10 +1,10 @@
-# Mundo Momoi — Iteración 11
+# Mundo Momoi — Iteración 12
 
-Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 11: guardianes estáticos dentro del árbol, dos espacios de brotes separados, emergencia limitada y botín temporal. [Diseño y evidencia](docs/ITERACION_11.md) · [Preguntas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
+Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 12: amenazas con aviso y respuesta, registro local por partida y Amparo con una ventana de bloqueo perfecto. Los guardianes siguen en puestos estáticos; los ataques básicos y el targeting son automáticos. [Cambios y evidencia](docs/ITERACION_12.md) · [Registro de diseño de la iteración 11](docs/ITERACION_11.md) · [Preguntas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
 
 ## Jugar y compartir
 
-- [Demo pública temporal (iteración 11)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
+- [Demo pública temporal (iteración 12)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
 - Código e historial en este repositorio privado. No se cambia su visibilidad.
 - Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.
 - [Documento de diseño del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
@@ -12,8 +12,8 @@ Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 11: guardianes
 ## Cómo funciona
 
 1. Desde **Mi árbol**, entrar a Guardianes para elegir exactamente dos de tres guardianes, sus puestos fijos y un talento por guardián. En Armería se elige el equipo; entrenamiento permite probarlo gratis.
-2. Defender tres fases de **18, 26 y 36 enemigos** (80 en total, repartidos en 4, 5 y 6 grupos). Los ataques normales son automáticos. Activar poderes con 1–4 o sus botones: cada poder escoge un objetivo automáticamente.
-3. La última entrada llega 31 segundos después del comienzo de la tercera fase. El reloj no otorga la victoria por sí solo: hay que consumir el calendario y eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde.
+2. Defender tres fases de **18, 26 y 36 enemigos** (80 en total, repartidos en 4, 5 y 6 grupos). Cada fase dura 24 segundos; los grupos entran hasta el segundo 21 de cada fase. Los ataques normales son automáticos. Activar poderes con 1–4 o sus botones: cada poder escoge un objetivo automáticamente.
+3. La última entrada está pautada en el segundo 69 del ritual. El reloj no otorga la victoria por sí solo: hay que consumir el calendario y eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde.
 4. En el modo Anillo, los cuatro segmentos tienen vida independiente: una brecha deja pasar enemigos de ese sector hacia el cristal. El modo Árbol sin muros deja el núcleo expuesto.
 5. Cambiar de guardián con Q/E, flechas del carrusel o swipe sobre su retrato; el compañero sigue atacando. Después se puede reintentar o preparar otra combinación.
 
@@ -27,11 +27,11 @@ Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 11: guardianes
 | Tejedor | Raíces / Estallido | Área, control e interrupción |
 | Paladín | Amparo / Savia | Melee frontal, protección y recuperación |
 
-El Paladín puede retener hasta dos enemigos con 120 de guardia; al agotarla, se retira seis segundos. Sus básicos golpean hasta tres objetivos en un arco frontal. Los poderes conservan la selección automática de objetivos. Los talentos cambian efectos concretos; los detalles y cifras vigentes están en `data/units.json`.
+El Paladín puede retener hasta dos enemigos con 120 de guardia; al agotarla, recupera seis segundos en el mismo puesto. Sus básicos golpean hasta tres objetivos en un arco frontal. Amparo reduce el daño si se activa antes; durante los últimos 0,8 s de la carga de un Demoledor, cancela el golpe y lo expone 2,5 s. Los poderes conservan la selección automática de objetivos. Los talentos cambian efectos concretos; los detalles y cifras vigentes están en `data/units.json`.
 
 ### Amenazas y apoyos
 
-Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe potente anunciado e interrumpible. Chamán: curación preparada visible. Sus entradas están en `data/waves.json` y sus atributos en `data/enemies.json`.
+Brote: presión básica. Corredor: llegada rápida. Demoledor: golpe anunciado, interrumpible y expuesto tras una interrupción. Chamán: curación preparada visible e interrumpible. El HUD muestra una sola amenaza prioritaria en una línea breve, y el campo marca inicio y resolución de ataques. Sus entradas están en `data/waves.json` y sus atributos en `data/enemies.json`.
 
 Los guardianes permanecen en dos puestos dentro del árbol con animaciones idle. El Paladín retiene hasta dos enemigos cercanos al núcleo; al agotarse su guardia se recupera durante seis segundos sin desplazarse. Los dos brotes Norte/Sur ocupan espacios independientes: Espino inflige daño y Escarcha ralentiza; se pueden dejar vacíos y son gratuitos en el prototipo.
 
@@ -52,7 +52,7 @@ No hay gasto para acelerar recargas, reclutamiento, anuncios ni premios diarios.
 - `scripts/battle.gd`: simulación a paso fijo, amenazas, poderes, sectores y ritual.
 - `scripts/battle_view.gd`: sprites, shaders y señales visuales; no decide daño.
 - `assets/shaders`: luz del bosque y respuesta visual del árbol, acotadas a sprites del mundo.
-- `scripts/profile_store.gd`: persistencia local; el laboratorio usa un archivo separado.
+- `scripts/profile_store.gd`: progreso local y registros versionados en `user://combat_logs/`; cada partida guarda semilla, contenido, equipo, eventos y métricas sin datos personales ni red.
 - `data/*.json`: definiciones de contenido. Los comportamientos nuevos requieren código, no duplicar fichas.
 
 La simulación comunica estado, eventos visuales y resultado mediante señales. Los proyectiles normales aplican daño al impactar y siguen identificadores de enemigo, no índices reutilizables.
@@ -67,7 +67,8 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 
 ## Historial y documentación
 
-- [Iteración 11 — guardianes, botín y progresión](docs/ITERACION_11.md): diseño aprobado en implementación; [preguntas abiertas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
+- [Iteración 12 — señales y respuestas de combate](docs/ITERACION_12.md): código, comparación diagnóstica, capturas y límites.
+- [Iteración 11 — guardianes, botín y progresión](docs/ITERACION_11.md): registro histórico; la publicación posterior está aclarada al final; [preguntas abiertas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
 - [Iteración 10 — guardia, movimiento y presentación](docs/ITERACION_10_GUARDIA.md): versión publicada, con balance automatizado y límites de evidencia.
 - [Iteración 09 — oleadas, apoyos y balance provisional](docs/ITERACION_09_OLEADAS.md): registro histórico publicado; el balance de esa ronda quedó en evaluación.
 - [Registro histórico de la iteración 08](docs/ITERACION_08_CLARO.md): el claro, el pulso manual y la verificación de la demo publicada. Se conserva sin reescrituras.

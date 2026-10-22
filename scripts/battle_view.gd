@@ -24,6 +24,7 @@ var oak_sprite: Sprite2D
 var forest_material: ShaderMaterial
 var oak_material: ShaderMaterial
 var hover_skill_index := -1
+var threat_cues: Dictionary = {}
 var core_flash := 0.0
 var previous_core := -1.0
 var hero_previous: Dictionary = {}
@@ -35,6 +36,8 @@ func set_preview_skill(index: int) -> void:
 
 func setup(battle_node: Node2D) -> void:
 	world = battle_node
+	if not world.threat_started.is_connected(_on_threat_started): world.threat_started.connect(_on_threat_started)
+	if not world.threat_resolved.is_connected(_on_threat_resolved): world.threat_resolved.connect(_on_threat_resolved)
 	if ResourceLoader.exists("res://assets/maps/clearwood-08.png"):
 		terrain_texture = load("res://assets/maps/clearwood-08.png")
 	if ResourceLoader.exists("res://assets/maps/heart-oak-08.png"):
@@ -104,6 +107,11 @@ func _process(delta: float) -> void:
 			for i in range(pool.size() - 1, -1, -1):
 				if pool[i].life <= 0:
 					pool.remove_at(i)
+		for raw_id: Variant in threat_cues.keys():
+			var cue: Dictionary = threat_cues[raw_id]
+			cue["life"] = float(cue.get("life", 0.0)) - dt
+			if float(cue["life"]) <= 0.0: threat_cues.erase(raw_id)
+			else: threat_cues[raw_id] = cue
 	if forest_material != null:
 		forest_material.set_shader_parameter("phase_time", clock)
 		forest_material.set_shader_parameter("motion_amount", 0.0 if reduced_motion else 1.0)
@@ -113,6 +121,14 @@ func _process(delta: float) -> void:
 		oak_material.set_shader_parameter("health", clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1))
 		oak_material.set_shader_parameter("hurt", clampf(core_flash * 3.0, 0, 1))
 	position = Vector2.ZERO if reduced_motion else Vector2(sin(clock * 83), cos(clock * 71)) * shake
+	queue_redraw()
+
+func _on_threat_started(enemy_id: int, kind: String, _duration: float) -> void:
+	threat_cues[enemy_id] = {"life": 0.45, "kind": kind, "outcome": "started"}
+	queue_redraw()
+
+func _on_threat_resolved(enemy_id: int, outcome: String) -> void:
+	threat_cues[enemy_id] = {"life": 0.35, "kind": "", "outcome": outcome}
 	queue_redraw()
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
@@ -454,6 +470,7 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	var enemy_key: String = str(enemy.get("kind", "brute" if brute else "sprout"))
 	if _outlined_sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(54, 54) if brute else Vector2(40, 40), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
 		_draw_enemy_health(enemy, p, brute)
+		_draw_enemy_cues(enemy, p)
 		return
 	for sign_value in [-1, 1]:
 		var leg := p + Vector2(sign_value * 7 * size, 0)
@@ -477,6 +494,20 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	for sign_value in [-1, 1]:
 		draw_circle(p + Vector2(sign_value * 3.5, -12 if brute else -9), 1.7, Color("f0d49a"), true, -1, true)
 	_draw_enemy_health(enemy, p, brute)
+	_draw_enemy_cues(enemy, p)
+
+func _draw_enemy_cues(enemy: Dictionary, p: Vector2) -> void:
+	var enemy_id: int = int(enemy.get("id", -1))
+	if threat_cues.has(enemy_id):
+		var cue: Dictionary = threat_cues[enemy_id]
+		var outcome: String = str(cue.get("outcome", ""))
+		var tint: Color = Color("e7bd79") if outcome == "started" else (Color("b8d8a1") if outcome in ["interrupted", "healed"] else Color("da8b73"))
+		draw_arc(p + Vector2(0, 3), 24, -PI * 0.9, -PI * 0.1, 28, Color(tint, 0.85), 3, true)
+	if float(enemy.get("exposed_time", 0.0)) > 0.0:
+		var max_duration: float = maxf(0.01, float(enemy.get("exposed_duration", 2.5)))
+		var remaining: float = clampf(float(enemy["exposed_time"]) / max_duration, 0.0, 1.0)
+		draw_arc(p + Vector2(0, 4), 26, 0, TAU, 36, Color("27362d", 0.88), 2, true)
+		draw_arc(p + Vector2(0, 4), 26, -PI / 2, -PI / 2 + TAU * remaining, 36, Color("f0d689"), 3, true)
 
 func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
 	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x

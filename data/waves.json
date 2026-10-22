@@ -1,28 +1,31 @@
 {
-  "ritual_duration": 120,
-  "phase_duration": 40,
+  "content_version": "12.1",
+  "ritual_duration": 72,
+  "phase_duration": 24,
   "sector_health": 180,
   "core_health": 240,
-  "timing_note": "Cada at es relativo al inicio de su fase. Los grupos aparecen juntos con separación angular determinista.",
-  "balance_note": "Iteración 10: 18 / 26 / 36 (80 total), en tres fases de 40 s. Los grupos y tipos escalan la presión; la tercera fase usa menos demoledores y chamanes que el balance anterior. La victoria exige resolver todos los encuentros. El árbol no inflige daño automático.",
+  "timing_note": "Cada at es relativo al inicio de su fase. Tres escenarios de 20–24 s conservan 18 / 26 / 36 apariciones (80 total); la semilla y el loadout quedan en el registro local.",
+  "balance_note": "Iteración 12: calendario y secuencia de amenazas experimentales; no se cambian salud, daño ni velocidad de enemigos. Los nuevos intervalos pueden aumentar la presión efectiva y requieren validación humana. La victoria exige resolver todos los encuentros. El árbol no inflige daño automático.",
+  "diagnostic_scenarios": [
+    { "id": "learning", "wave_index": 0, "seed": 12012 },
+    { "id": "cross_pressure", "wave_index": 1, "seed": 22012 },
+    { "id": "final_break", "wave_index": 2, "seed": 32012 }
+  ],
   "waves": [
     {
-      "name": "Leer y responder",
+      "id": "learning",
+      "name": "Aprender a cortar",
       "events": [
         {
-          "at": 3,
+          "at": 2,
           "sector": 0,
-          "enemies": [
-            "sprout",
-            "sprout",
-            "sprout",
-            "runner"
-          ]
+          "enemies": ["brute"]
         },
         {
-          "at": 11,
+          "at": 12,
           "sector": 1,
           "enemies": [
+            "sprout",
             "sprout",
             "sprout",
             "sprout",
@@ -31,20 +34,22 @@
           ]
         },
         {
-          "at": 20,
+          "at": 16,
           "sector": 2,
           "enemies": [
             "sprout",
             "sprout",
             "sprout",
             "runner",
+            "runner",
             "runner"
           ]
         },
         {
-          "at": 29,
+          "at": 20,
           "sector": 3,
           "enemies": [
+            "sprout",
             "sprout",
             "sprout",
             "runner",
@@ -54,7 +59,8 @@
       ]
     },
     {
-      "name": "Cortar el apoyo",
+      "id": "cross_pressure",
+      "name": "Presión cruzada",
       "events": [
         {
           "at": 2,
@@ -68,18 +74,18 @@
           ]
         },
         {
-          "at": 9,
+          "at": 6,
           "sector": 1,
           "enemies": [
             "sprout",
             "sprout",
-            "sprout",
+            "runner",
             "runner",
             "brute"
           ]
         },
         {
-          "at": 17,
+          "at": 10,
           "sector": 2,
           "enemies": [
             "sprout",
@@ -90,7 +96,7 @@
           ]
         },
         {
-          "at": 25,
+          "at": 15,
           "sector": 3,
           "enemies": [
             "sprout",
@@ -101,12 +107,12 @@
           ]
         },
         {
-          "at": 33,
+          "at": 20,
           "sector": 0,
           "enemies": [
             "sprout",
             "sprout",
-            "runner",
+            "sprout",
             "runner",
             "runner",
             "brute"
@@ -115,7 +121,8 @@
       ]
     },
     {
-      "name": "Sostener el ritual",
+      "id": "final_break",
+      "name": "Ruptura final",
       "events": [
         {
           "at": 1,
@@ -130,7 +137,7 @@
           ]
         },
         {
-          "at": 7,
+          "at": 5,
           "sector": 1,
           "enemies": [
             "sprout",
@@ -142,7 +149,7 @@
           ]
         },
         {
-          "at": 13,
+          "at": 9,
           "sector": 2,
           "enemies": [
             "sprout",
@@ -154,7 +161,7 @@
           ]
         },
         {
-          "at": 19,
+          "at": 13,
           "sector": 3,
           "enemies": [
             "sprout",
@@ -166,7 +173,7 @@
           ]
         },
         {
-          "at": 25,
+          "at": 17,
           "sector": 0,
           "enemies": [
             "sprout",
@@ -178,15 +185,15 @@
           ]
         },
         {
-          "at": 31,
+          "at": 21,
           "sector": 1,
           "enemies": [
             "sprout",
             "sprout",
+            "sprout",
             "runner",
             "runner",
-            "runner",
-            "brute"
+            "runner"
           ]
         }
       ]

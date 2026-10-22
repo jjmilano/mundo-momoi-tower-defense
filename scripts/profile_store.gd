@@ -2,6 +2,7 @@ extends RefCounted
 ## Un único dueño de la moneda y el progreso. No guarda estados de enemigos.
 
 const SCHEMA_VERSION: int = 1
+const COMBAT_LOG_SCHEMA_VERSION: int = 1
 const STARTING_LIGHT: int = 30
 var save_path: String = "user://profile.json"
 var data: Dictionary = {}
@@ -137,3 +138,47 @@ func record_result(run_id: String, won: bool, reward: int) -> bool:
 	next["victories"] = int(next["victories"]) + (1 if won else 0)
 	next["light"] = int(next["light"]) + maxi(0, reward)
 	return commit(next)
+
+func record_combat_log(run_id: String, record: Dictionary) -> bool:
+	var safe_run_id: String = run_id.validate_filename()
+	if run_id.is_empty() or safe_run_id != run_id or str(record.get("run_id", "")) != run_id:
+		last_error = "El identificador de la partida no es válido."
+		return false
+	if int(record.get("schema_version", -1)) != COMBAT_LOG_SCHEMA_VERSION or not record.get("events", []) is Array or not record.get("summary", {}) is Dictionary:
+		last_error = "El registro de combate no cumple su esquema."
+		return false
+	var log_directory: String = "user://combat_logs"
+	var absolute_directory: String = ProjectSettings.globalize_path(log_directory)
+	var directory_error: Error = DirAccess.make_dir_recursive_absolute(absolute_directory)
+	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
+		last_error = "No se pudo crear el registro local de partidas."
+		return false
+	var target_path: String = log_directory.path_join(safe_run_id + ".json")
+	if FileAccess.file_exists(target_path):
+		var existing_file: FileAccess = FileAccess.open(target_path, FileAccess.READ)
+		if existing_file != null:
+			var parsed: Variant = JSON.parse_string(existing_file.get_as_text())
+			existing_file.close()
+			if parsed is Dictionary and str(parsed.get("run_id", "")) == run_id and int(parsed.get("schema_version", -1)) == COMBAT_LOG_SCHEMA_VERSION:
+				last_error = ""
+				return true
+		last_error = "Ya existe un registro local con contenido inválido; no se reemplazó."
+		return false
+	var temporary_path: String = target_path + ".tmp"
+	var file: FileAccess = FileAccess.open(temporary_path, FileAccess.WRITE)
+	if file == null:
+		last_error = "No se pudo escribir el registro local de combate."
+		return false
+	file.store_string(JSON.stringify(record, "\t"))
+	file.flush()
+	var write_error: Error = file.get_error()
+	file.close()
+	if write_error != OK:
+		last_error = "No se pudo completar el registro local de combate."
+		return false
+	var rename_error: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(target_path))
+	if rename_error != OK:
+		last_error = "No se pudo finalizar el registro local de combate."
+		return false
+	last_error = ""
+	return true

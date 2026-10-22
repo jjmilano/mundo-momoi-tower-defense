@@ -1,6 +1,6 @@
 # Iteración 11 — guardianes, botín y progresión
 
-**21/10/2026 · En implementación; no publicada.** Este documento registra el corte de diseño aprobado por Carlos y los parámetros que el equipo está implementando. Las cifras siguen siendo provisionales: todavía no se incorporan aquí compilaciones, capturas, pruebas ni resultados de balance.
+**Estado al cierre del 21/10/2026: en implementación; no publicada.** Este documento registra el corte de diseño aprobado por Carlos y los parámetros que el equipo estaba implementando en esa fecha. La sección posterior de evidencia registra el cierre de Iteración 11 y su publicación en Sites v12; las cifras siguen siendo provisionales.
 
 ## Decisiones aprobadas
 
@@ -72,3 +72,7 @@ Web y Windows11 exportados sin errores. Publicación Sites versión12 confirmada
 - Ajuste provisional de resistencia enemiga: Brote62, Corredor37, Demoledor184 y Chamán83 de vida. Sin ese ajuste las tres parejas ganaban sin activar poderes. No se aumentó el daño ni la cantidad de enemigos (80).
 - La automatización de habilidades reacciona de inmediato y no representa a un jugador. Que una pareja gane pasivamente indica una defensa tolerante, no un balance certificado. Falta observar timing humano, uso real de drops, elección de brotes y claridad de la emergencia en teléfonos físicos.
 - La UI de botín deshabilita destinos sin efecto: brote vacío, Paladín con guardia llena o recuperándose y héroe sin recargas pendientes para Chispa. Los efectos no se guardan entre partidas.
+
+## Aclaración posterior — Iteración 12
+
+La frase de la sección de decisiones describe el registro disponible al comienzo de la Iteración 11; la decisión confirmada para el corte actual es que los guardianes permanecen estáticos también durante el combate. El Paladín conserva su puesto mientras bloquea, recupera guardia o ataca automáticamente. La publicación Sites v12 completó Iteración 11 después del estado fechado en el encabezado; la siguiente entrega y su evidencia están en [Iteración 12](ITERACION_12.md) y [Distribución](DISTRIBUCION.md).
