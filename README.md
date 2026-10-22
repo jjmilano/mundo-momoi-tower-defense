@@ -4,6 +4,8 @@ Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 12: amenazas c
 
 ## Jugar y compartir
 
+Próxima dirección documentada: [Plan 13 — defensa de escuadrón, plantilla ampliable y movilidad local](docs/PLAN_MAESTRO_13_ESCUADRON.md). Planificación y concepto visual; todavía no implementado ni publicado. Incluye anexos de combate, arquitectura y presentación para ejecución por Luna.
+
 - [Demo pública temporal (iteración 12)](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
 - Código e historial en este repositorio privado. No se cambia su visibilidad.
 - Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.

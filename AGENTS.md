@@ -35,3 +35,7 @@ Expresar brevemente: recomendación, motivo, alternativa descartada solo si es r
 ## Preferencia de delegación (21/10/2026)
 
 José solicita Luna con razonamiento máximo y modo rápido para subagentes. Aplicar `gpt-6-luna` / `max` en nuevas delegaciones; usar rápido cuando la herramienta lo permita, sin afirmar que se seleccionó si no expone ese ajuste. El agente principal coordina, revisa e integra.
+
+## Dirección de diseño 13 (22/10/2026)
+
+José autoriza planificar y probar defensa de escuadrón inspirada en la autonomía local de Bad North: puestos asignados con movimiento acotado, plantilla ampliable y despliegue configurable más allá de dos guardianes. Para el experimento, esto reemplaza la restricción estática previa; no reescribir su historia ni afirmar que Carlos aprobó lore nuevo. Ver `docs/PLAN_MAESTRO_13_ESCUADRON.md` y anexos. La entrega del plan no equivale a implementación: el runtime público permanece en 12.2 hasta una entrega posterior verificada.

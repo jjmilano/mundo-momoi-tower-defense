@@ -1,7 +1,7 @@
 # Iteración 13 — plan técnico de puestos asignados y roster variable
 
-**Estado:** plan de migración; no implementa cambios de juego ni altera perfiles.  
-**Base revisada:** código y datos de la rama de Iteración 12.2, documentación/evidencia local y documentación oficial vigente de Godot 4.7 y Unity 6.3.  
+**Estado:** plan de migración; no implementa cambios de juego ni altera perfiles.
+**Base revisada:** código y datos de la rama de Iteración 12.2, documentación/evidencia local y documentación oficial vigente de Godot 4.7 y Unity 6.3.
 **Objetivo de producto:** llevar la defensa hacia puestos tácticos asignados, con héroes que deciden y se mueven solos dentro de límites claros; permitir una cantidad de despliegue superior a dos y variable; adaptar arena y HUD sin perder legibilidad en pantallas pequeñas.
 
 ## Recomendación
