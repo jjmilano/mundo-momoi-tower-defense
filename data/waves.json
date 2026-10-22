@@ -1,11 +1,11 @@
 {
-  "content_version": "12.1",
-  "ritual_duration": 72,
-  "phase_duration": 24,
+  "content_version": "12.2",
+  "ritual_duration": 108,
+  "phase_duration": 36,
   "sector_health": 180,
   "core_health": 240,
-  "timing_note": "Cada at es relativo al inicio de su fase. Tres escenarios de 20–24 s conservan 18 / 26 / 36 apariciones (80 total); la semilla y el loadout quedan en el registro local.",
-  "balance_note": "Iteración 12: calendario y secuencia de amenazas experimentales; no se cambian salud, daño ni velocidad de enemigos. Los nuevos intervalos pueden aumentar la presión efectiva y requieren validación humana. La victoria exige resolver todos los encuentros. El árbol no inflige daño automático.",
+  "timing_note": "Cada at es relativo al inicio de su fase de 36 s. Tres fases suman 108 s y conservan 18 / 26 / 36 apariciones (80 total); la semilla y el loadout quedan en el registro local.",
+  "balance_note": "Iteración 12.2: se distribuyen las entradas durante fases de 36 s para dar tiempo de lectura y respuesta. No cambian salud, daño, velocidad ni cantidad/tipo de enemigos. La victoria exige resolver todos los encuentros. El árbol no inflige daño automático.",
   "diagnostic_scenarios": [
     { "id": "learning", "wave_index": 0, "seed": 12012 },
     { "id": "cross_pressure", "wave_index": 1, "seed": 22012 },
@@ -34,7 +34,7 @@
           ]
         },
         {
-          "at": 16,
+          "at": 22,
           "sector": 2,
           "enemies": [
             "sprout",
@@ -46,7 +46,7 @@
           ]
         },
         {
-          "at": 20,
+          "at": 32,
           "sector": 3,
           "enemies": [
             "sprout",
@@ -74,7 +74,7 @@
           ]
         },
         {
-          "at": 6,
+          "at": 10,
           "sector": 1,
           "enemies": [
             "sprout",
@@ -85,7 +85,7 @@
           ]
         },
         {
-          "at": 10,
+          "at": 18,
           "sector": 2,
           "enemies": [
             "sprout",
@@ -96,7 +96,7 @@
           ]
         },
         {
-          "at": 15,
+          "at": 26,
           "sector": 3,
           "enemies": [
             "sprout",
@@ -107,7 +107,7 @@
           ]
         },
         {
-          "at": 20,
+          "at": 34,
           "sector": 0,
           "enemies": [
             "sprout",
@@ -137,7 +137,7 @@
           ]
         },
         {
-          "at": 5,
+          "at": 7,
           "sector": 1,
           "enemies": [
             "sprout",
@@ -149,7 +149,7 @@
           ]
         },
         {
-          "at": 9,
+          "at": 14,
           "sector": 2,
           "enemies": [
             "sprout",
@@ -161,7 +161,7 @@
           ]
         },
         {
-          "at": 13,
+          "at": 21,
           "sector": 3,
           "enemies": [
             "sprout",
@@ -173,7 +173,7 @@
           ]
         },
         {
-          "at": 17,
+          "at": 28,
           "sector": 0,
           "enemies": [
             "sprout",
@@ -185,7 +185,7 @@
           ]
         },
         {
-          "at": 21,
+          "at": 34,
           "sector": 1,
           "enemies": [
             "sprout",

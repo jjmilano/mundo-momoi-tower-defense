@@ -12,8 +12,8 @@ Laboratorio de defensa táctica en Godot 4 / GDScript. Iteración 12: amenazas c
 ## Cómo funciona
 
 1. Desde **Mi árbol**, entrar a Guardianes para elegir exactamente dos de tres guardianes, sus puestos fijos y un talento por guardián. En Armería se elige el equipo; entrenamiento permite probarlo gratis.
-2. Defender tres fases de **18, 26 y 36 enemigos** (80 en total, repartidos en 4, 5 y 6 grupos). Cada fase dura 24 segundos; los grupos entran hasta el segundo 21 de cada fase. Los ataques normales son automáticos. Activar poderes con 1–4 o sus botones: cada poder escoge un objetivo automáticamente.
-3. La última entrada está pautada en el segundo 69 del ritual. El reloj no otorga la victoria por sí solo: hay que consumir el calendario y eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde.
+2. Defender tres fases de **18, 26 y 36 enemigos** (80 en total, repartidos en 4, 5 y 6 grupos). Cada fase dura 36 segundos; los grupos entran hasta el segundo 34 de cada fase. Los ataques normales son automáticos. Activar poderes con 1–4 o sus botones: cada poder escoge un objetivo automáticamente.
+3. La última entrada está pautada en el segundo 106 del ritual de 108 segundos. El reloj no otorga la victoria por sí solo: hay que consumir el calendario y eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde.
 4. En el modo Anillo, los cuatro segmentos tienen vida independiente: una brecha deja pasar enemigos de ese sector hacia el cristal. El modo Árbol sin muros deja el núcleo expuesto.
 5. Cambiar de guardián con Q/E, flechas del carrusel o swipe sobre su retrato; el compañero sigue atacando. Después se puede reintentar o preparar otra combinación.
 
@@ -79,4 +79,4 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 - [Wyatt Cheng, MDA y tipos de diversión](docs/WYATT_CHENG_Y_TIPOS_DE_DIVERSION.md): investigación aplicada y [catálogo de 53 piezas con estado de revisión](docs/CANDLESAN_CATALOGO.json). [Lectura compartida en Drive](https://docs.google.com/document/d/1iqsmr7M3ATar2SjUkcUe_xYnXcWed-5eDMpYZLtypjo/edit).
 - [Distribución y estado de compilaciones](docs/DISTRIBUCION.md).
 - [Plan histórico 01](docs/PLAN_PROTOTIPO_01.md) y [referencias históricas 02](docs/REFERENCIAS_Y_MEJORAS_02.md) se preservan. Sus comprobaciones no certifican la iteración 03.
-- Los scripts de prueba anteriores reflejan reglas de v2; no se ejecutaron ni actualizaron como parte de esta ronda.
+- La suite enfocada de Iteración 12 registra 50/50 comprobaciones; `tests/headless_checks.gd` conserva aserciones incompatibles con la API vigente y sus 21 fallos están anotados en [la entrega](docs/ITERACION_12.md).

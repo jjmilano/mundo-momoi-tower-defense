@@ -1,0 +1,998 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Mundo Momoi headless checks ===
+Godot: 4.7.2-stable (official)
+-- ProfileStore --
+PASS | uses a unique test-only profile path
+PASS | starts with 30 light
+PASS | rejects negative spend
+PASS | cannot spend below zero
+PASS | spend persists without negative light
+PASS | recruits sentinel with sufficient light
+PASS | recruit spends exactly once
+PASS | duplicate recruit does not spend again
+PASS | accepts a 7-point team of 2
+PASS | rejects more than 2 team slots
+PASS | rejects locked sentinel before recruitment
+PASS | rejects duplicate team members
+PASS | recruits sentinel with sufficient balance
+PASS | accepts recruited archer and sentinel at exactly 7 points
+PASS | rejects mage and sentinel above 7 points
+PASS | saves isolated test profile before upgrades
+PASS | allows two upgrades
+PASS | upgrade purchases charge 20 each
+PASS | upgrade limit blocks a third purchase
+PASS | records a victory and reward
+PASS | same run result is idempotent
+PASS | result and reward survive reload once
+PASS | creates initial persisted state for backup test
+PASS | second save creates a backup
+PASS | invalid primary profile recovers previous backup snapshot
+PASS | backup recovery reports recovery state
+PASS | missing primary recovers from an available backup
+PASS | missing-primary recovery is reported
+-- Battle --
+PASS | pause freezes time and waves
+PASS | cannot activate ability while paused
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] cast_ability (res://scripts/battle.gd:1255)
+       [2] _test_battle (res://tests/headless_checks.gd:123)
+       [3] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'valid' on a base object of type 'Dictionary'.
+   at: cast_ability (res://scripts/battle.gd:1256)
+   GDScript backtrace (most recent call first):
+       [0] cast_ability (res://scripts/battle.gd:1256)
+       [1] _test_battle (res://tests/headless_checks.gd:123)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | ability activates while ready
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:123)
+       [2] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] cast_ability (res://scripts/battle.gd:1255)
+       [2] _test_battle (res://tests/headless_checks.gd:125)
+       [3] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'valid' on a base object of type 'Dictionary'.
+   at: cast_ability (res://scripts/battle.gd:1256)
+   GDScript backtrace (most recent call first):
+       [0] cast_ability (res://scripts/battle.gd:1256)
+       [1] _test_battle (res://tests/headless_checks.gd:125)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | cooldown prevents a second activation
+ERROR: FAIL | active cooldown can be reduced
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:126)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | reduced cooldown becomes ready
+PASS | ready cooldown cannot be reduced again
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] cast_ability (res://scripts/battle.gd:1255)
+       [2] _test_battle (res://tests/headless_checks.gd:129)
+       [3] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'valid' on a base object of type 'Dictionary'.
+   at: cast_ability (res://scripts/battle.gd:1256)
+   GDScript backtrace (most recent call first):
+       [0] cast_ability (res://scripts/battle.gd:1256)
+       [1] _test_battle (res://tests/headless_checks.gd:129)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | ready ability can activate again
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:129)
+       [2] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] cast_ability (res://scripts/battle.gd:1255)
+       [2] _test_battle (res://tests/headless_checks.gd:130)
+       [3] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'valid' on a base object of type 'Dictionary'.
+   at: cast_ability (res://scripts/battle.gd:1256)
+   GDScript backtrace (most recent call first):
+       [0] cast_ability (res://scripts/battle.gd:1256)
+       [1] _test_battle (res://tests/headless_checks.gd:130)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | second activation after reset again starts cooldown
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'action' on a base object of type 'Dictionary'.
+   at: get_status (res://scripts/battle.gd:1388)
+   GDScript backtrace (most recent call first):
+       [0] get_status (res://scripts/battle.gd:1388)
+       [1] _emit_status (res://scripts/battle.gd:1421)
+       [2] step (res://scripts/battle.gd:583)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'action' on a base object of type 'Dictionary'.
+   at: get_status (res://scripts/battle.gd:1388)
+   GDScript backtrace (most recent call first):
+       [0] get_status (res://scripts/battle.gd:1388)
+       [1] _emit_status (res://scripts/battle.gd:1421)
+       [2] step (res://scripts/battle.gd:583)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _auto_attack (res://scripts/battle.gd:988)
+   GDScript backtrace (most recent call first):
+       [0] _auto_attack (res://scripts/battle.gd:988)
+       [1] step (res://scripts/battle.gd:570)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _auto_attack (res://scripts/battle.gd:988)
+   GDScript backtrace (most recent call first):
+       [0] _auto_attack (res://scripts/battle.gd:988)
+       [1] step (res://scripts/battle.gd:570)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'kind' on a base object of type 'Dictionary'.
+   at: _update_enemy (res://scripts/battle.gd:872)
+   GDScript backtrace (most recent call first):
+       [0] _update_enemy (res://scripts/battle.gd:872)
+       [1] step (res://scripts/battle.gd:574)
+       [2] _process (res://scripts/battle.gd:549)
+       [3] _test_battle (res://tests/headless_checks.gd:139)
+       [4] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1167)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1167)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] _refresh_skill_targets (res://scripts/battle.gd:1245)
+       [2] step (res://scripts/battle.gd:576)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'action' on a base object of type 'Dictionary'.
+   at: get_status (res://scripts/battle.gd:1388)
+   GDScript backtrace (most recent call first):
+       [0] get_status (res://scripts/battle.gd:1388)
+       [1] _emit_status (res://scripts/battle.gd:1421)
+       [2] step (res://scripts/battle.gd:583)
+       [3] _process (res://scripts/battle.gd:549)
+       [4] _test_battle (res://tests/headless_checks.gd:139)
+       [5] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | enemy retargets the next active ring
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:140)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | victory and defeat are mutually exclusive
+ERROR: FAIL | next wave does not finish the run early
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:157)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | cleared wave waits for a blessing choice
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:158)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | valid blessing resumes next wave
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:159)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | final wave does not finish before required spawns
+ERROR: FAIL | final wave finishes only after all spawns and enemies are cleared
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:167)
+       [2] _run (res://tests/headless_checks.gd:37)
+PASS | same seed repeats enemy sectors and positions in one runtime
+SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
+   at: _select_skill_target (res://scripts/battle.gd:1172)
+   GDScript backtrace (most recent call first):
+       [0] _select_skill_target (res://scripts/battle.gd:1172)
+       [1] cast_ability (res://scripts/battle.gd:1255)
+       [2] _test_battle (res://tests/headless_checks.gd:188)
+       [3] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'valid' on a base object of type 'Dictionary'.
+   at: cast_ability (res://scripts/battle.gd:1256)
+   GDScript backtrace (most recent call first):
+       [0] cast_ability (res://scripts/battle.gd:1256)
+       [1] _test_battle (res://tests/headless_checks.gd:188)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | mage skill activates
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:188)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | mage slows enemies only in the selected sector
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:189)
+       [2] _run (res://tests/headless_checks.gd:37)
+ERROR: FAIL | skill hit feedback affects selected enemies only
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_battle (res://tests/headless_checks.gd:190)
+       [2] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'stun_time' on a base object of type 'Dictionary'.
+   at: get_status (res://scripts/battle.gd:1387)
+   GDScript backtrace (most recent call first):
+       [0] get_status (res://scripts/battle.gd:1387)
+       [1] _test_battle (res://tests/headless_checks.gd:191)
+       [2] _run (res://tests/headless_checks.gd:37)
+SCRIPT ERROR: Invalid access to property or key 'threats' on a base object of type 'Dictionary'.
+   at: _test_battle (res://tests/headless_checks.gd:191)
+   GDScript backtrace (most recent call first):
+       [0] _test_battle (res://tests/headless_checks.gd:191)
+       [1] _run (res://tests/headless_checks.gd:37)
+-- V2 systems --
+PASS | accepts optional cardinal formation
+PASS | formation persists on reload
+PASS | rejects formation outside cardinal sectors
+PASS | rejects unknown formation unit
+PASS | formation changes defender positions west and east
+ERROR: FAIL | intermission freezes clock and spawn timer
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:408)
+       [2] _run (res://tests/headless_checks.gd:38)
+PASS | intermission blocks skills and cooldown rush
+ERROR: FAIL | invalid blessing does not resume battle
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:410)
+       [2] _run (res://tests/headless_checks.gd:38)
+ERROR: FAIL | focus grants damage and resets skills
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:411)
+       [2] _run (res://tests/headless_checks.gd:38)
+ERROR: FAIL | one intermission cannot grant duplicate blessings
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:412)
+       [2] _run (res://tests/headless_checks.gd:38)
+ERROR: FAIL | haste reduces future cooldowns
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:414)
+       [2] _run (res://tests/headless_checks.gd:38)
+ERROR: FAIL | haste applies to actual skill cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:416)
+       [2] _run (res://tests/headless_checks.gd:38)
+ERROR: FAIL | roots repairs living walls and core without reviving destroyed ring
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:422)
+       [2] _run (res://tests/headless_checks.gd:38)
+PASS | run bonuses reset in a new setup
+ERROR: FAIL | shaman heals nearby ally only, excluding itself and distant units
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_v2_systems (res://tests/headless_checks.gd:441)
+       [2] _run (res://tests/headless_checks.gd:38)
+PASS | runner uses distinct fast fragile definition
+-- Balance samples: no persistent light spent --
+PASS | balance sample terminates seed=42 active=false
+BALANCE | seed=42 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=42 active=true
+BALANCE | seed=42 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+PASS | balance sample terminates seed=7319 active=false
+BALANCE | seed=7319 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=7319 active=true
+BALANCE | seed=7319 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+PASS | balance sample terminates seed=20261020 active=false
+BALANCE | seed=20261020 active=false result=false elapsed=92.3 kills=41 skills=0 core=0.00
+PASS | balance sample terminates seed=20261020 active=true
+BALANCE | seed=20261020 active=true result=false elapsed=118.6 kills=71 skills=15 core=0.00
+-- Main integration --
+PASS | starts run and creates battle node
+ERROR: FAIL | right-arrow shortcut changes sector while battle scene is active
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_main_integration (res://tests/headless_checks.gd:341)
+PASS | space shortcut pauses battle before GUI handling
+PASS | space shortcut resumes battle
+ERROR: FAIL | main activates a battle power
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/headless_checks.gd:19)
+       [1] _test_main_integration (res://tests/headless_checks.gd:354)
+SCRIPT ERROR: Invalid call. Nonexistent function 'accelerate_skill' in base 'Control (main.gd)'.
+   at: _test_main_integration (res://tests/headless_checks.gd:357)
+   GDScript backtrace (most recent call first):
+       [0] _test_main_integration (res://tests/headless_checks.gd:357)
+RESULT | FAIL | 21 check(s) failed
+ - ability activates while ready
+ - active cooldown can be reduced
+ - ready ability can activate again
+ - enemy retargets the next active ring
+ - next wave does not finish the run early
+ - cleared wave waits for a blessing choice
+ - valid blessing resumes next wave
+ - final wave finishes only after all spawns and enemies are cleared
+ - mage skill activates
+ - mage slows enemies only in the selected sector
+ - skill hit feedback affects selected enemies only
+ - intermission freezes clock and spawn timer
+ - invalid blessing does not resume battle
+ - focus grants damage and resets skills
+ - one intermission cannot grant duplicate blessings
+ - haste reduces future cooldowns
+ - haste applies to actual skill cooldown
+ - roots repairs living walls and core without reviving destroyed ring
+ - shaman heals nearby ally only, excluding itself and distant units
+ - right-arrow shortcut changes sector while battle scene is active
+ - main activates a battle power

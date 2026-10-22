@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteration 12 focused checks ===
+PASS | valida los datos y los tres escenarios
+PASS | usa la semilla declarada por el escenario
+PASS | ejecuta solamente el encuentro seleccionado
+PASS | la primera señal de aprendizaje presenta un demoledor aislado
+PASS | registra la aparición en el log de la partida
+PASS | emite una sola señal al iniciar la amenaza
+PASS | el HUD recibe el demoledor como amenaza prioritaria
+PASS | la vista conecta la señal y dibuja una marca breve
+PASS | la interrupción resuelve la señal una sola vez
+PASS | la vista distingue la interrupción del inicio
+PASS | interrumpir al demoledor abre 2,5 s de exposición
+PASS | el daño útil aplica la exposición y cuenta solo vida retirada
+PASS | el canal del chamán restaura solo vida faltante y cuenta curación efectiva
+PASS | la señal del chamán solo se resuelve después de curar vida
+PASS | la señal del chamán informa cuando la canalización no encuentra vida faltante
+PASS | interrumpir la canalización evita la curación del chamán
+PASS | el registro distingue el golpe que no alcanzó el objetivo
+PASS | la pausa congela el tiempo de amenaza y exposición
+PASS | Amparo anterior a la ventana conserva su defensa habitual
+PASS | Amparo temprano protege sin exponer ni contar bloqueo perfecto
+PASS | Amparo temprano reduce el daño al 25 % sin cancelar el golpe
+PASS | el objetivo de Amparo anuncia la ventana de bloqueo perfecto
+PASS | Amparo se activa cuando la carga llega a 0,8 s
+PASS | Amparo perfecto cancela el golpe y expone 2,5 s al demoledor
+PASS | el bloqueo perfecto evita el daño completo y lo registra una vez
+PASS | el log local identifica al atacante del bloqueo perfecto
+PASS | el golpe interrumpido no reaparece al terminar el stun
+PASS | cross_pressure usa su semilla fija para probar Amparo
+PASS | cross_pressure Amparo temprano no activa el bloqueo perfecto
+PASS | cross_pressure Amparo temprano solo mitiga el impacto
+PASS | cross_pressure Amparo dentro de la ventana cancela el golpe
+PASS | cross_pressure Amparo perfecto conserva el árbol y expone al demoledor
+PASS | final_break usa su semilla fija para probar Amparo
+PASS | final_break Amparo temprano no activa el bloqueo perfecto
+PASS | final_break Amparo temprano solo mitiga el impacto
+PASS | final_break Amparo dentro de la ventana cancela el golpe
+PASS | final_break Amparo perfecto conserva el árbol y expone al demoledor
+PASS | sin objetivo útil, el poder no se activa ni inicia recarga
+PASS | la selección automática se mantiene estable entre consultas
+PASS | los empates de prioridad se resuelven con el ID estable
+PASS | revalida al activar y conserva la recarga si los objetivos murieron
+PASS | abandonar registra el resultado como abandonado
+PASS | abandonar no entrega el callback que otorga premios
+PASS | el log termina con un único evento de resultado
+PASS | guarda el log local con schema_version y run_id
+PASS | cargar el perfil y guardar el log conserva progreso preexistente
+PASS | el guardado repetido del mismo run_id es idempotente
+PASS | una partida solo puede entregar una recompensa y el guardado persiste
+PASS | misma semilla, contenido y política reproducen los eventos
+PASS | la repetición conserva el mismo resultado compacto
+RESULT | PASS | 50 passed | 0 failed
