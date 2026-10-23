@@ -1,4 +1,13 @@
-## Entrega actual — Iteración 13 experimental (22/10/2026)
+## Entrega actual — Iteración 14 experimental (23/10/2026)
+
+- Demo en https://mundo-momoi-demo.tempestsouthern.chatgpt.site, Sites versión **15**, despliegue `appgdep_6adb88e9ee40819186d9614fec9231db`, estado `succeeded`.
+- Código privado `ebab740b9446617f99aecf28ca52e995c7028de2` en `codex/combate-con-identidad-12`; fuente Sites `698d138ae91a976cb2adcae65e04a42406e349b1`. Sin merge a main.
+- Exportaciones release Web/Windows con salida 0 y sin errores de script/exportación en registros finales. ZIP con licencias: `exports/v14/MundoMomoi-Web-14.zip` y `exports/v14/MundoMomoi-Windows-14.zip`.
+- Santuario pintado y recinto en rombo; entrenamiento de dos o tres guardianes, XP compartida, 12 mejoras temporales y dos evoluciones; oleadas de 60 s o experimento de 180 s, más limpieza.
+- Revisión local a 320 px: refugio, cartas legibles, elección y reanudación, selección e inicio con tres guardianes. Se corrigieron el ancho del refugio y el perfil usado por su vista previa. [Entrega y límites](ITERACION_14_ENTREGA.md).
+- Pendientes: playtest humano completo de diversión/balance, teléfono físico, revisión exhaustiva de escritorio/horizontal y arte definitivo de Carlos. No reutilizar las cifras de pruebas de versiones anteriores como certificación de esta entrega.
+
+## Entrega anterior — Iteración 13 experimental (22/10/2026)
 
 - [Demo pública en la misma URL](https://mundo-momoi-demo.tempestsouthern.chatgpt.site), Sites versión **14**, despliegue `appgdep_6ada67550db881918ab9359ab1280818`, estado `succeeded`. `version.json` respondió HTTP 200 con iteración 13, contenido `13.0-experimental` y el commit esperado.
 - Código privado: `1655712de9c9bd222c84fecb6a30292081f8c87f` en `codex/combate-con-identidad-12`; fuente Sites: `93733754d5e1df9b9dada4c7e94067bb956dd04a`. No se fusionó a `main`.
