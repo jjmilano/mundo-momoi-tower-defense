@@ -1,0 +1,1442 @@
+{
+  "scenario_id": "iteration_14_long_3",
+  "content_version": "14.0-experimental",
+  "ritual_duration": 540,
+  "phase_duration": 180,
+  "sector_health": 180,
+  "core_health": 600,
+  "run_progression": true,
+  "live_enemy_cap": 60,
+  "intent": "Oleadas secuenciales; limpiar enemigos y resolver elecciones antes de avanzar. Balance provisional.",
+  "diagnostic_scenarios": [
+    {
+      "id": "learning_14",
+      "wave_index": 0,
+      "seed": 42
+    }
+  ],
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "El bosque despierta",
+      "events": [
+        {
+          "at": 3,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 5,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 7,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 18,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 20,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 22,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 24,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 33,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 35,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 37,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 39,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner",
+            "brute",
+            "brute"
+          ]
+        },
+        {
+          "at": 41,
+          "sector": 2,
+          "enemies": [
+            "brute",
+            "brute"
+          ]
+        },
+        {
+          "at": 63,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 65,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 67,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 78,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 80,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 82,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 84,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 93,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 95,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 97,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 99,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner",
+            "brute",
+            "brute"
+          ]
+        },
+        {
+          "at": 101,
+          "sector": 3,
+          "enemies": [
+            "brute",
+            "brute"
+          ]
+        },
+        {
+          "at": 123,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 125,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 127,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 138,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 140,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 142,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 144,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 153,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 155,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 157,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 159,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "brute",
+            "brute"
+          ]
+        },
+        {
+          "at": 161,
+          "sector": 0,
+          "enemies": [
+            "brute",
+            "brute"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Cruce de amenazas",
+      "events": [
+        {
+          "at": 3,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 5,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 7,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 9,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 18,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 20,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 22,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 24,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 26,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 33,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 35,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 37,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 39,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 41,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 43,
+          "sector": 0,
+          "enemies": [
+            "brute",
+            "shaman",
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 45,
+          "sector": 1,
+          "enemies": [
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 63,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 65,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 67,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 69,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 78,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 80,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 82,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 84,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 86,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 93,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 95,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 97,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 99,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 101,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 103,
+          "sector": 1,
+          "enemies": [
+            "brute",
+            "shaman",
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 105,
+          "sector": 2,
+          "enemies": [
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 123,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 125,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 127,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 129,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 138,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 140,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 142,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 144,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 146,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 153,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 155,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 157,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 159,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 161,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 163,
+          "sector": 2,
+          "enemies": [
+            "brute",
+            "shaman",
+            "brute",
+            "shaman"
+          ]
+        },
+        {
+          "at": 165,
+          "sector": 3,
+          "enemies": [
+            "brute",
+            "shaman"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "La última embestida",
+      "events": [
+        {
+          "at": 3,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 5,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 7,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 9,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 11,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 18,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 20,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 22,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 24,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 26,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 28,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 30,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 33,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 35,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 37,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 39,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 41,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 43,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 45,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        },
+        {
+          "at": 47,
+          "sector": 3,
+          "enemies": [
+            "shaman",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        },
+        {
+          "at": 63,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 65,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 67,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 69,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 71,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 78,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 80,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 82,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 84,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 86,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 88,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 90,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 93,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 95,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 97,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 99,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 101,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 103,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 105,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        },
+        {
+          "at": 107,
+          "sector": 0,
+          "enemies": [
+            "shaman",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        },
+        {
+          "at": 123,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 125,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 127,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 129,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 131,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 138,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 140,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 142,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 144,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 146,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "at": 148,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 150,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 153,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 155,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 157,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 159,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "at": 161,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 163,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "at": 165,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        },
+        {
+          "at": 167,
+          "sector": 1,
+          "enemies": [
+            "shaman",
+            "brute",
+            "shaman",
+            "brute"
+          ]
+        }
+      ]
+    }
+  ]
+}

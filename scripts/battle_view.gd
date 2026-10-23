@@ -1,5 +1,5 @@
 extends Node2D
-## Procedural temporary art. Gameplay state belongs exclusively to Battle.
+## Layered sanctuary presentation with procedural cues. Gameplay belongs to Battle.
 const CENTER := Vector2(450, 350)
 const RADII := [175.0]
 const WALL_RADIUS := 175.0
@@ -19,6 +19,11 @@ var visual_rng := RandomNumberGenerator.new()
 var field_size := Vector2(900, 690)
 var terrain_texture: Texture2D
 var oak_texture: Texture2D
+var sanctuary_base_texture: Texture2D
+var painted_art: bool = false
+var painted_textures: Dictionary = {}
+var painted_regions: Dictionary = {}
+var xp_motes: Array[Dictionary] = []
 var terrain_sprite: Sprite2D
 var oak_sprite: Sprite2D
 var forest_material: ShaderMaterial
@@ -59,8 +64,9 @@ func setup(battle_node: Node2D) -> void:
 		terrain_texture = load("res://assets/maps/clearwood-08.png")
 	if ResourceLoader.exists("res://assets/maps/heart-oak-08.png"):
 		oak_texture = load("res://assets/maps/heart-oak-08.png")
+	_load_painted_art()
 	_build_shader_sprites()
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if painted_art else CanvasItem.TEXTURE_FILTER_NEAREST
 	_load_sprites()
 	visual_rng.seed = 44
 	decoration.clear()
@@ -74,18 +80,58 @@ func setup(battle_node: Node2D) -> void:
 	_refresh_guardian_states(world.get_status() if world.has_method("get_status") else {})
 	queue_redraw()
 
+func _load_painted_art() -> void:
+	var terrain_path: String = "res://assets/iteration14/terrain/santuario-cuatro-accesos.png"
+	if not ResourceLoader.exists(terrain_path): return
+	painted_art = true
+	terrain_texture = load(terrain_path)
+	var tree_path: String = "res://assets/iteration14/props/arbol-sagrado-ambar.png"
+	if ResourceLoader.exists(tree_path): oak_texture = load(tree_path)
+	for path: String in ["res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png"]:
+		if ResourceLoader.exists(path):
+			sanctuary_base_texture = load(path)
+			break
+	var actor_paths: Dictionary = {
+		"sentinel": "heroes/paladin-combate.png", "archer": "heroes/vigia.png", "mage": "heroes/tejedor.png",
+		"sprout": "enemies/sprout.png", "runner": "enemies/runner.png", "brute": "enemies/brute.png", "shaman": "enemies/shaman.png"
+	}
+	for key: String in actor_paths:
+		var path: String = "res://assets/iteration14/" + str(actor_paths[key])
+		if not ResourceLoader.exists(path): continue
+		var texture: Texture2D = load(path)
+		painted_textures[key] = texture
+		# Trim transparent canvas at rendering time; source pixels remain untouched.
+		var source: Image = texture.get_image()
+		painted_regions[key] = Rect2(source.get_used_rect()) if source != null else Rect2(Vector2.ZERO, texture.get_size())
+
+func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE) -> bool:
+	if not painted_textures.has(key): return false
+	var texture: Texture2D = painted_textures[key]
+	var region: Rect2 = painted_regions[key]
+	if region.size.y <= 0: return false
+	var actor_size: Vector2 = region.size * (height / region.size.y)
+	var offset: Vector2 = Vector2.ZERO
+	if not reduced_motion and guardian_attack_cues.has(identity):
+		var cue: Dictionary = guardian_attack_cues[identity]
+		var progress: float = 1.0 - clampf(float(cue.get("life", 0.0)) / 0.22, 0.0, 1.0)
+		offset = Vector2(cue.get("direction", Vector2.RIGHT)) * sin(progress * PI) * 4.0
+	if not identity.is_empty():
+		draw_arc(feet + Vector2(0, 3), 19, 0, TAU, 24, Color("e5d6a7", 0.7), 1.5, true)
+	draw_texture_rect_region(texture, Rect2(feet + offset - Vector2(actor_size.x * 0.5, actor_size.y), actor_size), region, tint)
+	return true
+
 func _build_shader_sprites() -> void:
 	if terrain_texture != null and not is_instance_valid(terrain_sprite):
 		terrain_sprite = Sprite2D.new()
 		terrain_sprite.texture = terrain_texture
 		terrain_sprite.position = CENTER
-		terrain_sprite.scale = Vector2(1600, 1600) / terrain_texture.get_size()
+		terrain_sprite.scale = Vector2.ONE * (1600.0 / terrain_texture.get_width()) if painted_art else Vector2(1600, 1600) / terrain_texture.get_size()
 		terrain_sprite.show_behind_parent = true
 		forest_material = ShaderMaterial.new()
 		forest_material.shader = load("res://assets/shaders/forest_light.gdshader")
 		terrain_sprite.material = forest_material
 		add_child(terrain_sprite)
-	if oak_texture != null and not is_instance_valid(oak_sprite):
+	if oak_texture != null and not painted_art and not is_instance_valid(oak_sprite):
 		oak_sprite = Sprite2D.new()
 		oak_sprite.texture = oak_texture
 		oak_sprite.position = CENTER + Vector2(0, -62.5)
@@ -310,7 +356,7 @@ func set_reduced_motion(value: bool) -> void:
 func _process(delta: float) -> void:
 	if world == null:
 		return
-	if not world.paused:
+	if not world.paused and not bool(world.get("awaiting_choice")):
 		var dt: float = delta * float(world.time_scale)
 		clock += dt
 		for slot: int in range(world.team.size()):
@@ -338,6 +384,10 @@ func _process(delta: float) -> void:
 			if trail_items.is_empty(): guardian_trails.erase(id)
 			else: guardian_trails[id] = trail_items
 		core_flash = maxf(0.0, core_flash - dt)
+		for mote: Dictionary in xp_motes:
+			mote["life"] = float(mote["life"]) - dt
+		for mote_index: int in range(xp_motes.size() - 1, -1, -1):
+			if float(xp_motes[mote_index]["life"]) <= 0: xp_motes.remove_at(mote_index)
 		if previous_core >= 0.0 and float(world.core) < previous_core:
 			core_flash = 0.32
 		previous_core = float(world.core)
@@ -439,6 +489,12 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 	guardian_attack_cues[identity] = {"life": 0.22, "kind": kind, "direction": (target - origin).normalized()}
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	if kind == "xp":
+		if xp_motes.size() < 60:
+			xp_motes.append({"from": point, "life": 0.65})
+		return
+	if kind == "upgrade":
+		pulses.append({"p": CENTER, "life": 0.8, "color": Color("edce7f"), "kind": "defense", "radius": 55, "sector": 0})
 	if kind in ["shot", "magic"]:
 		_track_guardian_attack(kind, point, roundi(amount))
 	if kind in ["guard_break", "guard_return"]:
@@ -497,6 +553,7 @@ func _draw() -> void:
 	if terrain_texture == null:
 		_draw_border_groves()
 	for item in decoration:
+		if painted_art: break
 		var p: Vector2 = item.p
 		var d := p - CENTER
 		var radius := d.length()
@@ -526,6 +583,8 @@ func _draw() -> void:
 		for wall_sector in range(4):
 			_draw_wall(wall_sector)
 	_draw_shields()
+	if painted_art and sanctuary_base_texture != null:
+		draw_texture_rect(sanctuary_base_texture, Rect2(CENTER - Vector2(230, 153), Vector2(460, 306)), false)
 	_draw_tree()
 	_draw_tree_addons()
 	_draw_guardian_anchors()
@@ -540,6 +599,12 @@ func _draw() -> void:
 	_draw_guardian_target_cues()
 	_draw_signature_target_cues()
 	_draw_target_preview()
+	for mote: Dictionary in xp_motes:
+		var progress: float = clampf(1.0 - float(mote["life"]) / 0.65, 0.0, 1.0)
+		var origin: Vector2 = mote["from"]
+		var destination: Vector2 = CENTER + Vector2(0, -45)
+		var at: Vector2 = destination if reduced_motion else origin.lerp(destination, progress * progress)
+		draw_circle(at, 3, Color("f4dfa0", 1.0 - progress * 0.6), true, -1, true)
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
@@ -641,6 +706,13 @@ func _draw_shields() -> void:
 func _draw_tree() -> void:
 	var health: float = clampf(float(world.core) / maxf(1.0, float(world.core_max)), 0, 1)
 	if oak_texture != null:
+		if painted_art:
+			var tree_size: Vector2 = Vector2(174, 174 * oak_texture.get_height() / float(oak_texture.get_width()))
+			var tree_tint: Color = Color.WHITE.lerp(Color("9f7760"), (1.0 - health) * 0.5)
+			if core_flash > 0: tree_tint = Color("ffb987")
+			var sway: float = 0.0 if reduced_motion else sin(clock * 1.1) * 0.6
+			draw_texture_rect(oak_texture, Rect2(CENTER + Vector2(-tree_size.x / 2 + sway, -tree_size.y + 25), tree_size), false, tree_tint)
+			return
 		_pixel_oval(CENTER + Vector2(2, 18), Vector2(72, 23), Color(0.08, 0.14, 0.05, 0.4))
 		var tint: Color = Color.WHITE.lerp(Color("b7aa85"), (1.0 - health) * 0.65)
 		if core_flash > 0:
@@ -721,6 +793,9 @@ func _draw_hero(slot: int) -> void:
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
+	if painted_art and _draw_painted_actor(key, p, 67.0, identity):
+		_draw_guardian_state_overlay(guardian, base, identity)
+		return
 	draw_set_transform(p, 0, Vector2.ONE * 1.14)
 	p = Vector2.ZERO
 	draw_arc(Vector2(0, 3), 19, 0, TAU, 20, Color("d2c397"), 2, true)
@@ -790,6 +865,10 @@ func _draw_enemy(enemy: Dictionary) -> void:
 		if p.distance_to(flash.p) < 18:
 			tint = Color("fff2c8")
 	var enemy_key: String = str(enemy.get("kind", "brute" if brute else "sprout"))
+	if painted_art and _draw_painted_actor(enemy_key, p + Vector2(0, stride * 0.3), 62.0 if brute else 43.0, "", Color("ffe2be") if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
+		_draw_enemy_health(enemy, p, brute)
+		_draw_enemy_cues(enemy, p)
+		return
 	if _outlined_sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(54, 54) if brute else Vector2(40, 40), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
 		_draw_enemy_health(enemy, p, brute)
 		_draw_enemy_cues(enemy, p)
@@ -1030,6 +1109,11 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 
 func _draw_ground_tiles() -> void:
 	if terrain_texture != null:
+		if painted_art:
+			if is_instance_valid(terrain_sprite): return
+			var map_size: Vector2 = terrain_texture.get_size() * (1600.0 / terrain_texture.get_width())
+			draw_texture_rect(terrain_texture, Rect2(CENTER - map_size * 0.5, map_size), false)
+			return
 		if not is_instance_valid(terrain_sprite):
 			draw_texture_rect(terrain_texture, Rect2(CENTER - Vector2(800, 800), Vector2(1600, 1600)), false)
 		return

@@ -26,7 +26,18 @@ func fit_world() -> void:
 		return
 	var portrait_view: bool = size.x < 700 and size.y > size.x
 	zoom_ratio = maxf(size.x / (680.0 if portrait_view else 1100.0), size.y / (1600.0 if portrait_view else 760.0))
+	var visual_node: Variant = world.get("visual")
+	if is_instance_valid(visual_node) and bool(visual_node.get("painted_art")):
+		# Cover the viewport with the same world proportions; portrait crops and pans.
+		zoom_ratio = maxf(zoom_ratio, size.y / 1000.0)
 	zoom_ratio = maxf(0.35, zoom_ratio)
+	if is_instance_valid(visual_node) and bool(visual_node.get("painted_art")):
+		var painted_texture: Texture2D = visual_node.get("terrain_texture")
+		if painted_texture != null:
+			var map_extent: Vector2 = painted_texture.get_size() * (1600.0 / painted_texture.get_width())
+			var available: Vector2 = (map_extent - size / zoom_ratio) * 0.5
+			pan.x = clampf(pan.x, -maxf(0, available.x), maxf(0, available.x))
+			pan.y = clampf(pan.y, -maxf(0, available.y), maxf(0, available.y))
 	world.scale = Vector2.ONE * zoom_ratio
 	world.position = size * 0.5 - (CENTER + pan) * zoom_ratio
 	if is_instance_valid(world.get("visual")):
@@ -85,8 +96,9 @@ func _draw() -> void:
 		return
 	var counts: Array[int] = [0, 0, 0, 0]
 	var vertical: bool = size.x < 700 and size.y > size.x
-	var side_dock: bool = size.x < 1000 and not vertical
-	var bottom_reserve: float = 194.0 if vertical else (45.0 if side_dock else 126.0)
+	var compact_run: bool = bool(world.get("run_progression_enabled"))
+	var side_dock: bool = size.x < 1000 and not vertical and not compact_run
+	var bottom_reserve: float = (154.0 if vertical else 98.0) if compact_run else (194.0 if vertical else (45.0 if side_dock else 126.0))
 	var right_edge: float = size.x - (254.0 if side_dock else 30.0)
 	var visible_field := Rect2(Vector2(12, 90), Vector2(right_edge - 12, maxf(20, size.y - bottom_reserve - 90)))
 	for enemy: Dictionary in world.enemies:

@@ -1,27 +1,26 @@
-# Mundo Momoi — Iteración 13
+# Mundo Momoi — Iteración 14
 
-Laboratorio de defensa táctica en Godot 4 / GDScript. La iteración 13 prueba un escuadrón que se desplaza automáticamente alrededor de puestos asignados: el jugador decide cuándo activar la firma de cada guardián. [Cambios, evidencia y límites](docs/ITERACION_13.md) · [Plan de diseño](docs/PLAN_MAESTRO_13_ESCUADRON.md) · [Preguntas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
+Laboratorio de defensa táctica en Godot 4 / GDScript. Santuario pintado, escuadrón de dos o tres guardianes y mejoras temporales elegidas durante la incursión. [Entrega y límites](docs/ITERACION_14_ENTREGA.md) · [Plan](docs/ITERACION_14_EJECUCION.md).
 
 ## Jugar y compartir
 
-- [Demo pública temporal](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL autorizada para compartir. El estado exacto de publicación se registra en [Distribución](docs/DISTRIBUCION.md).
-- Código e historial en este repositorio privado. No se cambia su visibilidad.
-- Local: abrir `Jugar.cmd` con el Godot portable configurado, o abrir `project.godot` en Godot 4.7.2.
-- [Documento de diseño del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
+- [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL. Estado exacto en [Distribución](docs/DISTRIBUCION.md).
+- Código privado; localmente abrir `Jugar.cmd` o `project.godot` en Godot 4.7.2.
+- [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
-## Cómo funciona
+## Cómo jugar al experimento 14
 
-1. Desde **Mi árbol**, entrar a Guardianes para elegir dos guardianes y asignarles puestos. En Armería se elige el equipo; Entrenar permite probar gratis la defensa de Puestos.
-2. El entrenamiento nuevo presenta tres oleadas y 52 enemigos desde dos frentes. Los guardianes adquieren blancos, se mueven cerca de su puesto, atacan y regresan por sí solos. Cada retrato activa directamente su firma; el objetivo se selecciona automáticamente. Los brotes atacan solos y el árbol conserva una emergencia separada.
-3. El reloj no otorga la victoria por sí solo: hay que eliminar a todos los enemigos. Si el núcleo llega a cero, se pierde. El botín entre oleadas se asigna u omite antes de continuar.
-4. En el modo Anillo, los cuatro segmentos tienen vida independiente: una brecha deja pasar enemigos de ese sector hacia el cristal. El modo Árbol sin muros deja el núcleo expuesto.
-5. Los perfiles anteriores conservan el modo estático y el calendario 12.2. El laboratorio de 4 y 6 guardianes comprueba contratos y disposición de la interfaz; la partida normal todavía usa dos.
+1. En Guardianes prepara dos o tres integrantes y asigna sus puestos. Armería permite elegir equipo y amuletos.
+2. En Mi árbol elige Escuadrón y Entrenar. El ritmo corto tiene tres oleadas de 60 segundos de entradas más limpieza; la prueba larga tiene 180 segundos por oleada.
+3. Los guardianes se desplazan cerca de su puesto y atacan automáticamente. Toca un retrato para seleccionarlo; activa sus poderes con los dos botones inferiores. Q/E cambia foco, 1/2 activa poderes, R usa la emergencia del árbol y espacio pausa.
+4. Las bajas dan XP compartida. Al subir de nivel, el combate pausa para elegir una mejora u omitirla. Entre oleadas hay otra elección. Las mejoras duran esta partida.
+5. Defiende el núcleo y elimina los enemigos pendientes para ganar. El recinto nuevo en rombo es visual; no añade otra regla de muro. Los modos históricos conservan sus sistemas.
 
-**Espacio** pausa/reanuda. El botón de velocidad alterna ×1/×2. Las recargas avanzan con el tiempo de combate y se detienen en pausa.
+El balance es provisional. Las exportaciones no acreditan diversión ni compatibilidad con todos los dispositivos.
 
 ### Referencia histórica: iteración 12.2 y modo estático
 
-Las descripciones siguientes registran el modo legado y su contenido. El entrenamiento nuevo de Puestos usa `data/scenarios/iteration_13.json`; las expediciones y perfiles anteriores conservan el calendario `data/waves.json`. [Detalle de la iteración 12](docs/ITERACION_12.md).
+Las descripciones siguientes registran el modo legado y su contenido. El entrenamiento histórico 13 usa `data/scenarios/iteration_13.json`; las expediciones y perfiles anteriores conservan el calendario `data/waves.json`. [Detalle de la iteración 12](docs/ITERACION_12.md).
 
 ### Guardianes
 

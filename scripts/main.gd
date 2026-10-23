@@ -17,6 +17,7 @@ var expedition_run: bool = false
 var reward_message: String = ""
 var defense_mode: String = "tree"
 var training_deployment_mode: String = "legacy_static"
+var training_scenario_duration: String = "quick"
 var deployment_mode: String = "legacy_static"
 var runtime_profile_id: String = "legacy-reference"
 var guardian_capacity: int = 2
@@ -34,6 +35,12 @@ var loot_label: Label
 var loot_target_buttons: Array[Button] = []
 var loot_skip_button: Button
 var shown_loot_id: int = -1
+var run_hud: Control
+var run_choice_panel: Control
+var run_hud_selected_instance_id: String = ""
+var run_upgrade_events: Array[Dictionary] = []
+var run_upgrade_event_keys: Dictionary = {}
+var run_progression_summary: Dictionary = {}
 
 var profile: RefCounted
 var selected_team: Array = []
@@ -126,11 +133,16 @@ func _ready() -> void:
 	if capture:
 		selected_team = ["sentinel", "archer"]
 		profile.data["unlocked"] = ["archer", "mage", "sentinel"]
+	else:
+		profile.ensure_iteration14_squad_guardian()
 	profile.ensure_roster_instances()
 	training_deployment_mode = str(profile.data.get("training_deployment_mode", ProfileStore.DEFAULT_TRAINING_MODE))
 	if training_deployment_mode not in ["legacy_static", "assigned_posts"]:
 		training_deployment_mode = ProfileStore.DEFAULT_TRAINING_MODE
-	if selected_team.is_empty() or selected_team.size() > _guardian_capacity_for("legacy_static"):
+	training_scenario_duration = str(profile.data.get("training_scenario_duration", ProfileStore.DEFAULT_TRAINING_DURATION))
+	if training_scenario_duration not in ProfileStore.TRAINING_DURATIONS:
+		training_scenario_duration = ProfileStore.DEFAULT_TRAINING_DURATION
+	if selected_team.is_empty() or selected_team.size() > ProfileStore.KNOWN_DEFINITIONS.size():
 		selected_team = ["archer", "mage"]
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
@@ -413,6 +425,8 @@ func _clear_screen() -> void:
 	emergency_button = null
 	loot_panel = null
 	loot_label = null
+	run_hud = null
+	run_choice_panel = null
 	loot_pause_active = false
 	objective_label = null
 	opportunity_label = null
@@ -481,12 +495,27 @@ func _safe_post_capacity() -> int:
 	return total
 
 
+func _runtime_profile_for_mode(mode: String) -> Dictionary:
+	return _runtime_profile("squad14" if mode == "assigned_posts" else "legacy-reference")
+
+
+func _scenario_file(duration: String, guardian_count: int) -> String:
+	var safe_duration: String = duration if duration in ProfileStore.TRAINING_DURATIONS else ProfileStore.DEFAULT_TRAINING_DURATION
+	var safe_count: int = clampi(guardian_count, 2, 3)
+	return "res://data/scenarios/iteration_14_%s_%d.json" % [safe_duration, safe_count]
+
+
+func _is_iteration14_training() -> bool:
+	return deployment_mode == "assigned_posts" and not expedition_run and runtime_profile_id == "squad14"
+
+
 func _guardian_capacity_for(mode: String, requested_profile_id: String = "") -> int:
-	var runtime: Dictionary = _runtime_profile(requested_profile_id)
+	var resolved_profile_id: String = requested_profile_id if not requested_profile_id.is_empty() else ("squad14" if mode == "assigned_posts" else "legacy-reference")
+	var runtime: Dictionary = _runtime_profile(resolved_profile_id)
 	var runtime_max: int = maxi(1, int(runtime.get("max_deployed_guardians", 2)))
 	var scenario_capacity: int = runtime_max
-	var scenario_path: String = "res://data/scenarios/iteration_13.json"
-	if mode == "assigned_posts" and FileAccess.file_exists(scenario_path):
+	var scenario_path: String = _scenario_file(training_scenario_duration, 3)
+	if mode == "assigned_posts" and resolved_profile_id == "squad14" and FileAccess.file_exists(scenario_path):
 		var scenario: Variant = JSON.parse_string(FileAccess.get_file_as_string(scenario_path))
 		if scenario is Dictionary and scenario.has("guardian_capacity"):
 			scenario_capacity = maxi(1, int(scenario.get("guardian_capacity", runtime_max)))
@@ -497,7 +526,8 @@ func _guardian_capacity_for(mode: String, requested_profile_id: String = "") -> 
 
 
 func get_guardian_capacity() -> int:
-	return _guardian_capacity_for(training_deployment_mode)
+	var profile_id: String = str(_runtime_profile_for_mode(training_deployment_mode).get("profile_id", "legacy-reference"))
+	return _guardian_capacity_for(training_deployment_mode, profile_id)
 
 
 func get_eligible_guardian_count() -> int:
@@ -526,8 +556,11 @@ func _persist_roster_configuration() -> bool:
 	var previous_profile: Dictionary = profile.data.duplicate(true)
 	profile.data["formation"] = formation.duplicate()
 	var roster: Array[Dictionary] = _roster_for_run()
-	var runtime_max: int = int(_runtime_profile().get("max_deployed_guardians", 2))
-	if profile.set_active_roster(roster, _guardian_capacity_for(training_deployment_mode), runtime_max):
+	var runtime: Dictionary = _runtime_profile_for_mode(training_deployment_mode)
+	var profile_id: String = str(runtime.get("profile_id", "legacy-reference"))
+	var runtime_max: int = int(runtime.get("max_deployed_guardians", 2))
+	var cost_limit: int = int(runtime.get("max_roster_cost", 7))
+	if profile.set_active_roster(roster, _guardian_capacity_for(training_deployment_mode, profile_id), runtime_max, cost_limit):
 		return true
 	profile.data = previous_profile
 	return false
@@ -542,7 +575,19 @@ func _set_training_deployment_mode(mode: String) -> void:
 		training_deployment_mode = previous_mode
 		set_notice(profile.last_error)
 		return
-	show_hub("Modo de entrenamiento: %s." % ("puestos asignados · escenario experimental 13E" if mode == "assigned_posts" else "legacy estático · calendario 12.2"))
+	show_hub("Modo de entrenamiento: %s." % ("Escuadrón · Iteración 14" if mode == "assigned_posts" else "legacy estático · calendario 12.2"))
+
+
+func _set_training_scenario_duration(duration: String) -> void:
+	if duration not in ProfileStore.TRAINING_DURATIONS:
+		return
+	var previous_duration: String = training_scenario_duration
+	training_scenario_duration = duration
+	if not profile.read_only and not profile.set_training_scenario_duration(duration):
+		training_scenario_duration = previous_duration
+		set_notice(profile.last_error)
+		return
+	show_hub("Ritual experimental: oleadas de %s segundos." % ("60" if duration == "quick" else "180"))
 
 func _toggle_defense_feature(feature: String) -> void:
 	if feature == "mobile":
@@ -704,9 +749,9 @@ func _toggle_unit(unit_id: String) -> void:
 
 func start_run() -> void:
 	deployment_mode = "legacy_static" if expedition_run else training_deployment_mode
-	runtime_profile_id = str(_runtime_profile().get("profile_id", "legacy-reference"))
+	runtime_profile_id = str(_runtime_profile_for_mode(deployment_mode).get("profile_id", "legacy-reference"))
 	guardian_capacity = _guardian_capacity_for(deployment_mode, runtime_profile_id)
-	var valid_roster_size: bool = selected_team.size() == 2 if deployment_mode == "legacy_static" else selected_team.size() >= 2
+	var valid_roster_size: bool = selected_team.size() == 2 if deployment_mode == "legacy_static" else selected_team.size() >= 2 and selected_team.size() <= guardian_capacity
 	if not valid_roster_size or selected_team.size() > guardian_capacity:
 		set_notice("Prepara %s hasta %d guardianes antes de defender el santuario." % ["dos guardianes para la comparación estática" if deployment_mode == "legacy_static" else "un escuadrón dentro de su capacidad", guardian_capacity])
 		return
@@ -732,11 +777,14 @@ func start_run() -> void:
 	profile.data["addon_loadout"] = addon_loadout.duplicate()
 	if not expedition_run:
 		profile.data["training_deployment_mode"] = training_deployment_mode
+		profile.data["training_scenario_duration"] = training_scenario_duration
 	if not profile.read_only:
-		var runtime_max: int = int(_runtime_profile(runtime_profile_id).get("max_deployed_guardians", 2))
-		if not profile.set_active_roster(selected_roster, guardian_capacity, runtime_max):
+		var runtime: Dictionary = _runtime_profile(runtime_profile_id)
+		var runtime_max: int = int(runtime.get("max_deployed_guardians", 2))
+		var cost_limit: int = int(runtime.get("max_roster_cost", 7))
+		if not profile.set_active_roster(selected_roster, guardian_capacity, runtime_max, cost_limit):
 			profile.data = previous_profile
-			set_notice("El roster excede puestos, integrantes, perfil de ejecución o coste 7. " + profile.last_error)
+			set_notice("El roster excede puestos, integrantes, perfil de ejecución o coste %d. %s" % [cost_limit, profile.last_error])
 			return
 	else:
 		# A protected save may still run a free training session with in-memory state.
@@ -748,6 +796,10 @@ func start_run() -> void:
 	loot_pause_active = false
 	speed = 1.0
 	selected_slot = 0
+	run_hud_selected_instance_id = str(selected_roster[0].get("roster_instance_id", "")) if not selected_roster.is_empty() else ""
+	run_upgrade_events.clear()
+	run_upgrade_event_keys.clear()
+	run_progression_summary.clear()
 	run_seed = int(_command_line_seed_option().get("value", 42))
 	run_id = "%d-%d" % [Time.get_ticks_usec(), randi()]
 	_build_battle_ui()
@@ -896,9 +948,12 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		arena_parent.add_child(dock_panel)
 	else:
 		content.add_child(dock_panel)
-	if deployment_mode == "assigned_posts":
+	if deployment_mode == "assigned_posts" and not _is_iteration14_training():
 		_build_assigned_signature_dock(dock_panel)
 		_append_emergency(top)
+	elif _is_iteration14_training():
+		# Iteration 14 owns its own focus, powers, emergency and pause controls.
+		pass
 	elif portrait:
 		_build_portrait_dock(dock_panel)
 	elif compact:
@@ -974,17 +1029,22 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			companion_labels.append(visuals[1])
 			visuals[2].hide()
 		_append_emergency(dock)
+	if _is_iteration14_training():
+		# La HUD nueva ocupa el stage completo; quitamos el overlay de objetivos legado
+		# para que no tape el mapa ni comparta estados visuales con la batalla.
+		arena.remove_child(overlay)
+		overlay.queue_free()
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
 		var battle_config: Dictionary = {"run_id": run_id, "team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "deployment_mode": deployment_mode, "guardian_capacity": guardian_capacity, "eligible_guardian_count": get_eligible_guardian_count(), "runtime_profile_id": runtime_profile_id, "roster": selected_roster.duplicate(true)}
-		if deployment_mode == "assigned_posts" and not expedition_run:
-			battle_config["scenario_file"] = "res://data/scenarios/iteration_13.json"
+		if _is_iteration14_training():
+			battle_config["scenario_file"] = _scenario_file(training_scenario_duration, selected_roster.size())
 		var capture_mode: bool = "--capture" in OS.get_cmdline_user_args()
 		var seed_option: Dictionary = _command_line_seed_option()
 		if capture_mode and not seed_option.get("provided", false):
 			battle_config.erase("seed")
 		if capture_mode:
-			battle_config["diagnostic_scenario_id"] = "learning_13" if deployment_mode == "assigned_posts" else "learning"
+			battle_config["diagnostic_scenario_id"] = "learning_14" if _is_iteration14_training() else ("learning_13" if deployment_mode == "assigned_posts" else "learning")
 		battle.setup(battle_config)
 		if not battle.content_valid:
 			var content_message: String = "No se pudo iniciar el combate: " + "; ".join(battle.content_errors)
@@ -997,7 +1057,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	if deployment_mode != "assigned_posts":
 		_update_selected_hero()
 	_on_status(battle.get_status())
-	set_notice("Cada retrato activa su firma; 1–9 son accesos directos." if deployment_mode == "assigned_posts" else ("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa."))
+	set_notice("Selecciona el retrato para enfocar; usa 1/2 para sus poderes. Q/E cambia el guardián · R emergencia · Esc/P/Espacio pausa." if _is_iteration14_training() else ("Cada retrato activa su firma; 1–9 son accesos directos." if deployment_mode == "assigned_posts" else ("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")))
 	notice_label.hide()
 	_reveal_screen()
 
@@ -1011,6 +1071,8 @@ func _set_full_bleed(enabled: bool) -> void:
 func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelContainer) -> void:
 	for element: Control in [arena, top, dock]:
 		element.get_parent().remove_child(element)
+		if _is_iteration14_training() and element != arena:
+			element.queue_free()
 	for child: Node in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
@@ -1021,6 +1083,10 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 	stage.add_child(arena)
 	arena.custom_minimum_size = Vector2.ZERO
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _is_iteration14_training():
+		_install_run_progression_ui(stage)
+		arena.fit_world.call_deferred()
+		return
 	var safe: Vector4i = viewport_adapter.safe_insets()
 	var bar: PanelContainer = PanelContainer.new()
 	var header_style: StyleBoxFlat = _box(Color(0.10, 0.15, 0.11, 0.88), Color("a7976b"), 16, 6)
@@ -1090,6 +1156,30 @@ func _compose_battle_overlay(arena: Control, top: HBoxContainer, dock: PanelCont
 	dock.add_theme_stylebox_override("panel", dock_style)
 	_build_loot_panel(stage)
 	arena.fit_world.call_deferred()
+
+
+func _install_run_progression_ui(stage: Control) -> void:
+	var hud_script: Script = load("res://scripts/run_hud.gd")
+	run_hud = hud_script.new() as Control
+	run_hud.name = "RunHUD"
+	run_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(run_hud)
+	run_hud.call("set_safe_insets", viewport_adapter.safe_insets())
+	run_hud.call("configure", selected_roster, unit_info)
+	run_hud.connect("guardian_selected", _on_run_guardian_selected)
+	run_hud.connect("ability_requested", _request_run_ability)
+	run_hud.connect("emergency_requested", _cast_emergency)
+	run_hud.connect("pause_requested", _toggle_pause)
+	run_hud.connect("menu_requested", _ask_abandon)
+	var panel_script: Script = load("res://scripts/upgrade_choice_panel.gd")
+	run_choice_panel = panel_script.new() as Control
+	run_choice_panel.name = "RunUpgradeChoicePanel"
+	run_choice_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	run_choice_panel.z_index = 40
+	stage.add_child(run_choice_panel)
+	run_choice_panel.connect("choose", _choose_run_upgrade)
+	run_choice_panel.connect("skip", _skip_run_choice)
+	run_choice_panel.call("update_choice", {}, {"roster_instances": selected_roster, "unit_defs": unit_info})
 
 func _append_emergency(parent: Node) -> void:
 	var assigned_posts: bool = deployment_mode == "assigned_posts"
@@ -1658,10 +1748,96 @@ func _resize_battle(stage: Control) -> void:
 		battle.visual.field_size = stage.size / ratio
 		battle.visual.queue_redraw()
 
+
+func _on_run_guardian_selected(instance_id: String) -> void:
+	if _roster_index_for_id(instance_id) < 0:
+		return
+	run_hud_selected_instance_id = instance_id
+
+
+func _request_run_ability(instance_id: String, ability_id: String) -> void:
+	if not _is_iteration14_training() or not is_instance_valid(battle) or not battle.has_method("cast_instance_ability"):
+		return
+	battle.call("cast_instance_ability", instance_id, ability_id)
+	_on_status(battle.get_status())
+
+
+func _choose_run_upgrade(choice_id: String, option_id: String) -> void:
+	if not _is_iteration14_training() or not is_instance_valid(battle) or not battle.has_method("choose_run_upgrade"):
+		return
+	var response: Variant = battle.call("choose_run_upgrade", choice_id, option_id)
+	if response is Dictionary and not bool(response.get("accepted", false)):
+		return
+	if response is Dictionary and response.get("event", {}) is Dictionary:
+		_record_run_upgrade_event(response["event"])
+	_on_status(battle.get_status())
+
+
+func _skip_run_choice(choice_id: String) -> void:
+	if not _is_iteration14_training() or not is_instance_valid(battle) or not battle.has_method("skip_run_choice"):
+		return
+	var response: Variant = battle.call("skip_run_choice", choice_id)
+	if response is Dictionary and not bool(response.get("accepted", false)):
+		return
+	if response is Dictionary and response.get("event", {}) is Dictionary:
+		_record_run_upgrade_event(response["event"])
+	_on_status(battle.get_status())
+
+
+func _roster_index_for_id(instance_id: String) -> int:
+	for index: int in range(selected_roster.size()):
+		if str(selected_roster[index].get("roster_instance_id", "")) == instance_id:
+			return index
+	return -1
+
+
+func _record_run_upgrade_event(event: Dictionary) -> void:
+	var event_type: String = str(event.get("type", ""))
+	if event_type not in ["upgrade_selected", "evolution_selected", "fallback_selected", "choice_skipped"]:
+		return
+	var key: String = "%s|%s|%s|%s" % [
+		str(event.get("choice_id", "")),
+		event_type,
+		str(event.get("upgrade_id", "")),
+		str(event.get("target_instance_id", ""))
+	]
+	if run_upgrade_event_keys.has(key):
+		return
+	run_upgrade_event_keys[key] = true
+	run_upgrade_events.append(event.duplicate(true))
+
+
+func _update_run_progression_ui(status: Dictionary) -> void:
+	var progression: Variant = status.get("progression_state", status.get("progression", {}))
+	if not progression is Dictionary:
+		progression = {}
+	for event: Variant in progression.get("event_log", []):
+		if event is Dictionary:
+			_record_run_upgrade_event(event)
+	run_progression_summary = {
+		"run_level": int(status.get("run_level", progression.get("run_level", progression.get("level", 1)))),
+		"xp_total": int(status.get("xp_total", progression.get("xp_total", 0))),
+		"upgrade_events": run_upgrade_events.duplicate(true)
+	}
+	if is_instance_valid(run_hud):
+		var composed_status: Dictionary = status.duplicate(true)
+		composed_status["roster_instances"] = selected_roster.duplicate(true)
+		if not run_hud_selected_instance_id.is_empty():
+			composed_status["selected_instance_id"] = run_hud_selected_instance_id
+		run_hud.call("update_state", composed_status)
+	if is_instance_valid(run_choice_panel):
+		var choice: Variant = progression.get("current_choice", status.get("current_choice", {}))
+		if not choice is Dictionary:
+			choice = {}
+		run_choice_panel.call("update_choice", choice, {"roster_instances": selected_roster, "unit_defs": unit_info})
+
 func _on_status(status: Dictionary) -> void:
 	if screen != "battle":
 		return
 	last_status = status
+	if _is_iteration14_training():
+		_update_run_progression_ui(status)
+		return
 	if deployment_mode != "assigned_posts" and is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
 		dock_role.text = "Guardia recuperándose" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
 	var wave_name: String = str(status.get("wave_name", "Ritual"))
@@ -1847,18 +2023,22 @@ func _on_result(result: Dictionary) -> void:
 	if expedition_run:
 		var rewarded: bool = expedition.reward(run_id, bool(result.get("won", false)), int(result.get("completed_waves", 0)))
 		reward_message = ("Victoria: +15 luz. Saldo: %d." % int(expedition.data.get("light", 0)) if bool(result.get("won", false)) else "Botín por avance: +%d luz (%d oleadas completas)." % [expedition.reward_amount_for(false, int(result.get("completed_waves", 0))), int(result.get("completed_waves", 0))]) if rewarded else "No se pudo guardar la recompensa: " + expedition.last_error
+	if _is_iteration14_training() and is_instance_valid(battle):
+		_update_run_progression_ui(battle.get_status())
 	last_result = result.duplicate(true)
+	if _is_iteration14_training():
+		last_result["run_progression"] = run_progression_summary.duplicate(true)
 	var combat_record: Dictionary = battle.get_combat_record(result) if is_instance_valid(battle) and battle.has_method("get_combat_record") else {}
 	var log_saved: bool = not combat_record.is_empty() and profile.record_combat_log(run_id, combat_record)
 	var result_path: String = "user://preview_lab_last_result.json" if "--capture" in OS.get_cmdline_user_args() else "user://lab_last_result.json"
 	var result_file: FileAccess = FileAccess.open(result_path, FileAccess.WRITE)
 	var result_saved: bool = result_file != null
 	if result_saved:
-		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "roster": selected_roster.duplicate(true), "deployment_mode": deployment_mode, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "combat_log_saved": log_saved, "combat_log_schema_version": int(combat_record.get("schema_version", ProfileStore.COMBAT_LOG_SCHEMA_VERSION)), "result": result.duplicate(true)}, "\t"))
+		result_file.store_string(JSON.stringify({"team": selected_team.duplicate(), "roster": selected_roster.duplicate(true), "deployment_mode": deployment_mode, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "formation": formation.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "expedition": expedition_run, "defense_mode": defense_mode, "seed": run_seed, "combat_log_saved": log_saved, "combat_log_schema_version": int(combat_record.get("schema_version", ProfileStore.COMBAT_LOG_SCHEMA_VERSION)), "result": last_result.duplicate(true)}, "\t"))
 		result_file.flush()
 		result_saved = result_file.get_error() == OK
 		result_file.close()
-	show_result(result, result_saved and log_saved)
+	show_result(last_result, result_saved and log_saved)
 
 func show_result(result: Dictionary, recorded: bool) -> void:
 	last_result_saved = recorded
@@ -1885,6 +2065,30 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	var elapsed: int = int(result.get("elapsed", 0.0))
 	card.add_child(_paragraph("%d enemigos vencidos    ·    %02d:%02d de defensa" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60], 18))
 	card.add_child(_paragraph("%d poderes usados   ·   %d bajas con poderes   ·   %d %% de cristal" % [int(result.get("abilities_used", 0)), int(result.get("skill_kills", 0)), int(float(result.get("core", 1.0)) * 100.0)], 15, MINT))
+	var run_progression: Variant = result.get("run_progression", {})
+	if run_progression is Dictionary and not run_progression.is_empty():
+		var level: int = int(run_progression.get("run_level", 1))
+		var xp: int = int(run_progression.get("xp_total", 0))
+		card.add_child(_paragraph("Incursión 14 · Nivel %d · %d XP compartidos" % [level, xp], 16, GOLD))
+		var events: Variant = run_progression.get("upgrade_events", [])
+		var skipped: int = 0
+		var listed: int = 0
+		if events is Array:
+			for raw_event: Variant in events:
+				if not raw_event is Dictionary:
+					continue
+				var event: Dictionary = raw_event
+				if str(event.get("type", "")) == "choice_skipped":
+					skipped += 1
+					continue
+				var rank_after: int = int(event.get("rank_after", 0))
+				var rank_text: String = " · rango %d" % rank_after if rank_after > 0 else ""
+				card.add_child(_paragraph("%s → %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 14, INK))
+				listed += 1
+		if listed == 0:
+			card.add_child(_paragraph("No se eligieron mejoras en esta incursión.", 14, MUTED))
+		if skipped > 0:
+			card.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
 	var sector_damage: Array = result.get("damage_by_sector", [])
 	if sector_damage.size() == 4:
 		card.add_child(_paragraph("Daño recibido por frente · Norte %d · Este %d · Sur %d · Oeste %d" % [roundi(float(sector_damage[0])), roundi(float(sector_damage[1])), roundi(float(sector_damage[2])), roundi(float(sector_damage[3]))], 14, INK))
@@ -1902,11 +2106,28 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	set_notice("Última prueba guardada en este equipo. Semilla fija: %d; puedes comparar builds." % run_seed if recorded else "Prueba terminada. No se pudo guardar el último resultado; puedes seguir jugando.")
 	_reveal_screen()
 
+
+func _run_event_recipient_name(event: Dictionary) -> String:
+	var scope: String = str(event.get("recipient_scope", ""))
+	if scope == "tree":
+		return "Árbol"
+	if scope == "squad" or str(event.get("target_instance_id", "")) == "squad":
+		return "Escuadrón"
+	var instance_id: String = str(event.get("target_instance_id", ""))
+	for entry: Dictionary in selected_roster:
+		if str(entry.get("roster_instance_id", "")) == instance_id:
+			var definition_id: String = str(entry.get("definition_id", ""))
+			return str(unit_info.get(definition_id, {}).get("name", definition_id))
+	var definition: String = str(event.get("target_definition_id", ""))
+	return str(unit_info.get(definition, {}).get("name", definition)) if not definition.is_empty() else "Guardián"
+
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Primera incursión · cómo jugar"
 	var assigned_posts: bool = deployment_mode == "assigned_posts"
-	if assigned_posts:
+	if _is_iteration14_training():
+		dialog.dialog_text = "DEFENSA DE ESCUADRÓN · ITERACIÓN 14\nTus dos o tres guardianes atacan de forma autónoma desde sus puestos. Selecciona un retrato para enfocar a ese guardián; la selección no lanza un poder.\n\nPODERES\nUsa 1 o 2 para las dos habilidades del guardián enfocado. Mantén una habilidad para leer su efecto; al soltarla no se lanza. Q/E cambia el foco.\n\nPROGRESIÓN\nLa experiencia es compartida. Al aparecer una carta, la batalla pausa hasta elegir una mejora u omitirla. Las cartas indican destinatario, efecto y alcance.\n\nEMERGENCIA Y PAUSA\nR o el botón de emergencia activa el poder del árbol. Esc/P/Espacio pausa o reanuda cuando no hay una elección pendiente. El botón ⋯ permite volver al equipo tras confirmar. Oleadas de 60 s o 180 s, tres fases; ritmo y balance experimentales."
+	elif assigned_posts:
 		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes y asigna a cada uno un puesto: norte, este, sur u oeste. Se mueven dentro de una zona acotada y atacan solos.\n\nELIGE EL MOMENTO\nCada retrato activa la firma de ese guardián; el objetivo se elige automáticamente. 1–9: firmas asignadas.\n\nEMERGENCIA DEL ÁRBOL\nBotón SOS o R: empuja e interrumpe a los enemigos cercanos. Una carga inicial y otra al limpiar la segunda oleada; máximo dos usos y 45 s de recarga. No consume sin enemigos cercanos. Centrar o F: volver al árbol. Pausa y opciones: Menú.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora temporal a un guardián o brote, u omitirla. No cuesta luz. Entrenar es gratis y no da recompensas. Incursión 12.2: 15 luz por victoria; derrota: 2 por oleada completada. Progreso local."
 	else:
 		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, talentos, equipo y dos brotes separados.\nLos guardianes conservan su sector y atacan solos.\n\nELIGE EL MOMENTO\nActiva sus poderes; el objetivo se elige automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEMERGENCIA DEL ÁRBOL\nBotón Árbol o R: empuja e interrumpe a los enemigos cercanos.\nUna carga inicial y otra al limpiar la segunda oleada; máximo\ndos usos y 45 s de recarga. No consume sin enemigos cercanos.\nArrastra / WASD: cámara. Centrar o F: volver al árbol.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora\ntemporal a un guardián o brote, u omitirla. No cuesta luz.\nEntrenar es gratis y no da recompensas. Incursión: 15 luz por\nvictoria; derrota: 2 por oleada completada. Progreso local."
@@ -1915,7 +2136,9 @@ func _show_help() -> void:
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
-		if assigned_posts:
+		if _is_iteration14_training():
+			dialog.dialog_text = "Escuadrón autónomo: selecciona el retrato para enfocar; 1/2 usa sus habilidades. Mantén para ver efecto, soltar no lanza. Q/E cambia foco, R emergencia, Esc/P/Espacio pausa. Las elecciones de progreso pausan la batalla hasta elegir u omitir. El botón ⋯ vuelve al equipo tras confirmar."
+		elif assigned_posts:
 			dialog.dialog_text = "Derrota las tres fases y elimina sus refuerzos; el árbol debe seguir vivo.\n\nEn Guardianes asigna Norte, Este, Sur u Oeste. Los ataques normales son automáticos y cada retrato activa la firma de ese guardián; usa 1–9 como atajos.\n\nEl botón SOS o R interrumpe amenazas cercanas. Centrar o F vuelve al árbol; en Menú puedes pausar o volver al equipo.\n\nAnticipa golpes, interrumpe curaciones y combina habilidades. El botín entre oleadas se puede asignar o descartar."
 		else:
 			dialog.dialog_text = "Derrota tres oleadas y elimina sus últimos refuerzos. El reloj no concede la victoria: el árbol debe seguir vivo.\n\nAtaques normales automáticos. Tú activas los poderes; el juego elige su objetivo.\n\nToca el retrato del compañero o desliza el principal para cambiar de guardián.\n\nLos brotes del árbol disparan solos dentro de su zona. La emergencia del árbol tiene como máximo dos usos. El Paladín protege el núcleo y recupera su guardia sin abandonar su puesto.\n\nAnticipa golpes, interrumpe curaciones y combina raíces con estallido. En Menú puedes pausar o volver al equipo."
@@ -1926,6 +2149,8 @@ func _show_help() -> void:
 
 func _input(event: InputEvent) -> void:
 	if screen != "battle" or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if _is_iteration14_training():
 		return
 	if is_instance_valid(battle) and bool(battle.get_status().get("awaiting_choice", false)):
 		return

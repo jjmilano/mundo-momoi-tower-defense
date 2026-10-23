@@ -37,7 +37,7 @@ func build(app: Control) -> void:
 		return
 	var content: Control = content_value
 	var viewport: Vector2 = app.get_viewport_rect().size
-	_mobile_sheet = bool(_read("portrait", false))
+	_mobile_sheet = bool(_read("portrait", false)) or viewport.x < 760.0
 
 	# The map remains the full-screen surface; these legacy shell rows no longer take space.
 	var header: Variant = _read("global_header")
@@ -144,17 +144,22 @@ func _build_information_panel(viewport: Vector2) -> void:
 	var outer: PanelContainer = PanelContainer.new()
 	outer.name = "RefugeInformationPanel"
 	outer.mouse_filter = Control.MOUSE_FILTER_STOP
+	outer.custom_minimum_size.x = 0.0
+	outer.clip_contents = true
 	outer.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 12, 8))
 	_root.add_child(outer)
 	if _mobile_sheet:
 		var editing_loadout: bool = str(_read("hub_page", "tree")) in ["team", "armory"]
 		_place(outer, 0.0, 0.23 if editing_loadout else 0.58, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
 	else:
-		var panel_width: float = minf(368.0, maxf(316.0, viewport.x * 0.30))
+		var panel_width: float = minf(368.0, maxf(0.0, viewport.x - 32.0))
 		_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
 
 	var paper: PanelContainer = PanelContainer.new()
 	paper.mouse_filter = Control.MOUSE_FILTER_STOP
+	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	paper.custom_minimum_size.x = 0.0
+	paper.clip_contents = true
 	paper.add_theme_stylebox_override("panel", _frame_style(PAPER, Color("ad9865"), 8, 13))
 	outer.add_child(paper)
 	var scroll: ScrollContainer = ScrollContainer.new()
@@ -163,16 +168,23 @@ func _build_information_panel(viewport: Vector2) -> void:
 	scroll.follow_focus = true
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.x = 0.0
+	scroll.clip_contents = true
 	var panel_layout: VBoxContainer = VBoxContainer.new()
+	panel_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel_layout.custom_minimum_size.x = 0.0
+	panel_layout.clip_contents = true
 	panel_layout.add_theme_constant_override("separation", 7)
 	paper.add_child(panel_layout)
 	panel_layout.add_child(scroll)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.custom_minimum_size.x = 0.0
+	_body.clip_contents = true
 	_body.add_theme_constant_override("separation", 9)
 	scroll.add_child(_body)
 	if _mobile_sheet:
-		var sticky_play: Button = _action_button("Entrenar · " + _mode_name(str(_read("defense_mode", "tree"))), _invoke.bind("_begin_mode", [false]), "primary")
+		var sticky_play: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
 		sticky_play.custom_minimum_size.y = 46
 		sticky_play.disabled = not _can_train()
 		panel_layout.add_child(sticky_play)
@@ -197,7 +209,7 @@ func _build_tree_page() -> void:
 	_body.add_child(_paragraph("%d victoria%s · el mapa conserva la pareja que preparaste." % [wins, "" if wins == 1 else "s"], 14, MUTED))
 	_add_divider(_body)
 	_body.add_child(_label("Modo de defensa", 18, INK))
-	var modes: HBoxContainer = HBoxContainer.new()
+	var modes: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 7)
 	_body.add_child(modes)
 	var active_mode: String = str(_read("defense_mode", "tree"))
@@ -205,20 +217,29 @@ func _build_tree_page() -> void:
 	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
 	_add_divider(_body)
 	_body.add_child(_label("Modo de entrenamiento", 18, INK))
-	var deployment_row: HBoxContainer = HBoxContainer.new()
+	var deployment_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	deployment_row.add_theme_constant_override("separation", 6)
 	_body.add_child(deployment_row)
 	var deployment_mode: String = _training_mode()
-	deployment_row.add_child(_deployment_mode_button("Puestos · 13E", "assigned_posts", "Entrenamiento experimental 13E: puestos, movimiento acotado y una firma por retrato. La incursión conserva el calendario 12.2.", deployment_mode == "assigned_posts"))
+	deployment_row.add_child(_deployment_mode_button("Escuadrón · 14", "assigned_posts", "Entrenamiento experimental: despliega dos o tres guardianes, cada uno con dos habilidades. La incursión conserva su pareja legacy.", deployment_mode == "assigned_posts"))
 	deployment_row.add_child(_deployment_mode_button("Legacy · 12.2", "legacy_static", "Entrenamiento estático del calendario histórico 12.2. Los perfiles anteriores continúan aquí.", deployment_mode == "legacy_static"))
-	_body.add_child(_paragraph("13E cambia solo el Entrenamiento al elegir Puestos; la Incursión conserva el calendario histórico 12.2.", 11, MUTED))
+	_body.add_child(_paragraph("El modo Escuadrón usa progresión experimental y pausas de elección. Legacy conserva el combate de dos guardianes.", 12, MUTED))
+	if deployment_mode == "assigned_posts":
+		_body.add_child(_label("Duración experimental por oleada", 16, INK))
+		var duration_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
+		duration_row.add_theme_constant_override("separation", 6)
+		_body.add_child(duration_row)
+		var duration: String = _training_duration()
+		duration_row.add_child(_duration_button("60 s · ritual 3 min", "quick", duration == "quick"))
+		duration_row.add_child(_duration_button("180 s · ritual 9 min", "long", duration == "long"))
+		_body.add_child(_paragraph("Tres oleadas. La duración no está balanceada todavía; sirve para comparar el ritmo de progresión.", 12, MUTED))
 	_add_divider(_body)
 	_build_addon_slots()
 	_add_divider(_body)
 	_body.add_child(_label("Guardianes instalados", 18, INK))
 	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
 	_body.add_child(_paragraph("Incursión 12.2: dos guardianes · +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
-	var training: Button = _action_button("Entrenar · %s" % _mode_name(active_mode), _invoke.bind("_begin_mode", [false]), "primary")
+	var training: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
 	training.disabled = not _can_train()
 	if not _mobile_sheet:
 		_body.add_child(training)
@@ -229,7 +250,7 @@ func _build_tree_page() -> void:
 	incursion.disabled = not _can_expedition() or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
 	_body.add_child(incursion)
 	if not _can_train():
-		_body.add_child(_paragraph("Completa la plantilla de dos guardianes para la defensa estática o la incursión.", 14, MUTED))
+		_body.add_child(_paragraph("Completa una pareja para Legacy o el modo Escuadrón; se habilita el tercer puesto cuando el perfil tiene otra instancia elegible.", 14, MUTED))
 	elif not _can_expedition():
 		_body.add_child(_paragraph("La incursión 12.2 requiere exactamente dos guardianes.", 14, MUTED))
 	elif is_instance_valid(expedition) and bool(expedition.get("read_only")):
@@ -240,7 +261,7 @@ func _build_tree_page() -> void:
 func _mode_button(mode: String, title: String, detail: String, active: bool) -> Button:
 	var button: Button = Button.new()
 	button.text = title + (" · activo" if active else "")
-	button.custom_minimum_size = Vector2(0, 94)
+	button.custom_minimum_size = Vector2(0, 112 if _mobile_sheet else 94)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -259,8 +280,13 @@ func _mode_button(mode: String, title: String, detail: String, active: bool) -> 
 	stack.add_theme_constant_override("separation", 3)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(stack)
-	stack.add_child(_label(title, 16, MOSS_DARK if active else INK))
-	stack.add_child(_paragraph(detail, 13, MUTED))
+	var heading: Label = _label(title, 16, MOSS_DARK if active else INK)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(heading)
+	var explanation: Label = _paragraph(detail, 13, MUTED)
+	explanation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(explanation)
 	if active:
 		stack.add_child(_label("ACTIVO", 9, MOSS))
 	return button
@@ -272,6 +298,14 @@ func _deployment_mode_button(title: String, mode: String, detail: String, active
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 11 if _mobile_sheet else 12)
 	button.tooltip_text = detail
+	return button
+
+
+func _duration_button(title: String, duration: String, active: bool) -> Button:
+	var button: Button = _action_button(title + (" · activo" if active else ""), _invoke.bind("_set_training_scenario_duration", [duration]), "selected" if active else "quiet")
+	button.custom_minimum_size = Vector2(0, 48)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 12)
 	return button
 
 
@@ -290,7 +324,7 @@ func _build_guardians_page() -> void:
 
 	var mode: String = str(_read("defense_mode", "tree"))
 	if not _mobile_sheet:
-		var training: Button = _action_button("Entrenar · %s" % _mode_name(mode), _invoke.bind("_begin_mode", [false]), "primary")
+		var training: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
 		training.disabled = not _can_train()
 		_body.add_child(training)
 
@@ -435,7 +469,8 @@ func _build_team_slots() -> void:
 	var team: Array = _team()
 	var capacity: int = _capacity()
 	var assigned_posts: bool = str(_read("training_deployment_mode", "legacy_static")) == "assigned_posts"
-	_body.add_child(_label("Roster · %d/%d" % [team.size(), capacity], 17, INK))
+	var header: String = "Escuadrón · %d/%d · coste %d/11" % [team.size(), capacity, _team_cost()] if assigned_posts else "Roster · %d/2" % team.size()
+	_body.add_child(_label(header, 17, INK))
 	var row: GridContainer = GridContainer.new()
 	row.columns = 2 if _mobile_sheet else mini(maxi(1, capacity), 3)
 	row.add_theme_constant_override("h_separation", 7)
@@ -469,6 +504,7 @@ func _build_team_slots() -> void:
 			if assigned_posts:
 				var post_selector: OptionButton = OptionButton.new()
 				post_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				post_selector.clip_text = _mobile_sheet
 				post_selector.custom_minimum_size.y = 40
 				for post_name: String in ["Norte", "Este", "Sur", "Oeste"]:
 					post_selector.add_item(post_name)
@@ -555,7 +591,7 @@ func _build_addon_slots() -> void:
 	_body.add_child(_paragraph("Dos puestos independientes de los guardianes; sin costo de luz durante el prototipo.", 12, MUTED))
 	var loadout_value: Variant = _read("addon_loadout", [])
 	var loadout: Array = loadout_value if loadout_value is Array else []
-	var row: HBoxContainer = HBoxContainer.new()
+	var row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	_body.add_child(row)
 	for slot: int in range(2):
@@ -582,6 +618,7 @@ func _build_addon_slots() -> void:
 		choice_row.add_child(icon)
 		var selector: OptionButton = OptionButton.new()
 		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		selector.clip_text = _mobile_sheet
 		selector.custom_minimum_size.y = 42
 		for addon_id: String in ADDON_IDS:
 			selector.add_item(str(ADDON_NAMES[addon_id]))
@@ -767,6 +804,7 @@ func _build_armory_hero_select(hero_id: String) -> void:
 	row.add_child(label)
 	var selector: OptionButton = OptionButton.new()
 	selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selector.clip_text = _mobile_sheet
 	selector.custom_minimum_size.y = 44
 	for candidate: String in HEROES:
 		selector.add_item(str(_hero_info(candidate).get("name", HERO_NAMES[candidate])))
@@ -778,23 +816,34 @@ func _build_armory_hero_select(hero_id: String) -> void:
 
 func _add_settings() -> void:
 	_add_divider(_body)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 7)
+	var row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5 if _mobile_sheet else 7)
 	_body.add_child(row)
 	var sound_text: String = "Sonido · %s" % ("no" if bool(_read("muted", false)) else "sí")
 	var sound: Button = _action_button(sound_text, _toggle_sound_and_refresh, "quiet")
 	sound.custom_minimum_size.y = 44
+	if _mobile_sheet:
+		sound.clip_text = true
+		sound.add_theme_font_size_override("font_size", 12)
 	row.add_child(sound)
 	var motion_text: String = "Movimiento · %s" % ("mínimo" if bool(_read("reduced_motion", false)) else "suave")
 	var motion: Button = _action_button(motion_text, _toggle_motion_and_refresh, "quiet")
 	motion.custom_minimum_size.y = 44
+	if _mobile_sheet:
+		motion.clip_text = true
+		motion.add_theme_font_size_override("font_size", 12)
 	row.add_child(motion)
 
 
 func _page_heading(title: String, subtitle: String) -> void:
-	_body.add_child(_label(title, 25, INK))
+	var heading: Label = _label(title, 25, INK)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(heading)
 	if not subtitle.is_empty():
-		_body.add_child(_paragraph(subtitle, 15, MUTED))
+		var subtitle_label: Label = _paragraph(subtitle, 15, MUTED)
+		subtitle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_body.add_child(subtitle_label)
 
 
 func _add_equipment_art(parent: Node, hero_id: String, gear_id: String, dimensions: Vector2) -> Control:
@@ -913,8 +962,28 @@ func _training_mode() -> String:
 	return mode if mode in ["legacy_static", "assigned_posts"] else "legacy_static"
 
 
+func _training_duration() -> String:
+	var duration: String = str(_read("training_scenario_duration", "quick"))
+	return duration if duration in ["quick", "long"] else "quick"
+
+
+func _training_button_label() -> String:
+	if _training_mode() == "assigned_posts":
+		return "Entrenar · Escuadrón 14"
+	return "Entrenar · Legacy"
+
+
+func _team_cost() -> int:
+	var total: int = 0
+	for hero_value: Variant in _team():
+		total += int(_hero_info(str(hero_value)).get("cost", 0))
+	return total
+
+
 func _can_train() -> bool:
 	var team_size: int = _team().size()
+	if _training_mode() == "legacy_static":
+		return team_size == 2
 	return team_size >= 2 and team_size <= _capacity()
 
 
@@ -1069,6 +1138,8 @@ func _style_option_button(button: OptionButton) -> void:
 func _action_button(text: String, callback: Callable, kind: String = "quiet") -> Button:
 	var button: Button = Button.new()
 	button.text = text
+	button.clip_text = _mobile_sheet
+	button.custom_minimum_size.x = 0.0
 	button.custom_minimum_size.y = 46
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL

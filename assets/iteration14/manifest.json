@@ -1,0 +1,158 @@
+{
+  "package": "Mundo Momoi - Iteracion 14 arte",
+  "manifest_version": 1,
+  "generated_on": "2026-10-23",
+  "generator": "OpenAI ImageGen integrado",
+  "prompt_recording": "Los textos de prompt son una sintesis fiel del brief de produccion; no una transcripcion literal de cada llamada.",
+  "shared_art_direction": "Ilustracion digital pintada estilizada de fantasia de bosque y ruinas, camara top-down tres cuartos, formas compactas y legibles, luz ambar moderada, verdes naturales y piedra envejecida. Mantener personajes y props como archivos separados. Evitar pixel art, fotorealismo, HUD, texto y casillas de tablero.",
+  "references": [
+    {
+      "path": "docs/images/plan13/concepto-escuadron-v2.png",
+      "use": "Referencia aprobada para bosque, ruinas, paleta y lectura de accesos. No se usa como fondo ni se copia como textura."
+    },
+    {
+      "use": "Captura compartida por el usuario de un recinto en rombo con centro elevado; se toma solo la idea de silueta y perspectiva, no su tablero, dados ni estilo."
+    }
+  ],
+  "alpha_cleanup": "En PNG RGBA de runtime, alfa de 0 a 8/255 se puso a cero para quitar residuos casi invisibles del fondo. No se recortaron los lienzos fuente. Los bounding boxes reportados son los pixeles alfa restantes.",
+  "runtime_assets": [
+    {
+      "id": "terrain.sanctuary",
+      "path": "assets/iteration14/terrain/santuario-cuatro-accesos.png",
+      "role": "Fondo pintado del santuario con caminos norte, este, sur y oeste; sin arbol, personajes ni HUD.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Vista elevada tres cuartos de un santuario forestal en una isla de piedra, bosque y ruinas pintadas, claro central amplio y cuatro accesos cardinales legibles. Solo el escenario completo; sin guardianes, enemigos, arbol central ni interfaz.",
+      "image": { "size": [1536, 1024], "format": "PNG", "mode": "RGB", "alpha_bbox": null },
+      "pivot": { "kind": "centro del lienzo", "uv": [0.5, 0.5], "world": [450, 350] },
+      "runtime_scale": "Uniforme: 1600 / ancho_fuente = 1.041667; extension visible 1600 x 1066.67 unidades."
+    },
+    {
+      "id": "prop.tree",
+      "path": "assets/iteration14/props/arbol-sagrado-ambar.png",
+      "role": "Arbol central independiente con copa compacta, nucleo ambar y raices.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Arbol guardian antiguo, copa verde con acentos ambar, nucleo luminoso integrado en el tronco y raices abiertas; vista un poco desde arriba, ilustracion pintada estilizada, silueta aislada en transparencia, sin pedestal, personajes ni glow exterior.",
+      "image": { "size": [1254, 1254], "format": "PNG", "mode": "RGBA", "alpha_bbox": [18, 7, 1243, 1245] },
+      "pivot": { "kind": "centro de la base/raices", "uv": [0.5, 0.98], "world": [450, 375] },
+      "runtime_scale": "El renderer lo dibuja a 174 x 174 unidades; el borde inferior queda en CENTER.y + 25."
+    },
+    {
+      "id": "prop.diamond_enclosure",
+      "path": "assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png",
+      "role": "Capa visual separada: basamento bajo en rombo con cuatro aperturas cardinales anchas.",
+      "source": "ImageGen, edicion final aprobada de una capa generada para este paquete.",
+      "prompt_summary": "Recinto de piedra bajo visto en perspectiva isometrica, planta cuadrada girada en rombo, cuatro huecos amplios alineados al centro de cada lado, piedra y musgo discretos. Fondo transparente, sin halo, sin glow, sin sombras externas, sin personajes ni HUD.",
+      "image": { "size": [1536, 1024], "format": "PNG", "mode": "RGBA", "alpha_bbox": [88, 50, 1449, 920] },
+      "pivot": { "kind": "centro geometrico del rombo", "uv": [0.5, 0.5], "world": [450, 350] },
+      "runtime_scale": "Rect destino 460 x 306 unidades. Relacion fuente 1.5; destino 1.5033, diferencia menor a 0.3%. Capa visual solamente; no crea vida, colision o bloqueo."
+    },
+    {
+      "id": "hero.sentinel",
+      "path": "assets/iteration14/heroes/paladin-combate.png",
+      "role": "Guardian Paladin compacto para combate; rojo, marfil y escudo.",
+      "source": "ImageGen, version compacta aprobada para runtime.",
+      "prompt_summary": "Paladin chibi de fantasia con cabeza cercana a un tercio de la altura, piernas cortas, armadura roja y marfil, espada y escudo, vista top-down tres cuartos, postura de combate legible, cutout transparente sin tarjeta ni fondo.",
+      "image": { "size": [1295, 1214], "format": "PNG", "mode": "RGBA", "alpha_bbox": [109, 81, 1205, 1136] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0], "runtime_anchor": "pies en el centro inferior del bounding box" },
+      "runtime_scale": "Altura alfa normalizada a 67 unidades; ancho proporcional aproximado 69.6 unidades."
+    },
+    {
+      "id": "hero.archer",
+      "path": "assets/iteration14/heroes/vigia.png",
+      "role": "Guardian Vigia con arco y capa verde.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Guardian explorador chibi con arco, capa y cuero verde, gesto alerta, cabeza grande y piernas cortas, top-down tres cuartos, misma escala visual y pincelada que el Paladin, cutout transparente.",
+      "image": { "size": [1214, 1295], "format": "PNG", "mode": "RGBA", "alpha_bbox": [310, 145, 986, 1144] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0], "runtime_anchor": "pies en el centro inferior del bounding box" },
+      "runtime_scale": "Altura alfa normalizada a 67 unidades; ancho proporcional aproximado 45.3 unidades."
+    },
+    {
+      "id": "hero.weaver",
+      "path": "assets/iteration14/heroes/tejedor.png",
+      "role": "Guardian Tejedor con baston de rama y magia violeta contenida.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Guardian mago chibi de tunica turquesa y marfil, rizos castanos, baston de rama y pequenas raices violetas, postura compacta top-down tres cuartos, misma escala y tratamiento pintado que el Paladin, cutout transparente.",
+      "image": { "size": [1145, 1374], "format": "PNG", "mode": "RGBA", "alpha_bbox": [88, 93, 1044, 1276] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0], "runtime_anchor": "pies en el centro inferior del bounding box" },
+      "runtime_scale": "Altura alfa normalizada a 67 unidades; ancho proporcional aproximado 54.2 unidades."
+    },
+    {
+      "id": "enemy.sprout",
+      "path": "assets/iteration14/enemies/sprout.png",
+      "role": "Enemigo basico de hojas y nucleo ambar.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Criatura basica de bosque compacta y hostil, cuerpo redondeado oscuro con ojos ambar y marca de hoja roja, top-down tres cuartos, silueta clara, cutout transparente.",
+      "image": { "size": [1271, 1237], "format": "PNG", "mode": "RGBA", "alpha_bbox": [196, 105, 1145, 1141] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0] },
+      "runtime_scale": "Altura alfa normalizada a 43 unidades; ancho proporcional aproximado 39.4 unidades."
+    },
+    {
+      "id": "enemy.runner",
+      "path": "assets/iteration14/enemies/runner.png",
+      "role": "Enemigo corredor, silueta ligera con cola de hojas.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Enemigo veloz de bosque con cuerpo ligero, patas agiles y cola de hoja grande, tonos rusticos y violeta, top-down tres cuartos, cutout transparente, silueta legible a escala pequena.",
+      "image": { "size": [1230, 1278], "format": "PNG", "mode": "RGBA", "alpha_bbox": [361, 30, 1186, 1240] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0] },
+      "runtime_scale": "Altura alfa normalizada a 43 unidades; ancho proporcional aproximado 29.3 unidades."
+    },
+    {
+      "id": "enemy.brute",
+      "path": "assets/iteration14/enemies/brute.png",
+      "role": "Enemigo demoledor ancho de piedra y nucleo rojo.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Demoledor ancho como un golem de piedra y raices, placas irregulares violetas y marca roja en el centro, pesado pero compacto, top-down tres cuartos, cutout transparente.",
+      "image": { "size": [1312, 1199], "format": "PNG", "mode": "RGBA", "alpha_bbox": [41, 58, 1281, 1152] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0] },
+      "runtime_scale": "Altura alfa normalizada a 62 unidades; ancho proporcional aproximado 70.3 unidades."
+    },
+    {
+      "id": "enemy.shaman",
+      "path": "assets/iteration14/enemies/shaman.png",
+      "role": "Enemigo chamán con capucha y baston.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Chamán enemigo menudo con capucha violeta, baston y magia violeta contenida, top-down tres cuartos, cutout transparente sin aura exterior.",
+      "image": { "size": [1230, 1278], "format": "PNG", "mode": "RGBA", "alpha_bbox": [120, 156, 1081, 1152] },
+      "pivot": { "kind": "centro inferior de la silueta alfa", "uv": [0.5, 1.0] },
+      "runtime_scale": "Altura alfa normalizada a 43 unidades; ancho proporcional aproximado 41.5 unidades."
+    },
+    {
+      "id": "portrait.archer",
+      "path": "assets/iteration14/portraits/archer.png",
+      "role": "Retrato busto del Vigia; id de integracion archer.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Retrato cuadrado de busto del guardian explorador con capucha/capa verde y arco insinuado, encuadre centrado, tratamiento pintado compartido, transparencia exterior, sin marco ni texto.",
+      "image": { "size": [1254, 1254], "format": "PNG", "mode": "RGBA", "alpha_bbox": [36, 28, 1243, 1254] },
+      "pivot": { "kind": "centro del busto en lienzo cuadrado", "uv": [0.5, 0.5] },
+      "runtime_scale": "Fuente cuadrada configurable; HUD muestra 46-48 px dentro del marco propio."
+    },
+    {
+      "id": "portrait.mage",
+      "path": "assets/iteration14/portraits/mage.png",
+      "role": "Retrato busto del Tejedor; id de integracion mage.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Retrato cuadrado de busto del Tejedor de rizos castanos, tunica turquesa/marfil y baston de rama, encuadre centrado, transparencia exterior, sin marco ni texto.",
+      "image": { "size": [1254, 1254], "format": "PNG", "mode": "RGBA", "alpha_bbox": [27, 7, 1235, 1254] },
+      "pivot": { "kind": "centro del busto en lienzo cuadrado", "uv": [0.5, 0.5] },
+      "runtime_scale": "Fuente cuadrada configurable; HUD muestra 46-48 px dentro del marco propio."
+    },
+    {
+      "id": "portrait.sentinel",
+      "path": "assets/iteration14/portraits/sentinel.png",
+      "role": "Retrato busto del Paladin; id de integracion sentinel.",
+      "source": "ImageGen, generado para este paquete.",
+      "prompt_summary": "Retrato cuadrado de busto del Paladin con armadura roja y marfil y escudo, encuadre centrado, transparencia exterior, sin marco ni texto.",
+      "image": { "size": [1254, 1254], "format": "PNG", "mode": "RGBA", "alpha_bbox": [18, 16, 1254, 1254] },
+      "pivot": { "kind": "centro del busto en lienzo cuadrado", "uv": [0.5, 0.5] },
+      "runtime_scale": "Fuente cuadrada configurable; HUD muestra 46-48 px dentro del marco propio."
+    }
+  ],
+  "studies_not_runtime": [
+    { "path": "assets/iteration14/studies/paladin-ficha-inicial.png", "reason": "Primera ilustracion del Paladin; conservada como estudio. La pose compacta paladin-combate.png es la aprobada para combate." },
+    { "path": "assets/iteration14/studies/recinto-rombo-basamento-v1.png", "reason": "Primera variante del recinto, sustituida por sus aperturas y halo." },
+    { "path": "assets/iteration14/studies/recinto-rombo-cuatro-accesos-v2.png", "reason": "Version anterior con abertura incompleta y halo; sustituida por props/recinto-rombo-cuatro-accesos-v3.png." }
+  ],
+  "omitted": [
+    "No se agregan iconos raster: scripts/skill_icon.gd ya dibuja glifos vectoriales por kind, segun el contrato de UI de Iteracion 14."
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "progression": {
+    "starting_level": 1,
+    "maximum_level": 9,
+    "xp_costs_to_next_level": [12, 20, 30, 42, 56, 72, 90, 110],
+    "offer_size": 3
+  },
+  "upgrades": [
+    {
+      "id": "archer_damage",
+      "name": "Tiro afinado",
+      "definition_id": "archer",
+      "recipient_scope": "unit",
+      "max_rank": 3,
+      "base_weight": 1,
+      "effect_text": "+15% de daño básico por rango.",
+      "rank_values": {"basic_damage_bonus": 0.15}
+    },
+    {
+      "id": "archer_branch",
+      "name": "Rama bifurcada",
+      "definition_id": "archer",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "Cada tercer ataque básico dispara un proyectil adicional que inflige 60%/80% del daño.",
+      "rank_values": {"extra_damage_ratio_by_rank": [0.6, 0.8], "every_n_basic_attacks": 3}
+    },
+    {
+      "id": "archer_volley_radius",
+      "name": "Pulso de descarga",
+      "definition_id": "archer",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "+20% al radio de Descarga por rango.",
+      "rank_values": {"volley_radius_bonus": 0.2}
+    },
+    {
+      "id": "mage_splash",
+      "name": "Área de conjuros",
+      "definition_id": "mage",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "+20% al radio de área de ataques básicos por rango.",
+      "rank_values": {"splash_radius_bonus": 0.2}
+    },
+    {
+      "id": "mage_roots_duration",
+      "name": "Raíces persistentes",
+      "definition_id": "mage",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "+1 s a la duración de Raíces por rango.",
+      "rank_values": {"roots_duration_bonus_s": 1.0}
+    },
+    {
+      "id": "mage_slow_damage",
+      "name": "Corte de savia",
+      "definition_id": "mage",
+      "recipient_scope": "unit",
+      "max_rank": 3,
+      "base_weight": 1,
+      "effect_text": "+15% de daño contra enemigos ralentizados por rango.",
+      "rank_values": {"slow_target_damage_bonus": 0.15}
+    },
+    {
+      "id": "sentinel_cleave",
+      "name": "Arco de guardia",
+      "definition_id": "sentinel",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "+1 objetivo adicional en el golpe en arco por rango.",
+      "rank_values": {"cleave_targets_bonus": 1}
+    },
+    {
+      "id": "sentinel_guard",
+      "name": "Guardia reforzada",
+      "definition_id": "sentinel",
+      "recipient_scope": "unit",
+      "max_rank": 3,
+      "base_weight": 1,
+      "effect_text": "+20% a la guardia máxima por rango.",
+      "rank_values": {"guard_bonus": 0.2}
+    },
+    {
+      "id": "sentinel_ward_cooldown",
+      "name": "Amparo presto",
+      "definition_id": "sentinel",
+      "recipient_scope": "unit",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "−10% al enfriamiento de Amparo por rango.",
+      "rank_values": {"ward_cooldown_reduction": 0.1}
+    },
+    {
+      "id": "thorn_third_shot",
+      "name": "Espina doble",
+      "definition_id": "thorn",
+      "recipient_scope": "addon",
+      "max_rank": 1,
+      "base_weight": 1,
+      "effect_text": "Cada tercer disparo de Espinas suma daño adicional equivalente al 60% de un disparo básico.",
+      "rank_values": {"every_n_shots": 3, "bonus_damage_ratio": 0.6}
+    },
+    {
+      "id": "frost_slow_duration",
+      "name": "Escarcha prolongada",
+      "definition_id": "frost",
+      "recipient_scope": "addon",
+      "max_rank": 2,
+      "base_weight": 1,
+      "effect_text": "+0.6 s a la ralentización por rango.",
+      "rank_values": {"slow_duration_bonus_s": 0.6}
+    },
+    {
+      "id": "squad_basic_interval",
+      "name": "Ritmo coordinado",
+      "recipient_scope": "squad",
+      "max_rank": 3,
+      "base_weight": 1,
+      "effect_text": "−5% al intervalo de ataques básicos del escuadrón por rango.",
+      "rank_values": {"basic_interval_reduction": 0.05}
+    }
+  ],
+  "evolutions": [
+    {
+      "id": "evolution_archer_triple_volley",
+      "name": "Descarga triple",
+      "definition_id": "archer",
+      "source": "wave_reward",
+      "requires": {"archer_branch": 2, "archer_volley_radius": 1},
+      "effect_text": "Descarga puede alcanzar hasta 3 flechas; cada proyectil inflige 40% del daño.",
+      "effect": {"max_projectiles": 3, "projectile_damage_ratio": 0.4}
+    },
+    {
+      "id": "evolution_roots_death_slow",
+      "name": "Raíces expansivas",
+      "definition_id": "mage",
+      "source": "wave_reward",
+      "requires": {"mage_roots_duration": 2, "mage_slow_damage": 1},
+      "effect_text": "Al morir un enemigo enraizado, ralentiza 2 s a un enemigo en 60 px. No se propaga en cadena.",
+      "effect": {"duration_s": 2.0, "radius": 60.0, "max_targets": 1, "recursive": false}
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fallback_heal_tree",
+      "name": "Savia reparadora",
+      "recipient_scope": "tree",
+      "effect_text": "Restaura 10% de la vida máxima del árbol.",
+      "effect": {"effect_id": "heal_percent_max", "target_instance_id": "tree", "amount_ratio": 0.1, "basis": "target_max"}
+    },
+    {
+      "id": "fallback_barrier_guardian",
+      "name": "Barrera de savia",
+      "recipient_scope": "tree",
+      "effect_text": "Protege al árbol con una barrera del 10% de su vida máxima durante 10 s.",
+      "effect": {"effect_id": "barrier", "target_instance_id": "tree", "amount_ratio": 0.1, "basis": "core_max", "duration_s": 10.0, "stackable": false}
+    },
+    {
+      "id": "fallback_barrier_squad",
+      "name": "Barrera de escuadrón",
+      "recipient_scope": "squad",
+      "effect_text": "El escuadrón protege al árbol con una barrera del 10% de su vida máxima durante 10 s.",
+      "effect": {"effect_id": "barrier", "target_instance_id": "squad", "amount_ratio": 0.1, "basis": "core_max", "duration_s": 10.0, "stackable": false}
+    }
+  ]
+}

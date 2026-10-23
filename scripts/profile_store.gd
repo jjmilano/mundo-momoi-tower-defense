@@ -11,6 +11,8 @@ const POST_IDS: Array[String] = ["north", "east", "south", "west"]
 const DEFAULT_TRAINING_MODE: String = "assigned_posts"
 const LEGACY_TRAINING_MODE: String = "legacy_static"
 const DEPLOYMENT_MODES: Array[String] = ["legacy_static", "assigned_posts"]
+const DEFAULT_TRAINING_DURATION: String = "quick"
+const TRAINING_DURATIONS: Array[String] = ["quick", "long"]
 const LEGACY_SIGNATURES: Dictionary = {
 	"archer": "ability:archer:volley",
 	"mage": "ability:mage:roots",
@@ -29,7 +31,7 @@ func _init(path: String = "user://profile.json") -> void:
 	load_profile()
 
 func default_profile() -> Dictionary:
-	var result: Dictionary = {"version": SCHEMA_VERSION, "light": STARTING_LIGHT, "unlocked": ["archer", "mage"], "team": ["archer", "mage"], "completed_runs": [], "victories": 0, "attempts": 0, "upgrades": 0, "formation": {"archer": 0, "mage": 2, "sentinel": 1}, "roster_instances": [], "active_roster": [], "training_deployment_mode": DEFAULT_TRAINING_MODE}
+	var result: Dictionary = {"version": SCHEMA_VERSION, "light": STARTING_LIGHT, "unlocked": ["archer", "mage"], "team": ["archer", "mage"], "completed_runs": [], "victories": 0, "attempts": 0, "upgrades": 0, "formation": {"archer": 0, "mage": 2, "sentinel": 1}, "roster_instances": [], "active_roster": [], "training_deployment_mode": DEFAULT_TRAINING_MODE, "training_scenario_duration": DEFAULT_TRAINING_DURATION}
 	for definition_id: String in result["unlocked"]:
 		result["roster_instances"].append(_make_instance(definition_id))
 	result["active_roster"] = _make_active_roster(result["team"], result["formation"], result["roster_instances"])
@@ -91,6 +93,8 @@ func valid_profile(value: Dictionary) -> bool:
 		return false
 	if str(value.get("training_deployment_mode", LEGACY_TRAINING_MODE)) not in DEPLOYMENT_MODES:
 		return false
+	if value.has("training_scenario_duration") and str(value.get("training_scenario_duration", "")) not in TRAINING_DURATIONS:
+		return false
 	var instances: Dictionary = {}
 	for instance: Variant in value["roster_instances"]:
 		if not instance is Dictionary:
@@ -122,6 +126,8 @@ func valid_profile(value: Dictionary) -> bool:
 func _migrate_profile(value: Dictionary) -> Dictionary:
 	var migrated: Dictionary = value.duplicate(true)
 	if int(migrated.get("version", -1)) == SCHEMA_VERSION:
+		if str(migrated.get("training_scenario_duration", "")) not in TRAINING_DURATIONS:
+			migrated["training_scenario_duration"] = DEFAULT_TRAINING_DURATION
 		return migrated
 	migrated["version"] = SCHEMA_VERSION
 	if not migrated.get("formation") is Dictionary:
@@ -134,6 +140,7 @@ func _migrate_profile(value: Dictionary) -> Dictionary:
 	migrated["active_roster"] = _make_active_roster(migrated.get("team", []), migrated["formation"], instances)
 	# Existing 12.x profiles keep their original combat behavior after migration.
 	migrated["training_deployment_mode"] = LEGACY_TRAINING_MODE
+	migrated["training_scenario_duration"] = DEFAULT_TRAINING_DURATION
 	return migrated
 
 
@@ -196,6 +203,33 @@ func ensure_roster_instances() -> bool:
 	return changed
 
 
+func ensure_iteration14_squad_guardian() -> bool:
+	var unlocked_value: Variant = data.get("unlocked", [])
+	var instances_value: Variant = data.get("roster_instances", [])
+	if not unlocked_value is Array or not instances_value is Array:
+		return false
+	var next: Dictionary = data.duplicate(true)
+	var unlocked: Array = next["unlocked"].duplicate()
+	var instances: Array = next["roster_instances"].duplicate(true)
+	var changed: bool = false
+	if "sentinel" not in unlocked:
+		unlocked.append("sentinel")
+		changed = true
+	var has_sentinel_instance: bool = instances.any(func(entry: Variant) -> bool: return entry is Dictionary and str(entry.get("definition_id", "")) == "sentinel")
+	if not has_sentinel_instance:
+		instances.append(_make_instance("sentinel"))
+		changed = true
+	if not changed:
+		return true
+	next["unlocked"] = unlocked
+	next["roster_instances"] = instances
+	if read_only:
+		# Keep the protected save untouched; this session can still run the free lab.
+		data = next
+		return true
+	return commit(next)
+
+
 func active_roster_for(team: Array, formation: Dictionary = {}) -> Array[Dictionary]:
 	var instances: Variant = data.get("roster_instances", [])
 	var copy: Array = instances.duplicate(true) if instances is Array else []
@@ -206,7 +240,7 @@ func validate_capacity(capacity: int, available_posts: int, eligible_instances: 
 	return capacity > 0 and capacity <= available_posts and capacity <= eligible_instances and capacity <= runtime_max
 
 
-func set_active_roster(roster: Array, capacity: int, runtime_max: int = 2) -> bool:
+func set_active_roster(roster: Array, capacity: int, runtime_max: int = 2, cost_limit: int = 7) -> bool:
 	var available_posts: int = _available_post_count()
 	var inventory: Array = data.get("roster_instances", [])
 	if roster.is_empty() or roster.size() > capacity or not validate_capacity(capacity, available_posts, inventory.size(), runtime_max):
@@ -238,7 +272,7 @@ func set_active_roster(roster: Array, capacity: int, runtime_max: int = 2) -> bo
 		ids.append(instance_id)
 		projection.append(definition_id)
 		normalized.append({"roster_instance_id": instance_id, "definition_id": definition_id, "post_id": post_id, "signature_ability_id": signature_id})
-	if cost_total > 7:
+	if cost_total > cost_limit:
 		return false
 	var next: Dictionary = data.duplicate(true)
 	next["active_roster"] = normalized
@@ -262,6 +296,14 @@ func set_training_deployment_mode(mode: String) -> bool:
 		return false
 	var next: Dictionary = data.duplicate(true)
 	next["training_deployment_mode"] = mode
+	return commit(next)
+
+
+func set_training_scenario_duration(duration: String) -> bool:
+	if duration not in TRAINING_DURATIONS:
+		return false
+	var next: Dictionary = data.duplicate(true)
+	next["training_scenario_duration"] = duration
 	return commit(next)
 
 func save_profile() -> bool:

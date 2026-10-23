@@ -9,6 +9,14 @@
       "fixture_only": false
     },
     {
+      "profile_id": "squad14",
+      "max_deployed_guardians": 3,
+      "max_roster_cost": 11,
+      "status": "experimental",
+      "fixture_only": false,
+      "notes": "Perfil de ejecución para Iteración 14; permite desplegar dos o tres unidades de las definiciones existentes."
+    },
+    {
       "profile_id": "desktop-fixture-pending",
       "max_deployed_guardians": 6,
       "status": "pending-measurement",
