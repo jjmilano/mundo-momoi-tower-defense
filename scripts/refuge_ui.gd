@@ -66,7 +66,7 @@ func build(app: Control) -> void:
 	var preview_mode: String = _training_mode()
 	var preview_roster: Array = _app._roster_for_run() if _app.has_method("_roster_for_run") else []
 	var preview_capacity: int = _capacity()
-	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", []), "deployment_mode": preview_mode, "guardian_capacity": preview_capacity, "eligible_guardian_count": int(_app.call("get_eligible_guardian_count")) if _app.has_method("get_eligible_guardian_count") else preview_roster.size(), "runtime_profile_id": str(_read("runtime_profile_id", "legacy-reference")), "roster": preview_roster})
+	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", []), "deployment_mode": preview_mode, "guardian_capacity": preview_capacity, "eligible_guardian_count": int(_app.call("get_eligible_guardian_count")) if _app.has_method("get_eligible_guardian_count") else preview_roster.size(), "runtime_profile_id": "squad14" if preview_mode == "assigned_posts" else "legacy-reference", "roster": preview_roster})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
