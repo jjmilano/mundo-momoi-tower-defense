@@ -1,4 +1,13 @@
-## Entrega actual — Iteración 14 experimental (23/10/2026)
+## Entrega actual — Defensa activa 15 (30/10/2026)
+
+- URL: https://mundo-momoi-demo.tempestsouthern.chatgpt.site ; Sites versión16, despliegue `appgdep_6ae4c2aafcf081919fb985eceaf793ae`, succeeded.
+- Código jugable: `3df8be7`; investigación/evidencia: `b033bf6`, rama privada codex/combate-con-identidad-12. Fuente Sites `fc21cb1313aeaa8cd3db8b0084ca5c53376d014d`. Sin merge a main.
+- Web y Windows release exportados; ZIP en exports/v15/MundoMomoi-Web-15.zip y MundoMomoi-Windows-15.zip, con licencias.
+- Primer corte del giro a árbol fijo, apuntado espacial y cambio de héroe; XP y elecciones de 14 conservadas. Investigación y hoja de ruta completas: RESEARCH_15_KING_DIES_RICH.md e ITERACION_15_DIRECCION.md.
+- Revisión de navegador: inicio, retícula y cambio con E; simulación enfocada de quietud, hit/miss y pausa. Pendiente balance humano y teléfono físico. El catálogo de equipo/gemas/forja del referente aún no está implementado. Ver ITERACION_15_ENTREGA.md.
+- Investigación, decisiones y estado de implementación añadidos al documento compartido en Drive sin reemplazar el original de Carlos.
+
+## Entrega anterior — Iteración 14 experimental (23/10/2026)
 
 - Demo en https://mundo-momoi-demo.tempestsouthern.chatgpt.site, Sites versión **15**, despliegue `appgdep_6adb88e9ee40819186d9614fec9231db`, estado `succeeded`.
 - Código privado `ebab740b9446617f99aecf28ca52e995c7028de2` en `codex/combate-con-identidad-12`; fuente Sites `698d138ae91a976cb2adcae65e04a42406e349b1`. Sin merge a main.
