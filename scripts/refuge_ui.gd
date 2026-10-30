@@ -212,18 +212,26 @@ func _build_tree_page() -> void:
 	var modes: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 7)
 	_body.add_child(modes)
-	var active_mode: String = str(_read("defense_mode", "tree"))
-	modes.add_child(_mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall"))
+	var active_training: bool = _training_mode() == "assigned_posts"
+	var active_mode: String = "tree" if active_training else str(_read("defense_mode", "tree"))
+	var ring_button: Button = _mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall")
+	ring_button.disabled = active_training
+	if active_training:
+		ring_button.modulate = Color(0.72, 0.72, 0.72)
+		ring_button.tooltip_text = "Disponible en Guardia automática."
+	modes.add_child(ring_button)
 	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
+	if active_training:
+		_body.add_child(_paragraph("En defensa activa, el árbol permanece en el centro y no hay muros.", 12, MUTED))
 	_add_divider(_body)
-	_body.add_child(_label("Modo de entrenamiento", 18, INK))
+	_body.add_child(_label("Control durante la defensa", 18, INK))
 	var deployment_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	deployment_row.add_theme_constant_override("separation", 6)
 	_body.add_child(deployment_row)
 	var deployment_mode: String = _training_mode()
-	deployment_row.add_child(_deployment_mode_button("Escuadrón · 14", "assigned_posts", "Entrenamiento experimental: despliega dos o tres guardianes, cada uno con dos habilidades. La incursión conserva su pareja legacy.", deployment_mode == "assigned_posts"))
-	deployment_row.add_child(_deployment_mode_button("Legacy · 12.2", "legacy_static", "Entrenamiento estático del calendario histórico 12.2. Los perfiles anteriores continúan aquí.", deployment_mode == "legacy_static"))
-	_body.add_child(_paragraph("El modo Escuadrón usa progresión experimental y pausas de elección. Legacy conserva el combate de dos guardianes.", 12, MUTED))
+	deployment_row.add_child(_deployment_mode_button("Defensa activa", "assigned_posts", "Controla al guardián elegido apuntando sobre la arena; los demás cubren sus puestos. Puedes desplegar dos o tres.", deployment_mode == "assigned_posts"))
+	deployment_row.add_child(_deployment_mode_button("Guardia automática", "legacy_static", "Los dos guardianes atacan por su cuenta y eligen sus objetivos automáticamente.", deployment_mode == "legacy_static"))
+	_body.add_child(_paragraph("La defensa activa sigue tu apuntado y conserva la cadencia del arma. En la guardia automática, todo el escuadrón combate por su cuenta.", 12, MUTED))
 	if deployment_mode == "assigned_posts":
 		_body.add_child(_label("Duración experimental por oleada", 16, INK))
 		var duration_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
@@ -232,13 +240,13 @@ func _build_tree_page() -> void:
 		var duration: String = _training_duration()
 		duration_row.add_child(_duration_button("60 s · ritual 3 min", "quick", duration == "quick"))
 		duration_row.add_child(_duration_button("180 s · ritual 9 min", "long", duration == "long"))
-		_body.add_child(_paragraph("Tres oleadas. La duración no está balanceada todavía; sirve para comparar el ritmo de progresión.", 12, MUTED))
+		_body.add_child(_paragraph("Tres oleadas. El ritmo sigue en ajuste; estas duraciones sirven para comparar la progresión.", 12, MUTED))
 	_add_divider(_body)
 	_build_addon_slots()
 	_add_divider(_body)
 	_body.add_child(_label("Guardianes instalados", 18, INK))
 	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
-	_body.add_child(_paragraph("Incursión 12.2: dos guardianes · +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
+	_body.add_child(_paragraph("Incursión: dos guardianes · +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
 	var training: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
 	training.disabled = not _can_train()
 	if not _mobile_sheet:
@@ -250,9 +258,9 @@ func _build_tree_page() -> void:
 	incursion.disabled = not _can_expedition() or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
 	_body.add_child(incursion)
 	if not _can_train():
-		_body.add_child(_paragraph("Completa una pareja para Legacy o el modo Escuadrón; se habilita el tercer puesto cuando el perfil tiene otra instancia elegible.", 14, MUTED))
+		_body.add_child(_paragraph("Reúne al menos dos guardianes; el tercer puesto se habilita cuando el perfil tiene otra instancia elegible.", 14, MUTED))
 	elif not _can_expedition():
-		_body.add_child(_paragraph("La incursión 12.2 requiere exactamente dos guardianes.", 14, MUTED))
+		_body.add_child(_paragraph("La incursión requiere exactamente dos guardianes.", 14, MUTED))
 	elif is_instance_valid(expedition) and bool(expedition.get("read_only")):
 		_body.add_child(_paragraph("El guardado está protegido; puedes entrenar sin registrar una recompensa.", 14, ERROR_INK))
 	_body.add_child(_action_button("Reconocer la incursión", _invoke.bind("_show_encounter_brief", []), "quiet"))
@@ -969,8 +977,8 @@ func _training_duration() -> String:
 
 func _training_button_label() -> String:
 	if _training_mode() == "assigned_posts":
-		return "Entrenar · Escuadrón 14"
-	return "Entrenar · Legacy"
+		return "Entrenar · Defensa activa"
+	return "Entrenar · Guardia automática"
 
 
 func _team_cost() -> int:
@@ -1083,8 +1091,14 @@ func _inspect_hero(hero_id: String) -> void:
 
 
 func _select_mode(mode: String) -> void:
+	if mode == "wall" and _training_mode() == "assigned_posts":
+		_app.set("defense_mode", "tree")
+		_refresh_hub("La defensa activa protege un árbol fijo, sin muros.")
+		return
 	_app.set("defense_mode", mode)
-	var message: String = "Árbol sin muros · prueba experimental; puedes volver al anillo cuando quieras." if mode == "tree" else "Anillo · cuatro frentes con murallas y cristal central."
+	var message: String = "Anillo · cuatro frentes con murallas y cristal central."
+	if mode == "tree":
+		message = "Árbol fijo, sin muros." if _training_mode() == "assigned_posts" else "Árbol sin muros; puedes volver al anillo cuando quieras."
 	_refresh_hub(message)
 
 

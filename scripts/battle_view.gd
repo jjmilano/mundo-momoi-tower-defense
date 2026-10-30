@@ -598,6 +598,7 @@ func _draw() -> void:
 	_draw_effects()
 	_draw_guardian_target_cues()
 	_draw_signature_target_cues()
+	_draw_manual_control_overlay()
 	_draw_target_preview()
 	for mote: Dictionary in xp_motes:
 		var progress: float = clampf(1.0 - float(mote["life"]) / 0.65, 0.0, 1.0)
@@ -776,6 +777,8 @@ func _draw_hero(slot: int) -> void:
 	var guardian: Dictionary = _guardian_for_slot(slot)
 	var identity: String = _guardian_identity(guardian, slot)
 	var base: Vector2 = _guardian_position(slot, guardian)
+	if bool(world.get("manual_tree_control")) and identity == str(world.get("controlled_guardian_instance_id")):
+		_draw_manual_selection_ring(base)
 	var boosts: Array = world.get("hero_damage_boost_timers")
 	if slot < boosts.size() and float(boosts[slot]) > 0:
 		draw_arc(base, 25, 0, TAU, 24, Color("e8cf87"), 2, true)
@@ -1108,6 +1111,8 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 	return true
 
 func _draw_ground_tiles() -> void:
+	if bool(world.get("manual_tree_control")):
+		_draw_manual_tree_backdrop()
 	if terrain_texture != null:
 		if painted_art:
 			if is_instance_valid(terrain_sprite): return
@@ -1162,6 +1167,26 @@ func _draw_ground_tiles() -> void:
 			continue
 		draw_rect(Rect2(p, Vector2(2, 4)), Color("6b9171"))
 		draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 2)), Color("c3b3ce") if flower % 3 == 0 else Color("e8c586"))
+
+func _draw_manual_tree_backdrop() -> void:
+	var bounds := Rect2(CENTER - field_size * 0.5, field_size)
+	var map_size: Vector2 = terrain_texture.get_size() * (1600.0 / terrain_texture.get_width()) if painted_art and terrain_texture != null else Vector2(1600, 1600)
+	var map_bounds := Rect2(CENTER - map_size * 0.5, map_size)
+	var forest_tint := Color("203b37")
+	var top_height: float = maxf(0.0, map_bounds.position.y - bounds.position.y)
+	var bottom_start: float = maxf(bounds.position.y, map_bounds.end.y)
+	var bottom_height: float = maxf(0.0, bounds.end.y - bottom_start)
+	var middle_start: float = maxf(bounds.position.y, map_bounds.position.y)
+	var middle_end: float = minf(bounds.end.y, map_bounds.end.y)
+	var middle_height: float = maxf(0.0, middle_end - middle_start)
+	if top_height > 0.0:
+		draw_rect(Rect2(bounds.position, Vector2(bounds.size.x, top_height)), forest_tint)
+	if bottom_height > 0.0:
+		draw_rect(Rect2(Vector2(bounds.position.x, bottom_start), Vector2(bounds.size.x, bottom_height)), forest_tint)
+	if middle_height > 0.0 and map_bounds.position.x > bounds.position.x:
+		draw_rect(Rect2(Vector2(bounds.position.x, middle_start), Vector2(map_bounds.position.x - bounds.position.x, middle_height)), forest_tint)
+	if middle_height > 0.0 and map_bounds.end.x < bounds.end.x:
+		draw_rect(Rect2(Vector2(map_bounds.end.x, middle_start), Vector2(bounds.end.x - map_bounds.end.x, middle_height)), forest_tint)
 
 func _pixel_oval(p: Vector2, radius: Vector2, tint: Color) -> void:
 	var unit := 4.0
@@ -1247,6 +1272,69 @@ func _draw_sanctuary_edges() -> void:
 	_pixel_oval(shrine + Vector2(0, -12), Vector2(33, 18), Color("8a9983"))
 	_poly([shrine + Vector2(0, -60), shrine + Vector2(13, -35), shrine + Vector2(0, -12), shrine + Vector2(-13, -35)], Color("82babc"))
 	_poly([shrine + Vector2(0, -60), shrine + Vector2(0, -12), shrine + Vector2(-13, -35)], Color("bad8c9"))
+
+func _draw_manual_selection_ring(base: Vector2) -> void:
+	var firing: bool = bool(world.get("manual_firing"))
+	var tint: Color = Color("ffe29c") if firing else Color("a9d9be")
+	_ellipse(base + Vector2(0, 8), Vector2(29, 12), Color(tint, 0.12))
+	draw_arc(base + Vector2(0, 6), 29, 0.1, TAU - 0.1, 40, Color(tint, 0.95), 2.5, true)
+	for side: int in range(4):
+		var direction: Vector2 = Vector2.from_angle(side * PI / 2.0 + PI / 4.0)
+		draw_line(base + Vector2(0, 6) + direction * 31, base + Vector2(0, 6) + direction * 37, tint, 2, true)
+
+func _draw_manual_control_overlay() -> void:
+	if not bool(world.get("manual_tree_control")) or not bool(world.get("manual_aim_valid")):
+		return
+	var selected_id: String = str(world.get("controlled_guardian_instance_id"))
+	var slot: int = -1
+	var roster: Variant = world.get("roster_instances")
+	if roster is Array:
+		for index: int in range(roster.size()):
+			if str(roster[index].get("roster_instance_id", "")) == selected_id:
+				slot = index
+				break
+	if slot < 0 or not world.has_method("_slot_position"):
+		return
+	var attack_origin: Vector2 = world._slot_position(slot)
+	var draw_origin: Vector2 = attack_origin + Vector2(0, -28)
+	var aim: Vector2 = world.get("manual_aim_world_position")
+	var direction: Vector2 = attack_origin.direction_to(aim)
+	if direction.is_zero_approx():
+		return
+	var units: Variant = world.get("unit_defs")
+	var unit_id: String = str(world.team[slot])
+	var definition: Dictionary = units.get(unit_id, {}) if units is Dictionary else {}
+	var attack_range: float = maxf(1.0, float(definition.get("range", 180.0)))
+	var distance: float = minf(attack_range, attack_origin.distance_to(aim))
+	var endpoint: Vector2 = attack_origin + direction * distance
+	var tint: Color = Color(str(definition.get("color", "f0dfaa")))
+	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.42), 2.0, 10.0, 8.0)
+	if str(definition.get("attack_kind", "ranged")) == "melee":
+		var base_angle: float = direction.angle()
+		var half_angle: float = 0.62
+		var wedge := PackedVector2Array([attack_origin])
+		for index: int in range(25):
+			var angle: float = base_angle - half_angle + (half_angle * 2.0) * float(index) / 24.0
+			wedge.append(attack_origin + Vector2.from_angle(angle) * attack_range)
+		draw_colored_polygon(wedge, Color(tint, 0.10))
+		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.8), 2, true)
+		draw_circle(endpoint, 25, Color(tint, 0.13), true, -1, true)
+		draw_arc(endpoint, 25, 0, TAU, 32, Color(tint, 0.9), 2.2, true)
+	elif unit_id == "mage":
+		var splash_radius: float = maxf(20.0, float(definition.get("splash", 55.0)))
+		if bool(world.get("run_progression_enabled")) and world.has_method("_progression_modifiers_for_slot"):
+			splash_radius *= float(world._progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
+		draw_circle(endpoint, splash_radius, Color(tint, 0.15), true, -1, true)
+		draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.95), 2.4, true)
+		draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2, true)
+	else:
+		var target_radius: float = 34.0
+		draw_circle(endpoint, target_radius, Color(tint, 0.11), true, -1, true)
+		draw_arc(endpoint, target_radius, 0, TAU, 40, Color(tint, 0.95), 2.4, true)
+		for side: int in range(4):
+			var tick: Vector2 = Vector2.from_angle(side * PI / 2.0) * (target_radius + 2.0)
+			draw_line(endpoint + tick, endpoint + tick * 1.2, tint, 2.0, true)
+	draw_circle(endpoint, 3.5, Color("fff3d0"), true, -1, true)
 
 func _draw_target_preview() -> void:
 	if hover_skill_index < 0 or preview_mode:

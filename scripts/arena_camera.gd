@@ -24,10 +24,17 @@ func bind_world(value: Node2D, allow_attack: bool = true) -> void:
 func fit_world() -> void:
 	if not is_instance_valid(world) or size.x < 1 or size.y < 1:
 		return
+	if _manual_tree_control_enabled():
+		pan = Vector2.ZERO
 	var portrait_view: bool = size.x < 700 and size.y > size.x
-	zoom_ratio = maxf(size.x / (680.0 if portrait_view else 1100.0), size.y / (1600.0 if portrait_view else 760.0))
+	if _manual_tree_control_enabled():
+		# Keep the four approach fronts on screen in both orientations.
+		# A fixed world extent avoids the painted-art zoom from cropping side spawns.
+		zoom_ratio = minf(size.x / 900.0, size.y / 760.0)
+	else:
+		zoom_ratio = maxf(size.x / (680.0 if portrait_view else 1100.0), size.y / (1600.0 if portrait_view else 760.0))
 	var visual_node: Variant = world.get("visual")
-	if is_instance_valid(visual_node) and bool(visual_node.get("painted_art")):
+	if not _manual_tree_control_enabled() and is_instance_valid(visual_node) and bool(visual_node.get("painted_art")):
 		# Cover the viewport with the same world proportions; portrait crops and pans.
 		zoom_ratio = maxf(zoom_ratio, size.y / 1000.0)
 	zoom_ratio = maxf(0.35, zoom_ratio)
@@ -52,7 +59,7 @@ func center_view() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(world):
 		return
-	if interactive:
+	if interactive and not _manual_tree_control_enabled():
 		var direction := Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)), float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 		if direction.length_squared() > 0:
 			pan += direction.normalized() * 200.0 * delta
@@ -61,16 +68,47 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _limit_pan() -> void:
+	if _manual_tree_control_enabled():
+		pan = Vector2.ZERO
+		return
 	pan.x = clampf(pan.x, -165, 165)
 	pan.y = clampf(pan.y, -120, 120)
 
+func _manual_tree_control_enabled() -> bool:
+	return is_instance_valid(world) and bool(world.get("manual_tree_control"))
+
+func _set_manual_aim_from_view(view_position: Vector2, firing: bool) -> void:
+	if not _manual_tree_control_enabled() or not world.has_method("set_manual_aim"):
+		return
+	world.set_manual_aim(world.to_local(get_global_transform() * view_position), firing)
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if _manual_tree_control_enabled():
+			world.set_manual_aim(world.get("manual_aim_world_position"), false)
 		pressed = false
 		dragged = false
 
 func _gui_input(event: InputEvent) -> void:
 	# Godot emula ratón desde el toque: procesar un solo flujo evita doble ataque.
+	if _manual_tree_control_enabled():
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				pressed = true
+				press_point = event.position
+				last_point = event.position
+				_set_manual_aim_from_view(event.position, true)
+			else:
+				pressed = false
+				# A tap sets a lasting aim point; the hero keeps its normal cadence there.
+				_set_manual_aim_from_view(event.position, true)
+			accept_event()
+		elif event is InputEventMouseMotion:
+			var firing: bool = pressed or bool(world.get("manual_firing"))
+			_set_manual_aim_from_view(event.position, firing)
+			last_point = event.position
+			accept_event()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			pressed = true

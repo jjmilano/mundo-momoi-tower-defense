@@ -1,6 +1,6 @@
-# Mundo Momoi — Iteración 14
+# Mundo Momoi — Defensa activa 15
 
-Laboratorio de defensa táctica en Godot 4 / GDScript. Santuario pintado, escuadrón de dos o tres guardianes y mejoras temporales elegidas durante la incursión. [Entrega y límites](docs/ITERACION_14_ENTREGA.md) · [Plan](docs/ITERACION_14_EJECUCION.md).
+Defensa de un árbol fijo en Godot 4 / GDScript: apuntado manual, cadencia automática, selección de guardián durante la pelea y mejoras por partida. [Dirección vigente](docs/ITERACION_15_DIRECCION.md) · [Investigación del referente](docs/RESEARCH_15_KING_DIES_RICH.md). La entrega 14 queda documentada como antecedente.
 
 ## Jugar y compartir
 
@@ -8,11 +8,11 @@ Laboratorio de defensa táctica en Godot 4 / GDScript. Santuario pintado, escuad
 - Código privado; localmente abrir `Jugar.cmd` o `project.godot` en Godot 4.7.2.
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
-## Cómo jugar al experimento 14
+## Cómo jugar a la defensa activa
 
 1. En Guardianes prepara dos o tres integrantes y asigna sus puestos. Armería permite elegir equipo y amuletos.
 2. En Mi árbol elige Escuadrón y Entrenar. El ritmo corto tiene tres oleadas de 60 segundos de entradas más limpieza; la prueba larga tiene 180 segundos por oleada.
-3. Los guardianes se desplazan cerca de su puesto y atacan automáticamente. Toca un retrato para seleccionarlo; activa sus poderes con los dos botones inferiores. Q/E cambia foco, 1/2 activa poderes, R usa la emergencia del árbol y espacio pausa.
+3. Los guardianes defienden desde puestos fijos alrededor del árbol. Toca o arrastra en la arena para apuntar el ataque del seleccionado. Cambia de héroe tocando o deslizando sus retratos; activa sus poderes con los dos botones inferiores. Q/E cambia foco, 1/2 activa poderes, R usa la emergencia del árbol y espacio pausa.
 4. Las bajas dan XP compartida. Al subir de nivel, el combate pausa para elegir una mejora u omitirla. Entre oleadas hay otra elección. Las mejoras duran esta partida.
 5. Defiende el núcleo y elimina los enemigos pendientes para ganar. El recinto nuevo en rombo es visual; no añade otra regla de muro. Los modos históricos conservan sus sistemas.
 

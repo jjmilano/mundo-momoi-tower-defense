@@ -33,6 +33,9 @@ var _selected_instance_id := ""
 var _safe_insets := Vector4i.ZERO
 
 var _top_bar: PanelContainer
+var _manual_hint_panel: PanelContainer
+var _manual_hint_label: Label
+var _manual_tree_control := false
 var _bottom_panel: PanelContainer
 var _top_margin: MarginContainer
 var _top_row: HBoxContainer
@@ -76,7 +79,6 @@ var _info_description: Label
 var _pressed_portrait: Control
 var _portrait_press_id := ""
 var _portrait_press_position := Vector2.ZERO
-var _portrait_dragged := false
 var _pressed_ability: Control
 var _pressed_ability_index := -1
 var _ability_press_position := Vector2.ZERO
@@ -182,6 +184,14 @@ func set_safe_insets(insets: Vector4i) -> void:
 		_layout_for_size()
 
 
+func set_manual_tree_control(enabled: bool) -> void:
+	_manual_tree_control = enabled
+	if is_instance_valid(_manual_hint_panel):
+		_manual_hint_panel.visible = enabled
+	if is_node_ready():
+		_layout_for_size()
+
+
 func get_selected_instance_id() -> String:
 	return _selected_instance_id
 
@@ -197,6 +207,24 @@ func _build_ui() -> void:
 	_top_bar.offset_top = 12.0
 	_top_bar.offset_bottom = 92.0
 	add_child(_top_bar)
+
+	_manual_hint_panel = PanelContainer.new()
+	_manual_hint_panel.name = "ManualAimHint"
+	_manual_hint_panel.visible = false
+	_manual_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_manual_hint_panel.add_theme_stylebox_override("panel", _panel_style(Color("17251e", 0.82), Color("a07b49", 0.66), 12, 1))
+	add_child(_manual_hint_panel)
+	var hint_margin := MarginContainer.new()
+	hint_margin.add_theme_constant_override("margin_left", 12)
+	hint_margin.add_theme_constant_override("margin_right", 12)
+	hint_margin.add_theme_constant_override("margin_top", 5)
+	hint_margin.add_theme_constant_override("margin_bottom", 5)
+	_manual_hint_panel.add_child(hint_margin)
+	_manual_hint_label = _label("Toca o arrastra en la arena para apuntar. Disparo automático. Desliza retratos para cambiar.", 12, INK)
+	_manual_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_manual_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_manual_hint_label.max_lines_visible = 2
+	hint_margin.add_child(_manual_hint_label)
 
 	_top_margin = MarginContainer.new()
 	_top_margin.add_theme_constant_override("margin_left", 12)
@@ -371,6 +399,18 @@ func _layout_for_size() -> void:
 	_top_bar.offset_right = -12.0 - float(_safe_insets.z)
 	_top_bar.offset_top = (8.0 if compact_landscape else 12.0) + float(_safe_insets.y)
 	_top_bar.offset_bottom = (64.0 if compact_landscape else 92.0) + float(_safe_insets.y)
+	if is_instance_valid(_manual_hint_panel):
+		var hint_width := minf(560.0, maxf(0.0, size.x - 24.0 - float(_safe_insets.x + _safe_insets.z)))
+		var hint_top := (64.0 if compact_landscape else 92.0) + float(_safe_insets.y) + 4.0
+		_manual_hint_panel.anchor_left = 0.5
+		_manual_hint_panel.anchor_right = 0.5
+		_manual_hint_panel.anchor_top = 0.0
+		_manual_hint_panel.anchor_bottom = 0.0
+		_manual_hint_panel.offset_left = -hint_width * 0.5
+		_manual_hint_panel.offset_right = hint_width * 0.5
+		_manual_hint_panel.offset_top = hint_top
+		_manual_hint_panel.offset_bottom = hint_top + 56.0
+		_manual_hint_panel.visible = _manual_tree_control
 	if is_instance_valid(_roster_scroll):
 		_roster_scroll.custom_minimum_size.y = 64.0 if _stacked_portrait_layout else (62.0 if _compact_dock_layout() else 76.0)
 	var narrow_header := size.x < 380.0
@@ -754,12 +794,11 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, touch.position)
-			_portrait_dragged = false
+			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
 			var released_at := _local_pointer_position(chip, touch.position)
-			if not _portrait_dragged and released_at.distance_to(_portrait_press_position) <= CLICK_DRAG_TOLERANCE and _portrait_press_id == instance_id:
-				_select_guardian(instance_id)
+			_finish_portrait_gesture(released_at, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return
@@ -771,23 +810,24 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, mouse.position)
-			_portrait_dragged = false
+			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
 			var released_at := _local_pointer_position(chip, mouse.position)
-			if not _portrait_dragged and released_at.distance_to(_portrait_press_position) <= CLICK_DRAG_TOLERANCE and _portrait_press_id == instance_id:
-				_select_guardian(instance_id)
+			_finish_portrait_gesture(released_at, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return
-	if event is InputEventScreenDrag and _pressed_portrait == chip:
-		var drag := event as InputEventScreenDrag
-		if _local_pointer_position(chip, drag.position).distance_to(_portrait_press_position) > CLICK_DRAG_TOLERANCE:
-			_portrait_dragged = true
-	elif event is InputEventMouseMotion and _pressed_portrait == chip:
-		var motion := event as InputEventMouseMotion
-		if _local_pointer_position(chip, motion.position).distance_to(_portrait_press_position) > CLICK_DRAG_TOLERANCE:
-			_portrait_dragged = true
+
+
+func _finish_portrait_gesture(released_at: Vector2, instance_id: String) -> void:
+	if _portrait_press_id != instance_id:
+		return
+	var travel := released_at - _portrait_press_position
+	if travel.length() <= CLICK_DRAG_TOLERANCE:
+		_select_guardian(instance_id)
+	elif absf(travel.x) > absf(travel.y):
+		_select_relative(-1 if travel.x > 0.0 else 1)
 
 
 func _on_ability_gui_input(event: InputEvent, control: Control, ability_index: int) -> void:
@@ -1152,7 +1192,6 @@ func _clear_portrait_press() -> void:
 	_pressed_portrait = null
 	_portrait_press_id = ""
 	_portrait_press_position = Vector2.ZERO
-	_portrait_dragged = false
 
 
 func _clear_ability_press() -> void:

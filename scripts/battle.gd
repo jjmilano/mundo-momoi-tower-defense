@@ -45,7 +45,11 @@ const RANGED_STANDOFF_FACTOR: float = 0.58
 const BRUTE_EXPOSED_DURATION: float = 2.5
 const BRUTE_EXPOSED_DAMAGE_MULTIPLIER: float = 1.25
 const COMBAT_LOG_SCHEMA_VERSION: int = 1
-const RUNTIME_VERSION: String = "13.0"
+const RUNTIME_VERSION: String = "15.0"
+const MANUAL_TREE_RING_RADIUS: float = 118.0
+const MANUAL_PROJECTILE_SPEED: float = 650.0
+const MANUAL_PROJECTILE_RADIUS: float = 7.0
+const MANUAL_MELEE_HALF_ANGLE: float = 0.62
 const PERFECT_WARD_WINDOW: float = 0.8
 const GUARDIAN_STATES: Array[String] = ["GUARD", "ACQUIRE", "APPROACH", "ENGAGE", "STALLED", "RETURN", "GUARD_BROKEN"]
 const GUARDIAN_TARGET_LOCK: float = 0.6
@@ -88,6 +92,14 @@ var guardian_guard: Array[float] = []
 var guardian_retreat_timers: Array[float] = []
 var guardian_block_ids: Array = []
 var mobile_defenders: bool = false
+var manual_tree_control: bool = false
+var controlled_guardian_instance_id: String = ""
+var manual_aim_world_position: Vector2 = CENTER
+var manual_aim_valid: bool = false
+var manual_firing: bool = false
+var manual_basic_attacks: int = 0
+var manual_shots_hit: int = 0
+var manual_shots_missed: int = 0
 var tree_addons: bool = false
 var addon_loadout: Array[String] = ["thorn", "thorn"]
 var rings: Array[float] = [180.0, 180.0, 180.0, 180.0]
@@ -584,9 +596,17 @@ func setup(config: Dictionary) -> void:
 			content_errors.append("No existe el escenario diagnóstico %s." % diagnostic_scenario_id)
 			push_error(content_errors[-1])
 			return
-	defense_mode = "tree" if str(config.get("defense_mode", "wall")) == "tree" else "wall"
-	mobile_defenders = bool(config.get("mobile_defenders", false))
-	assigned_movement_enabled = bool(config.get("assigned_movement_enabled", true))
+	manual_tree_control = bool(config.get("manual_tree_control", false))
+	defense_mode = "tree" if manual_tree_control or str(config.get("defense_mode", "wall")) == "tree" else "wall"
+	mobile_defenders = false if manual_tree_control else bool(config.get("mobile_defenders", false))
+	assigned_movement_enabled = false if manual_tree_control else bool(config.get("assigned_movement_enabled", true))
+	controlled_guardian_instance_id = ""
+	manual_aim_world_position = CENTER
+	manual_aim_valid = false
+	manual_firing = false
+	manual_basic_attacks = 0
+	manual_shots_hit = 0
+	manual_shots_missed = 0
 	tree_addons = bool(config.get("tree_addons", false))
 	addon_loadout.clear()
 	var addon_definitions: Dictionary = unit_defs.get("addons", {})
@@ -597,6 +617,8 @@ func setup(config: Dictionary) -> void:
 	team.clear()
 	if not _configure_roster(config): return
 	for entry: Dictionary in roster_instances: team.append(str(entry["definition_id"]))
+	if not roster_instances.is_empty():
+		controlled_guardian_instance_id = str(roster_instances[0].get("roster_instance_id", ""))
 	talents.clear()
 	var requested_talents: Dictionary = config.get("talents", config.get("talent_choices", {}))
 	for key: String in team:
@@ -625,7 +647,7 @@ func setup(config: Dictionary) -> void:
 	basic_attack_counts.clear()
 	skill_uses.clear()
 	ability_use_counts.clear()
-	var movement_enabled: bool = deployment_mode == "assigned_posts"
+	var movement_enabled: bool = deployment_mode == "assigned_posts" and not manual_tree_control
 	for slot: int in range(team.size()):
 		attack_timers.append(0.2)
 		basic_attack_counts.append(0)
@@ -757,7 +779,7 @@ func setup(config: Dictionary) -> void:
 	for binding: Dictionary in cooldown_bindings:
 		ability_use_counts["%s|%s" % [str(binding["roster_instance_id"]), str(binding["ability_id"])]] = 0
 	simulation_tick = 0
-	combat_loadout = {"team": team.duplicate(), "defender_sectors": defender_sectors.duplicate(), "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "roster": roster_instances.duplicate(true), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "defense_mode": defense_mode, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
+	combat_loadout = {"team": team.duplicate(), "defender_sectors": defender_sectors.duplicate(), "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "roster": roster_instances.duplicate(true), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "defense_mode": defense_mode, "manual_tree_control": manual_tree_control, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
 	progression = null
 	if run_progression_enabled:
 		progression = RunProgression.new()
@@ -801,6 +823,7 @@ func _scenario_name() -> String:
 	return diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else active_scenario_id
 
 func _experiment_id() -> String:
+	if manual_tree_control: return "manual_tree_control"
 	return "assigned_posts" if deployment_mode == "assigned_posts" else "legacy_static"
 
 func get_combat_record(result: Dictionary = {}) -> Dictionary:
@@ -827,6 +850,9 @@ func get_combat_record(result: Dictionary = {}) -> Dictionary:
 			"perfect_blocks": perfect_blocks,
 			"abilities_used": abilities_used,
 			"tree_emergency_uses": tree_emergency_uses,
+			"manual_basic_attacks": manual_basic_attacks,
+			"manual_shots_hit": manual_shots_hit,
+			"manual_shots_missed": manual_shots_missed,
 			"loot_consumed": loot_applied + loot_skipped,
 			"loot_skipped": loot_skipped,
 			"core_remaining": snappedf(core, 0.001)
@@ -864,6 +890,8 @@ func abort_battle() -> Dictionary:
 
 func set_paused(value: bool) -> void:
 	paused = value
+	if value:
+		manual_firing = false
 	_emit_status()
 
 func set_time_scale(value: float) -> void:
@@ -872,6 +900,37 @@ func set_time_scale(value: float) -> void:
 func select_sector(value: int) -> void:
 	sector = clampi(value, 0, 3)
 	_emit_status()
+
+func set_controlled_guardian(instance_id: String) -> bool:
+	if instance_id.is_empty(): return false
+	var found: bool = false
+	for entry: Dictionary in roster_instances:
+		if str(entry.get("roster_instance_id", "")) == instance_id:
+			found = true
+			break
+	if not found: return false
+	if controlled_guardian_instance_id == instance_id: return true
+	controlled_guardian_instance_id = instance_id
+	_record_event("manual_guardian_selected", {"roster_instance_id": instance_id})
+	if is_instance_valid(visual) and visual is CanvasItem: visual.queue_redraw()
+	_emit_status()
+	return true
+
+func set_manual_aim(world_position: Vector2, firing: bool) -> void:
+	if not manual_tree_control:
+		return
+	if not is_finite(world_position.x) or not is_finite(world_position.y):
+		return
+	manual_aim_world_position = world_position
+	manual_aim_valid = true
+	manual_firing = firing and running and not paused and not awaiting_choice and not finished
+	if is_instance_valid(visual) and visual is CanvasItem: visual.queue_redraw()
+
+func _controlled_guardian_slot() -> int:
+	for slot: int in range(roster_instances.size()):
+		if str(roster_instances[slot].get("roster_instance_id", "")) == controlled_guardian_instance_id:
+			return slot
+	return -1
 
 func tree_attack_at(_world_position: Vector2) -> bool:
 	# Compatibility shim for the old arena click. Emergency attacks now use the dedicated UI action.
@@ -1037,11 +1096,7 @@ func step(dt: float) -> void:
 	_measure_assigned_guardian_progress(dt)
 	_update_guardian_blocks()
 	_update_tree_addons(dt)
-	for slot: int in range(team.size()):
-		attack_timers[slot] -= dt
-		if attack_timers[slot] <= 0.0:
-			if not _guardian_is_retreating(slot): _auto_attack(slot)
-			attack_timers[slot] += _basic_attack_interval(slot)
+	_update_basic_attacks(dt)
 	_update_effects(dt)
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) > 0.0: _update_enemy(enemy, dt)
@@ -1185,6 +1240,8 @@ func _sync_progression_pause() -> void:
 	var progression_state: Dictionary = progression.get_state()
 	var pending: Variant = progression_state.get("pending_choices", [])
 	awaiting_choice = pending is Array and not pending.is_empty()
+	if manual_tree_control and awaiting_choice:
+		manual_firing = false
 	if awaiting_choice and not was_awaiting_choice:
 		_emit_status()
 
@@ -1295,6 +1352,10 @@ func _enemy_position(enemy: Dictionary) -> Vector2:
 	return CENTER + Vector2.from_angle(float(enemy["angle"])) * float(enemy["distance"])
 
 func _home_position(slot: int) -> Vector2:
+	if manual_tree_control:
+		if slot < 0 or team.is_empty(): return CENTER
+		var angle: float = -PI / 2.0 + TAU * float(slot) / float(team.size())
+		return CENTER + Vector2.from_angle(angle) * MANUAL_TREE_RING_RADIUS
 	if deployment_mode == "assigned_posts" and slot >= 0 and slot < roster_instances.size():
 		return _formation_position(str(roster_instances[slot].get("post_id", "")), _post_subindex_for_slot(slot))
 	if defense_mode == "tree" and not mobile_defenders:
@@ -1350,6 +1411,11 @@ func _clamp_mobile_position(slot: int, position: Vector2) -> Vector2:
 	return position
 
 func _update_mobile_defenders(dt: float) -> void:
+	if manual_tree_control:
+		for slot: int in range(team.size()):
+			_set_guardian_target(slot, -1)
+			_set_guardian_state(slot, "GUARD")
+		return
 	if deployment_mode == "assigned_posts":
 		_update_assigned_guardians(dt)
 		return
@@ -1873,6 +1939,91 @@ func _hero_damage_multiplier(slot: int) -> float:
 		multiplier *= float(modifiers.get("basic_damage_multiplier", 1.0))
 	return multiplier
 
+func _update_basic_attacks(dt: float) -> void:
+	if not manual_tree_control:
+		for slot: int in range(team.size()):
+			attack_timers[slot] -= dt
+			if attack_timers[slot] <= 0.0:
+				if not _guardian_is_retreating(slot): _auto_attack(slot)
+				attack_timers[slot] += _basic_attack_interval(slot)
+		return
+	var controlled_slot: int = _controlled_guardian_slot()
+	for slot: int in range(team.size()):
+		attack_timers[slot] = maxf(0.0, attack_timers[slot] - dt)
+	if controlled_slot >= 0 and manual_firing and not _guardian_is_retreating(controlled_slot) and attack_timers[controlled_slot] <= 0.0:
+		_manual_attack(controlled_slot)
+		attack_timers[controlled_slot] = _basic_attack_interval(controlled_slot)
+
+func _manual_attack(slot: int) -> void:
+	if slot < 0 or slot >= team.size() or not manual_aim_valid:
+		return
+	var origin: Vector2 = _slot_position(slot)
+	var direction: Vector2 = origin.direction_to(manual_aim_world_position)
+	if direction.is_zero_approx():
+		return
+	var definition: Dictionary = unit_defs.get(team[slot], {})
+	if definition.is_empty():
+		return
+	manual_basic_attacks += 1
+	basic_attack_counts[slot] += 1
+	if str(definition.get("attack_kind", "ranged")) == "melee":
+		_manual_melee_attack(slot, origin, direction, definition)
+		return
+	var maximum_range: float = maxf(1.0, float(definition.get("range", 180.0)))
+	var distance: float = minf(maximum_range, origin.distance_to(manual_aim_world_position))
+	if distance <= 1.0:
+		return
+	var tint: Color = Color(str(definition.get("color", "83e4c8")))
+	var damage: float = float(definition.get("damage", 0.0)) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	var splash: float = 0.0
+	if team[slot] == "mage":
+		splash = float(definition.get("splash", 0.0))
+		if run_progression_enabled:
+			splash *= float(_progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
+	_spawn_manual_projectile(slot, origin, direction, distance, damage, tint, splash, team[slot] == "mage", false)
+	if run_progression_enabled and team[slot] == "archer":
+		var branch: Dictionary = _progression_modifiers_for_slot(slot)
+		var branch_interval: int = int(branch.get("branch_every_n_basic_attacks", 0))
+		if branch_interval > 0 and basic_attack_counts[slot] % branch_interval == 0:
+			var branch_direction: Vector2 = direction.rotated(0.11 if basic_attack_counts[slot] % 2 == 0 else -0.11)
+			_spawn_manual_projectile(slot, origin, branch_direction, distance, damage * float(branch.get("branch_extra_damage_ratio", 0.0)), tint, 0.0, false, true)
+			_record_event("run_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "target_position": manual_aim_world_position, "damage_ratio": float(branch.get("branch_extra_damage_ratio", 0.0)), "secondary_projectile": true})
+	feedback.emit("magic" if team[slot] == "mage" else "shot", origin, float(slot), tint)
+
+func _spawn_manual_projectile(slot: int, origin: Vector2, direction: Vector2, distance: float, damage: float, tint: Color, splash: float, impact_zone: bool, secondary: bool) -> void:
+	var endpoint: Vector2 = origin + direction.normalized() * distance
+	var duration: float = maxf(0.08, distance / MANUAL_PROJECTILE_SPEED)
+	var kind: String = "magic" if team[slot] == "mage" else "arrow"
+	effects.append({"from": origin, "to": endpoint, "life": duration, "duration": duration, "kind": kind, "color": tint, "manual_projectile": true, "manual_direction": direction.normalized(), "manual_distance": distance, "manual_travelled": 0.0, "manual_damage": damage, "manual_radius": MANUAL_PROJECTILE_RADIUS, "manual_splash": splash, "manual_impact_zone": impact_zone, "manual_secondary": secondary, "source_slot": slot})
+	_record_event("manual_shot_fired", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "unit": team[slot], "target_position": endpoint, "secondary_projectile": secondary, "impact_zone": impact_zone})
+
+func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, definition: Dictionary) -> void:
+	var reach: float = maxf(1.0, float(definition.get("range", 90.0)))
+	var candidates: Array[Dictionary] = []
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) <= 0.0: continue
+		var offset: Vector2 = _enemy_position(enemy) - origin
+		if offset.length() > reach + float(enemy.get("radius", 0.0)) or offset.is_zero_approx(): continue
+		if direction.dot(offset.normalized()) < cos(MANUAL_MELEE_HALF_ANGLE): continue
+		candidates.append(enemy)
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return origin.distance_to(_enemy_position(a)) < origin.distance_to(_enemy_position(b)))
+	var max_targets: int = int(definition.get("cleave_targets", 1))
+	if run_progression_enabled:
+		max_targets += int(_progression_modifiers_for_slot(slot).get("cleave_targets_bonus", 0))
+	var hit_count: int = 0
+	var tint: Color = Color(str(definition.get("color", "e7b76d")))
+	var damage: float = float(definition.get("damage", 0.0)) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	for enemy: Dictionary in candidates:
+		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		_deal_damage(enemy, damage * marked_multiplier, tint, slot)
+		hit_count += 1
+		if hit_count >= max_targets: break
+	effects.append({"from": origin, "to": origin + direction * reach, "life": 0.22, "duration": 0.22, "kind": "slash", "color": tint})
+	manual_shots_hit += 1 if hit_count > 0 else 0
+	manual_shots_missed += 1 if hit_count == 0 else 0
+	_record_event("manual_melee_resolved", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "direction": direction, "hit_count": hit_count, "range": reach})
+	feedback.emit("shot", origin, float(slot), tint)
+
 func _auto_attack(slot: int) -> void:
 	var definition: Dictionary = unit_defs[team[slot]]
 	var nearest: Dictionary = {}
@@ -1949,6 +2100,9 @@ func _nearest_branch_target(slot: int, primary: Dictionary) -> Dictionary:
 func _update_effects(dt: float) -> void:
 	for effect: Dictionary in effects:
 		effect["life"] = float(effect["life"]) - dt
+		if bool(effect.get("manual_projectile", false)):
+			_update_manual_projectile(effect, dt)
+			continue
 		if not effect.has("target_id"): continue
 		var target: Dictionary = {}
 		for enemy: Dictionary in enemies:
@@ -1975,6 +2129,63 @@ func _update_effects(dt: float) -> void:
 							enemy["slow_factor"] = minf(float(enemy.get("slow_factor", 1.0)), float(effect.get("slow_factor", 1.0)))
 	effects = effects.filter(func(effect: Dictionary) -> bool: return float(effect["life"]) > 0.0)
 	_remove_dead()
+
+func _update_manual_projectile(effect: Dictionary, dt: float) -> void:
+	var total_distance: float = maxf(0.0, float(effect.get("manual_distance", 0.0)))
+	var travelled: float = float(effect.get("manual_travelled", 0.0))
+	var direction: Vector2 = effect.get("manual_direction", Vector2.RIGHT)
+	var next_travelled: float = minf(total_distance, travelled + MANUAL_PROJECTILE_SPEED * dt)
+	var from_position: Vector2 = effect.get("from", CENTER) + direction * travelled
+	var to_position: Vector2 = effect.get("from", CENTER) + direction * next_travelled
+	effect["manual_travelled"] = next_travelled
+	if bool(effect.get("manual_impact_zone", false)):
+		if next_travelled >= total_distance:
+			_resolve_manual_projectile_impact(effect, to_position, -1)
+			effect["life"] = 0.0
+		return
+	var segment: Vector2 = to_position - from_position
+	var segment_length_squared: float = segment.length_squared()
+	var first_hit_id: int = -1
+	var first_hit_position: Vector2 = Vector2.ZERO
+	var first_along: float = INF
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) <= 0.0: continue
+		var enemy_position: Vector2 = _enemy_position(enemy)
+		var along: float = 0.0 if segment_length_squared <= 0.0001 else clampf((enemy_position - from_position).dot(segment) / segment_length_squared, 0.0, 1.0)
+		var closest: Vector2 = from_position + segment * along
+		var collision_radius: float = float(effect.get("manual_radius", MANUAL_PROJECTILE_RADIUS)) + float(enemy.get("radius", 0.0))
+		if closest.distance_squared_to(enemy_position) <= collision_radius * collision_radius and along < first_along:
+			first_along = along
+			first_hit_id = int(enemy.get("id", -1))
+			first_hit_position = closest
+	if first_hit_id >= 0:
+		_resolve_manual_projectile_impact(effect, first_hit_position, first_hit_id)
+		effect["life"] = 0.0
+	elif next_travelled >= total_distance:
+		manual_shots_missed += 1
+		_record_event("manual_shot_resolved", {"roster_instance_id": str(roster_instances[int(effect.get("source_slot", -1))].get("roster_instance_id", "")) if int(effect.get("source_slot", -1)) >= 0 and int(effect.get("source_slot", -1)) < roster_instances.size() else "", "hit": false, "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": false})
+		effect["life"] = 0.0
+
+func _resolve_manual_projectile_impact(effect: Dictionary, impact: Vector2, direct_enemy_id: int) -> void:
+	var source_slot: int = int(effect.get("source_slot", -1))
+	var source_id: String = str(roster_instances[source_slot].get("roster_instance_id", "")) if source_slot >= 0 and source_slot < roster_instances.size() else ""
+	var splash: float = maxf(0.0, float(effect.get("manual_splash", 0.0)))
+	var hits: int = 0
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) <= 0.0: continue
+		var enemy_id: int = int(enemy.get("id", -1))
+		var in_direct_hit: bool = enemy_id == direct_enemy_id
+		var in_impact_zone: bool = bool(effect.get("manual_impact_zone", false)) and impact.distance_to(_enemy_position(enemy)) <= splash + float(enemy.get("radius", 0.0))
+		var in_splash: bool = splash > 0.0 and impact.distance_to(_enemy_position(enemy)) <= splash + float(enemy.get("radius", 0.0))
+		if not in_direct_hit and not in_impact_zone and not in_splash: continue
+		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		_deal_damage(enemy, float(effect.get("manual_damage", 0.0)) * marked_multiplier, effect.get("color", Color.WHITE), source_slot)
+		hits += 1
+	if hits > 0:
+		manual_shots_hit += 1
+	else:
+		manual_shots_missed += 1
+	_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": impact, "target_id": direct_enemy_id, "hit": hits > 0, "hit_count": hits, "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false))})
 
 func _deal_damage(enemy: Dictionary, damage: float, tint: Color, source_slot: int = -1) -> void:
 	if float(enemy["hp"]) <= 0.0: return
@@ -2477,7 +2688,7 @@ func get_guardian_states() -> Array[Dictionary]:
 		var attack_timer: float = maxf(0.0, float(attack_timers[slot])) if slot < attack_timers.size() else 0.0
 		var attack_interval: float = _basic_attack_interval(slot)
 		var current_state: String = _guardian_state(slot)
-		states.append({"slot": slot, "roster_instance_id": str(entry.get("roster_instance_id", "legacy:%s" % team[slot])), "combat_entity_id": int(entry.get("combat_entity_id", slot + 1)), "definition_id": team[slot], "unit": team[slot], "post_id": str(entry.get("post_id", "")), "sector": defender_sectors[slot], "state": current_state, "state_elapsed": float(guardian_motion[slot].get("state_elapsed", 0.0)) if slot < guardian_motion.size() else 0.0, "position": _slot_position(slot), "anchor": _home_position(slot), "target_id": target_id, "target_threat": target_threat, "signature_ability_id": signature_id, "signature_cooldown": signature_cooldown, "signature_cooldown_max": signature_max, "signature_ready": running and not paused and not awaiting_choice and signature_cooldown <= 0.0 and signature_target_valid and not _guardian_is_retreating(slot), "attack_timer": attack_timer, "attack_interval": attack_interval, "attack_phase": "READY" if attack_timer <= 0.0 else "COOLDOWN", "guard": guard_hp, "guard_max": _paladin_guard_max(slot) if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_timer": retreat_remaining, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
+		states.append({"slot": slot, "roster_instance_id": str(entry.get("roster_instance_id", "legacy:%s" % team[slot])), "combat_entity_id": int(entry.get("combat_entity_id", slot + 1)), "definition_id": team[slot], "unit": team[slot], "controlled": str(entry.get("roster_instance_id", "")) == controlled_guardian_instance_id, "post_id": str(entry.get("post_id", "")), "sector": defender_sectors[slot], "state": current_state, "state_elapsed": float(guardian_motion[slot].get("state_elapsed", 0.0)) if slot < guardian_motion.size() else 0.0, "position": _slot_position(slot), "anchor": _home_position(slot), "target_id": target_id, "target_threat": target_threat, "signature_ability_id": signature_id, "signature_cooldown": signature_cooldown, "signature_cooldown_max": signature_max, "signature_ready": running and not paused and not awaiting_choice and signature_cooldown <= 0.0 and signature_target_valid and not _guardian_is_retreating(slot), "attack_timer": attack_timer, "attack_interval": attack_interval, "attack_phase": "READY" if attack_timer <= 0.0 else "COOLDOWN", "guard": guard_hp, "guard_max": _paladin_guard_max(slot) if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_timer": retreat_remaining, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
 	return states
 
 func _priority_threat_status() -> Dictionary:
@@ -2570,6 +2781,14 @@ func get_status() -> Dictionary:
 	var status: Dictionary = {"wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
 	status["runtime_version"] = RUNTIME_VERSION
 	status["experiment_id"] = _experiment_id()
+	status["manual_tree_control"] = manual_tree_control
+	status["controlled_guardian_instance_id"] = controlled_guardian_instance_id
+	status["manual_aim_world_position"] = manual_aim_world_position
+	status["manual_aim_valid"] = manual_aim_valid
+	status["manual_firing"] = manual_firing
+	status["manual_basic_attacks"] = manual_basic_attacks
+	status["manual_shots_hit"] = manual_shots_hit
+	status["manual_shots_missed"] = manual_shots_missed
 	status["awaiting_choice"] = awaiting_choice
 	status["paused"] = paused or awaiting_choice
 	status["progression_state"] = progression_state
@@ -2615,6 +2834,7 @@ func _emit_status() -> void: status_changed.emit(get_status())
 
 func _finish(won: bool) -> void:
 	if finished: return
+	manual_firing = false
 	if run_progression_enabled and not won and progression != null:
 		_sync_progression_combat_context()
 		while true:

@@ -147,6 +147,8 @@ func _ready() -> void:
 	formation.merge(profile.data.get("formation", {}), true)
 	talents.merge(profile.data.get("talents", {}), true)
 	defense_mode = "tree" if str(profile.data.get("defense_mode", "tree")) == "tree" else "wall"
+	if training_deployment_mode == "assigned_posts":
+		defense_mode = "tree"
 	mobile_defenders = "--mobile-lab" in OS.get_cmdline_user_args()
 	var stored_addons: Variant = profile.data.get("addon_loadout", ["thorn", "thorn"])
 	if stored_addons is Array and stored_addons.size() == 2:
@@ -575,7 +577,9 @@ func _set_training_deployment_mode(mode: String) -> void:
 		training_deployment_mode = previous_mode
 		set_notice(profile.last_error)
 		return
-	show_hub("Modo de entrenamiento: %s." % ("Escuadrón · Iteración 14" if mode == "assigned_posts" else "legacy estático · calendario 12.2"))
+	if mode == "assigned_posts":
+		defense_mode = "tree"
+	show_hub("Modo de entrenamiento: %s." % ("Defensa activa" if mode == "assigned_posts" else "Guardia automática"))
 
 
 func _set_training_scenario_duration(duration: String) -> void:
@@ -757,7 +761,7 @@ func start_run() -> void:
 		return
 	if expedition_run:
 		if selected_team.size() != 2:
-			set_notice("La incursión de la versión 12.2 conserva su pareja de dos guardianes.")
+			set_notice("La incursión conserva su pareja de dos guardianes.")
 			return
 		for hero_id: String in selected_team:
 			if equipment.get(hero_id, "balanced") not in expedition.data.get("owned", ["balanced"]):
@@ -1037,8 +1041,9 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	_compose_battle_overlay(arena, top, dock_panel)
 	if not reuse:
 		var battle_config: Dictionary = {"run_id": run_id, "team": selected_team.duplicate(), "seed": run_seed, "talents": talents.duplicate(), "defender_sectors": _formation_array(), "equipment": equipment.duplicate(), "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "deployment_mode": deployment_mode, "guardian_capacity": guardian_capacity, "eligible_guardian_count": get_eligible_guardian_count(), "runtime_profile_id": runtime_profile_id, "roster": selected_roster.duplicate(true)}
+		battle_config["manual_tree_control"] = _is_iteration14_training()
 		if _is_iteration14_training():
-			battle_config["scenario_file"] = _scenario_file(training_scenario_duration, selected_roster.size())
+			battle_config["scenario_file"] = _scenario_file(training_scenario_duration, 2)
 		var capture_mode: bool = "--capture" in OS.get_cmdline_user_args()
 		var seed_option: Dictionary = _command_line_seed_option()
 		if capture_mode and not seed_option.get("provided", false):
@@ -1052,12 +1057,14 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			return
 		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
+	_sync_run_controlled_guardian()
+	if not reuse:
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
 	if deployment_mode != "assigned_posts":
 		_update_selected_hero()
 	_on_status(battle.get_status())
-	set_notice("Selecciona el retrato para enfocar; usa 1/2 para sus poderes. Q/E cambia el guardián · R emergencia · Esc/P/Espacio pausa." if _is_iteration14_training() else ("Cada retrato activa su firma; 1–9 son accesos directos." if deployment_mode == "assigned_posts" else ("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")))
+	set_notice("Toca o arrastra sobre la arena para apuntar; el disparo es automático. Desliza retratos para cambiar. 1/2: poderes · Q/E: foco." if _is_iteration14_training() else ("Cada retrato activa su firma; 1–9 son accesos directos." if deployment_mode == "assigned_posts" else ("Activa tus poderes en el momento justo. Toca el retrato para cambiar de aliado." if compact else "Elige CUÁNDO activar cada poder: el objetivo se selecciona automáticamente. 1–4: poderes · Q/E: cambiar aliado · Espacio: pausa.")))
 	notice_label.hide()
 	_reveal_screen()
 
@@ -1166,6 +1173,7 @@ func _install_run_progression_ui(stage: Control) -> void:
 	stage.add_child(run_hud)
 	run_hud.call("set_safe_insets", viewport_adapter.safe_insets())
 	run_hud.call("configure", selected_roster, unit_info)
+	run_hud.call("set_manual_tree_control", _is_iteration14_training())
 	run_hud.connect("guardian_selected", _on_run_guardian_selected)
 	run_hud.connect("ability_requested", _request_run_ability)
 	run_hud.connect("emergency_requested", _cast_emergency)
@@ -1753,6 +1761,16 @@ func _on_run_guardian_selected(instance_id: String) -> void:
 	if _roster_index_for_id(instance_id) < 0:
 		return
 	run_hud_selected_instance_id = instance_id
+	_sync_run_controlled_guardian()
+
+
+func _sync_run_controlled_guardian() -> void:
+	if not _is_iteration14_training() or not is_instance_valid(battle) or not battle.has_method("set_controlled_guardian"):
+		return
+	if _roster_index_for_id(run_hud_selected_instance_id) < 0 and not selected_roster.is_empty():
+		run_hud_selected_instance_id = str(selected_roster[0].get("roster_instance_id", ""))
+	if not run_hud_selected_instance_id.is_empty():
+		battle.call("set_controlled_guardian", run_hud_selected_instance_id)
 
 
 func _request_run_ability(instance_id: String, ability_id: String) -> void:
@@ -2123,12 +2141,12 @@ func _run_event_recipient_name(event: Dictionary) -> String:
 
 func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
-	dialog.title = "Primera incursión · cómo jugar"
+	dialog.title = "Cómo jugar"
 	var assigned_posts: bool = deployment_mode == "assigned_posts"
 	if _is_iteration14_training():
-		dialog.dialog_text = "DEFENSA DE ESCUADRÓN · ITERACIÓN 14\nTus dos o tres guardianes atacan de forma autónoma desde sus puestos. Selecciona un retrato para enfocar a ese guardián; la selección no lanza un poder.\n\nPODERES\nUsa 1 o 2 para las dos habilidades del guardián enfocado. Mantén una habilidad para leer su efecto; al soltarla no se lanza. Q/E cambia el foco.\n\nPROGRESIÓN\nLa experiencia es compartida. Al aparecer una carta, la batalla pausa hasta elegir una mejora u omitirla. Las cartas indican destinatario, efecto y alcance.\n\nEMERGENCIA Y PAUSA\nR o el botón de emergencia activa el poder del árbol. Esc/P/Espacio pausa o reanuda cuando no hay una elección pendiente. El botón ⋯ permite volver al equipo tras confirmar. Oleadas de 60 s o 180 s, tres fases; ritmo y balance experimentales."
+		dialog.dialog_text = "DEFENSA ACTIVA\nToca o arrastra sobre la arena para apuntar. El guardián enfocado dispara automáticamente al último punto. Desliza los retratos o usa Q/E para cambiar; elegir un retrato solo cambia el foco.\n\nPODERES\nUsa 1 o 2 para las habilidades del guardián enfocado. Mantén un poder para leer su efecto; soltarlo no lo activa.\n\nPROGRESIÓN\nLa experiencia es compartida. Al aparecer una carta, la batalla pausa hasta elegir una mejora u omitirla. Las cartas indican destinatario, efecto y alcance.\n\nEMERGENCIA Y PAUSA\nR o el botón SOS activa el poder del árbol. Esc/P/Espacio pausa o reanuda cuando no hay una elección pendiente. El botón ⋯ permite volver al equipo tras confirmar. Tres oleadas; el ritmo sigue en ajuste."
 	elif assigned_posts:
-		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes y asigna a cada uno un puesto: norte, este, sur u oeste. Se mueven dentro de una zona acotada y atacan solos.\n\nELIGE EL MOMENTO\nCada retrato activa la firma de ese guardián; el objetivo se elige automáticamente. 1–9: firmas asignadas.\n\nEMERGENCIA DEL ÁRBOL\nBotón SOS o R: empuja e interrumpe a los enemigos cercanos. Una carga inicial y otra al limpiar la segunda oleada; máximo dos usos y 45 s de recarga. No consume sin enemigos cercanos. Centrar o F: volver al árbol. Pausa y opciones: Menú.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora temporal a un guardián o brote, u omitirla. No cuesta luz. Entrenar es gratis y no da recompensas. Incursión 12.2: 15 luz por victoria; derrota: 2 por oleada completada. Progreso local."
+		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes y asigna a cada uno un puesto: norte, este, sur u oeste. Se mueven dentro de una zona acotada y atacan solos.\n\nELIGE EL MOMENTO\nCada retrato activa la firma de ese guardián; el objetivo se elige automáticamente. 1-9: firmas asignadas.\n\nEMERGENCIA DEL ÁRBOL\nBotón SOS o R: empuja e interrumpe a los enemigos cercanos. Una carga inicial y otra al limpiar la segunda oleada; máximo dos usos y 45 s de recarga. No consume sin enemigos cercanos. Centrar o F: volver al árbol. Pausa y opciones: Menú.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora temporal a un guardián o brote, u omitirla. No cuesta luz. Entrenar es gratis y no da recompensas. Incursión: 15 luz por victoria; derrota: 2 por oleada completada. Progreso local."
 	else:
 		dialog.dialog_text = "PREPARA TU DEFENSA\nElige dos guardianes, talentos, equipo y dos brotes separados.\nLos guardianes conservan su sector y atacan solos.\n\nELIGE EL MOMENTO\nActiva sus poderes; el objetivo se elige automáticamente.\n1–4: poderes. Q/E o retrato: cambiar aliado. Espacio: pausa.\n\nEMERGENCIA DEL ÁRBOL\nBotón Árbol o R: empuja e interrumpe a los enemigos cercanos.\nUna carga inicial y otra al limpiar la segunda oleada; máximo\ndos usos y 45 s de recarga. No consume sin enemigos cercanos.\nArrastra / WASD: cámara. Centrar o F: volver al árbol.\n\nBOTÍN\nAl limpiar las dos primeras oleadas puedes asignar una mejora\ntemporal a un guardián o brote, u omitirla. No cuesta luz.\nEntrenar es gratis y no da recompensas. Incursión: 15 luz por\nvictoria; derrota: 2 por oleada completada. Progreso local."
 
@@ -2137,7 +2155,7 @@ func _show_help() -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	if compact:
 		if _is_iteration14_training():
-			dialog.dialog_text = "Escuadrón autónomo: selecciona el retrato para enfocar; 1/2 usa sus habilidades. Mantén para ver efecto, soltar no lanza. Q/E cambia foco, R emergencia, Esc/P/Espacio pausa. Las elecciones de progreso pausan la batalla hasta elegir u omitir. El botón ⋯ vuelve al equipo tras confirmar."
+			dialog.dialog_text = "Toca o arrastra sobre la arena para apuntar; el guardián dispara automáticamente al último punto. Desliza los retratos o usa Q/E para cambiar. 1/2 activa sus poderes; mantenlos para leerlos sin lanzarlos. R usa el SOS; Esc/P/Espacio pausa. Las cartas de progreso pausan la batalla hasta elegir u omitir. El botón ⋯ vuelve al equipo tras confirmar."
 		elif assigned_posts:
 			dialog.dialog_text = "Derrota las tres fases y elimina sus refuerzos; el árbol debe seguir vivo.\n\nEn Guardianes asigna Norte, Este, Sur u Oeste. Los ataques normales son automáticos y cada retrato activa la firma de ese guardián; usa 1–9 como atajos.\n\nEl botón SOS o R interrumpe amenazas cercanas. Centrar o F vuelve al árbol; en Menú puedes pausar o volver al equipo.\n\nAnticipa golpes, interrumpe curaciones y combina habilidades. El botín entre oleadas se puede asignar o descartar."
 		else:

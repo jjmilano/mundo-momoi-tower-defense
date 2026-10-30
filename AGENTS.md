@@ -39,3 +39,7 @@ José solicita Luna con razonamiento máximo y modo rápido para subagentes. Apl
 ## Dirección de diseño 13 (22/10/2026)
 
 José autoriza planificar y probar defensa de escuadrón inspirada en la autonomía local de Bad North: puestos asignados con movimiento acotado, plantilla ampliable y despliegue configurable más allá de dos guardianes. Para el experimento, esto reemplaza la restricción estática previa; no reescribir su historia ni afirmar que Carlos aprobó lore nuevo. Ver `docs/PLAN_MAESTRO_13_ESCUADRON.md` y anexos. La entrega del plan no equivale a implementación: el runtime público permanece en 12.2 hasta una entrega posterior verificada.
+
+## Dirección 15 — defensa activa (30/10/2026)
+
+José adopta King Dies Rich como referente mecánico principal. La nueva prueba usa árbol fijo, hordas, zona de apuntado controlada por toque/arrastre o cursor, cadencia automática y cambio de guardián durante la pelea mediante retratos/swipe/Q/E. Esta dirección reemplaza para el experimento el movimiento local del escuadrón 13. El lore y el arte de Momoi siguen siendo propios. Las capturas de WhatsApp y el video son evidencia de referencia, no especificaciones exactas de cifras ni licencia de assets. Ver docs/RESEARCH_15_KING_DIES_RICH.md y docs/ITERACION_15_DIRECCION.md. No describir el catálogo completo del referente como funciones ya implementadas.
