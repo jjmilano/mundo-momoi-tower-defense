@@ -19,7 +19,7 @@ Revisé las páginas oficiales de King Dies Rich y sus fichas de Google Play y S
 | **W** | [Sitio oficial](https://kingdiesrich.com/) — [Gameplay](https://kingdiesrich.com/#gameplay), [escuelas](https://kingdiesrich.com/#schools), [bestiario](https://kingdiesrich.com/#bestiary), [salas](https://kingdiesrich.com/#halls), [reino](https://kingdiesrich.com/#kingdom), [King of Kings](https://kingdiesrich.com/#king-of-kings), [plataformas y controles](https://kingdiesrich.com/#platforms), [FAQ](https://kingdiesrich.com/#faq). | Descripción más extensa del navegador: combate, sistemas, progresión, economía, modos y FAQ. Consultado 30/10/2026. |
 | **P** | [Google Play — King Dies Rich, Outlane, Inc.](https://play.google.com/store/apps/details?id=com.outlane.kingdiesrich) | Ficha móvil y descripción del desarrollador. Indica actualización del 27/10/2026, juego en paisaje, control táctil, soporte offline, ausencia de anuncios y compras dentro de la app. |
 | **S** | [Steam — King Dies Rich, app 5377410](https://store.steampowered.com/app/5377410/King_Dies_Rich/) | Ficha oficial del desarrollador/editor Outlane. Al 30/10/2026 indica salida planeada para el 12/11/2026; por tanto no la traté como build jugable disponible. |
-| **V** | Video recibido: `C:\Users\jjmil\Downloads\WhatsApp Video 2026-10-30 at 10.18.27 AM.mp4`; hoja de contacto [contact.jpg](../artifacts/research15/contact.jpg). | Captura de gameplay y menús en español. No aparece versión/build identificable en los cuadros inspeccionados. |
+| **V** | Video recibido: `C:\Users\jjmil\Downloads\WhatsApp Video 2026-10-30 at 10.18.27 AM.mp4`; hoja de contacto [contact.jpg](media/research15/contact.jpg). | Captura de gameplay y menús en español. No aparece versión/build identificable en los cuadros inspeccionados. |
 
 ## Inventario por mecánica
 
@@ -172,12 +172,12 @@ Los tiempos son segundos del archivo de WhatsApp, no marcas del reloj del juego.
 
 | Evidencia | Imagen derivada | Observación limitada |
 |---|---|---|
-| Hoja de contacto completa | [contact.jpg](../artifacts/research15/contact.jpg) | Selector con “8 salas superadas”; Castillo y Avaricia; cuatro botones de sala por círculo. Combate con rey fijo y foco circular. |
-| Combate | [frame_18.jpg](../artifacts/research15/frames/frame_18.jpg), [frame_57.jpg](../artifacts/research15/frames/frame_57.jpg) | Rey y barra de vida centrados; retícula/círculo de ataque lejos del trono; proyectiles/efectos automáticos; en frame 57 hay un efecto circular grande alrededor del objetivo. |
-| Resultado de asedio | [frame_74.jpg](../artifacts/research15/frames/frame_74.jpg) | Tiempo, oleadas, bajas, oro y controles de resultado/venta/duplicación. |
-| Reino | [frame_84.jpg](../artifacts/research15/frames/frame_84.jpg) | Árbol de mejoras y contador de construcción de esa cuenta. |
-| Tesoro | [frame_92.jpg](../artifacts/research15/frames/frame_92.jpg) | Colección 13/39 y +13% de oro por asedio; botón para recoger una cantidad. |
-| Forja | [frame_96.jpg](../artifacts/research15/frames/frame_96.jpg) | Comparación de atributos, precio y botones de mejorar/reforjar. |
-| Armería y gemas | [frame_100.jpg](../artifacts/research15/frames/frame_100.jpg), [frame_104.jpg](../artifacts/research15/frames/frame_104.jpg) | Equipo agrupado por afinidad; pestaña de ranuras y gemas sueltas, fusionar/vender. |
+| Hoja de contacto completa | [contact.jpg](media/research15/contact.jpg) | Selector con “8 salas superadas”; Castillo y Avaricia; cuatro botones de sala por círculo. Combate con rey fijo y foco circular. |
+| Combate | [frame_18.jpg](media/research15/frame_18.jpg), [frame_57.jpg](media/research15/frame_57.jpg) | Rey y barra de vida centrados; retícula/círculo de ataque lejos del trono; proyectiles/efectos automáticos; en frame 57 hay un efecto circular grande alrededor del objetivo. |
+| Resultado de asedio | [frame_74.jpg](media/research15/frame_74.jpg) | Tiempo, oleadas, bajas, oro y controles de resultado/venta/duplicación. |
+| Reino | [frame_84.jpg](media/research15/frame_84.jpg) | Árbol de mejoras y contador de construcción de esa cuenta. |
+| Tesoro | [frame_92.jpg](media/research15/frame_92.jpg) | Colección 13/39 y +13% de oro por asedio; botón para recoger una cantidad. |
+| Forja | [frame_96.jpg](media/research15/frame_96.jpg) | Comparación de atributos, precio y botones de mejorar/reforjar. |
+| Armería y gemas | [frame_100.jpg](media/research15/frame_100.jpg), [frame_104.jpg](media/research15/frame_104.jpg) | Equipo agrupado por afinidad; pestaña de ranuras y gemas sueltas, fusionar/vender. |
 
 Las capturas extraídas se guardaron en `artifacts/research15/frames/`. Los archivos y la imagen de contacto son evidencia visual secundaria; las reglas se atribuyen a las páginas oficiales indicadas arriba.
