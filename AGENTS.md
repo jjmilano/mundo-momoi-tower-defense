@@ -43,3 +43,8 @@ José autoriza planificar y probar defensa de escuadrón inspirada en la autonom
 ## Dirección 15 — defensa activa (30/10/2026)
 
 José adopta King Dies Rich como referente mecánico principal. La nueva prueba usa árbol fijo, hordas, zona de apuntado controlada por toque/arrastre o cursor, cadencia automática y cambio de guardián durante la pelea mediante retratos/swipe/Q/E. Esta dirección reemplaza para el experimento el movimiento local del escuadrón 13. El lore y el arte de Momoi siguen siendo propios. Las capturas de WhatsApp y el video son evidencia de referencia, no especificaciones exactas de cifras ni licencia de assets. Ver docs/RESEARCH_15_KING_DIES_RICH.md y docs/ITERACION_15_DIRECCION.md. No describir el catálogo completo del referente como funciones ya implementadas.
+
+
+## Plan16 vigente (30/10/2026)
+
+José solicita un plan exhaustivo de reemplazo del producto heredado, con defensa de centro fijo tipo King Dies Rich y HUD limpio. Guía activa: docs/PLAN_MAESTRO_16_REEMPLAZO.md y docs/PLAN_16_COMBATE_PROGRESION.md. Un solo camino Defender; retirar de la experiencia Anillo, alternancia de modos, Entrenar/Incursión duplicados, cardinales y datos técnicos. Migrar saves antes de podar runtime. El plan no es implementación; conservar documentación histórica y no afirmar que esas eliminaciones o el nuevo HUD ya fueron publicados.

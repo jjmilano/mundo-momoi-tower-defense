@@ -1,6 +1,6 @@
 # Iteración 15 — Ataque dirigido desde el árbol
 
-Estado: variante local y opcional en preparación; no exportada ni publicada.
+Estado histórico: primer corte integrado y publicado en la iteración15; ver DISTRIBUCION.md para evidencia de entrega. El plan de reemplazo vigente es PLAN_MAESTRO_16_REEMPLAZO.md; sus cambios todavía no están implementados.
 
 ## Hipótesis
 

@@ -1,6 +1,10 @@
-# Mundo Momoi — Defensa activa 15
+# Mundo Momoi — Defensa activa
 
 Defensa de un árbol fijo en Godot 4 / GDScript: apuntado manual, cadencia automática, selección de guardián durante la pelea y mejoras por partida. [Dirección vigente](docs/ITERACION_15_DIRECCION.md) · [Investigación del referente](docs/RESEARCH_15_KING_DIES_RICH.md). La entrega 14 queda documentada como antecedente.
+
+## Plan vigente de reemplazo
+
+La siguiente ejecución se rige por [Plan maestro16](docs/PLAN_MAESTRO_16_REEMPLAZO.md) y su [anexo de combate y progresión](docs/PLAN_16_COMBATE_PROGRESION.md). Incluye retiro de modos antiguos, reconstrucción de HUD y unificación de preparación, partida y recompensa. Es un plan pendiente; la demo sigue en15 hasta una entrega posterior verificada.
 
 ## Jugar y compartir
 

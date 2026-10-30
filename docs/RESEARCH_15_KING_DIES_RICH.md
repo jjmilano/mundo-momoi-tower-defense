@@ -139,6 +139,8 @@ Los alcances de guardado y red difieren: torneo y sincronización web requieren 
 
 ## Adaptación viable a Mundo Momoi
 
+> Propuestas históricas de la investigación15. El contrato vigente es PLAN_MAESTRO_16_REEMPLAZO.md: apuntado directo de trayectoria/área y cadencia automática, sin retorno a blancos automáticos al perder el foco. Las propuestas de asistencia de esta sección no describen el comportamiento implementado ni deben usarse para reintroducirlo.
+
 El proyecto ya tiene un núcleo diferente: árbol como objetivo, dos/tres guardianes con puestos, ataques básicos y selección automática de blancos, poderes activados por el jugador y señales de timing. En Iteración 14 se cambia el héroe enfocado tocando su retrato y con Q/E. En la Iteración 15 acordada, el nuevo foco modifica solo el básico del héroe seleccionado y los brotes/add-ons siguen automáticos. Por eso la mejora apropiada no es reemplazarlo por un rey estático ni llevar un cursor que mande a todos.
 
 | Referencia KDR | Estado del baseline Momoi 14 documentado | Lectura para Iteración 15 |
