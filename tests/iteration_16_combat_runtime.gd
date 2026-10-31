@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_scenario_load_and_manual_aim()
 	_test_autumn_sanctuary()
 	_test_persistent_bonuses()
+	_test_cached_target_invalidation()
 	_test_direct_attack_and_no_ai_fallback()
 	_test_chapter_transition_and_temporary_loot()
 	_test_defeat_and_boss_victory()
@@ -96,6 +97,19 @@ func _test_persistent_bonuses() -> void:
 	_check(is_equal_approx(float(modified._effective_cooldown_max(0)), float(base._effective_cooldown_max(0)) * 0.97), "la mejora permanente reduce la recarga efectiva")
 	base.queue_free()
 	modified.queue_free()
+
+
+func _test_cached_target_invalidation() -> void:
+	var battle: Variant = _new_battle("iter16-cache")
+	battle.start_battle()
+	battle._spawn_enemy(false, "sprout", 0, 1, "cache-test")
+	var enemy: Dictionary = battle.enemies.back()
+	_set_enemy_position(battle, enemy, battle.CENTER + Vector2.UP * 100.0)
+	battle._refresh_skill_targets(0.0, true)
+	_check(bool(battle._status_skill_target(0).get("valid", false)), "el estado reutiliza un objetivo vivo")
+	enemy["hp"] = 0.0
+	_check(not bool(battle._status_skill_target(0).get("valid", true)), "el estado descarta el objetivo si muere antes de actualizar la caché")
+	battle.queue_free()
 
 
 func _test_scenario_load_and_manual_aim() -> void:

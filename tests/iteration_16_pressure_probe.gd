@@ -18,6 +18,10 @@ func _run() -> void:
 	for index: int in range(60):
 		battle._spawn_enemy(false, "sprout", index % 4, 1, "pressure-probe")
 	var count: int = battle.enemies.size()
+	battle._refresh_skill_targets(0.0, true)
+	var status_start: int = Time.get_ticks_usec()
+	for _sample: int in range(100): battle.get_status()
+	var status_mean: float = float(Time.get_ticks_usec() - status_start) / 100000.0
 	var samples: Array[float] = []
 	for frame: int in range(300):
 		var before: int = Time.get_ticks_usec()
@@ -26,6 +30,6 @@ func _run() -> void:
 	samples.sort()
 	var sum := 0.0
 	for sample: float in samples: sum += sample
-	print("PRESSURE16 | " + JSON.stringify({"initial_enemies": count, "frames": samples.size(), "mean_ms": snappedf(sum / samples.size(), 0.001), "p95_ms": samples[int(samples.size() * 0.95)], "max_ms": samples.back(), "scope": "headless simulation only"}))
+	print("PRESSURE16 | " + JSON.stringify({"initial_enemies": count, "frames": samples.size(), "mean_ms": snappedf(sum / samples.size(), 0.001), "p95_ms": samples[int(samples.size() * 0.95)], "max_ms": samples.back(), "status_mean_ms": snappedf(status_mean, 0.001), "scope": "headless simulation only"}))
 	battle.queue_free()
 	quit(0 if count == 60 else 1)

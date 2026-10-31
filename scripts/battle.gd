@@ -3040,6 +3040,14 @@ func _refresh_skill_targets(dt: float, force: bool = false) -> void:
 			skill_target_cache[index] = _select_skill_target(index)
 			skill_target_locks[index] = 0.15
 
+func _status_skill_target(index: int) -> Dictionary:
+	# Status is emitted often and must agree with the existing short-lived target cache.
+	# Casting still recomputes its selection, so a vanished target never receives damage.
+	if index >= 0 and index < skill_target_cache.size():
+		var cached: Dictionary = skill_target_cache[index]
+		if _selection_is_still_valid(cached): return cached
+	return _select_skill_target(index)
+
 func cast_ability(index: int) -> bool:
 	if deployment_mode != "legacy_static": return false
 	return _cast_bound_ability(index)
@@ -3253,7 +3261,7 @@ func get_guardian_states() -> Array[Dictionary]:
 				break
 		var signature_cooldown: float = cooldowns[signature_index] if signature_index >= 0 else 0.0
 		var signature_max: float = _effective_cooldown_max(signature_index) if signature_index >= 0 else 0.0
-		var signature_target_valid: bool = bool(_select_skill_target(signature_index).get("valid", false)) if signature_index >= 0 else false
+		var signature_target_valid: bool = bool(_status_skill_target(signature_index).get("valid", false)) if signature_index >= 0 else false
 		var target_id: int = int(guardian_motion[slot].get("target_id", -1)) if slot < guardian_motion.size() else -1
 		var target: Dictionary = _find_enemy_by_id(target_id)
 		var target_threat: Dictionary = {"active": false, "kind": "", "remaining_s": 0.0}
@@ -3447,7 +3455,7 @@ func _get_ability_cooldowns() -> Dictionary:
 		var instance_id: String = str(binding.get("roster_instance_id", ""))
 		var ability_id: String = str(binding.get("ability_id", ""))
 		var slot: int = int(binding.get("guardian_slot", -1))
-		var target: Dictionary = _select_skill_target(index)
+		var target: Dictionary = _status_skill_target(index)
 		var remaining: float = cooldowns[index] if index < cooldowns.size() else 0.0
 		var maximum: float = _effective_cooldown_max(index)
 		var valid: bool = bool(target.get("valid", false)) and slot >= 0 and not _guardian_is_retreating(slot)
