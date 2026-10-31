@@ -1,0 +1,17 @@
+Mundo Momoi — prototipo de defensa táctica
+
+Juego y contenido original: trabajo privado del equipo Mundo Momoi. El uso de recursos externos no concede derechos sobre la marca ni sobre arte original de Carlos.
+
+Godot Engine 4.7.2: MIT License, Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. Texto completo en GODOT_LICENSE.txt.
+https://godotengine.org/license/
+
+Kenney Tiny Town y Tiny Dungeon: CC0 1.0 Universal. Licencias originales en KENNEY_TINY_TOWN_LICENSE.txt y KENNEY_TINY_DUNGEON_LICENSE.txt.
+https://kenney.nl/assets/tiny-town
+https://kenney.nl/assets/tiny-dungeon
+
+Pixelify Sans: SIL Open Font License 1.1. Texto completo en PIXELIFY_SANS_OFL.txt.
+https://github.com/google/fonts/tree/main/ofl/pixelifysans
+
+Los sonidos se generan mediante código del prototipo.
+
+Atkinson Hyperlegible Regular - Copyright 2020 Braille Institute of America, Inc. SIL Open Font License 1.1. See ATKINSON_HYPERLEGIBLE_OFL.txt. Source: https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible

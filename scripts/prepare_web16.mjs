@@ -3,12 +3,17 @@
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output || path.resolve(input) === path.resolve(output)) {
   throw new Error('Usage: node scripts/prepare_web16.mjs <export directory> <new output directory>');
 }
 await mkdir(output, { recursive: true });
+const noticesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/third_party_notices');
+for (const name of ['GODOT_LICENSE.txt', 'KENNEY_TINY_TOWN_LICENSE.txt', 'KENNEY_TINY_DUNGEON_LICENSE.txt', 'PIXELIFY_SANS_OFL.txt', 'ATKINSON_HYPERLEGIBLE_OFL.txt', 'THIRD_PARTY_NOTICES.txt']) {
+  await copyFile(path.join(noticesDir, name), path.join(output, name));
+}
 for (const name of ['index.js', 'index.audio.worklet.js', 'index.audio.position.worklet.js', 'index.icon.png', 'index.apple-touch-icon.png', 'index.png']) {
   try { await copyFile(path.join(input, name), path.join(output, name)); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
