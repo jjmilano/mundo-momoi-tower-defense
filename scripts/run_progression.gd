@@ -449,7 +449,9 @@ func _build_options(choice: Dictionary) -> Array[Dictionary]:
 				continue
 			var weight: int = int(definition.get("base_weight", 1)) * (2 if rank > 0 else 1)
 			candidates.append(_make_option_seed(upgrade_id, definition, recipient, rank, maximum, weight, "upgrade"))
-	if source == "wave_reward":
+	# A completed recipe is meaningful at the next decision, including a level-up.
+	# Limiting it to chapter rewards made evolutions almost unreachable in a short run.
+	if source in ["wave_reward", "level_up"]:
 		for evolution_id: String in _evolution_defs.keys():
 			var evolution: Dictionary = _evolution_defs[evolution_id]
 			for recipient: Dictionary in _recipients_for(evolution):
@@ -744,7 +746,7 @@ func _option_still_eligible(choice: Dictionary, option: Dictionary) -> bool:
 		var definition: Dictionary = _upgrade_defs[item_id]
 		return _recipient_exists(str(option.get("recipient_scope", "")), target_id, str(option.get("target_definition_id", ""))) and _rank_for(item_id, target_id) < int(definition.get("max_rank", 0))
 	if _evolution_defs.has(item_id):
-		return str(choice.get("source", "")) == "wave_reward" and not _unlocked_evolutions.has(_rank_key(item_id, target_id)) and _evolution_recipe_met(_evolution_defs[item_id], target_id)
+		return str(choice.get("source", "")) in ["wave_reward", "level_up"] and not _unlocked_evolutions.has(_rank_key(item_id, target_id)) and _evolution_recipe_met(_evolution_defs[item_id], target_id)
 	if _fallback_defs.has(item_id):
 		if item_id == FALLBACK_HEAL and not _core_heal_available:
 			return false

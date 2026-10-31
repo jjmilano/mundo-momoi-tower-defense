@@ -132,7 +132,7 @@
       "id": "evolution_archer_triple_volley",
       "name": "Descarga triple",
       "definition_id": "archer",
-      "source": "wave_reward",
+      "source": "level_up_or_reward",
       "requires": {"archer_branch": 2, "archer_volley_radius": 1},
       "effect_text": "Descarga puede alcanzar hasta 3 flechas; cada proyectil inflige 40% del daño.",
       "effect": {"max_projectiles": 3, "projectile_damage_ratio": 0.4}
@@ -141,7 +141,7 @@
       "id": "evolution_roots_death_slow",
       "name": "Raíces expansivas",
       "definition_id": "mage",
-      "source": "wave_reward",
+      "source": "level_up_or_reward",
       "requires": {"mage_roots_duration": 2, "mage_slow_damage": 1},
       "effect_text": "Al morir un enemigo enraizado, ralentiza 2 s a un enemigo en 60 px. No se propaga en cadena.",
       "effect": {"duration_s": 2.0, "radius": 60.0, "max_targets": 1, "recursive": false}
