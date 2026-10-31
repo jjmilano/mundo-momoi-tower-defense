@@ -61,6 +61,8 @@ var run_pause_motion_button: Button
 var run_pause_build_panel: Control
 var run_pause_build_content: VBoxContainer
 var run_pause_build_button: Button
+var run_pause_menu_scroll: ScrollContainer
+var run_pause_menu_panel: PanelContainer
 var run_hud_selected_instance_id: String = ""
 var run_item_snapshot: Dictionary = {}
 var run_upgrade_events: Array[Dictionary] = []
@@ -223,6 +225,7 @@ func _queue_layout_refresh() -> void:
 
 func _refresh_layout() -> void:
 	layout_pending = false
+	_resize_pause_menu()
 	var old_key: String = layout_key
 	_detect_layout()
 	if old_key == layout_key or not is_instance_valid(shell_margin):
@@ -468,6 +471,8 @@ func _clear_screen() -> void:
 	run_pause_build_panel = null
 	run_pause_build_content = null
 	run_pause_build_button = null
+	run_pause_menu_scroll = null
+	run_pause_menu_panel = null
 	loot_pause_active = false
 	objective_label = null
 	opportunity_label = null
@@ -902,18 +907,20 @@ func _build_run_pause_overlay(stage: Control) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	run_pause_overlay.add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
+	run_pause_menu_panel = panel
 	panel.custom_minimum_size.x = minf(360.0, maxf(280.0, get_viewport_rect().size.x - 32.0))
 	panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 12, 18))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
 	var menu_scroll := ScrollContainer.new()
-	menu_scroll.custom_minimum_size.y = minf(440.0, maxf(220.0, get_viewport_rect().size.y - 36.0))
+	run_pause_menu_scroll = menu_scroll
 	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(menu_scroll)
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", 8)
 	menu_scroll.add_child(stack)
+	_resize_pause_menu()
 	stack.add_child(_label("En pausa", 25, INK))
 	stack.add_child(_paragraph("El combate y las recargas están detenidos.", 14, MUTED))
 	stack.add_child(_button("Seguir defendiendo", _resume_from_pause, true))
@@ -938,6 +945,14 @@ func _build_run_pause_overlay(stage: Control) -> void:
 	stack.add_child(_button("Abandonar defensa", _ask_abandon))
 	if paused:
 		run_pause_overlay.show()
+
+
+func _resize_pause_menu() -> void:
+	var dimensions: Vector2 = get_viewport_rect().size
+	if is_instance_valid(run_pause_menu_panel):
+		run_pause_menu_panel.custom_minimum_size.x = minf(360.0, maxf(200.0, dimensions.x - 32.0))
+	if is_instance_valid(run_pause_menu_scroll):
+		run_pause_menu_scroll.custom_minimum_size.y = minf(440.0, maxf(160.0, dimensions.y - 36.0))
 
 
 func _toggle_pause_build() -> void:
