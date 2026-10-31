@@ -58,6 +58,9 @@ var run_choice_panel: Control
 var run_pause_overlay: Control
 var run_pause_sound_button: Button
 var run_pause_motion_button: Button
+var run_pause_build_panel: Control
+var run_pause_build_content: VBoxContainer
+var run_pause_build_button: Button
 var run_hud_selected_instance_id: String = ""
 var run_item_snapshot: Dictionary = {}
 var run_upgrade_events: Array[Dictionary] = []
@@ -462,6 +465,9 @@ func _clear_screen() -> void:
 	run_pause_overlay = null
 	run_pause_sound_button = null
 	run_pause_motion_button = null
+	run_pause_build_panel = null
+	run_pause_build_content = null
+	run_pause_build_button = null
 	loot_pause_active = false
 	objective_label = null
 	opportunity_label = null
@@ -900,9 +906,14 @@ func _build_run_pause_overlay(stage: Control) -> void:
 	panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 12, 18))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
+	var menu_scroll := ScrollContainer.new()
+	menu_scroll.custom_minimum_size.y = minf(440.0, maxf(220.0, get_viewport_rect().size.y - 36.0))
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(menu_scroll)
 	var stack: VBoxContainer = VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", 8)
-	panel.add_child(stack)
+	menu_scroll.add_child(stack)
 	stack.add_child(_label("En pausa", 25, INK))
 	stack.add_child(_paragraph("El combate y las recargas están detenidos.", 14, MUTED))
 	stack.add_child(_button("Seguir defendiendo", _resume_from_pause, true))
@@ -910,10 +921,43 @@ func _build_run_pause_overlay(stage: Control) -> void:
 	stack.add_child(run_pause_sound_button)
 	run_pause_motion_button = _button("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", _toggle_motion)
 	stack.add_child(run_pause_motion_button)
+	run_pause_build_button = _button("Ver mejoras de esta defensa", _toggle_pause_build)
+	stack.add_child(run_pause_build_button)
+	var build_scroll := ScrollContainer.new()
+	build_scroll.name = "PauseBuildScroll"
+	build_scroll.custom_minimum_size = Vector2(0, 100)
+	build_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	build_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(build_scroll)
+	run_pause_build_panel = build_scroll
+	run_pause_build_content = VBoxContainer.new()
+	run_pause_build_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	build_scroll.add_child(run_pause_build_content)
+	build_scroll.hide()
 	stack.add_child(_button("Cómo jugar", _show_help))
 	stack.add_child(_button("Abandonar defensa", _ask_abandon))
 	if paused:
 		run_pause_overlay.show()
+
+
+func _toggle_pause_build() -> void:
+	if not is_instance_valid(run_pause_build_panel) or not is_instance_valid(run_pause_build_content): return
+	var opening: bool = not run_pause_build_panel.visible
+	for child: Node in run_pause_build_content.get_children():
+		run_pause_build_content.remove_child(child)
+		child.queue_free()
+	if opening:
+		var count: int = 0
+		for event: Dictionary in run_upgrade_events:
+			if str(event.get("type", "")) == "choice_skipped": continue
+			var rank: int = int(event.get("rank_after", 0))
+			var rank_text: String = " · rango %d" % rank if rank > 0 else ""
+			run_pause_build_content.add_child(_paragraph("%s · %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 13, INK))
+			count += 1
+		if count == 0:
+			run_pause_build_content.add_child(_paragraph("Todavía no elegiste mejoras en esta defensa.", 13, MUTED))
+	run_pause_build_panel.visible = opening
+	run_pause_build_button.text = "Ocultar mejoras" if opening else "Ver mejoras de esta defensa"
 
 
 func _resume_from_pause() -> void:

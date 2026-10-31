@@ -5,7 +5,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 ## Disponible en el proyecto local
 
 - Ruta principal Defender, apuntado por zona, guardián activo, ataques automáticos y cambio de personaje; HUD de combate compacto y pausa.
-- Encuentro piloto de tres minutos, enemigos, jefe, experiencia y elecciones temporales. Sus valores son hipótesis de balance, no garantía de diversión ni de paridad con otro juego.
+- Encuentro piloto de tres minutos, enemigos, jefe, experiencia y elecciones temporales; la pausa permite consultar las mejoras elegidas. Sus valores son hipótesis de balance, no garantía de diversión ni de paridad con otro juego.
 - Inventario persistente, equipo, afinidades y recompensas con recibos para impedir duplicados; migración de perfiles anteriores.
 - Gemas, ranuras, fusión, mejora y reforja en la armería. Tras la primera partida se reciben tres gemas de prueba.
 - Tres ramas permanentes del árbol con costes visibles; vida, daño básico y recarga se incorporan al estado de combate. La compra se guarda con un recibo idempotente.
@@ -13,7 +13,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 
 ## Verificaciones realizadas
 
-- Pruebas automatizadas de combate (48, incluidas carga del santuario de otoño y efecto real de árbol y gemas), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- Pruebas automatizadas de combate (48, incluidas carga del santuario de otoño y efecto real de árbol y gemas), equipo en combate (39), HUD y pausa (50), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
 - Una simulación reproducible que apunta siempre al enemigo más cercano reveló que el calendario anterior sólo llegaba a 3–4 enemigos simultáneos. Se duplicaron los enemigos comunes salvo en las dos primeras entradas: el caso simulado del claro pasó de 28 a 50 apariciones y de 4 a 7 enemigos simultáneos. El caso sin apuntar pierde cerca de los 52 segundos. Una densidad experimental todavía mayor perdió en el claro y ganó en otoño. Son señales de calibración con una política automática, no una prueba de diversión ni una tasa de victoria humana.
 - En la curva elegida, una segunda política que actualiza el apuntado sólo una vez por segundo también supera ambos santuarios con la semilla probada; conserva aproximadamente 76 % de vida en el claro y 86 % en otoño. Esto sugiere que aún hay margen para aumentar tensión y que los santuarios no están equilibrados entre sí, pero no sustituye mediciones con jugadores.
 - Una variante exploratoria de un enemigo común adicional por evento subió el claro a 64 apariciones y terminó con 48 % de vida para la política de apuntado de un segundo. Se conserva como hipótesis, no se activa hasta contrastarla en una sesión real: los bots reaccionan, usan poderes y eligen cartas de manera distinta de una persona.

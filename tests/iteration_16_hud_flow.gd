@@ -222,6 +222,13 @@ func _test_run_hud_signals_and_pause() -> void:
 	_check(bool(main.get("paused")) and fake_battle.paused and (main.get("run_pause_overlay") as Control).visible, "el único control visible de pausa abre el overlay y congela Battle")
 	_check(_find_button_by_text(main.get("run_pause_overlay") as Node, "Seguir defendiendo") != null, "el overlay permite reanudar la defensa")
 	_check(_find_button_by_text(main.get("run_pause_overlay") as Node, "Cómo jugar") != null and _find_button_by_text(main.get("run_pause_overlay") as Node, "Abandonar defensa") != null, "la pausa reúne ayuda y abandono en el mismo menú")
+	var build_button := _find_button_by_text(main.get("run_pause_overlay") as Node, "Ver mejoras de esta defensa")
+	_check(build_button != null, "la pausa permite consultar la build")
+	if build_button != null:
+		build_button.emit_signal("pressed")
+		_check((main.get("run_pause_build_panel") as Control).visible, "la lista de mejoras se despliega sin reanudar combate")
+		build_button.emit_signal("pressed")
+		_check(not (main.get("run_pause_build_panel") as Control).visible, "la lista de mejoras se puede cerrar")
 	var sound_button := _find_button_by_prefix(main.get("run_pause_overlay") as Node, "Sonido:")
 	if sound_button != null:
 		sound_button.emit_signal("pressed")
