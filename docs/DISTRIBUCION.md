@@ -1,4 +1,10 @@
-## Entrega actual — Defensa activa 15 (30/10/2026)
+## Trabajo local — iteración 16 (31/10/2026)
+
+- Código de trabajo en la rama privada `codex/combate-con-identidad-12`; consultar el commit más reciente en Git. [Estado y verificaciones](ESTADO_IMPLEMENTACION_16.md).
+- Se generan exportaciones locales en `exports/v16/web` y `exports/v16/windows`; son pruebas de trabajo y pueden quedar desactualizadas cuando cambia el código. La exportación no acredita una sesión completa ni el funcionamiento en un teléfono físico.
+- El paquete web fraccionado se probó localmente, pero no se publicó como iteración 16. Por indicación de José, la elección del alojamiento no debe frenar el desarrollo; la distribución definitiva se revisa más adelante.
+
+## Última entrega pública registrada — Defensa activa 15 (30/10/2026)
 
 - URL: https://mundo-momoi-demo.tempestsouthern.chatgpt.site ; Sites versión16, despliegue `appgdep_6ae4c2aafcf081919fb985eceaf793ae`, succeeded.
 - Código jugable: `3df8be7`; investigación/evidencia: `b033bf6`, rama privada codex/combate-con-identidad-12. Fuente Sites `fc21cb1313aeaa8cd3db8b0084ca5c53376d014d`. Sin merge a main.
