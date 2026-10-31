@@ -9,7 +9,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var rows: Array[Dictionary] = []
 	for scenario: String in ["iteration_16_horde", "iteration_16_autumn"]:
-		for policy: String in ["idle", "nearest", "delayed_1s"]:
+		for policy: String in ["idle", "nearest", "delayed_1s", "mage", "paladin"]:
 			for density: String in ["baseline", "plus_one", "double"]:
 				rows.append(_simulate(scenario, policy, density))
 	print("BALANCE16 | " + JSON.stringify(rows))
@@ -19,7 +19,12 @@ func _simulate(scenario: String, policy: String, density: String) -> Dictionary:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
 	battle.set_process(false)
-	battle.setup({"run_id": "probe-" + scenario + "-" + policy, "scenario_id": scenario, "scenario_file": "res://data/scenarios/%s.json" % scenario, "manual_tree_control": true, "defense_mode": "tree", "runtime_profile_id": "squad14", "guardian_capacity": 2, "eligible_guardian_count": 2, "seed": 42, "team": ["archer", "mage"], "roster": [{"roster_instance_id": "probe:archer", "definition_id": "archer"}, {"roster_instance_id": "probe:mage", "definition_id": "mage"}]})
+	var team: Array = ["archer", "mage"]
+	var roster: Array = [{"roster_instance_id": "probe:archer", "definition_id": "archer"}, {"roster_instance_id": "probe:mage", "definition_id": "mage"}]
+	if policy == "paladin":
+		team.append("sentinel")
+		roster.append({"roster_instance_id": "probe:sentinel", "definition_id": "sentinel"})
+	battle.setup({"run_id": "probe-" + scenario + "-" + policy, "scenario_id": scenario, "scenario_file": "res://data/scenarios/%s.json" % scenario, "manual_tree_control": true, "defense_mode": "tree", "runtime_profile_id": "squad14", "guardian_capacity": team.size(), "eligible_guardian_count": team.size(), "seed": 42, "team": team, "roster": roster})
 	if not battle.content_valid:
 		return {"scenario": scenario, "error": battle.content_errors}
 	if density != "baseline":
@@ -30,6 +35,10 @@ func _simulate(scenario: String, policy: String, density: String) -> Dictionary:
 					enemies.append(enemy_id)
 					if density == "plus_one": break
 	battle.start_battle()
+	var slot := 0
+	if policy == "mage": slot = 1
+	if policy == "paladin": slot = 2
+	battle.set_controlled_guardian(str(roster[slot].get("roster_instance_id", "")))
 	var maximum_alive := 0
 	var choices := 0
 	for frame in range(int(220.0 / STEP)):
@@ -46,11 +55,11 @@ func _simulate(scenario: String, policy: String, density: String) -> Dictionary:
 			var nearest: Dictionary = battle.enemies[0]
 			for enemy: Dictionary in battle.enemies:
 				if float(enemy.get("distance", INF)) < float(nearest.get("distance", INF)): nearest = enemy
-			if policy == "nearest" or frame % 20 == 0:
+			if policy != "delayed_1s" or frame % 20 == 0:
 				battle.set_manual_aim(battle._enemy_position(nearest), true)
 			if frame % 10 == 0:
-				battle.cast_ability(0)
-				battle.cast_ability(1)
+				battle.cast_ability(slot * 2)
+				battle.cast_ability(slot * 2 + 1)
 				battle.cast_tree_emergency()
 		battle.step(STEP)
 	var result := {"scenario": scenario, "policy": policy, "density": density, "seconds": snappedf(battle.elapsed, 0.1), "finished": battle.finished, "core": snappedf(battle.core / maxf(1.0, battle.core_max), 0.01), "kills": battle.kills, "spawned": battle.spawned, "maximum_alive": maximum_alive, "choices": choices, "boss_defeated": battle.boss_defeated}
