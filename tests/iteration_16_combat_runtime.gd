@@ -21,13 +21,13 @@ func _check(condition: bool, label: String) -> void:
 		push_error("FAIL | " + label)
 
 
-func _new_battle(run_id: String) -> Variant:
+func _new_battle(run_id: String, scenario: String = "iteration_16_horde") -> Variant:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
 	battle.setup({
 		"run_id": run_id,
-		"scenario_id": "iteration_16_horde",
-		"scenario_file": "res://data/scenarios/iteration_16_horde.json",
+		"scenario_id": scenario,
+		"scenario_file": "res://data/scenarios/%s.json" % scenario,
 		"manual_tree_control": true,
 		"defense_mode": "tree",
 		"runtime_profile_id": "squad14",
@@ -58,6 +58,7 @@ func _capture_result(result: Dictionary) -> void:
 func _run() -> void:
 	print("=== Iteración 16 · runtime de combate ===")
 	_test_scenario_load_and_manual_aim()
+	_test_autumn_sanctuary()
 	_test_direct_attack_and_no_ai_fallback()
 	_test_chapter_transition_and_temporary_loot()
 	_test_defeat_and_boss_victory()
@@ -70,6 +71,14 @@ func _run() -> void:
 		for failure: String in failures:
 			print(" - " + failure)
 		quit(1)
+
+
+func _test_autumn_sanctuary() -> void:
+	var battle: Variant = _new_battle("iter16-autumn", "iteration_16_autumn")
+	_check(bool(battle.content_valid), "el santuario otoñal carga su encuentro: " + str(battle.content_errors))
+	_check(str(battle.active_scenario_id) == "iteration_16_autumn", "la defensa usa el escenario otoñal seleccionado")
+	_check(ResourceLoader.exists("res://assets/iteration16/terrain/santuario-otonio.png") and ResourceLoader.exists("res://assets/iteration16/enemies/ciervo-ceniza.png"), "los recursos del bosque y del jefe están importados")
+	battle.queue_free()
 
 
 func _test_scenario_load_and_manual_aim() -> void:
