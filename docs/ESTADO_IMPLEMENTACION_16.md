@@ -14,14 +14,15 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 ## Verificaciones realizadas
 
 - Pruebas automatizadas de combate (44, incluidas carga del santuario de otoño y sus recursos), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
-- El motor importó los recursos y exportó la versión web sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar.
+- El motor importó los recursos y exportó Web y Windows sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar; también se compraron una mejora del árbol y un hito de colección.
+- Para el límite de tamaño del alojamiento se preparó una versión local con el motor comprimido y los datos en dos partes. Se comprobó que arranca en Chrome; aún no acredita publicación ni soporte en todos los navegadores.
 - Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.
 
 ## Pendiente antes de presentar la entrega como terminada
 
 - Probar una partida completa con victoria y derrota reales, elecciones, balance y rendimiento con hordas; validar flujo en teléfono físico y tamaños previstos. Una prueba automatizada no sustituye una sesión humana.
 - Revisar el segundo escenario y jefe en una partida real; medir visibilidad, escalado, input táctil, efectos y audio.
-- Validar el recorrido de forja y árbol mediante interacción visible, además de pruebas de funciones; revisar claridad de costes y estados de error.
+- Validar el recorrido de forja mediante interacción visible, además de pruebas de funciones; revisar claridad de costes y estados de error.
 - Verificar el recorrido visible de colección y resultado, y ajustar los elementos heredados que sigan visibles.
 - Actualizar exportaciones web y Windows tras el último cambio, validar la versión distribuida, registrar commit y sincronizar documentación en Drive. Ninguna publicación queda acreditada por la exportación local.
 - Las capturas de referencia de Carlos inspiran el diseño; el arte propio y el lore final siguen en desarrollo. El contenido publicado del juego de referencia no se considera una especificación completa.
