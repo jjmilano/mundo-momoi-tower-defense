@@ -1,0 +1,27 @@
+# Estado de implementación — iteración 16
+
+Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de alcance; este documento separa lo implementado de lo que aún debe comprobarse.
+
+## Disponible en el proyecto local
+
+- Ruta principal Defender, apuntado por zona, guardián activo, ataques automáticos y cambio de personaje; HUD de combate compacto y pausa.
+- Encuentro piloto de tres minutos, enemigos, jefe, experiencia y elecciones temporales. Sus valores son hipótesis de balance, no garantía de diversión ni de paridad con otro juego.
+- Inventario persistente, equipo, afinidades y recompensas con recibos para impedir duplicados; migración de perfiles anteriores.
+- Gemas, ranuras, fusión, mejora y reforja en la armería. Tras la primera partida se reciben tres gemas de prueba.
+- Tres ramas permanentes del árbol con costes visibles; vida, daño básico y recarga se incorporan al estado de combate. La compra se guarda con un recibo idempotente.
+- Segundo santuario de otoño que se desbloquea al ganar el primero, con escenario y jefe propios provisionales; colección de piezas descubiertas con premios de luz reclamables una sola vez por hitos.
+
+## Verificaciones realizadas
+
+- Pruebas automatizadas de combate (41), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- El motor importó los recursos y exportó la versión web sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar.
+- Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.
+
+## Pendiente antes de presentar la entrega como terminada
+
+- Probar una partida completa con victoria y derrota reales, elecciones, balance y rendimiento con hordas; validar flujo en teléfono físico y tamaños previstos. Una prueba automatizada no sustituye una sesión humana.
+- Revisar el segundo escenario y jefe en una partida real; medir visibilidad, escalado, input táctil, efectos y audio.
+- Validar el recorrido de forja y árbol mediante interacción visible, además de pruebas de funciones; revisar claridad de costes y estados de error.
+- Verificar el recorrido visible de colección y resultado, y ajustar los elementos heredados que sigan visibles.
+- Actualizar exportaciones web y Windows tras el último cambio, validar la versión distribuida, registrar commit y sincronizar documentación en Drive. Ninguna publicación queda acreditada por la exportación local.
+- Las capturas de referencia de Carlos inspiran el diseño; el arte propio y el lore final siguen en desarrollo. El contenido publicado del juego de referencia no se considera una especificación completa.

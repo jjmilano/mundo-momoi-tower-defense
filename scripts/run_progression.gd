@@ -26,6 +26,7 @@ var _ranks: Dictionary = {}
 var _unlocked_evolutions: Dictionary = {}
 var _enemy_xp_claims: Dictionary = {}
 var _rewarded_waves: Dictionary = {}
+var _rewarded_encounters: Dictionary = {}
 var _pending_choices: Array[Dictionary] = []
 var _events: Array[Dictionary] = []
 var _decision_sequence: int = 0
@@ -63,11 +64,22 @@ func gain_xp(enemy_id: Variant, amount: int) -> bool:
 
 
 func request_wave_reward(wave_index: int) -> bool:
-	if not _is_configured or wave_index < 0 or _rewarded_waves.has(wave_index):
+	return request_encounter_reward("chapter:%02d" % wave_index, "chapter", wave_index)
+
+
+func request_encounter_reward(encounter_id: String, encounter_kind: String, chapter_index: int = -1) -> bool:
+	if not _is_configured or encounter_id.is_empty() or encounter_kind not in ["chapter", "elite", "boss"]:
 		return false
-	_rewarded_waves[wave_index] = true
-	_last_wave_index = maxi(_last_wave_index, wave_index)
-	_enqueue_ticket("wave_reward", _level, wave_index, false)
+	if chapter_index < -1 or _rewarded_encounters.has(encounter_id):
+		return false
+	if encounter_kind == "chapter" and (chapter_index < 0 or _rewarded_waves.has(chapter_index)):
+		return false
+	_rewarded_encounters[encounter_id] = {"kind": encounter_kind, "chapter_index": chapter_index}
+	if encounter_kind == "chapter":
+		_rewarded_waves[chapter_index] = true
+	_last_wave_index = maxi(_last_wave_index, chapter_index)
+	_enqueue_ticket("wave_reward", _level, chapter_index, false, encounter_id, encounter_kind)
+	_events.append({"type": "encounter_reward_queued", "encounter_id": encounter_id, "encounter_kind": encounter_kind, "chapter_index": chapter_index})
 	return true
 
 
@@ -124,6 +136,7 @@ func get_state() -> Dictionary:
 		"xp_to_next": xp_to_next,
 		"xp_for_next_level": xp_to_next,
 		"wave": _last_wave_index,
+		"rewarded_encounters": _rewarded_encounters.keys(),
 		"roster": _roster.duplicate(true),
 		"addons": _addons.duplicate(true),
 		"pending_choices": pending,
@@ -237,6 +250,7 @@ func _reset_run() -> void:
 	_unlocked_evolutions.clear()
 	_enemy_xp_claims.clear()
 	_rewarded_waves.clear()
+	_rewarded_encounters.clear()
 	_pending_choices.clear()
 	_events.clear()
 	_decision_sequence = 0
@@ -371,13 +385,15 @@ func _xp_spent_for_level(level: int) -> int:
 	return spent
 
 
-func _enqueue_ticket(source: String, level: int, wave_index: int, before_wave_rewards: bool) -> void:
+func _enqueue_ticket(source: String, level: int, wave_index: int, before_wave_rewards: bool, encounter_id: String = "", encounter_kind: String = "") -> void:
 	_decision_sequence += 1
 	var ticket: Dictionary = {
 		"choice_id": "run:%d:decision:%04d" % [_seed, _decision_sequence],
 		"source": source,
 		"level": level,
 		"wave_index": wave_index,
+		"encounter_id": encounter_id,
+		"encounter_kind": encounter_kind,
 		"options": [],
 		"materialized": false
 	}
@@ -412,6 +428,8 @@ func _materialize_current_choice() -> void:
 			"source": str(choice.get("source", "")),
 			"level": int(choice.get("level", _level)),
 			"wave_index": int(choice.get("wave_index", -1)),
+			"encounter_id": str(choice.get("encounter_id", "")),
+			"encounter_kind": str(choice.get("encounter_kind", "")),
 			"option_count": options.size()
 		})
 		return
@@ -685,6 +703,8 @@ func _record_choice_auto_skip(choice: Dictionary) -> void:
 		"source": str(choice.get("source", "")),
 		"level": int(choice.get("level", _level)),
 		"wave_index": int(choice.get("wave_index", -1)),
+		"encounter_id": str(choice.get("encounter_id", "")),
+		"encounter_kind": str(choice.get("encounter_kind", "")),
 		"reason": "no_eligible_options"
 	})
 
@@ -756,6 +776,8 @@ func _apply_selected_option(choice: Dictionary, selected: Dictionary) -> Diction
 	event["choice_id"] = str(choice.get("choice_id", ""))
 	event["source"] = str(choice.get("source", ""))
 	event["wave_index"] = int(choice.get("wave_index", -1))
+	event["encounter_id"] = str(choice.get("encounter_id", ""))
+	event["encounter_kind"] = str(choice.get("encounter_kind", ""))
 	if _upgrade_defs.has(item_id):
 		var next_rank: int = _rank_for(item_id, target_id) + 1
 		_ranks[_rank_key(item_id, target_id)] = next_rank
@@ -825,8 +847,8 @@ func _match_upgrade_modifiers(result: Dictionary, upgrade_id: String, rank: int,
 			result["slow_target_damage_multiplier"] = 1.0 + float(values.get("slow_target_damage_bonus", 0.15)) * rank
 		"sentinel_cleave":
 			result["cleave_targets_bonus"] = int(values.get("cleave_targets_bonus", 1)) * rank
-		"sentinel_guard":
-			result["guard_multiplier"] = 1.0 + float(values.get("guard_bonus", 0.2)) * rank
+		"sentinel_impact":
+			result["basic_damage_multiplier"] = 1.0 + float(values.get("basic_damage_bonus", 0.12)) * rank
 		"sentinel_ward_cooldown":
 			result["ward_cooldown_multiplier"] = maxf(0.1, 1.0 - float(values.get("ward_cooldown_reduction", 0.1)) * rank)
 		"thorn_third_shot":

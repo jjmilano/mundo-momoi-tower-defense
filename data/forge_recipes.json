@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "gem_fusion": {
+    "input_count": 3,
+    "max_rank": 3,
+    "cost_light": 0
+  },
+  "upgrade": {
+    "max_level": 3,
+    "cost_by_next_level": [5, 8, 12],
+    "increments_by_stat": {
+      "damage": 1,
+      "range": 2,
+      "radius": 2,
+      "splash_radius": 2,
+      "duration": 0.1,
+      "barrier": 2
+    }
+  },
+  "reforge": {
+    "cost_light": 6,
+    "options": [
+      {
+        "id": "eco_firme",
+        "label": "Eco firme",
+        "description": "Añade daño al ataque básico.",
+        "effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 1}
+      },
+      {
+        "id": "paso_vivo",
+        "label": "Paso vivo",
+        "description": "Amplía el alcance del ataque básico.",
+        "effect": {"target": "basic", "stat": "range", "operation": "add", "value": 8}
+      },
+      {
+        "id": "savia_retenida",
+        "label": "Savia retenida",
+        "description": "Aumenta la barrera concedida al árbol.",
+        "effect": {"target": "tree", "stat": "barrier", "operation": "add", "value": 5}
+      }
+    ]
+  }
+}

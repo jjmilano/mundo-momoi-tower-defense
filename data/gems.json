@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "families": [
+    {"id": "impacto", "name": "Filo"},
+    {"id": "control", "name": "Raíz"},
+    {"id": "savia", "name": "Savia"}
+  ],
+  "definitions": [
+    {
+      "id": "gema_filo",
+      "family": "impacto",
+      "name": "Gema de Filo",
+      "description": "Refuerza el impacto de los ataques básicos.",
+      "effects_by_rank": [
+        {"target": "basic", "stat": "damage", "operation": "add", "value": 1},
+        {"target": "basic", "stat": "damage", "operation": "add", "value": 2},
+        {"target": "basic", "stat": "damage", "operation": "add", "value": 3}
+      ]
+    },
+    {
+      "id": "gema_raiz",
+      "family": "control",
+      "name": "Gema de Raíz",
+      "description": "Extiende el control aplicado por los ataques básicos.",
+      "effects_by_rank": [
+	        {"target": "basic", "stat": "root_on_hit", "operation": "set", "value": {"duration_s": 0.45}},
+	        {"target": "basic", "stat": "root_on_hit", "operation": "set", "value": {"duration_s": 0.65}},
+	        {"target": "basic", "stat": "root_on_hit", "operation": "set", "value": {"duration_s": 0.85}}
+      ]
+    },
+    {
+      "id": "gema_savia",
+      "family": "savia",
+      "name": "Gema de Savia",
+      "description": "Aumenta la resistencia máxima del árbol.",
+      "effects_by_rank": [
+        {"target": "tree", "stat": "max_hp", "operation": "add", "value": 15},
+        {"target": "tree", "stat": "max_hp", "operation": "add", "value": 25},
+        {"target": "tree", "stat": "max_hp", "operation": "add", "value": 40}
+      ]
+    }
+  ]
+}

@@ -75,21 +75,21 @@ func _build_shell() -> void:
 	_center.add_child(_panel)
 
 	_panel_margin = MarginContainer.new()
-	_panel_margin.add_theme_constant_override("margin_left", 18)
-	_panel_margin.add_theme_constant_override("margin_right", 18)
-	_panel_margin.add_theme_constant_override("margin_top", 15)
-	_panel_margin.add_theme_constant_override("margin_bottom", 14)
+	_panel_margin.add_theme_constant_override("margin_left", 16)
+	_panel_margin.add_theme_constant_override("margin_right", 16)
+	_panel_margin.add_theme_constant_override("margin_top", 12)
+	_panel_margin.add_theme_constant_override("margin_bottom", 12)
 	_panel.add_child(_panel_margin)
 	_content = VBoxContainer.new()
-	_content.add_theme_constant_override("separation", 8)
+	_content.add_theme_constant_override("separation", 6)
 	_panel_margin.add_child(_content)
 
-	_heading = _label("ELIGE UNA MEJORA", 23, GOLD)
+	_heading = _label("ELEGÍ UNA MEJORA", 21, GOLD)
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(_heading)
-	_subheading = _label("Una decisión para esta incursión.", 16, MUTED)
+	_subheading = _label("La defensa está pausada. Elegí el efecto que mejor te sirva.", 14, MUTED)
 	_subheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subheading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subheading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -106,7 +106,7 @@ func _build_shell() -> void:
 
 	_skip_button = Button.new()
 	_skip_button.name = "SkipChoice"
-	_skip_button.text = "Omitir esta elección"
+	_skip_button.text = "Omitir mejora"
 	_skip_button.custom_minimum_size.y = 48.0
 	_skip_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip_button.add_theme_font_size_override("font_size", 16)
@@ -141,12 +141,13 @@ func _apply_layout() -> void:
 	_panel.custom_minimum_size = Vector2(panel_width, panel_height)
 	_panel.size = _panel.custom_minimum_size
 	if is_instance_valid(_panel_margin):
-		_panel_margin.add_theme_constant_override("margin_left", 10 if _vertical_layout else 18)
-		_panel_margin.add_theme_constant_override("margin_right", 10 if _vertical_layout else 18)
-		_panel_margin.add_theme_constant_override("margin_top", 12 if _vertical_layout else 15)
-		_panel_margin.add_theme_constant_override("margin_bottom", 12 if _vertical_layout else 14)
-	_heading.add_theme_font_size_override("font_size", 18 if _vertical_layout else 23)
-	_subheading.add_theme_font_size_override("font_size", 14 if _vertical_layout else 16)
+		_panel_margin.add_theme_constant_override("margin_left", 8 if _vertical_layout else 16)
+		_panel_margin.add_theme_constant_override("margin_right", 8 if _vertical_layout else 16)
+		_panel_margin.add_theme_constant_override("margin_top", 8 if _vertical_layout else 12)
+		_panel_margin.add_theme_constant_override("margin_bottom", 8 if _vertical_layout else 12)
+	_content.add_theme_constant_override("separation", 5 if _vertical_layout else 6)
+	_heading.add_theme_font_size_override("font_size", 17 if _vertical_layout else 21)
+	_subheading.add_theme_font_size_override("font_size", 12 if _vertical_layout else 14)
 	_cards_scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if _vertical_layout else ScrollContainer.SCROLL_MODE_DISABLED
 	_cards_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_cards_scroller.custom_minimum_size = Vector2(0, 0) if _vertical_layout else Vector2(0, 238)
@@ -158,7 +159,7 @@ func _apply_layout() -> void:
 			var card := raw as Button
 			if card == null:
 				continue
-			card.custom_minimum_size = Vector2(0, 240) if _vertical_layout else Vector2(230, 234)
+			card.custom_minimum_size = Vector2(0, 144 if size.y < 700.0 else 168) if _vertical_layout else Vector2(230, 234)
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -175,14 +176,14 @@ func _rebuild_content() -> void:
 	var level := int(_choice.get("level", 0))
 	var wave := int(_choice.get("wave_index", 0))
 	if source in ["level", "level_up", "run_level"]:
-		_heading.text = "NIVEL %d · ELEGÍ UNA CARTA" % level if level > 0 else "ELIGE UNA MEJORA"
-		_subheading.text = "Tres mejoras para esta incursión; elige qué potencia el escuadrón."
+		_heading.text = "NIVEL %d · ELEGÍ UNA MEJORA" % level if level > 0 else "ELEGÍ UNA MEJORA"
+		_subheading.text = "La defensa está pausada mientras elegís."
 	elif source in ["wave", "wave_reward", "intermission"]:
-		_heading.text = "RECOMPENSA DE OLEADA %d" % wave if wave > 0 else "RECOMPENSA DE OLEADA"
-		_subheading.text = "Elige una mejora para seguir resistiendo junto al árbol."
+		_heading.text = "RECOMPENSA DEL ENCUENTRO" if wave <= 0 else "RECOMPENSA · FASE %d" % wave
+		_subheading.text = "La defensa está pausada mientras elegís."
 	else:
-		_heading.text = "ELIGE UNA MEJORA"
-		_subheading.text = "Tres caminos; una decisión para esta incursión."
+		_heading.text = "ELEGÍ UNA MEJORA"
+		_subheading.text = "La defensa está pausada mientras elegís."
 	_skip_button.disabled = _choice_id.is_empty()
 	_rebuild_cards()
 
@@ -196,7 +197,7 @@ func _rebuild_cards() -> void:
 	if _vertical_layout:
 		var column := VBoxContainer.new()
 		column.name = "ChoiceCardsVertical"
-		column.add_theme_constant_override("separation", 9)
+		column.add_theme_constant_override("separation", 8)
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_cards_container = column
@@ -224,7 +225,7 @@ func _make_choice_card(option: Dictionary) -> Button:
 	var option_id := str(option.get("option_id", option.get("id", "")))
 	var card := Button.new()
 	card.name = "Option_" + option_id.validate_node_name()
-	card.custom_minimum_size = Vector2(230, 234) if not _vertical_layout else Vector2(0, 240)
+	card.custom_minimum_size = Vector2(230, 234) if not _vertical_layout else Vector2(0, 144 if size.y < 700.0 else 168)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -239,39 +240,81 @@ func _make_choice_card(option: Dictionary) -> Button:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 8 if _vertical_layout else 12)
 	margin.add_theme_constant_override("margin_right", 8 if _vertical_layout else 12)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_top", 7 if _vertical_layout else 10)
+	margin.add_theme_constant_override("margin_bottom", 7 if _vertical_layout else 10)
 	card.add_child(margin)
 	var details := VBoxContainer.new()
 	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	details.add_theme_constant_override("separation", 5)
+	details.add_theme_constant_override("separation", 3 if _vertical_layout else 5)
 	margin.add_child(details)
 
-	var title := _label(str(option.get("name", "Mejora")), 18, INK)
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 7)
+	title_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_child(title_row)
+	var icon := _label(_choice_icon(option), 22, GOLD)
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title_row.add_child(icon)
+	var title := _label(str(option.get("name", "Mejora")), 17 if _vertical_layout else 18, INK)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(title)
-	var recipient := _label("DESTINATARIO · " + _recipient_name(option), 16, GOLD)
+	title_row.add_child(title)
+	var recipient := _label("PARA · " + _recipient_name(option), 13 if _vertical_layout else 15, GOLD)
 	recipient.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	recipient.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(recipient)
 	var effect_text := str(option.get("effect_text", option.get("description", "Efecto no especificado.")))
-	var effect := _label("EFECTO · " + effect_text, 16 if not _vertical_layout else 15, INK)
+	var effect := _label(effect_text, 13 if _vertical_layout else 15, INK)
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	effect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	details.add_child(effect)
-	var reach := _label("RANGO · " + _range_text(option), 16 if not _vertical_layout else 15, MUTED)
+	var rank := _rank_text(option)
+	if not rank.is_empty():
+		var rank_label := _label("RANGO · " + rank, 12 if _vertical_layout else 14, GOLD)
+		rank_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_child(rank_label)
+	var reach := _label("ALCANCE · " + _range_text(option), 12 if _vertical_layout else 14, MUTED)
 	reach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(reach)
-	var prompt := _label("Toca para elegir", 16, GOLD)
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(prompt)
+	card.tooltip_text = "Elegir: %s" % str(option.get("name", "Mejora"))
 	return card
+
+
+func _choice_icon(option: Dictionary) -> String:
+	var upgrade_id := str(option.get("upgrade_id", option.get("id", ""))).to_lower()
+	var scope := str(option.get("recipient_scope", "")).to_lower()
+	if upgrade_id.begins_with("evolution_"):
+		return "✦"
+	if scope == "tree" or upgrade_id.contains("tree") or upgrade_id.contains("root"):
+		return "♧"
+	if upgrade_id.contains("archer") or upgrade_id.contains("volley") or upgrade_id.contains("branch"):
+		return "➶"
+	if upgrade_id.contains("mage") or upgrade_id.contains("slow") or upgrade_id.contains("frost"):
+		return "✧"
+	if upgrade_id.contains("sentinel") or upgrade_id.contains("guard") or upgrade_id.contains("barrier"):
+		return "◇"
+	if scope == "squad":
+		return "✥"
+	return "✦"
+
+
+func _rank_text(option: Dictionary) -> String:
+	var maximum := int(option.get("max_rank", 0))
+	if maximum <= 0:
+		return ""
+	var upgrade_id := str(option.get("upgrade_id", ""))
+	var current := int(option.get("rank", 0))
+	var next_rank := mini(maximum, current + 1)
+	if upgrade_id.begins_with("evolution_") or maximum == 1:
+		return "ÚNICA · %d → %d/%d" % [current, next_rank, maximum]
+	return "%d → %d/%d" % [current, next_rank, maximum]
 
 
 func _recipient_name(option: Dictionary) -> String:

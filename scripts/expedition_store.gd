@@ -1,36 +1,94 @@
 extends RefCounted
-## Economía experimental separada del laboratorio y del perfil antiguo.
-## Toda transacción persiste antes de exponer el nuevo saldo al juego.
+## Fuente única de luz, equipo, historial y recompensas persistentes.
+## Las migraciones guardan recibos y conservan intactos sus archivos de origen.
 
-const SCHEMA_VERSION: int = 1
+const ItemInventoryScript = preload("res://scripts/item_inventory.gd")
+const Forge16Script = preload("res://scripts/forge16.gd")
+const TreeProgressionScript = preload("res://scripts/tree_progression16.gd")
+const SCHEMA_VERSION: int = 3
+const LEGACY_SCHEMA_VERSION: int = 1
+const PREVIOUS_SCHEMA_VERSION: int = 2
 const STARTING_LIGHT: int = 30
 const VICTORY_LIGHT: int = 15
 const MAX_SAFE_INTEGER: int = 9007199254740991
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
-const GEAR_PRICES: Dictionary = {"swift": 20, "focus": 20}
-const KNOWN_GEAR: Array[String] = ["balanced", "swift", "focus"]
+const SANCTUARY_IDS: Array[String] = ["glade", "autumn"]
+const DEFAULT_SANCTUARY_ID: String = "glade"
+const COLLECTION_MILESTONES := {"3": 5, "6": 10, "9": 15, "12": 20}
 
 var save_path: String
 var data: Dictionary = {}
+var item_catalog: Dictionary = {}
+var gem_catalog: Dictionary = {}
+var forge_recipe_catalog: Dictionary = {}
+var forge_catalog_valid: bool = false
 var last_error: String = ""
 var read_only: bool = false
+var migration_pending: bool = false
+var migration_source_path: String = ""
 var _recovered_backup: bool = false
 
 func _init(path: String = "user://expedition_profile.json") -> void:
 	save_path = path
+	var parsed_catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/items16.json"))
+	item_catalog = parsed_catalog if parsed_catalog is Dictionary else {}
+	var parsed_gems: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/gems.json"))
+	gem_catalog = parsed_gems if parsed_gems is Dictionary else {}
+	var parsed_recipes: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/forge_recipes.json"))
+	forge_recipe_catalog = parsed_recipes if parsed_recipes is Dictionary else {}
+	var forge_engine: RefCounted = _new_forge_engine()
+	forge_catalog_valid = bool(forge_engine.get("catalog_valid"))
 	data = default_profile()
 	load_profile()
 
 func default_profile() -> Dictionary:
+	var item_model: RefCounted = _new_item_inventory()
+	var item_state: Dictionary = item_model.call("export_state")
 	return {
 		"version": SCHEMA_VERSION,
 		"light": STARTING_LIGHT,
-		"owned": ["balanced"],
-		"equipment": {"archer": "balanced", "mage": "balanced", "sentinel": "balanced"},
+		"items": item_state,
 		"completed_runs": [],
 		"attempts": 0,
-		"victories": 0
+		"victories": 0,
+		"migration_sources": [],
+		"legacy_progress": [],
+		"sanctuary_progress": _default_sanctuary_progress(),
+		"tree_progress": {"ranks": {}, "receipts": {}},
+		"collection": _collection_for_items(item_state)
 	}
+
+func _default_sanctuary_progress() -> Dictionary:
+	return {"selected_id": DEFAULT_SANCTUARY_ID, "unlocked_ids": [DEFAULT_SANCTUARY_ID], "completed_ids": []}
+
+func _known_item_definition_ids() -> Dictionary:
+	var known: Dictionary = {}
+	for definition: Variant in item_catalog.get("definitions", []):
+		if definition is Dictionary:
+			var definition_id: String = str(definition.get("id", ""))
+			if not definition_id.is_empty():
+				known[definition_id] = true
+	return known
+
+func _collection_for_items(item_state: Dictionary) -> Dictionary:
+	var discovered: Array[String] = []
+	var known: Dictionary = _known_item_definition_ids()
+	for instance: Variant in item_state.get("inventory", []):
+		if not instance is Dictionary:
+			continue
+		var definition_id: String = str(instance.get("definition_id", ""))
+		if known.has(definition_id) and definition_id not in discovered:
+			discovered.append(definition_id)
+	return {"discovered_item_ids": discovered}
+
+func _new_item_inventory(initial_state: Variant = null) -> RefCounted:
+	return ItemInventoryScript.new(item_catalog, initial_state)
+
+func _item_state_valid(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var model: RefCounted = _new_item_inventory(value)
+	return bool(model.get("catalog_valid")) and str(model.get("last_error")).is_empty() and model.call("export_state") == value
 
 func _is_integer(value: Variant) -> bool:
 	if value is int:
@@ -40,41 +98,155 @@ func _is_integer(value: Variant) -> bool:
 	return false
 
 func valid_profile(value: Dictionary) -> bool:
-	if not _is_integer(value.get("version")) or int(value["version"]) != SCHEMA_VERSION:
+	if not _is_integer(value.get("version")) or int(value["version"]) not in [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, SCHEMA_VERSION]:
 		return false
 	for key: String in ["light", "attempts", "victories"]:
 		if not _is_integer(value.get(key)):
 			return false
 	if int(value["victories"]) > int(value["attempts"]):
 		return false
-	if not value.get("owned") is Array or not value.get("equipment") is Dictionary or not value.get("completed_runs") is Array:
+	if not value.get("completed_runs") is Array:
 		return false
-	var owned: Array = value["owned"]
-	var seen_gear: Array = []
-	for gear: Variant in owned:
-		if not gear is String or gear not in KNOWN_GEAR or gear in seen_gear:
-			return false
-		seen_gear.append(gear)
-	if "balanced" not in owned:
-		return false
-	var equipment: Dictionary = value["equipment"]
-	if equipment.size() != HEROES.size():
-		return false
-	for hero: String in HEROES:
-		if not equipment.get(hero) is String or equipment[hero] not in owned:
-			return false
 	var seen_runs: Dictionary = {}
 	for run_id: Variant in value["completed_runs"]:
 		if not run_id is String or run_id.strip_edges().is_empty() or seen_runs.has(run_id):
 			return false
 		seen_runs[run_id] = true
-	return int(value["attempts"]) == seen_runs.size()
+	var version: int = int(value["version"])
+	if version < SCHEMA_VERSION:
+		if not value.get("owned") is Array or not value.get("equipment") is Dictionary:
+			return false
+		var owned: Array = value["owned"]
+		var legacy_presets: Dictionary = item_catalog.get("legacy_presets", {})
+		var seen_gear: Dictionary = {}
+		for gear: Variant in owned:
+			if not gear is String or not legacy_presets.has(gear) or seen_gear.has(gear):
+				return false
+			seen_gear[gear] = true
+		if not seen_gear.has("balanced"):
+			return false
+		var legacy_equipment: Dictionary = value["equipment"]
+		if legacy_equipment.size() != HEROES.size():
+			return false
+		for hero: String in HEROES:
+			if not legacy_equipment.get(hero) is String or not seen_gear.has(legacy_equipment[hero]):
+				return false
+		if version == LEGACY_SCHEMA_VERSION and int(value["attempts"]) != seen_runs.size():
+			return false
+	else:
+		if value.has("owned") or value.has("equipment") or not _item_state_valid(value.get("items")):
+			return false
+	if int(value["attempts"]) < seen_runs.size():
+		return false
+	if value.has("sanctuary_progress") and not _valid_sanctuary_progress(value.get("sanctuary_progress")):
+		return false
+	if value.has("collection") and not _valid_collection(value.get("collection")):
+		return false
+	if value.has("tree_progress"):
+		var tree: Variant = value["tree_progress"]
+		if not tree is Dictionary or not tree.get("receipts") is Dictionary or not TreeProgressionScript.new().validate_ranks(tree.get("ranks", {})):
+			return false
+	if version >= PREVIOUS_SCHEMA_VERSION:
+		if not _valid_migration_records(value):
+			return false
+	return true
+
+func _valid_sanctuary_progress(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var selected_id: String = str(value.get("selected_id", ""))
+	var unlocked: Variant = value.get("unlocked_ids", [])
+	var completed: Variant = value.get("completed_ids", [])
+	if selected_id not in SANCTUARY_IDS or not unlocked is Array or not completed is Array:
+		return false
+	var unlocked_seen: Dictionary = {}
+	for sanctuary_value: Variant in unlocked:
+		if not sanctuary_value is String or sanctuary_value not in SANCTUARY_IDS or unlocked_seen.has(sanctuary_value):
+			return false
+		unlocked_seen[sanctuary_value] = true
+	if not unlocked_seen.has(DEFAULT_SANCTUARY_ID) or not unlocked_seen.has(selected_id):
+		return false
+	var completed_seen: Dictionary = {}
+	for sanctuary_value: Variant in completed:
+		if not sanctuary_value is String or not unlocked_seen.has(sanctuary_value) or completed_seen.has(sanctuary_value):
+			return false
+		completed_seen[sanctuary_value] = true
+	return true
+
+func _valid_collection(value: Variant) -> bool:
+	if not value is Dictionary or not value.get("discovered_item_ids", []) is Array:
+		return false
+	var claimed: Variant = value.get("claimed_milestones", [])
+	if not claimed is Array:
+		return false
+	var claimed_seen: Dictionary = {}
+	for milestone: Variant in claimed:
+		if not milestone is String or not COLLECTION_MILESTONES.has(milestone) or claimed_seen.has(milestone):
+			return false
+		claimed_seen[milestone] = true
+	var known: Dictionary = _known_item_definition_ids()
+	var seen: Dictionary = {}
+	for definition_value: Variant in value["discovered_item_ids"]:
+		if not definition_value is String or not known.has(definition_value) or seen.has(definition_value):
+			return false
+		seen[definition_value] = true
+	return true
+
+func _valid_migration_records(value: Dictionary) -> bool:
+	if not value.get("migration_sources") is Array or not value.get("legacy_progress") is Array:
+		return false
+	var receipts: Dictionary = {}
+	for source: Variant in value["migration_sources"]:
+		if not source is String or str(source).strip_edges().is_empty() or receipts.has(source):
+			return false
+		receipts[source] = true
+	var source_records: Dictionary = {}
+	for record: Variant in value["legacy_progress"]:
+		if not record is Dictionary:
+			return false
+		var source_id: String = str(record.get("source_id", ""))
+		if source_id.is_empty() or not receipts.has(source_id) or source_records.has(source_id):
+			return false
+		for key: String in ["light", "attempts", "victories"]:
+			if not _is_integer(record.get(key)):
+				return false
+		if int(record["victories"]) > int(record["attempts"]) or not record.get("completed_runs", []) is Array:
+			return false
+		source_records[source_id] = true
+	return true
+
+func _migrate_profile(value: Dictionary) -> Dictionary:
+	var migrated: Dictionary = value.duplicate(true)
+	var old_version: int = int(migrated.get("version", -1))
+	if old_version == SCHEMA_VERSION:
+		if not migrated.has("sanctuary_progress"):
+			migrated["sanctuary_progress"] = _default_sanctuary_progress()
+		if not migrated.has("collection"):
+			migrated["collection"] = _collection_for_items(migrated.get("items", {}))
+		return migrated
+	var item_model: RefCounted = _new_item_inventory(ItemInventoryScript.new(item_catalog).call("create_empty_state"))
+	var item_migration: Dictionary = item_model.call("import_legacy_equipment", migrated.get("equipment", {}), migrated.get("owned", []), "expedition:v%d" % old_version)
+	if not bool(item_migration.get("accepted", false)):
+		return {}
+	migrated["items"] = item_model.call("export_state")
+	migrated.erase("owned")
+	migrated.erase("equipment")
+	migrated["version"] = SCHEMA_VERSION
+	migrated["sanctuary_progress"] = _default_sanctuary_progress()
+	migrated["collection"] = _collection_for_items(migrated.get("items", {}))
+	if old_version == LEGACY_SCHEMA_VERSION:
+		migrated["migration_sources"] = []
+		migrated["legacy_progress"] = []
+	return migrated
 
 func load_profile() -> bool:
 	read_only = false
+	migration_pending = false
+	migration_source_path = ""
 	_recovered_backup = false
 	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
 		last_error = ""
+		_recover_pending_reward()
 		return true
 	for candidate: String in [save_path, save_path + ".bak"]:
 		if not FileAccess.file_exists(candidate):
@@ -85,13 +257,102 @@ func load_profile() -> bool:
 		var parser: JSON = JSON.new()
 		var parse_error: Error = parser.parse(file.get_as_text())
 		file.close()
-		if parse_error == OK and parser.data is Dictionary and valid_profile(parser.data):
-			data = parser.data
-			_recovered_backup = candidate == save_path + ".bak"
-			last_error = "Se recuperó la copia de seguridad de la expedición." if _recovered_backup else ""
-			return true
+		if parse_error != OK or not parser.data is Dictionary:
+			continue
+		var version: int = int(parser.data.get("version", -1))
+		if version > SCHEMA_VERSION:
+			# A future save is protected; an older backup must not replace it.
+			read_only = true
+			last_error = "Este progreso pertenece a una versión más nueva. Se conservó intacto en solo lectura."
+			return false
+		if not valid_profile(parser.data):
+			continue
+		var migrated_data: Dictionary = _migrate_profile(parser.data)
+		if migrated_data.is_empty() or not valid_profile(migrated_data):
+			read_only = true
+			last_error = "No se pudo adaptar el equipo anterior. Conservamos los archivos; el refugio se abrió protegido."
+			return false
+		data = migrated_data
+		migration_pending = version < SCHEMA_VERSION
+		migration_source_path = candidate if migration_pending else ""
+		_recovered_backup = candidate == save_path + ".bak"
+		last_error = "Se recuperó la copia de seguridad de la expedición." if _recovered_backup else ""
+		_recover_pending_reward()
+		return true
 	read_only = true
 	last_error = "No se pudo leer la expedición. Conservamos los archivos; las compras y recompensas están suspendidas."
+	return false
+
+func finalize_migration() -> bool:
+	if not migration_pending:
+		return true
+	return _commit(data.duplicate(true))
+
+func _pending_reward_path() -> String:
+	return save_path + ".pending_reward.json"
+
+func _write_pending_reward(run_id: String, result: Dictionary) -> bool:
+	var pending_path: String = _pending_reward_path()
+	if FileAccess.file_exists(pending_path):
+		var existing_file: FileAccess = FileAccess.open(pending_path, FileAccess.READ)
+		if existing_file != null:
+			var existing: Variant = JSON.parse_string(existing_file.get_as_text())
+			existing_file.close()
+			if existing is Dictionary and str(existing.get("run_id", "")) == run_id:
+				return existing.get("result", {}) == result
+		last_error = "Hay otra recompensa pendiente; no se reemplazó."
+		return false
+	var temporary_path: String = pending_path + ".tmp"
+	var file: FileAccess = FileAccess.open(temporary_path, FileAccess.WRITE)
+	if file == null:
+		last_error = "No se pudo proteger la recompensa antes de guardarla."
+		return false
+	file.store_string(JSON.stringify({"run_id": run_id, "result": result}, "\t"))
+	file.flush()
+	var write_error: Error = file.get_error()
+	file.close()
+	if write_error != OK:
+		last_error = "No se pudo completar la copia de la recompensa pendiente."
+		return false
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(pending_path)) != OK:
+		last_error = "No se pudo registrar la recompensa pendiente."
+		return false
+	return true
+
+func _clear_pending_reward(expected_run_id: String = "") -> void:
+	var pending_path: String = _pending_reward_path()
+	if not FileAccess.file_exists(pending_path):
+		return
+	var file: FileAccess = FileAccess.open(pending_path, FileAccess.READ)
+	if file == null:
+		return
+	var pending: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not pending is Dictionary:
+		return
+	if not expected_run_id.is_empty() and str(pending.get("run_id", "")) != expected_run_id:
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(pending_path))
+
+func _recover_pending_reward() -> bool:
+	var pending_path: String = _pending_reward_path()
+	if not FileAccess.file_exists(pending_path):
+		return true
+	var file: FileAccess = FileAccess.open(pending_path, FileAccess.READ)
+	if file == null:
+		last_error = "Hay una recompensa pendiente que no se pudo leer; el archivo se conservó."
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Dictionary or not parsed.get("result", {}) is Dictionary:
+		last_error = "La recompensa pendiente está dañada; no se descartó."
+		return false
+	var run_id: String = str(parsed.get("run_id", ""))
+	var response: Dictionary = award_run_result(run_id, parsed.get("result", {}))
+	if bool(response.get("accepted", false)) or bool(response.get("already_claimed", false)):
+		_clear_pending_reward(run_id)
+		last_error = ""
+		return true
 	return false
 
 func _commit(next_data: Dictionary) -> bool:
@@ -114,8 +375,21 @@ func _commit(next_data: Dictionary) -> bool:
 		last_error = "No se pudo completar el guardado; no aplicamos el cambio."
 		return false
 	var target: String = ProjectSettings.globalize_path(save_path)
+	if migration_pending and not migration_source_path.is_empty():
+		var old_version: int = LEGACY_SCHEMA_VERSION
+		var source_file: FileAccess = FileAccess.open(migration_source_path, FileAccess.READ)
+		if source_file != null:
+			var source_data: Variant = JSON.parse_string(source_file.get_as_text())
+			source_file.close()
+			if source_data is Dictionary:
+				old_version = int(source_data.get("version", LEGACY_SCHEMA_VERSION))
+		var archive_path: String = save_path + ".legacy-v%d" % old_version
+		if not FileAccess.file_exists(archive_path):
+			var archive_error: Error = DirAccess.copy_absolute(ProjectSettings.globalize_path(migration_source_path), ProjectSettings.globalize_path(archive_path))
+			if archive_error != OK:
+				last_error = "No se pudo preservar el perfil anterior; se canceló la migración guardada."
+				return false
 	if FileAccess.file_exists(save_path):
-		# Una recuperación nunca copia el archivo dañado sobre el respaldo sano.
 		var backup_path: String = target + ".corrupt-" + str(Time.get_ticks_usec()) if _recovered_backup else target + ".bak"
 		if DirAccess.copy_absolute(target, backup_path) != OK:
 			last_error = "No se pudo preservar el progreso anterior; no aplicamos el cambio."
@@ -124,36 +398,424 @@ func _commit(next_data: Dictionary) -> bool:
 		last_error = "No se pudo reemplazar el progreso; no aplicamos el cambio."
 		return false
 	data = next_data.duplicate(true)
+	migration_pending = false
+	migration_source_path = ""
 	_recovered_backup = false
 	last_error = ""
 	return true
 
-func purchase_gear(gear_id: String) -> bool:
-	if not GEAR_PRICES.has(gear_id):
-		last_error = "Ese equipo no está a la venta."
+func migrate_legacy_profile(source_id: String, source_profile: Dictionary) -> bool:
+	if source_id.strip_edges().is_empty():
+		last_error = "La fuente de migración no tiene identificador."
 		return false
-	if gear_id in data["owned"]:
-		last_error = "Ese equipo ya está disponible para tus guardianes."
+	if source_id in data.get("migration_sources", []):
+		last_error = ""
+		return true
+	if read_only:
+		last_error = "La expedición está en solo lectura; se conservó el perfil anterior sin importarlo."
 		return false
-	var price: int = int(GEAR_PRICES[gear_id])
-	if int(data["light"]) < price:
-		last_error = "No tienes suficiente luz."
+	var source_light: int = int(source_profile.get("light", 0))
+	var source_attempts: int = int(source_profile.get("attempts", 0))
+	var source_victories: int = int(source_profile.get("victories", 0))
+	var raw_runs: Variant = source_profile.get("completed_runs", [])
+	if source_light < 0 or source_attempts < 0 or source_victories < 0 or source_victories > source_attempts or not raw_runs is Array:
+		last_error = "El progreso anterior no cumple el contrato de migración."
 		return false
+	if int(data["light"]) > MAX_SAFE_INTEGER - source_light:
+		last_error = "El saldo combinado superaría el límite de guardado; no se importó."
+		return false
+	var source_runs: Array[String] = []
+	for raw_id: Variant in raw_runs:
+		var run_id: String = str(raw_id).strip_edges()
+		if run_id.is_empty():
+			continue
+		if run_id not in source_runs:
+			source_runs.append(run_id)
 	var next: Dictionary = data.duplicate(true)
-	next["light"] = int(next["light"]) - price
-	next["owned"].append(gear_id)
+	var completed: Array = next["completed_runs"].duplicate()
+	var overlap_count: int = 0
+	var added_runs: int = 0
+	for run_id: String in source_runs:
+		if run_id in completed:
+			overlap_count += 1
+		else:
+			completed.append(run_id)
+			added_runs += 1
+	var source_attempts_total: int = maxi(source_attempts, source_runs.size())
+	var unattributed_attempts: int = maxi(0, source_attempts_total - source_runs.size())
+	var added_attempts: int = added_runs + unattributed_attempts
+	var added_victories: int = maxi(0, source_victories - mini(source_victories, overlap_count))
+	if int(next["attempts"]) > MAX_SAFE_INTEGER - added_attempts or int(next["victories"]) > MAX_SAFE_INTEGER - added_victories:
+		last_error = "El historial combinado superaría el límite de guardado; no se importó."
+		return false
+	next["light"] = int(next["light"]) + source_light
+	next["completed_runs"] = completed
+	next["attempts"] = int(next["attempts"]) + added_attempts
+	next["victories"] = mini(int(next["attempts"]), int(next["victories"]) + added_victories)
+	next["migration_sources"].append(source_id)
+	next["legacy_progress"].append({
+		"source_id": source_id,
+		"light": source_light,
+		"attempts": source_attempts_total,
+		"victories": source_victories,
+		"completed_runs": source_runs.duplicate()
+	})
 	return _commit(next)
 
-func equip(hero_id: String, gear_id: String) -> bool:
-	if hero_id not in HEROES or gear_id not in data["owned"]:
-		last_error = "El guardián o el equipo no están disponibles."
-		return false
-	if data["equipment"][hero_id] == gear_id:
+func item_inventory_state() -> Dictionary:
+	return data.get("items", {}).duplicate(true)
+
+func gem_inventory() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var raw_gems: Variant = data.get("items", {}).get("gems", [])
+	if not raw_gems is Array:
+		return result
+	for gem: Variant in raw_gems:
+		if gem is Dictionary:
+			result.append(gem.duplicate(true))
+	return result
+
+func available_gems() -> Array[Dictionary]:
+	if not forge_catalog_valid:
+		return []
+	var inventory: RefCounted = _new_item_inventory(data.get("items", {}))
+	var forge: RefCounted = _new_forge_engine()
+	return forge.call("list_gems", inventory)
+
+func gem_definitions() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var raw_definitions: Variant = gem_catalog.get("definitions", [])
+	if not raw_definitions is Array:
+		return result
+	for definition: Variant in raw_definitions:
+		if definition is Dictionary:
+			result.append(definition.duplicate(true))
+	return result
+
+func gem_definition(definition_id: String) -> Dictionary:
+	for definition: Dictionary in gem_definitions():
+		if str(definition.get("id", "")) == definition_id:
+			return definition
+	return {}
+
+func socketed_gem_instance_id(hero_id: String) -> String:
+	var sockets: Variant = data.get("items", {}).get("gem_sockets", {})
+	if not sockets is Dictionary:
+		return ""
+	return str(sockets.get(hero_id, ""))
+
+func socketed_gem(hero_id: String) -> Dictionary:
+	var instance_id: String = socketed_gem_instance_id(hero_id)
+	if instance_id.is_empty():
+		return {}
+	for gem: Dictionary in gem_inventory():
+		if str(gem.get("instance_id", "")) == instance_id:
+			var definition: Dictionary = gem_definition(str(gem.get("definition_id", "")))
+			return {"instance": gem, "definition": definition} if not definition.is_empty() else {}
+	return {}
+
+func _new_forge_engine() -> RefCounted:
+	return Forge16Script.new(gem_catalog, forge_recipe_catalog)
+
+func _forge_unavailable() -> Dictionary:
+	return {"accepted": false, "reason": "catalog_unavailable", "changed": false}
+
+func _forge_preview(method: String, arguments: Array) -> Dictionary:
+	if not forge_catalog_valid:
+		last_error = "La forja no está disponible; tu inventario se conservó intacto."
+		return _forge_unavailable()
+	var inventory: RefCounted = _new_item_inventory(data.get("items", {}))
+	var forge: RefCounted = _new_forge_engine()
+	var raw_response: Variant = forge.callv(method, [inventory] + arguments)
+	if not raw_response is Dictionary:
+		last_error = "No se pudo preparar la vista previa de la forja."
+		return {"accepted": false, "reason": "invalid_preview", "changed": false}
+	var response: Dictionary = raw_response
+	if not bool(response.get("accepted", false)):
+		last_error = _forge_error_message(str(response.get("reason", "invalid_action")))
+	else:
 		last_error = ""
-		return not read_only
+		if response.has("cost_light"):
+			var can_afford: bool = int(data.get("light", 0)) >= int(response.get("cost_light", 0))
+			response["can_afford"] = can_afford
+			if str(response.get("action", "")) == "fusion":
+				response["ready_to_confirm"] = can_afford
+		response["total_light"] = int(data.get("light", 0))
+	return response
+
+func _forge_transaction(method: String, arguments: Array) -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se aplicó la acción de forja."
+		return {"accepted": false, "reason": "read_only", "changed": false}
+	if not forge_catalog_valid:
+		last_error = "La forja no está disponible; tu inventario se conservó intacto."
+		return _forge_unavailable()
+	var inventory: RefCounted = _new_item_inventory(data.get("items", {}))
+	var forge: RefCounted = _new_forge_engine()
+	var raw_response: Variant = forge.callv(method, [inventory] + arguments)
+	if not raw_response is Dictionary:
+		last_error = "No se pudo preparar la acción de forja."
+		return {"accepted": false, "reason": "invalid_action", "changed": false}
+	var response: Dictionary = raw_response
+	if not bool(response.get("accepted", false)):
+		last_error = _forge_error_message(str(response.get("reason", "invalid_action")))
+		return response
+	if bool(response.get("duplicate", false)):
+		last_error = ""
+		response["total_light"] = int(data["light"])
+		return response
+	var light_delta_value: Variant = response.get("light_delta", 0)
+	if not (light_delta_value is int or light_delta_value is float) or not is_finite(float(light_delta_value)) or floor(float(light_delta_value)) != float(light_delta_value):
+		last_error = "La forja devolvió un costo inválido; no se guardó ningún cambio."
+		return {"accepted": false, "reason": "invalid_cost", "changed": false}
+	var light_delta: int = int(light_delta_value)
+	var old_light: int = int(data["light"])
+	if light_delta < 0 and old_light < -light_delta:
+		last_error = "No tienes suficiente luz; no se aplicó ningún cambio."
+		return {"accepted": false, "reason": "insufficient_light", "changed": false}
+	if light_delta > 0 and old_light > MAX_SAFE_INTEGER - light_delta:
+		last_error = "El saldo alcanzó su límite; no se aplicó ningún cambio."
+		return {"accepted": false, "reason": "light_limit", "changed": false}
 	var next: Dictionary = data.duplicate(true)
-	next["equipment"][hero_id] = gear_id
-	return _commit(next)
+	next["items"] = inventory.call("export_state")
+	next["light"] = old_light + light_delta
+	if not _commit(next):
+		response["accepted"] = false
+		response["reason"] = "save_failed"
+		response["changed"] = false
+		return response
+	last_error = ""
+	response["total_light"] = int(data["light"])
+	return response
+
+func _forge_error_message(reason: String) -> String:
+	match reason:
+		"gem_not_owned", "item_not_owned": return "Esa gema o pieza ya no está en el inventario."
+		"invalid_gem_selection", "fusion_requires_three_gems": return "Elige tres gemas compatibles para fusionar."
+		"gems_must_match": return "La fusión requiere gemas de la misma familia y rango."
+		"gem_at_max_rank", "max_upgrade_level": return "La pieza ya alcanzó el nivel máximo."
+		"gem_equipped": return "Retira la gema del guardián antes de fusionarla."
+		"gem_already_socketed": return "Retira la gema del otro guardián antes de engastarla aquí."
+		"socket_empty": return "No hay una gema engastada en este guardián."
+		"invalid_socket": return "No se reconoce este guardián o ranura de gema."
+		"invalid_reforge_option", "no_reforgeable_affix", "invalid_reforge_options": return "Elige una alternativa disponible para reforjar."
+		"insufficient_light": return "No tienes suficiente luz para esta acción."
+		"transaction_conflict": return "Esta acción ya se registró con otros datos."
+		"transaction_id", "invalid_transaction_id": return "No se pudo identificar esta acción."
+		"legacy_item": return "El equipo legado se conserva, pero no se puede alterar en la forja."
+		"invalid_catalog", "invalid_gem_state": return "No se pudo validar el catálogo de forja o las gemas."
+		"unsupported_primary_effect": return "Esta pieza no tiene un efecto compatible con la mejora."
+		_: return "No se pudo aplicar la acción de forja."
+
+func preview_gem_fusion(gem_ids: Array, transaction_id: String = "") -> Dictionary:
+	return _forge_preview("preview_fusion", [gem_ids, transaction_id])
+
+func fuse_gems(gem_ids: Array, transaction_id: String) -> Dictionary:
+	return _forge_transaction("fuse_gems", [gem_ids, transaction_id])
+
+func preview_gem_socket(hero_id: String, gem_id: String) -> Dictionary:
+	return _forge_preview("preview_socket", [hero_id, gem_id])
+
+func socket_gem(hero_id: String, gem_id: String, transaction_id: String) -> Dictionary:
+	return _forge_transaction("socket_gem", [hero_id, gem_id, transaction_id])
+
+func preview_gem_unsocket(hero_id: String) -> Dictionary:
+	return _forge_preview("preview_unsocket", [hero_id])
+
+func unsocket_gem(hero_id: String, transaction_id: String) -> Dictionary:
+	return _forge_transaction("unsocket_gem", [hero_id, transaction_id])
+
+func preview_item_upgrade(instance_id: String) -> Dictionary:
+	return _forge_preview("preview_upgrade", [instance_id, int(data.get("light", 0))])
+
+func upgrade_item(instance_id: String, transaction_id: String) -> Dictionary:
+	return _forge_transaction("upgrade_item", [instance_id, int(data.get("light", 0)), transaction_id])
+
+func preview_item_reforge(instance_id: String, affix_index: int, option_id: String = "") -> Dictionary:
+	return _forge_preview("preview_reforge", [instance_id, affix_index, int(data.get("light", 0)), option_id])
+
+func reforge_item(instance_id: String, affix_index: int, option_id: String, transaction_id: String) -> Dictionary:
+	return _forge_transaction("reforge_item", [instance_id, affix_index, option_id, int(data.get("light", 0)), transaction_id])
+
+func item_definition(definition_id: String) -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	return model.call("get_definition", definition_id)
+
+func item_instance(instance_id: String) -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	return model.call("get_instance", instance_id)
+
+func equipped_instance_id(hero_id: String, slot_id: String) -> String:
+	var items: Dictionary = data.get("items", {})
+	var equipment: Dictionary = items.get("equipment", {})
+	var hero_equipment: Dictionary = equipment.get(hero_id, {})
+	return str(hero_equipment.get(slot_id, ""))
+
+func available_items(hero_id: String, slot_id: String) -> Array[Dictionary]:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var items: Array[Dictionary] = []
+	for instance: Variant in data.get("items", {}).get("inventory", []):
+		if not instance is Dictionary:
+			continue
+		var definition: Dictionary = model.call("get_definition", str(instance.get("definition_id", "")))
+		if definition.is_empty() or str(definition.get("slot", "")) != slot_id or hero_id not in definition.get("compatible_heroes", []):
+			continue
+		items.append({"instance": instance.duplicate(true), "definition": definition})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_name: String = str(a.get("definition", {}).get("name", ""))
+		var b_name: String = str(b.get("definition", {}).get("name", ""))
+		return a_name.naturalnocasecmp_to(b_name) < 0
+	)
+	return items
+
+func compare_item(hero_id: String, slot_id: String, instance_id: String, deployed_hero_ids: Array = HEROES) -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	return model.call("compare", hero_id, slot_id, instance_id, deployed_hero_ids)
+
+func item_affinity_state(deployed_hero_ids: Array = HEROES) -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	return model.call("resolve_affinities", deployed_hero_ids)
+
+func build_run_snapshot(roster: Array) -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var snapshot: Dictionary = model.call("build_run_snapshot", roster)
+	if snapshot.is_empty():
+		last_error = str(model.get("last_error"))
+		if last_error.is_empty():
+			last_error = "No se pudo leer el equipo preparado."
+		return snapshot
+	var tree_state: Dictionary = data.get("tree_progress", {"ranks": {}, "receipts": {}})
+	snapshot["tree_progress_modifiers"] = TreeProgressionScript.new().modifiers(tree_state.get("ranks", {}))
+	var raw_gems: Variant = data.get("items", {}).get("gems", [])
+	if not forge_catalog_valid:
+		if raw_gems is Array and not raw_gems.is_empty():
+			last_error = "No se pudo cargar el catálogo de gemas; conserva tu inventario y revisa la instalación."
+			return {}
+		snapshot["gem_loadouts"] = {}
+		snapshot["gem_definitions"] = {}
+		last_error = ""
+		return snapshot
+	var forge: RefCounted = _new_forge_engine()
+	var gem_snapshot_value: Variant = forge.call("build_gem_snapshot", model)
+	if not gem_snapshot_value is Dictionary:
+		last_error = "No se pudo fotografiar las gemas preparadas."
+		return {}
+	var gem_snapshot: Dictionary = gem_snapshot_value
+	snapshot["gem_loadouts"] = gem_snapshot.get("gem_loadouts", {})
+	snapshot["gem_definitions"] = gem_snapshot.get("gem_definitions", {})
+	var upgraded_snapshot: Variant = forge.call("apply_upgrades_to_snapshot", snapshot)
+	if not upgraded_snapshot is Dictionary:
+		last_error = "No se pudo resolver la mejora de las piezas preparadas."
+		return {}
+	snapshot = upgraded_snapshot
+	last_error = ""
+	return snapshot
+
+func tree_progress_state() -> Dictionary:
+	return data.get("tree_progress", {"ranks": {}, "receipts": {}}).duplicate(true)
+
+func preview_tree_upgrade(branch_id: String) -> Dictionary:
+	return TreeProgressionScript.new().preview(tree_progress_state().get("ranks", {}), branch_id, int(data.get("light", 0)))
+
+func purchase_tree_upgrade(branch_id: String, transaction_id: String) -> Dictionary:
+	if read_only or transaction_id.is_empty(): return {"accepted": false, "reason": "read_only_or_invalid_transaction"}
+	var tree: Dictionary = tree_progress_state()
+	var receipts: Dictionary = tree.get("receipts", {})
+	if receipts.has(transaction_id):
+		var prior: Variant = receipts[transaction_id]
+		if not prior is Dictionary or str(prior.get("branch_id", "")) != branch_id: return {"accepted": false, "reason": "transaction_conflict"}
+		return {"accepted": true, "duplicate": true, "branch_id": branch_id, "rank": int(prior.get("rank", 0)), "total_light": int(data.get("light", 0))}
+	var result: Dictionary = TreeProgressionScript.new().purchase(tree.get("ranks", {}), branch_id, int(data.get("light", 0)))
+	if not bool(result.get("ok", false)): return {"accepted": false, "reason": result.get("reason", "invalid_state")}
+	var next: Dictionary = data.duplicate(true)
+	tree["ranks"] = result.ranks
+	receipts[transaction_id] = {"branch_id": branch_id, "rank": int(result.rank)}
+	tree["receipts"] = receipts
+	next["tree_progress"] = tree
+	next["light"] = int(data.light) + int(result.light_delta)
+	if not _commit(next): return {"accepted": false, "reason": "save_failed"}
+	return {"accepted": true, "duplicate": false, "branch_id": branch_id, "rank": int(result.rank), "total_light": int(data.light)}
+
+func equip_item(hero_id: String, slot_id: String, instance_id: String, transaction_id: String) -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se cambió el equipo."
+		return {"accepted": false, "reason": "read_only"}
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var response: Dictionary = model.call("equip", hero_id, slot_id, instance_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		last_error = _item_error_message(str(response.get("reason", "invalid_item")))
+		return response
+	if bool(response.get("duplicate", false)):
+		last_error = ""
+		return response
+	var next: Dictionary = data.duplicate(true)
+	next["items"] = model.call("export_state")
+	if not _commit(next):
+		response["accepted"] = false
+		response["reason"] = "save_failed"
+		return response
+	return response
+
+func unequip_item(hero_id: String, slot_id: String, transaction_id: String) -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se cambió el equipo."
+		return {"accepted": false, "reason": "read_only"}
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var response: Dictionary = model.call("unequip", hero_id, slot_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		last_error = _item_error_message(str(response.get("reason", "invalid_item")))
+		return response
+	if bool(response.get("duplicate", false)):
+		last_error = ""
+		return response
+	var next: Dictionary = data.duplicate(true)
+	next["items"] = model.call("export_state")
+	if not _commit(next):
+		response["accepted"] = false
+		response["reason"] = "save_failed"
+		return response
+	response["total_light"] = int(data["light"])
+	return response
+
+func sell_item(instance_id: String, transaction_id: String) -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se vendió la pieza."
+		return {"accepted": false, "reason": "read_only"}
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var response: Dictionary = model.call("sell", instance_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		last_error = _item_error_message(str(response.get("reason", "invalid_item")))
+		return response
+	if bool(response.get("duplicate", false)):
+		last_error = ""
+		response["total_light"] = int(data["light"])
+		return response
+	var proceeds: int = int(response.get("proceeds", 0))
+	if int(data["light"]) > MAX_SAFE_INTEGER - proceeds:
+		last_error = "El saldo alcanzó su límite; no se vendió la pieza."
+		return {"accepted": false, "reason": "light_limit"}
+	var next: Dictionary = data.duplicate(true)
+	next["items"] = model.call("export_state")
+	next["light"] = int(next["light"]) + proceeds
+	if not _commit(next):
+		response["accepted"] = false
+		response["reason"] = "save_failed"
+		return response
+	last_error = ""
+	response["total_light"] = int(data["light"])
+	return response
+
+func _item_error_message(reason: String) -> String:
+	match reason:
+		"not_owned": return "Esa pieza ya no está en el inventario."
+		"incompatible_slot": return "Esa pieza no corresponde a esta ranura."
+		"incompatible_hero": return "Esa pieza no es compatible con este guardián."
+		"already_equipped": return "Esa pieza ya está equipada en otro lugar."
+		"item_equipped": return "Primero equipa otra pieza en ese lugar."
+		"item_not_sellable": return "Esa pieza inicial se conserva como equipo legado."
+		"transaction_conflict": return "La acción ya se procesó con otros datos."
+		"transaction_id": return "No se pudo identificar esta acción."
+		_: return "No se pudo aplicar el cambio de equipo."
 
 func spend_light(amount: int) -> bool:
 	if amount <= 0 or int(data["light"]) < amount:
@@ -164,22 +826,264 @@ func spend_light(amount: int) -> bool:
 	return _commit(next)
 
 func reward_amount_for(won: bool, completed_waves: int = 0) -> int:
-	return VICTORY_LIGHT if won else clampi(completed_waves, 0, 3) * 2
+	return VICTORY_LIGHT if won else clampi(maxi(1, completed_waves) * 2, 1, VICTORY_LIGHT - 1)
 
-func reward(run_id: String, won: bool, completed_waves: int = 0) -> bool:
-	if run_id.strip_edges().is_empty():
+func get_sanctuary_state() -> Dictionary:
+	var state: Variant = data.get("sanctuary_progress", _default_sanctuary_progress())
+	return state.duplicate(true) if state is Dictionary else _default_sanctuary_progress()
+
+func select_sanctuary(sanctuary_id: String) -> bool:
+	if read_only:
+		last_error = "El guardado está protegido; no se cambió el santuario."
+		return false
+	var progress: Dictionary = get_sanctuary_state()
+	if sanctuary_id not in SANCTUARY_IDS or sanctuary_id not in progress.get("unlocked_ids", []):
+		last_error = "Ese santuario todavía está bloqueado."
+		return false
+	if str(progress.get("selected_id", "")) == sanctuary_id:
+		last_error = ""
+		return true
+	var next: Dictionary = data.duplicate(true)
+	progress["selected_id"] = sanctuary_id
+	next["sanctuary_progress"] = progress
+	return _commit(next)
+
+func collection_state() -> Dictionary:
+	var collection: Variant = data.get("collection", _collection_for_items(data.get("items", {})))
+	var raw_discovered: Variant = collection.get("discovered_item_ids", []) if collection is Dictionary else []
+	var discovered: Array[String] = []
+	if raw_discovered is Array:
+		for definition_id: Variant in raw_discovered:
+			if definition_id is String and definition_id not in discovered:
+				discovered.append(definition_id)
+	var entries: Array[Dictionary] = []
+	for definition_value: Variant in item_catalog.get("definitions", []):
+		if not definition_value is Dictionary:
+			continue
+		var definition: Dictionary = definition_value
+		entries.append({"definition": definition.duplicate(true), "discovered": str(definition.get("id", "")) in discovered})
+	return {"discovered_item_ids": discovered, "discovered_count": discovered.size(), "total_count": entries.size(), "items": entries, "claimed_milestones": collection.get("claimed_milestones", []).duplicate()}
+
+func claim_collection_milestone(milestone_id: String) -> Dictionary:
+	if read_only or not COLLECTION_MILESTONES.has(milestone_id):
+		return {"accepted": false, "reason": "unavailable"}
+	var collection: Dictionary = data.get("collection", _collection_for_items(data.get("items", {}))).duplicate(true)
+	var claimed: Array = collection.get("claimed_milestones", []).duplicate()
+	if milestone_id in claimed:
+		return {"accepted": true, "duplicate": true, "total_light": int(data.light)}
+	if collection.get("discovered_item_ids", []).size() < int(milestone_id):
+		return {"accepted": false, "reason": "not_unlocked"}
+	var reward: int = int(COLLECTION_MILESTONES[milestone_id])
+	if int(data.light) > MAX_SAFE_INTEGER - reward:
+		return {"accepted": false, "reason": "balance_limit"}
+	var next: Dictionary = data.duplicate(true)
+	claimed.append(milestone_id)
+	collection["claimed_milestones"] = claimed
+	next["collection"] = collection
+	next["light"] = int(data.light) + reward
+	if not _commit(next): return {"accepted": false, "reason": "save_failed"}
+	return {"accepted": true, "duplicate": false, "light": reward, "total_light": int(data.light)}
+
+func _starter_gem_reward_summary(grant: Dictionary) -> Dictionary:
+	var granted: Variant = grant.get("granted_gems", [])
+	if not granted is Array or granted.is_empty():
+		return {}
+	var first: Dictionary = granted[0] if granted[0] is Dictionary else {}
+	var instance: Dictionary = first.get("instance", {})
+	var definition: Dictionary = first.get("definition", {})
+	if instance.is_empty() or definition.is_empty():
+		return {}
+	return {
+		"reward_id": "starter-gems",
+		"definition_id": str(definition.get("id", "")),
+		"name": str(definition.get("name", "Gema")),
+		"rank": int(instance.get("rank", 1)),
+		"count": granted.size(),
+		"gems": granted.duplicate(true),
+		"message": "Recibiste %d %s de rango %d." % [granted.size(), str(definition.get("name", "gema")), int(instance.get("rank", 1))]
+	}
+
+func _starter_gem_reward_for_run(run_id: String) -> Dictionary:
+	var transactions: Variant = data.get("items", {}).get("transactions", {})
+	if not transactions is Dictionary:
+		return {}
+	var receipt: Variant = transactions.get("milestone:starter-gems", {})
+	if not receipt is Dictionary:
+		return {}
+	var result: Variant = receipt.get("result", {})
+	if not result is Dictionary or str(result.get("run_id", "")) != run_id:
+		return {}
+	return _starter_gem_reward_summary(result)
+
+func reward_amount_for_result(result: Dictionary) -> int:
+	if bool(result.get("won", false)):
+		return VICTORY_LIGHT
+	var chapters: int = maxi(int(result.get("completed_chapters", 0)), int(result.get("completed_waves", 0)))
+	var completed_ids: Variant = result.get("completed_chapter_ids", [])
+	if completed_ids is Array:
+		chapters = maxi(chapters, completed_ids.size())
+	if chapters > 0:
+		return clampi(chapters * 2, 1, VICTORY_LIGHT - 1)
+	return clampi(int(float(result.get("elapsed", 0.0)) / 60.0), 1, VICTORY_LIGHT - 1)
+
+func _run_item_reward(run_id: String, result: Dictionary, model: RefCounted) -> Dictionary:
+	var definitions: Array = item_catalog.get("definitions", [])
+	var owned_definitions: Dictionary = {}
+	for instance: Variant in data.get("items", {}).get("inventory", []):
+		if instance is Dictionary:
+			owned_definitions[str(instance.get("definition_id", ""))] = true
+	var deployed: Array = result.get("deployed_heroes", [])
+	var allowed_heroes: Dictionary = {}
+	for hero_value: Variant in deployed:
+		var hero_id: String = str(hero_value)
+		if hero_id in HEROES:
+			allowed_heroes[hero_id] = true
+	var drop_source: String = "chapter_1_boss" if bool(result.get("won", false)) and bool(result.get("boss_defeated", false)) else "chapter_1_elite"
+	var preferred: Array[Dictionary] = []
+	var fallback: Array[Dictionary] = []
+	for definition_value: Variant in definitions:
+		if not definition_value is Dictionary:
+			continue
+		var definition: Dictionary = definition_value
+		var compatible: bool = allowed_heroes.is_empty()
+		for hero_value: Variant in definition.get("compatible_heroes", []):
+			if allowed_heroes.has(hero_value):
+				compatible = true
+				break
+		if not compatible:
+			continue
+		fallback.append(definition)
+		if str(definition.get("drop_source", "")) == drop_source:
+			preferred.append(definition)
+	var pool: Array[Dictionary] = []
+	for definition: Dictionary in preferred:
+		if not owned_definitions.has(str(definition.get("id", ""))):
+			pool.append(definition)
+	if pool.is_empty():
+		for definition: Dictionary in fallback:
+			if not owned_definitions.has(str(definition.get("id", ""))):
+				pool.append(definition)
+	var selected: Dictionary = {}
+	var duplicate_light: int = 0
+	var reward_id: String = "run:%s:item" % run_id
+	var loot_payload: Dictionary = {"run_id": run_id, "items": []}
+	var reward_kind: String = "duplicate"
+	if not pool.is_empty():
+		var seed_value: int = int(result.get("seed", 0))
+		var choice_index: int = posmod(hash(run_id) + seed_value, pool.size())
+		selected = pool[choice_index]
+		loot_payload["items"] = [{"definition_id": str(selected["id"]), "rank": int(selected.get("rank_base", 1)), "affixes": []}]
+		reward_kind = "item"
+	else:
+		if preferred.is_empty():
+			fallback.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("id", "")) < str(b.get("id", "")))
+			selected = fallback[0] if not fallback.is_empty() else {}
+		else:
+			preferred.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("id", "")) < str(b.get("id", "")))
+			selected = preferred[0]
+		if selected.is_empty():
+			last_error = "No hay piezas compatibles para registrar el avance de esta partida."
+			return {"accepted": false}
+		duplicate_light = int(selected.get("sell_value", 0)) * int(selected.get("rank_base", 1))
+	var loot_result: Dictionary = model.call("add_loot", reward_id, loot_payload)
+	if not bool(loot_result.get("accepted", false)):
+		last_error = _item_error_message(str(loot_result.get("reason", "invalid_reward")))
+		return {"accepted": false}
+	return {
+		"accepted": true,
+		"reward_id": reward_id,
+		"kind": reward_kind,
+		"definition_id": str(selected.get("id", "")),
+		"name": str(selected.get("name", "")),
+		"description": str(selected.get("description", "")),
+		"affinity": str(selected.get("affinity", "")),
+		"slot": str(selected.get("slot", "")),
+		"instance_id": str(loot_result.get("instance_ids", [""])[0]) if reward_kind == "item" and not loot_result.get("instance_ids", []).is_empty() else "",
+		"duplicate_light": duplicate_light,
+		"already_claimed": bool(loot_result.get("already_claimed", false))
+	}
+
+func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
+	if run_id.strip_edges().is_empty() or run_id.validate_filename() != run_id:
 		last_error = "La partida no tiene un identificador válido."
-		return false
-	if run_id in data["completed_runs"]:
+		return {"accepted": false, "already_claimed": false}
+	if read_only:
+		last_error = "El guardado está protegido; no se registró la recompensa."
+		return {"accepted": false, "already_claimed": false}
+	if run_id in data.get("completed_runs", []):
 		last_error = "La recompensa de esta partida ya fue registrada."
-		return false
-	var reward_amount: int = reward_amount_for(won, completed_waves)
+		_clear_pending_reward(run_id)
+		return {"accepted": false, "already_claimed": true, "light": 0, "total_light": int(data.get("light", 0)), "item_reward": {}, "gem_reward": _starter_gem_reward_for_run(run_id)}
+	var sanctuary_progress: Dictionary = get_sanctuary_state()
+	var sanctuary_id: String = str(result.get("sanctuary_id", sanctuary_progress.get("selected_id", DEFAULT_SANCTUARY_ID)))
+	if sanctuary_id not in SANCTUARY_IDS or sanctuary_id not in sanctuary_progress.get("unlocked_ids", []):
+		last_error = "La partida informa un santuario que no está desbloqueado; no se registró la recompensa."
+		return {"accepted": false, "already_claimed": false}
+	var next: Dictionary = data.duplicate(true)
+	var item_model: RefCounted = _new_item_inventory(next.get("items", {}))
+	var item_reward: Dictionary = _run_item_reward(run_id, result, item_model)
+	if not bool(item_reward.get("accepted", false)):
+		return {"accepted": false, "already_claimed": false}
+	var gem_reward: Dictionary = {}
+	var model_state: Dictionary = item_model.call("export_state")
+	var claimed_gem_rewards: Variant = model_state.get("claimed_rewards", {})
+	if not claimed_gem_rewards is Dictionary:
+		last_error = "No se pudo leer el recibo de gemas; la recompensa quedó protegida."
+		return {"accepted": false, "already_claimed": false}
+	if not claimed_gem_rewards.has("gem_reward:starter-gems"):
+		if not forge_catalog_valid:
+			last_error = "No se pudo cargar la forja; se conservó la recompensa pendiente sin aplicar cambios."
+			return {"accepted": false, "already_claimed": false}
+		var forge: RefCounted = _new_forge_engine()
+		var starter_entries: Array[Dictionary] = [
+			{"definition_id": "gema_filo", "rank": 1},
+			{"definition_id": "gema_filo", "rank": 1},
+			{"definition_id": "gema_filo", "rank": 1}
+		]
+		var gem_grant_value: Variant = forge.call("grant_gems", item_model, "starter-gems", run_id, starter_entries, "milestone:starter-gems")
+		if not gem_grant_value is Dictionary or not bool(gem_grant_value.get("accepted", false)):
+			last_error = _forge_error_message(str(gem_grant_value.get("reason", "invalid_gem_reward"))) if gem_grant_value is Dictionary else "No se pudo acreditar el paquete inicial de gemas."
+			return {"accepted": false, "already_claimed": false}
+		gem_reward = _starter_gem_reward_summary(gem_grant_value)
+	var base_light: int = reward_amount_for_result(result)
+	var reward_amount: int = base_light + int(item_reward.get("duplicate_light", 0))
 	if int(data["attempts"]) >= MAX_SAFE_INTEGER or int(data["light"]) > MAX_SAFE_INTEGER - reward_amount:
 		last_error = "El progreso alcanzó su límite de guardado."
-		return false
-	var next: Dictionary = data.duplicate(true)
+		return {"accepted": false, "already_claimed": false}
+	var recorded_result: Dictionary = result.duplicate(true)
+	if not _write_pending_reward(run_id, recorded_result):
+		return {"accepted": false, "already_claimed": false}
 	next["completed_runs"].append(run_id)
 	next["attempts"] = int(next["attempts"]) + 1
+	var won: bool = bool(result.get("won", false))
 	next["victories"] = int(next["victories"]) + (1 if won else 0)
 	next["light"] = int(next["light"]) + reward_amount
-	return _commit(next)
+	next["items"] = item_model.call("export_state")
+	var next_sanctuary_progress: Dictionary = sanctuary_progress.duplicate(true)
+	var completed_sanctuaries: Array = next_sanctuary_progress.get("completed_ids", []).duplicate()
+	var unlocked_sanctuaries: Array = next_sanctuary_progress.get("unlocked_ids", []).duplicate()
+	var newly_unlocked_sanctuary_id: String = ""
+	if won and sanctuary_id not in completed_sanctuaries:
+		completed_sanctuaries.append(sanctuary_id)
+	if won and sanctuary_id == DEFAULT_SANCTUARY_ID and "autumn" not in unlocked_sanctuaries:
+		unlocked_sanctuaries.append("autumn")
+		newly_unlocked_sanctuary_id = "autumn"
+	next_sanctuary_progress["completed_ids"] = completed_sanctuaries
+	next_sanctuary_progress["unlocked_ids"] = unlocked_sanctuaries
+	next["sanctuary_progress"] = next_sanctuary_progress
+	var next_collection: Dictionary = next.get("collection", _collection_for_items(next["items"])).duplicate(true)
+	var discovered_item_ids: Array = next_collection.get("discovered_item_ids", []).duplicate()
+	var reward_definition_id: String = str(item_reward.get("definition_id", ""))
+	if _known_item_definition_ids().has(reward_definition_id) and reward_definition_id not in discovered_item_ids:
+		discovered_item_ids.append(reward_definition_id)
+	next_collection["discovered_item_ids"] = discovered_item_ids
+	next["collection"] = next_collection
+	if not _commit(next):
+		return {"accepted": false, "already_claimed": false}
+	_clear_pending_reward(run_id)
+	last_error = ""
+	return {"accepted": true, "already_claimed": false, "light": reward_amount, "base_light": base_light, "total_light": int(data["light"]), "item_reward": item_reward, "gem_reward": gem_reward, "sanctuary_id": sanctuary_id, "newly_unlocked_sanctuary_id": newly_unlocked_sanctuary_id}
+
+func reward(run_id: String, won: bool, completed_waves: int = 0) -> bool:
+	var response: Dictionary = award_run_result(run_id, {"won": won, "completed_waves": completed_waves})
+	return bool(response.get("accepted", false))

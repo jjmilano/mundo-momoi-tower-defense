@@ -2,7 +2,7 @@
   "sprout": {
     "name": "Brote",
     "role": "Presión básica",
-    "health": 62,
+    "health": 46,
     "speed": 20,
     "damage": 8,
     "windup": 0.65,
@@ -13,7 +13,7 @@
   "runner": {
     "name": "Corredor",
     "role": "Urgencia y brechas",
-    "health": 37,
+    "health": 28,
     "speed": 38,
     "damage": 6,
     "windup": 0.45,
@@ -24,7 +24,7 @@
   "brute": {
     "name": "Demoledor",
     "role": "Impacto anunciado e interrumpible",
-    "health": 184,
+    "health": 200,
     "speed": 14,
     "damage": 38,
     "windup": 2.0,
@@ -37,7 +37,7 @@
   "shaman": {
     "name": "Chamán",
     "role": "Apoyo con canalización visible",
-    "health": 83,
+    "health": 60,
     "speed": 16,
     "damage": 5,
     "windup": 0.9,
@@ -48,5 +48,86 @@
     "heal_windup": 2.0,
     "heal_amount": 20,
     "heal_interval": 6.0
+  },
+  "elite": {
+    "name": "Demoledor de corteza",
+    "role": "Élite interrumpible",
+    "health": 180,
+    "speed": 15,
+    "damage": 26,
+    "windup": 1.8,
+    "recovery": 2.2,
+    "exposed_duration": 3.0,
+    "exposed_damage_multiplier": 1.4,
+    "radius": 17,
+    "color": "b07b9a"
+  },
+  "boss": {
+    "name": "Guardián de la Raíz",
+    "role": "Jefe final con ataques anunciados",
+    "health": 650,
+    "speed": 13,
+    "damage": 48,
+    "windup": 1.8,
+    "recovery": 2.0,
+    "exposed_duration": 3.0,
+    "exposed_damage_multiplier": 1.4,
+    "phase_two_health_ratio": 0.5,
+    "phase_two_speed_multiplier": 1.2,
+    "phase_two_damage_multiplier": 1.15,
+    "radius": 24,
+    "color": "8b72b5",
+    "attacks": [
+      {
+        "id": "raiz_martillo",
+        "name": "Golpe de raíz",
+        "windup": 1.8,
+        "damage": 48,
+        "recovery": 2.0,
+        "color": "e7a174"
+      },
+      {
+        "id": "pulso_de_copa",
+        "name": "Pulso de copa",
+        "windup": 2.4,
+        "damage": 62,
+        "recovery": 2.5,
+        "color": "c19be2"
+      }
+    ]
+  },
+  "boss_autumn": {
+    "name": "Ciervo de Ceniza",
+    "role": "Jefe final con ataques anunciados",
+    "health": 590,
+    "speed": 15,
+    "damage": 43,
+    "windup": 1.8,
+    "recovery": 2.0,
+    "exposed_duration": 3.0,
+    "exposed_damage_multiplier": 1.4,
+    "phase_two_health_ratio": 0.5,
+    "phase_two_speed_multiplier": 1.35,
+    "phase_two_damage_multiplier": 1.15,
+    "radius": 24,
+    "color": "d59a65",
+    "attacks": [
+      {
+        "id": "embestida_ceniza",
+        "name": "Embestida de ceniza",
+        "windup": 1.5,
+        "damage": 43,
+        "recovery": 2.2,
+        "color": "e6ac71"
+      },
+      {
+        "id": "bramido_otonio",
+        "name": "Bramido otoñal",
+        "windup": 2.6,
+        "damage": 58,
+        "recovery": 2.7,
+        "color": "eac486"
+      }
+    ]
   }
 }

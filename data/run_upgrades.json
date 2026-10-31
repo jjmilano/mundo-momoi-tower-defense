@@ -3,7 +3,7 @@
   "progression": {
     "starting_level": 1,
     "maximum_level": 9,
-    "xp_costs_to_next_level": [12, 20, 30, 42, 56, 72, 90, 110],
+    "xp_costs_to_next_level": [10, 18, 28, 40, 54, 70, 88, 108],
     "offer_size": 3
   },
   "upgrades": [
@@ -78,14 +78,14 @@
       "rank_values": {"cleave_targets_bonus": 1}
     },
     {
-      "id": "sentinel_guard",
-      "name": "Guardia reforzada",
+      "id": "sentinel_impact",
+      "name": "Corte de raíz",
       "definition_id": "sentinel",
       "recipient_scope": "unit",
       "max_rank": 3,
       "base_weight": 1,
-      "effect_text": "+20% a la guardia máxima por rango.",
-      "rank_values": {"guard_bonus": 0.2}
+      "effect_text": "+12% de daño básico del Paladín por rango.",
+      "rank_values": {"basic_damage_bonus": 0.12}
     },
     {
       "id": "sentinel_ward_cooldown",

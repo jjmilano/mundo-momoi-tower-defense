@@ -31,11 +31,11 @@ var _unit_defs: Dictionary = {}
 var _status: Dictionary = {}
 var _selected_instance_id := ""
 var _safe_insets := Vector4i.ZERO
+var _manual_help_remaining := 5.0
 
-var _top_bar: PanelContainer
+var _top_bar: Control
 var _manual_hint_panel: PanelContainer
 var _manual_hint_label: Label
-var _manual_tree_control := false
 var _bottom_panel: PanelContainer
 var _top_margin: MarginContainer
 var _top_row: HBoxContainer
@@ -50,7 +50,6 @@ var _xp_bar: ProgressBar
 var _emergency_button: Button
 var _emergency_label: Label
 var _pause_button: Button
-var _menu_button: Button
 var _roster_scroll: ScrollContainer
 var _roster_list: HBoxContainer
 var _bottom_stack: VBoxContainer
@@ -71,7 +70,6 @@ var _ability_ids: Array[String] = []
 var _current_abilities: Array[Dictionary] = []
 var _portrait_chips: Array[Control] = []
 var _portrait_badges: Array = []
-var _portrait_status_labels: Array[Label] = []
 var _info_popup: PanelContainer
 var _info_title: Label
 var _info_description: Label
@@ -138,6 +136,37 @@ class AbilitySurface extends Control:
 			draw_arc(center, radius - 1, 0, TAU, 64, Color("6b6659", 0.75), 2.0, true)
 
 
+class LeafEmergencyButton extends Button:
+	func _ready() -> void:
+		custom_minimum_size = Vector2(48.0, 48.0)
+		text = ""
+		add_theme_stylebox_override("normal", _leaf_style(Color("334330", 0.96), Color("9caf72"), 1))
+		add_theme_stylebox_override("hover", _leaf_style(Color("46583b", 0.98), Color("d8dc9d"), 2))
+		add_theme_stylebox_override("pressed", _leaf_style(Color("263429", 0.98), Color("d6b46e"), 2))
+		add_theme_stylebox_override("disabled", _leaf_style(Color("282b24", 0.82), Color("77664b"), 1))
+		resized.connect(queue_redraw)
+
+	func _leaf_style(background: Color, border: Color, width: int) -> StyleBoxFlat:
+		var style := StyleBoxFlat.new()
+		style.bg_color = background
+		style.border_color = border
+		style.set_border_width_all(width)
+		style.set_corner_radius_all(24)
+		style.shadow_color = Color("06100c", 0.4)
+		style.shadow_size = 4
+		return style
+
+	func _draw() -> void:
+		var center := size * 0.5
+		var stem := Color("e2d39b")
+		draw_line(center + Vector2(0, 11), center + Vector2(0, -8), stem, 2.0, true)
+		draw_line(center + Vector2(0, 3), center + Vector2(-8, -3), stem, 1.5, true)
+		draw_line(center + Vector2(0, -1), center + Vector2(8, -7), stem, 1.5, true)
+		draw_circle(center + Vector2(-8, -4), 4.0, Color("b7ca82"))
+		draw_circle(center + Vector2(8, -8), 4.0, Color("c7d68d"))
+		draw_circle(center + Vector2(0, -10), 4.0, Color("d5dc99"))
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -185,9 +214,8 @@ func set_safe_insets(insets: Vector4i) -> void:
 
 
 func set_manual_tree_control(enabled: bool) -> void:
-	_manual_tree_control = enabled
-	if is_instance_valid(_manual_hint_panel):
-		_manual_hint_panel.visible = enabled
+	if enabled:
+		_manual_help_remaining = 5.0
 	if is_node_ready():
 		_layout_for_size()
 
@@ -197,15 +225,10 @@ func get_selected_instance_id() -> String:
 
 
 func _build_ui() -> void:
-	_top_bar = PanelContainer.new()
-	_top_bar.name = "RunStatusRail"
+	_top_bar = Control.new()
+	_top_bar.name = "RunStatusHUD"
 	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top_bar.add_theme_stylebox_override("panel", _panel_style(Color("17251e", 0.90), Color("a07b49", 0.76), 17, 1))
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_top_bar.offset_left = 12.0
-	_top_bar.offset_right = -12.0
-	_top_bar.offset_top = 12.0
-	_top_bar.offset_bottom = 92.0
 	add_child(_top_bar)
 
 	_manual_hint_panel = PanelContainer.new()
@@ -220,82 +243,82 @@ func _build_ui() -> void:
 	hint_margin.add_theme_constant_override("margin_top", 5)
 	hint_margin.add_theme_constant_override("margin_bottom", 5)
 	_manual_hint_panel.add_child(hint_margin)
-	_manual_hint_label = _label("Toca o arrastra en la arena para apuntar. Disparo automático. Desliza retratos para cambiar.", 12, INK)
+	_manual_hint_label = _label("Toca la arena para apuntar · cambia con los retratos · poderes en sus iconos", 11, INK)
 	_manual_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_manual_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_manual_hint_label.max_lines_visible = 2
 	hint_margin.add_child(_manual_hint_label)
 
 	_top_margin = MarginContainer.new()
-	_top_margin.add_theme_constant_override("margin_left", 12)
-	_top_margin.add_theme_constant_override("margin_right", 10)
-	_top_margin.add_theme_constant_override("margin_top", 7)
-	_top_margin.add_theme_constant_override("margin_bottom", 7)
+	_top_margin.add_theme_constant_override("margin_left", 0)
+	_top_margin.add_theme_constant_override("margin_right", 0)
+	_top_margin.add_theme_constant_override("margin_top", 0)
+	_top_margin.add_theme_constant_override("margin_bottom", 0)
 	_top_bar.add_child(_top_margin)
 	_top_row = HBoxContainer.new()
-	_top_row.add_theme_constant_override("separation", 10)
+	_top_row.add_theme_constant_override("separation", 7)
 	_top_margin.add_child(_top_row)
 
 	_tree_group = VBoxContainer.new()
-	_tree_group.custom_minimum_size.x = 88.0
+	_tree_group.custom_minimum_size.x = 82.0
 	_tree_group.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_tree_group.add_theme_constant_override("separation", 3)
+	_tree_group.add_theme_constant_override("separation", 2)
 	_top_row.add_child(_tree_group)
-	_tree_label = _label("ÁRBOL · --%", 12, MUTED)
+	_tree_label = _label("ÁRBOL", 10, MUTED)
 	_tree_group.add_child(_tree_label)
-	_tree_bar = _progress_bar(Color("88c58c"), 8.0)
+	_tree_bar = _progress_bar(Color("88c58c"), 6.0)
 	_tree_group.add_child(_tree_bar)
 
 	var summary := VBoxContainer.new()
 	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	summary.add_theme_constant_override("separation", 2)
+	summary.custom_minimum_size.x = 120.0
+	summary.add_theme_constant_override("separation", 1)
 	_top_row.add_child(summary)
-	_wave_label = _label("OLEADA --/--", 15, INK)
+	_wave_label = _label("01/03 · 00:00", 11, INK)
 	_wave_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	summary.add_child(_wave_label)
-	_xp_label = _label("Nivel 1 · XP 0/--", 12, MUTED)
+	_xp_label = _label("N1 · 0 XP", 10, MUTED)
 	_xp_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	summary.add_child(_xp_label)
-	_xp_bar = _progress_bar(Color("e2bd70"), 7.0)
+	_xp_bar = _progress_bar(Color("e2bd70"), 4.0)
+	_xp_bar.custom_minimum_size.x = 112.0
+	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	summary.add_child(_xp_bar)
 
 	var controls := HBoxContainer.new()
 	_top_controls = controls
-	controls.add_theme_constant_override("separation", 5)
-	controls.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_top_row.add_child(controls)
+	controls.add_theme_constant_override("separation", 0)
+	controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	controls.anchor_left = 1.0
+	controls.anchor_right = 1.0
+	controls.anchor_top = 0.0
+	controls.anchor_bottom = 0.0
+	_top_bar.add_child(controls)
 	_emergency_stack = VBoxContainer.new()
 	_emergency_stack.add_theme_constant_override("separation", 0)
-	controls.add_child(_emergency_stack)
-	_emergency_button = _round_button("R", "Emergencia del árbol · R")
+	_emergency_button = LeafEmergencyButton.new()
+	_emergency_button.tooltip_text = "Alivio del árbol"
 	_emergency_button.pressed.connect(_on_emergency_pressed)
 	_emergency_stack.add_child(_emergency_button)
-	_emergency_label = _label("EMERG.", 10, MUTED)
+	_emergency_label = _label("ÁRBOL", 9, MUTED)
 	_emergency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_emergency_stack.add_child(_emergency_label)
-	_pause_button = _round_button("II", "Pausar o reanudar · Esc / P / Espacio")
+	_pause_button = _round_button("Ⅱ", "Pausa: continuar, opciones, ayuda o abandonar")
 	_pause_button.pressed.connect(_on_pause_pressed)
 	controls.add_child(_pause_button)
-	_menu_button = _round_button("...", "Opciones · volver al equipo")
-	_menu_button.pressed.connect(_on_menu_pressed)
-	controls.add_child(_menu_button)
 
 	_bottom_panel = PanelContainer.new()
-	_bottom_panel.name = "GuardianAndPowersRail"
+	_bottom_panel.name = "GuardianPowersCluster"
 	_bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom_panel.add_theme_stylebox_override("panel", _panel_style(Color("211c16", 0.92), Color("a07b49", 0.80), 21, 1))
-	_bottom_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_bottom_panel.offset_left = 12.0
-	_bottom_panel.offset_right = -12.0
-	_bottom_panel.offset_top = -112.0
-	_bottom_panel.offset_bottom = -8.0
+	_bottom_panel.add_theme_stylebox_override("panel", _panel_style(Color("211c16", 0.78), Color("a07b49", 0.64), 18, 1))
+	_bottom_panel.custom_minimum_size = Vector2(432.0, 82.0)
 	add_child(_bottom_panel)
 
 	var bottom_margin := MarginContainer.new()
-	bottom_margin.add_theme_constant_override("margin_left", 10)
-	bottom_margin.add_theme_constant_override("margin_right", 10)
-	bottom_margin.add_theme_constant_override("margin_top", 7)
-	bottom_margin.add_theme_constant_override("margin_bottom", 6)
+	bottom_margin.add_theme_constant_override("margin_left", 8)
+	bottom_margin.add_theme_constant_override("margin_right", 8)
+	bottom_margin.add_theme_constant_override("margin_top", 5)
+	bottom_margin.add_theme_constant_override("margin_bottom", 5)
 	_bottom_panel.add_child(bottom_margin)
 	_bottom_stack = VBoxContainer.new()
 	_bottom_stack.add_theme_constant_override("separation", 2)
@@ -305,13 +328,13 @@ func _build_ui() -> void:
 	_bottom_stack.add_child(_bottom_row)
 	_mobile_roster_row = HBoxContainer.new()
 	_mobile_roster_row.name = "PortraitRosterRow"
-	_mobile_roster_row.custom_minimum_size.y = 64.0
+	_mobile_roster_row.custom_minimum_size.y = 62.0
 	_bottom_stack.add_child(_mobile_roster_row)
 	_mobile_power_row = HBoxContainer.new()
 	_mobile_power_row.name = "PortraitPowersRow"
-	_mobile_power_row.add_theme_constant_override("separation", 8)
+	_mobile_power_row.add_theme_constant_override("separation", 10)
 	_mobile_power_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_mobile_power_row.custom_minimum_size.y = 64.0
+	_mobile_power_row.custom_minimum_size.y = 62.0
 	_bottom_stack.add_child(_mobile_power_row)
 	_mobile_roster_row.hide()
 	_mobile_power_row.hide()
@@ -321,12 +344,11 @@ func _build_ui() -> void:
 	_roster_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_roster_scroll.custom_minimum_size = Vector2(76, 82)
-	_roster_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_roster_scroll.size_flags_stretch_ratio = 1.0
+	_roster_scroll.custom_minimum_size = Vector2(192, 64)
+	_roster_scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_bottom_row.add_child(_roster_scroll)
 	_roster_list = HBoxContainer.new()
-	_roster_list.add_theme_constant_override("separation", 4)
+	_roster_list.add_theme_constant_override("separation", 2)
 	_roster_scroll.add_child(_roster_list)
 
 	_portrait_separator = VSeparator.new()
@@ -335,20 +357,23 @@ func _build_ui() -> void:
 	_bottom_row.add_child(_portrait_separator)
 
 	_power_group = VBoxContainer.new()
-	_power_group.custom_minimum_size.x = 142.0
+	_power_group.custom_minimum_size.x = 128.0
 	_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_power_group.add_theme_constant_override("separation", 1)
 	_bottom_row.add_child(_power_group)
-	_ability_heading = _label("PODERES · GUARDIÁN", 12, GOLD)
+	_ability_heading = _label("PODERES", 10, GOLD)
 	_ability_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ability_heading.hide()
 	_power_group.add_child(_ability_heading)
 	_ability_list = HBoxContainer.new()
 	_ability_list.alignment = BoxContainer.ALIGNMENT_CENTER
 	_ability_list.add_theme_constant_override("separation", 5)
 	_power_group.add_child(_ability_list)
-	_ability_hint = _label("1 / 2 · mantener para ver", 10, MUTED)
+	_ability_hint = _label("", 10, MUTED)
 	_ability_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ability_hint.hide()
 	_power_group.add_child(_ability_hint)
+	_bottom_row.add_child(_emergency_stack)
 
 	_info_popup = PanelContainer.new()
 	_info_popup.name = "AbilityInformation"
@@ -390,18 +415,43 @@ func _layout_for_size() -> void:
 		elif vertical_phone:
 			_set_mobile_portrait_layout(true)
 		_rebuild_roster()
-	var bottom_height := 84.0 if compact_landscape else (140.0 if vertical_phone else 116.0)
-	_bottom_panel.offset_top = -(bottom_height + 8.0) - float(_safe_insets.w)
-	_bottom_panel.offset_bottom = -8.0 - float(_safe_insets.w)
-	_bottom_panel.offset_left = 12.0 + float(_safe_insets.x)
-	_bottom_panel.offset_right = -12.0 - float(_safe_insets.z)
-	_top_bar.offset_left = 12.0 + float(_safe_insets.x)
-	_top_bar.offset_right = -12.0 - float(_safe_insets.z)
-	_top_bar.offset_top = (8.0 if compact_landscape else 12.0) + float(_safe_insets.y)
-	_top_bar.offset_bottom = (64.0 if compact_landscape else 92.0) + float(_safe_insets.y)
+	var bottom_height := 64.0 if compact_landscape else (136.0 if vertical_phone else 82.0)
+	var bottom_width := minf(maxf(0.0, size.x - float(_safe_insets.x + _safe_insets.z) - 20.0), 300.0 if vertical_phone else 432.0)
+	_bottom_panel.custom_minimum_size = Vector2(bottom_width, bottom_height)
+	_bottom_panel.anchor_left = 0.5
+	_bottom_panel.anchor_right = 0.5
+	_bottom_panel.anchor_top = 1.0
+	_bottom_panel.anchor_bottom = 1.0
+	_bottom_panel.offset_left = -bottom_width * 0.5
+	_bottom_panel.offset_right = bottom_width * 0.5
+	_bottom_panel.offset_top = -(bottom_height + 8.0 + float(_safe_insets.w))
+	_bottom_panel.offset_bottom = -(8.0 + float(_safe_insets.w))
+	_top_bar.offset_left = 0.0
+	_top_bar.offset_right = 0.0
+	_top_bar.offset_top = 0.0
+	_top_bar.offset_bottom = 64.0 + float(_safe_insets.y)
+	var top_y := (7.0 if compact_landscape else 10.0) + float(_safe_insets.y)
+	var available_width := maxf(0.0, size.x - float(_safe_insets.x + _safe_insets.z) - 24.0)
+	var top_width := minf(420.0, maxf(0.0, available_width - 56.0))
+	_top_margin.anchor_left = 0.0
+	_top_margin.anchor_right = 0.0
+	_top_margin.anchor_top = 0.0
+	_top_margin.anchor_bottom = 0.0
+	_top_margin.offset_left = 12.0 + float(_safe_insets.x)
+	_top_margin.offset_right = _top_margin.offset_left + top_width
+	_top_margin.offset_top = top_y
+	_top_margin.offset_bottom = top_y + (48.0 if compact_landscape else 52.0)
+	_top_controls.anchor_left = 1.0
+	_top_controls.anchor_right = 1.0
+	_top_controls.anchor_top = 0.0
+	_top_controls.anchor_bottom = 0.0
+	_top_controls.offset_left = -(60.0 + float(_safe_insets.z))
+	_top_controls.offset_right = -(12.0 + float(_safe_insets.z))
+	_top_controls.offset_top = top_y
+	_top_controls.offset_bottom = top_y + 48.0
 	if is_instance_valid(_manual_hint_panel):
-		var hint_width := minf(560.0, maxf(0.0, size.x - 24.0 - float(_safe_insets.x + _safe_insets.z)))
-		var hint_top := (64.0 if compact_landscape else 92.0) + float(_safe_insets.y) + 4.0
+		var hint_width := minf(420.0, maxf(0.0, available_width - 16.0))
+		var hint_top := top_y + 52.0
 		_manual_hint_panel.anchor_left = 0.5
 		_manual_hint_panel.anchor_right = 0.5
 		_manual_hint_panel.anchor_top = 0.0
@@ -409,28 +459,23 @@ func _layout_for_size() -> void:
 		_manual_hint_panel.offset_left = -hint_width * 0.5
 		_manual_hint_panel.offset_right = hint_width * 0.5
 		_manual_hint_panel.offset_top = hint_top
-		_manual_hint_panel.offset_bottom = hint_top + 56.0
-		_manual_hint_panel.visible = _manual_tree_control
+		_manual_hint_panel.offset_bottom = hint_top + 42.0
+		_manual_hint_panel.visible = _manual_help_remaining > 0.0
 	if is_instance_valid(_roster_scroll):
-		_roster_scroll.custom_minimum_size.y = 64.0 if _stacked_portrait_layout else (62.0 if _compact_dock_layout() else 76.0)
+		_roster_scroll.custom_minimum_size = Vector2(192.0, 62.0 if vertical_phone or compact_landscape else 64.0)
 	var narrow_header := size.x < 380.0
-	if is_instance_valid(_top_margin):
-		_top_margin.add_theme_constant_override("margin_top", 3 if compact_landscape else 7)
-		_top_margin.add_theme_constant_override("margin_bottom", 3 if compact_landscape else 7)
-		_top_margin.add_theme_constant_override("margin_left", 6 if narrow_header else (8 if compact_landscape else 12))
-		_top_margin.add_theme_constant_override("margin_right", 6 if narrow_header else (8 if compact_landscape else 10))
 	if is_instance_valid(_top_row):
-		_top_row.add_theme_constant_override("separation", 6 if narrow_header else (8 if compact_landscape else 10))
+		_top_row.add_theme_constant_override("separation", 5 if narrow_header else 7)
 	if is_instance_valid(_tree_group):
-		_tree_group.custom_minimum_size.x = 72.0 if narrow_header else 88.0
-	if is_instance_valid(_top_controls):
-		_top_controls.add_theme_constant_override("separation", 3 if narrow_header else 5)
+		_tree_group.custom_minimum_size.x = 72.0 if narrow_header else 82.0
+	if is_instance_valid(_xp_bar):
+		_xp_bar.custom_minimum_size.x = 96.0 if narrow_header else 112.0
 	var bottom_margin := _bottom_panel.get_child(0) as MarginContainer
 	if bottom_margin != null:
-		bottom_margin.add_theme_constant_override("margin_top", 4 if _compact_dock_layout() else 7)
-		bottom_margin.add_theme_constant_override("margin_bottom", 4 if _compact_dock_layout() else 6)
-		bottom_margin.add_theme_constant_override("margin_left", 8 if _compact_dock_layout() else 10)
-		bottom_margin.add_theme_constant_override("margin_right", 8 if _compact_dock_layout() else 10)
+		bottom_margin.add_theme_constant_override("margin_top", 0 if compact_landscape else 4)
+		bottom_margin.add_theme_constant_override("margin_bottom", 0 if compact_landscape else 4)
+		bottom_margin.add_theme_constant_override("margin_left", 6 if vertical_phone else 8)
+		bottom_margin.add_theme_constant_override("margin_right", 6 if vertical_phone else 8)
 	if is_instance_valid(_info_popup) and _info_popup.visible:
 		_place_info_popup()
 	_refresh_ui()
@@ -439,29 +484,22 @@ func _layout_for_size() -> void:
 func _set_mobile_landscape_layout(enabled: bool) -> void:
 	_mobile_landscape_layout = enabled
 	if enabled:
-		if _emergency_stack.get_parent() == _top_controls:
-			_top_controls.remove_child(_emergency_stack)
-			_bottom_row.add_child(_emergency_stack)
 		if _portrait_separator.get_parent() == _bottom_row:
 			_bottom_row.remove_child(_portrait_separator)
-		_power_group.custom_minimum_size.x = 128.0
+		_power_group.custom_minimum_size.x = 122.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_emergency_label.hide()
 		_ability_heading.hide()
 		_ability_hint.hide()
-		_emergency_button.text = "SOS"
 	else:
-		if _emergency_stack.get_parent() == _bottom_row:
-			_bottom_row.remove_child(_emergency_stack)
-			_top_controls.add_child(_emergency_stack)
-			_top_controls.move_child(_emergency_stack, 0)
 		if _portrait_separator.get_parent() != _bottom_row:
 			_bottom_row.add_child(_portrait_separator)
 			_bottom_row.move_child(_portrait_separator, 1)
-		_power_group.custom_minimum_size.x = 142.0
+		_power_group.custom_minimum_size.x = 128.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
-		_ability_heading.show()
-		_ability_hint.show()
-		_emergency_button.text = "R"
+		_emergency_label.show()
+		_ability_heading.hide()
+		_ability_hint.hide()
 	if not _current_abilities.is_empty():
 		_rebuild_ability_controls(_current_abilities)
 
@@ -477,21 +515,20 @@ func _set_mobile_portrait_layout(enabled: bool) -> void:
 		if _power_group.get_parent() == _bottom_row:
 			_bottom_row.remove_child(_power_group)
 			_mobile_power_row.add_child(_power_group)
-		if _emergency_stack.get_parent() == _top_controls:
-			_top_controls.remove_child(_emergency_stack)
+		if _emergency_stack.get_parent() == _bottom_row:
+			_bottom_row.remove_child(_emergency_stack)
 			_mobile_power_row.add_child(_emergency_stack)
 		_bottom_row.hide()
 		_mobile_roster_row.show()
 		_mobile_power_row.show()
-		_power_group.custom_minimum_size.x = 144.0
+		_power_group.custom_minimum_size.x = 122.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_ability_heading.hide()
 		_ability_hint.hide()
 	else:
 		if _emergency_stack.get_parent() == _mobile_power_row:
 			_mobile_power_row.remove_child(_emergency_stack)
-			_top_controls.add_child(_emergency_stack)
-			_top_controls.move_child(_emergency_stack, 0)
+			_bottom_row.add_child(_emergency_stack)
 		if _roster_scroll.get_parent() == _mobile_roster_row:
 			_mobile_roster_row.remove_child(_roster_scroll)
 			_bottom_row.add_child(_roster_scroll)
@@ -499,13 +536,17 @@ func _set_mobile_portrait_layout(enabled: bool) -> void:
 			_mobile_power_row.remove_child(_power_group)
 			_bottom_row.add_child(_portrait_separator)
 			_bottom_row.add_child(_power_group)
+		_bottom_row.move_child(_roster_scroll, 0)
+		_bottom_row.move_child(_portrait_separator, 1)
+		_bottom_row.move_child(_power_group, 2)
+		_bottom_row.move_child(_emergency_stack, 3)
 		_bottom_row.show()
 		_mobile_roster_row.hide()
 		_mobile_power_row.hide()
-		_power_group.custom_minimum_size.x = 142.0
+		_power_group.custom_minimum_size.x = 128.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
-		_ability_heading.show()
-		_ability_hint.show()
+		_ability_heading.hide()
+		_ability_hint.hide()
 	if not _current_abilities.is_empty():
 		_rebuild_ability_controls(_current_abilities)
 
@@ -520,41 +561,43 @@ func _refresh_ui() -> void:
 	_ensure_selection()
 	var tree_health := _tree_health_fraction()
 	var narrow_header := size.x < 380.0
-	_tree_label.text = ("ÁRBOL %d%%" if narrow_header else "ÁRBOL · %d%%") % roundi(tree_health * 100.0)
-	_tree_label.add_theme_font_size_override("font_size", 11 if narrow_header else 12)
+	_tree_label.text = "ÁRBOL · CRÍTICO" if tree_health < 0.3 else "ÁRBOL"
+	_tree_label.tooltip_text = "Vida del árbol: %d%%" % roundi(tree_health * 100.0)
+	_tree_label.add_theme_font_size_override("font_size", 9 if narrow_header else 10)
 	_tree_bar.value = tree_health * 100.0
 	_tree_bar.add_theme_stylebox_override("fill", _meter_fill(Color("d77d66") if tree_health < 0.3 else Color("88c58c")))
 	var wave := int(_status.get("wave_index", _status.get("wave", 0)))
 	var wave_total := int(_status.get("wave_total", _status.get("total_waves", 0)))
-	var wave_name := str(_status.get("wave_name", "")) if size.x >= 430.0 else ""
-	var wave_text := "%s/%s" % ["--" if wave <= 0 else str(wave), "--" if wave_total <= 0 else str(wave_total)]
-	_wave_label.text = ("OLA " + wave_text if narrow_header else "OLEADA " + wave_text) + (" · " + wave_name if not wave_name.is_empty() else "")
-	_wave_label.add_theme_font_size_override("font_size", 13 if narrow_header else 15)
+	var remaining := int(maxf(0.0, float(_status.get("ritual_remaining", 0.0))))
+	if wave_total > 0:
+		_wave_label.text = "%02d/%02d · %02d:%02d" % [maxi(1, wave), wave_total, remaining / 60, remaining % 60]
+	else:
+		_wave_label.text = "%02d:%02d" % [remaining / 60, remaining % 60]
+	_wave_label.add_theme_font_size_override("font_size", 10 if narrow_header else 11)
 	var run_level := _progress_value(["run_level", "level"], 1)
 	var xp_current := _progress_value(["xp_current"], 0)
 	var xp_to_next := _progress_value(["xp_to_next"], 0)
 	if xp_to_next > 0:
-		_xp_label.text = ("N%d · XP %d/%d" if narrow_header else "Equipo · N%d · XP %d/%d") % [run_level, xp_current, xp_to_next]
+		_xp_label.text = "N%d · %d/%d" % [run_level, xp_current, xp_to_next]
 		_xp_bar.value = clampf(float(xp_current) / float(xp_to_next), 0.0, 1.0) * 100.0
 		_xp_bar.visible = true
 	else:
 		var total_xp := _progress_value(["xp_total"], 0)
-		_xp_label.text = ("N%d · XP %d" if narrow_header else "Equipo · N%d · XP %d") % [run_level, total_xp]
+		_xp_label.text = "N%d · %d XP" % [run_level, total_xp]
 		_xp_bar.value = 0.0
 		_xp_bar.visible = false
-	_xp_label.add_theme_font_size_override("font_size", 11 if narrow_header else 12)
+	_xp_label.add_theme_font_size_override("font_size", 9 if narrow_header else 10)
 	var emergency_ready := _emergency_ready()
 	_emergency_button.disabled = not emergency_ready or not _combat_input_enabled()
-	_emergency_button.text = "SOS" if _mobile_landscape_layout else "R"
 	_emergency_button.modulate = Color.WHITE if emergency_ready else Color(0.75, 0.72, 0.64, 0.78)
-	_emergency_button.tooltip_text = "Emergencia del árbol · R" if emergency_ready else "Emergencia en enfriamiento"
 	var emergency_cooldown := maxf(0.0, float(_status.get("tree_emergency_cooldown", _status.get("emergency_cooldown", 0.0))))
-	_emergency_label.text = "LISTA" if emergency_ready else ("%ds" % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "CARGA")
+	var emergency_charges := int(_status.get("tree_emergency_charges", 1))
+	_emergency_label.text = "LISTA" if emergency_ready else ("%ds" % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else ("AGOTADA" if emergency_charges <= 0 else "CARGA"))
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
-	_pause_button.text = "GO" if bool(_status.get("paused", false)) else "II"
+	_pause_button.text = "▶" if bool(_status.get("paused", false)) else "Ⅱ"
 	var choice_pending := bool(_status.get("awaiting_choice", false))
 	_pause_button.disabled = choice_pending
-	_pause_button.tooltip_text = "Elige una carta para continuar" if choice_pending else ("Reanudar · Esc / P / Espacio" if bool(_status.get("paused", false)) else "Pausar · Esc / P / Espacio")
+	_pause_button.tooltip_text = "Elige una mejora para continuar" if choice_pending else "Pausa: continuar, opciones, ayuda o abandonar"
 	_update_portrait_selection()
 	_update_abilities()
 
@@ -565,45 +608,14 @@ func _update_portrait_selection() -> void:
 		if index >= _roster.size():
 			continue
 		var chosen := _roster_id(_roster[index]) == _selected_instance_id
+		chip.custom_minimum_size.y = 62.0 if not _mobile_landscape_layout or chosen else 48.0
 		if index < _portrait_badges.size():
 			_portrait_badges[index].selected = chosen
 			_portrait_badges[index].queue_redraw()
 		var title := chip.get_node_or_null("PortraitName") as Label
 		if title != null:
+			title.visible = not _mobile_landscape_layout or chosen
 			title.add_theme_color_override("font_color", GOLD if chosen else MUTED)
-			if chosen:
-				title.text = _unit_name(_roster[index])
-		if index < _portrait_status_labels.size():
-			var line := _guardian_compact_status(_roster[index])
-			_portrait_status_labels[index].text = str(line.get("text", ""))
-			_portrait_status_labels[index].add_theme_color_override("font_color", line.get("color", MUTED))
-
-
-func _guardian_compact_status(entry: Dictionary) -> Dictionary:
-	var instance_id := _roster_id(entry)
-	var guardian: Dictionary = {}
-	var states: Variant = _status.get("guardian_states", _status.get("guardians", []))
-	if states is Array:
-		for raw: Variant in states:
-			if raw is Dictionary and str(raw.get("roster_instance_id", "")) == instance_id:
-				guardian = raw
-				break
-	var post_names: Dictionary = {"north": "N", "east": "E", "south": "S", "west": "O"}
-	var post_id := str(guardian.get("post_id", entry.get("post_id", "")))
-	var place := str(post_names.get(post_id, ""))
-	var state := str(guardian.get("state", ""))
-	var state_labels: Dictionary = {
-		"GUARD": "GUARDA",
-		"ACQUIRE": "BUSCA",
-		"APPROACH": "AVANZA",
-		"ENGAGE": "COMBATE",
-		"RETURN": "VUELVE",
-		"STALLED": "DETENIDO",
-		"GUARD_BROKEN": "SIN GUARDIA"
-	}
-	var color: Color = GOLD if state in ["ENGAGE", "ACQUIRE", "APPROACH"] else (Color("e98c75") if state in ["STALLED", "GUARD_BROKEN"] else MUTED)
-	var label := str(state_labels.get(state, "LISTO" if not bool(_status.get("running", false)) else "PUESTO"))
-	return {"text": (place + " · " if not place.is_empty() else "") + label, "color": color}
 
 
 func _update_abilities() -> void:
@@ -615,7 +627,7 @@ func _update_abilities() -> void:
 		_rebuild_ability_controls(next_abilities)
 	_current_abilities = next_abilities
 	var selected := _selected_roster_entry()
-	_ability_heading.text = "PODERES · %s" % (_unit_name(selected) if not selected.is_empty() else "SIN GUARDIÁN")
+	_ability_heading.text = _unit_name(selected) if not selected.is_empty() else "PODERES"
 	for index in range(_ability_controls.size()):
 		if index >= _current_abilities.size():
 			_ability_controls[index].visible = false
@@ -634,10 +646,7 @@ func _update_abilities() -> void:
 			tooltip += "\nAhora no hay un objetivo válido."
 		_ability_controls[index].tooltip_text = tooltip
 		_ability_controls[index].modulate = Color.WHITE if usable or remaining > 0.01 else Color(0.78, 0.74, 0.66, 0.82)
-	if _current_abilities.is_empty():
-		_ability_hint.text = "Sin poderes disponibles"
-	else:
-		_ability_hint.text = "1 / 2 · mantener para ver"
+	_ability_hint.hide()
 
 
 func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
@@ -654,14 +663,14 @@ func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
 		_ability_ids.append(ability_id)
 		var interaction := Control.new()
 		interaction.name = "AbilityControl%d" % index
-		interaction.custom_minimum_size = Vector2(64, 64) if _stacked_portrait_layout else (Vector2(58, 64) if _compact_dock_layout() else Vector2(62, 74))
+		interaction.custom_minimum_size = Vector2(56, 60 if not _mobile_landscape_layout else 48)
 		interaction.mouse_filter = Control.MOUSE_FILTER_PASS
 		interaction.gui_input.connect(_on_ability_gui_input.bind(interaction, index))
 		_ability_list.add_child(interaction)
 		_ability_controls.append(interaction)
 
 		var surface := AbilitySurface.new()
-		var surface_size := 48.0 if _compact_dock_layout() else 52.0
+		var surface_size := 48.0
 		surface.position = Vector2((interaction.custom_minimum_size.x - surface_size) * 0.5, 0)
 		surface.size = Vector2(surface_size, surface_size)
 		surface.accent = _unit_color(_selected_roster_entry())
@@ -673,7 +682,7 @@ func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
 			icon.set("kind", str(ability.get("kind", "burst")))
 			icon.set("tint", Color("f0d8a0"))
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var icon_size := 32.0 if _compact_dock_layout() else 36.0
+			var icon_size := 32.0
 			icon.position = Vector2((surface_size - icon_size) * 0.5, (surface_size - icon_size) * 0.5)
 			icon.size = Vector2(icon_size, icon_size)
 			surface.add_child(icon)
@@ -690,14 +699,15 @@ func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
 		interaction.add_child(cooldown_label)
 		_ability_cooldown_labels.append(cooldown_label)
 
-		var ability_name := _compact_ability_name(ability) if _stacked_portrait_layout else str(ability.get("name", "Poder"))
-		var name_label := _label(ability_name, 14 if _stacked_portrait_layout else (10 if _compact_dock_layout() else 11), MUTED)
+		var ability_name := _compact_ability_name(ability)
+		var name_label := _label(ability_name, 9, MUTED)
 		name_label.name = "AbilityName"
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.position = Vector2.ZERO
-		name_label.size = Vector2(interaction.custom_minimum_size.x, 17 if _stacked_portrait_layout else 16)
-		name_label.position.y = surface_size if not _stacked_portrait_layout else 47.0
+		name_label.size = Vector2(interaction.custom_minimum_size.x, 12)
+		name_label.position.y = 48.0
+		name_label.visible = not _mobile_landscape_layout
 		interaction.add_child(name_label)
 
 
@@ -721,7 +731,6 @@ func _rebuild_roster() -> void:
 		child.queue_free()
 	_portrait_chips.clear()
 	_portrait_badges.clear()
-	_portrait_status_labels.clear()
 	var portrait_script: Script = load(portrait_script_path) as Script if ResourceLoader.exists(portrait_script_path) else null
 	for entry in _roster:
 		var instance_id := _roster_id(entry)
@@ -729,14 +738,14 @@ func _rebuild_roster() -> void:
 			continue
 		var chip := Control.new()
 		chip.name = "Guardian_" + instance_id.validate_node_name()
-		chip.custom_minimum_size = Vector2(64, 64) if _stacked_portrait_layout else (Vector2(58, 62) if _compact_dock_layout() else Vector2(68, 82))
+		chip.custom_minimum_size = Vector2(60, 62 if not _mobile_landscape_layout or instance_id == _selected_instance_id else 48)
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		chip.gui_input.connect(_on_portrait_gui_input.bind(chip, instance_id))
 		_roster_list.add_child(chip)
 		_portrait_chips.append(chip)
 
 		var badge := PortraitBadge.new()
-		var portrait_size := 48.0 if _compact_dock_layout() else 54.0
+		var portrait_size := 48.0
 		badge.position = Vector2((chip.custom_minimum_size.x - portrait_size) * 0.5, 0)
 		badge.size = Vector2(portrait_size, portrait_size)
 		badge.accent = _unit_color(entry)
@@ -767,22 +776,14 @@ func _rebuild_roster() -> void:
 			portrait.material = _circle_mask_material()
 			badge.add_child(portrait)
 
-		var name_label := _label(_unit_name(entry), 13 if _stacked_portrait_layout else (9 if _compact_dock_layout() else 10), MUTED)
+		var name_label := _label(_unit_name(entry), 10, MUTED)
 		name_label.name = "PortraitName"
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.position = Vector2(0, 48 if _compact_dock_layout() else 54)
-		name_label.size = Vector2(chip.custom_minimum_size.x, 16 if _stacked_portrait_layout else (12 if _compact_dock_layout() else 13))
+		name_label.position = Vector2(0, 49)
+		name_label.size = Vector2(chip.custom_minimum_size.x, 13)
+		name_label.visible = not _mobile_landscape_layout or instance_id == _selected_instance_id
 		chip.add_child(name_label)
-		var status_label := _label("", 9, MUTED)
-		status_label.name = "PortraitStatus"
-		status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		status_label.position = Vector2(0, 67)
-		status_label.size = Vector2(68, 11)
-		status_label.visible = not _compact_dock_layout()
-		chip.add_child(status_label)
-		_portrait_status_labels.append(status_label)
 	_update_portrait_selection()
 
 
@@ -881,6 +882,10 @@ func _finish_ability_press(control: Control, at: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	if _manual_help_remaining > 0.0:
+		_manual_help_remaining = maxf(0.0, _manual_help_remaining - delta)
+		if _manual_help_remaining <= 0.0 and is_instance_valid(_manual_hint_panel):
+			_manual_hint_panel.hide()
 	if _pressed_ability != null and is_instance_valid(_pressed_ability) and not _ability_dragged:
 		_ability_press_elapsed += delta
 		if _ability_press_elapsed >= LONG_PRESS_SECONDS and not _long_press_shown:

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "branches": [
+    {"id": "vitalidad", "name": "Raíces vitales", "description": "+5% de vida máxima del árbol por rango.", "maximum_rank": 3, "costs": [5, 10, 15], "stat": "core_health_multiplier", "per_rank": 0.05},
+    {"id": "precision", "name": "Savia despierta", "description": "+3% de daño básico por rango.", "maximum_rank": 3, "costs": [5, 10, 15], "stat": "basic_damage_multiplier", "per_rank": 0.03},
+    {"id": "renuevo", "name": "Ciclo de renuevo", "description": "Reduce 3% la recarga de habilidades por rango.", "maximum_rank": 3, "costs": [6, 12, 18], "stat": "ability_cooldown_multiplier", "per_rank": -0.03}
+  ]
+}

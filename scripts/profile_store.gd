@@ -1,18 +1,19 @@
 extends RefCounted
-## Un único dueño de la moneda y el progreso. No guarda estados de enemigos.
+## Roster y registros locales. La moneda y las recompensas pertenecen a ExpeditionStore.
 
-const SCHEMA_VERSION: int = 2
+const SCHEMA_VERSION: int = 3
 const LEGACY_SCHEMA_VERSION: int = 1
+const PREVIOUS_SCHEMA_VERSION: int = 2
 const COMBAT_LOG_SCHEMA_VERSION: int = 2
 const LEGACY_COMBAT_LOG_SCHEMA_VERSION: int = 1
-const STARTING_LIGHT: int = 30
 const KNOWN_DEFINITIONS: Array[String] = ["archer", "mage", "sentinel"]
 const POST_IDS: Array[String] = ["north", "east", "south", "west"]
-const DEFAULT_TRAINING_MODE: String = "assigned_posts"
-const LEGACY_TRAINING_MODE: String = "legacy_static"
+# These values are read only to validate saves made by the previous product.
 const DEPLOYMENT_MODES: Array[String] = ["legacy_static", "assigned_posts"]
-const DEFAULT_TRAINING_DURATION: String = "quick"
 const TRAINING_DURATIONS: Array[String] = ["quick", "long"]
+const MAX_ROSTER_SIZE: int = 3
+const MAX_SAFE_INTEGER: int = 9007199254740991
+const DEFAULT_FORMATION: Dictionary = {"archer": 0, "mage": 2, "sentinel": 1}
 const LEGACY_SIGNATURES: Dictionary = {
 	"archer": "ability:archer:volley",
 	"mage": "ability:mage:roots",
@@ -24,6 +25,8 @@ var last_error: String = ""
 var read_only: bool = false
 var migration_pending: bool = false
 var migration_source_path: String = ""
+var migration_payload: Dictionary = {}
+var _recovered_backup: bool = false
 
 func _init(path: String = "user://profile.json") -> void:
 	save_path = path
@@ -31,13 +34,18 @@ func _init(path: String = "user://profile.json") -> void:
 	load_profile()
 
 func default_profile() -> Dictionary:
-	var result: Dictionary = {"version": SCHEMA_VERSION, "light": STARTING_LIGHT, "unlocked": ["archer", "mage"], "team": ["archer", "mage"], "completed_runs": [], "victories": 0, "attempts": 0, "upgrades": 0, "formation": {"archer": 0, "mage": 2, "sentinel": 1}, "roster_instances": [], "active_roster": [], "training_deployment_mode": DEFAULT_TRAINING_MODE, "training_scenario_duration": DEFAULT_TRAINING_DURATION}
+	var result: Dictionary = {"version": SCHEMA_VERSION, "unlocked": ["archer", "mage"], "team": ["archer", "mage"], "upgrades": 0, "formation": DEFAULT_FORMATION.duplicate(), "roster_instances": [], "active_roster": []}
 	for definition_id: String in result["unlocked"]:
 		result["roster_instances"].append(_make_instance(definition_id))
 	result["active_roster"] = _make_active_roster(result["team"], result["formation"], result["roster_instances"])
 	return result
 
 func load_profile() -> bool:
+	read_only = false
+	migration_pending = false
+	migration_source_path = ""
+	migration_payload.clear()
+	_recovered_backup = false
 	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
 		return true
 	for candidate: String in [save_path, save_path + ".bak"]:
@@ -61,6 +69,8 @@ func load_profile() -> bool:
 			data = _migrate_profile(parser.data)
 			migration_pending = version < SCHEMA_VERSION
 			migration_source_path = candidate if migration_pending else ""
+			migration_payload = parser.data.duplicate(true) if migration_pending else {}
+			_recovered_backup = candidate == save_path + ".bak"
 			last_error = "Se recuperó la copia de seguridad." if candidate.ends_with(".bak") else ""
 			return true
 	read_only = true
@@ -69,12 +79,15 @@ func load_profile() -> bool:
 
 func valid_profile(value: Dictionary) -> bool:
 	var version: int = int(value.get("version", -1))
-	if version not in [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION]:
+	if version not in [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, SCHEMA_VERSION]:
 		return false
-	if not value.get("light") is float and not value.get("light") is int:
+	if not value.get("unlocked") is Array or not value.get("team") is Array:
 		return false
-	if int(value["light"]) < 0 or not value.get("unlocked") is Array or not value.get("team") is Array or not value.get("completed_runs") is Array:
-		return false
+	if version < SCHEMA_VERSION:
+		if not value.get("light") is float and not value.get("light") is int:
+			return false
+		if int(value["light"]) < 0 or not value.get("completed_runs") is Array:
+			return false
 	var checked_unlocked: Array[String] = []
 	for unit: Variant in value["unlocked"]:
 		if str(unit) not in KNOWN_DEFINITIONS or str(unit) in checked_unlocked:
@@ -91,9 +104,11 @@ func valid_profile(value: Dictionary) -> bool:
 		return true
 	if not value.get("roster_instances") is Array or not value.get("active_roster") is Array:
 		return false
-	if str(value.get("training_deployment_mode", LEGACY_TRAINING_MODE)) not in DEPLOYMENT_MODES:
+	if version == PREVIOUS_SCHEMA_VERSION and str(value.get("training_deployment_mode", "legacy_static")) not in DEPLOYMENT_MODES:
 		return false
-	if value.has("training_scenario_duration") and str(value.get("training_scenario_duration", "")) not in TRAINING_DURATIONS:
+	if version == PREVIOUS_SCHEMA_VERSION and value.has("training_scenario_duration") and str(value.get("training_scenario_duration", "")) not in TRAINING_DURATIONS:
+		return false
+	if version == SCHEMA_VERSION and (value.has("light") or value.has("completed_runs") or value.has("victories") or value.has("attempts") or value.has("training_deployment_mode") or value.has("training_scenario_duration") or value.has("defense_mode")):
 		return false
 	var instances: Dictionary = {}
 	for instance: Variant in value["roster_instances"]:
@@ -126,21 +141,31 @@ func valid_profile(value: Dictionary) -> bool:
 func _migrate_profile(value: Dictionary) -> Dictionary:
 	var migrated: Dictionary = value.duplicate(true)
 	if int(migrated.get("version", -1)) == SCHEMA_VERSION:
-		if str(migrated.get("training_scenario_duration", "")) not in TRAINING_DURATIONS:
-			migrated["training_scenario_duration"] = DEFAULT_TRAINING_DURATION
 		return migrated
+	var old_version: int = int(migrated.get("version", -1))
 	migrated["version"] = SCHEMA_VERSION
-	if not migrated.get("formation") is Dictionary:
-		migrated["formation"] = {"archer": 0, "mage": 2, "sentinel": 1}
+	# Safe internal placement is regenerated; old directional preferences are no longer used.
+	migrated["formation"] = DEFAULT_FORMATION.duplicate()
 	var instances: Array = []
-	for definition_value: Variant in migrated.get("unlocked", []):
-		var definition_id: String = str(definition_value)
-		instances.append(_make_instance(definition_id))
-	migrated["roster_instances"] = instances
-	migrated["active_roster"] = _make_active_roster(migrated.get("team", []), migrated["formation"], instances)
-	# Existing 12.x profiles keep their original combat behavior after migration.
-	migrated["training_deployment_mode"] = LEGACY_TRAINING_MODE
-	migrated["training_scenario_duration"] = DEFAULT_TRAINING_DURATION
+	if old_version == LEGACY_SCHEMA_VERSION:
+		for definition_value: Variant in migrated.get("unlocked", []):
+			var definition_id: String = str(definition_value)
+			instances.append(_make_instance(definition_id))
+		migrated["roster_instances"] = instances
+		migrated["active_roster"] = _make_active_roster(migrated.get("team", []), migrated["formation"], instances)
+	else:
+		instances = migrated.get("roster_instances", []).duplicate(true)
+		var normalized_roster: Array[Dictionary] = []
+		var old_roster: Array = migrated.get("active_roster", [])
+		for index: int in range(old_roster.size()):
+			var old_entry: Dictionary = old_roster[index].duplicate(true)
+			old_entry["post_id"] = _post_for_sector(index % POST_IDS.size())
+			normalized_roster.append(old_entry)
+		migrated["roster_instances"] = instances
+		migrated["active_roster"] = normalized_roster
+	# The old currency, modes and outcomes are imported by ExpeditionStore before this save is committed.
+	for retired_key: String in ["light", "completed_runs", "victories", "attempts", "training_deployment_mode", "training_scenario_duration", "defense_mode", "mobile_defenders"]:
+		migrated.erase(retired_key)
 	return migrated
 
 
@@ -236,14 +261,14 @@ func active_roster_for(team: Array, formation: Dictionary = {}) -> Array[Diction
 	return _make_active_roster(team, formation, copy)
 
 
-func validate_capacity(capacity: int, available_posts: int, eligible_instances: int, runtime_max: int) -> bool:
-	return capacity > 0 and capacity <= available_posts and capacity <= eligible_instances and capacity <= runtime_max
+func validate_capacity(capacity: int, _available_posts: int, eligible_instances: int, runtime_max: int) -> bool:
+	# The old post count is accepted only as an internal adapter argument. It no longer constrains a Defender run.
+	return capacity > 0 and capacity <= MAX_ROSTER_SIZE and capacity <= eligible_instances and capacity <= runtime_max
 
 
-func set_active_roster(roster: Array, capacity: int, runtime_max: int = 2, cost_limit: int = 7) -> bool:
-	var available_posts: int = _available_post_count()
+func set_active_roster(roster: Array, capacity: int, runtime_max: int = MAX_ROSTER_SIZE, _cost_limit: int = MAX_SAFE_INTEGER) -> bool:
 	var inventory: Array = data.get("roster_instances", [])
-	if roster.is_empty() or roster.size() > capacity or not validate_capacity(capacity, available_posts, inventory.size(), runtime_max):
+	if roster.size() < 2 or roster.size() > capacity or not validate_capacity(capacity, MAX_ROSTER_SIZE, inventory.size(), runtime_max):
 		return false
 	var known_instances: Dictionary = {}
 	for instance: Variant in inventory:
@@ -252,65 +277,36 @@ func set_active_roster(roster: Array, capacity: int, runtime_max: int = 2, cost_
 	var ids: Array[String] = []
 	var projection: Array[String] = []
 	var normalized: Array[Dictionary] = []
-	var cost_total: int = 0
-	var catalog: Dictionary = _unit_catalog()
-	for value: Variant in roster:
+	for index: int in range(roster.size()):
+		var value: Variant = roster[index]
 		if not value is Dictionary:
 			return false
 		var entry: Dictionary = value
 		var instance_id: String = str(entry.get("roster_instance_id", ""))
 		var definition_id: String = str(entry.get("definition_id", ""))
-		var post_id: String = str(entry.get("post_id", ""))
+		# post_id remains a compatibility field for older battle adapters; it is assigned automatically.
+		var post_id: String = POST_IDS[index % POST_IDS.size()]
 		if instance_id in ids or not known_instances.has(instance_id) or str(known_instances[instance_id].get("definition_id", "")) != definition_id:
 			return false
-		if definition_id not in data.get("unlocked", []) or post_id not in POST_IDS:
+		if definition_id not in data.get("unlocked", []):
 			return false
 		var signature_id: String = str(entry.get("signature_ability_id", signature_for(definition_id)))
 		if signature_id != signature_for(definition_id):
 			return false
-		cost_total += int(catalog.get(definition_id, {}).get("cost", 999))
 		ids.append(instance_id)
 		projection.append(definition_id)
 		normalized.append({"roster_instance_id": instance_id, "definition_id": definition_id, "post_id": post_id, "signature_ability_id": signature_id})
-	if cost_total > cost_limit:
-		return false
 	var next: Dictionary = data.duplicate(true)
 	next["active_roster"] = normalized
 	next["team"] = projection
 	return commit(next)
 
 
-func _available_post_count() -> int:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/formations.json"))
-	if parsed is Dictionary and parsed.get("posts", []) is Array:
-		var count: int = 0
-		for post: Variant in parsed["posts"]:
-			if post is Dictionary and not str(post.get("post_id", "")).is_empty():
-				count += int(post.get("subposts", []).size()) if post.get("subposts", []) is Array else 1
-		return count
-	return POST_IDS.size()
-
-
-func set_training_deployment_mode(mode: String) -> bool:
-	if mode not in DEPLOYMENT_MODES:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["training_deployment_mode"] = mode
-	return commit(next)
-
-
-func set_training_scenario_duration(duration: String) -> bool:
-	if duration not in TRAINING_DURATIONS:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["training_scenario_duration"] = duration
-	return commit(next)
-
 func save_profile() -> bool:
 	if read_only:
 		last_error = "El progreso está protegido en solo lectura; no se reemplazó el archivo original."
 		return false
-	if int(data.get("version", -1)) == LEGACY_SCHEMA_VERSION:
+	if int(data.get("version", -1)) < SCHEMA_VERSION:
 		data = _migrate_profile(data)
 	if not valid_profile(data):
 		last_error = "El perfil actual no cumple el esquema; no se escribió ningún cambio."
@@ -329,7 +325,8 @@ func save_profile() -> bool:
 		return false
 	var target: String = ProjectSettings.globalize_path(save_path)
 	if migration_pending and not migration_source_path.is_empty():
-		var legacy_backup: String = save_path + ".legacy-v1"
+		var old_version: int = int(migration_payload.get("version", LEGACY_SCHEMA_VERSION))
+		var legacy_backup: String = save_path + ".legacy-v%d" % old_version
 		if not FileAccess.file_exists(legacy_backup):
 			var preserve_error: Error = DirAccess.copy_absolute(ProjectSettings.globalize_path(migration_source_path), ProjectSettings.globalize_path(legacy_backup))
 			if preserve_error != OK:
@@ -342,15 +339,21 @@ func save_profile() -> bool:
 			var current_parse_error: Error = current_parser.parse(current_file.get_as_text())
 			current_file.close()
 			var current_data: Variant = current_parser.data if current_parse_error == OK else null
-			if current_data is Dictionary and int(current_data.get("version", -1)) == LEGACY_SCHEMA_VERSION:
-				var legacy_backup: String = save_path + ".legacy-v1"
+			if current_data is Dictionary and int(current_data.get("version", -1)) < SCHEMA_VERSION:
+				var legacy_backup: String = save_path + ".legacy-v%d" % int(current_data.get("version", LEGACY_SCHEMA_VERSION))
 				if not FileAccess.file_exists(legacy_backup):
 					var legacy_error: Error = DirAccess.copy_absolute(target, ProjectSettings.globalize_path(legacy_backup))
 					if legacy_error != OK:
 						last_error = "No se pudo preservar el perfil anterior; se canceló la migración guardada."
 						return false
 		var backup_is_migration_source: bool = migration_pending and migration_source_path == save_path + ".bak"
-		if not backup_is_migration_source:
+		if _recovered_backup or backup_is_migration_source:
+			var corrupt_path: String = target + ".corrupt-" + str(Time.get_ticks_usec())
+			var corrupt_error: Error = DirAccess.copy_absolute(target, corrupt_path)
+			if corrupt_error != OK:
+				last_error = "No se pudo preservar el archivo actual; se canceló la migración guardada."
+				return false
+		else:
 			var backup_error: Error = DirAccess.copy_absolute(target, target + ".bak")
 			if backup_error != OK:
 				last_error = "No se pudo crear la copia del progreso; no aplicamos el cambio."
@@ -361,6 +364,8 @@ func save_profile() -> bool:
 		return false
 	migration_pending = false
 	migration_source_path = ""
+	migration_payload.clear()
+	_recovered_backup = false
 	last_error = ""
 	return true
 
@@ -373,46 +378,27 @@ func commit(next_data: Dictionary) -> bool:
 	return false
 
 func spend(amount: int) -> bool:
-	if amount <= 0 or int(data["light"]) < amount:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["light"] = int(next["light"]) - amount
-	return commit(next)
+	last_error = "La luz se administra en la tienda de expedición."
+	return false
 
 func recruit(unit_id: String, cost: int) -> bool:
-	if unit_id != "sentinel" or unit_id in data["unlocked"] or cost <= 0 or int(data["light"]) < cost:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["light"] = int(next["light"]) - cost
-	next["unlocked"].append(unit_id)
-	var instances: Array = next.get("roster_instances", []).duplicate(true)
-	if not instances.any(func(entry: Dictionary) -> bool: return str(entry.get("definition_id", "")) == unit_id):
-		instances.append(_make_instance(unit_id))
-	next["roster_instances"] = instances
-	return commit(next)
+	last_error = "Los guardianes no se compran desde el perfil de equipo."
+	return false
 
 func buy_upgrade(cost: int) -> bool:
-	if int(data["upgrades"]) >= 2 or cost <= 0 or int(data["light"]) < cost:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["light"] = int(next["light"]) - cost
-	next["upgrades"] = int(next["upgrades"]) + 1
-	return commit(next)
+	last_error = "Las mejoras permanentes aún no están disponibles en este corte."
+	return false
 
 func set_team(team: Array, formation: Dictionary = {}) -> bool:
-	if team.is_empty() or team.size() > 2:
+	if team.size() < 2 or team.size() > MAX_ROSTER_SIZE:
 		return false
-	var total: int = 0
 	var seen: Array = []
 	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
 	for entry: Variant in team:
 		var unit_id: String = str(entry)
 		if unit_id not in data["unlocked"] or unit_id in seen:
 			return false
-		total += int(definitions.get(unit_id, {}).get("cost", 999))
 		seen.append(unit_id)
-	if total > 7:
-		return false
 	for unit_id: Variant in formation:
 		if str(unit_id) not in definitions or int(formation[unit_id]) < 0 or int(formation[unit_id]) > 3:
 			return false
@@ -433,15 +419,9 @@ func set_team(team: Array, formation: Dictionary = {}) -> bool:
 	next["formation"] = next_formation
 	return commit(next)
 
-func record_result(run_id: String, won: bool, reward: int) -> bool:
-	if run_id.is_empty() or run_id in data["completed_runs"]:
-		return false
-	var next: Dictionary = data.duplicate(true)
-	next["completed_runs"].append(run_id)
-	next["attempts"] = int(next["attempts"]) + 1
-	next["victories"] = int(next["victories"]) + (1 if won else 0)
-	next["light"] = int(next["light"]) + maxi(0, reward)
-	return commit(next)
+func record_result(_run_id: String, _won: bool, _reward: int) -> bool:
+	last_error = "El resultado y la recompensa se registran en ExpeditionStore."
+	return false
 
 func record_combat_log(run_id: String, record: Dictionary) -> bool:
 	var safe_run_id: String = run_id.validate_filename()

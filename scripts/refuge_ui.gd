@@ -1,13 +1,13 @@
 extends RefCounted
 ## Presentación del refugio superpuesta al claro. El mundo y la cámara los aporta main.gd.
 
-const EquipmentArt = preload("res://scripts/equipment_art.gd")
 const SkillIcon = preload("res://scripts/skill_icon.gd")
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
-const GEAR_IDS: Array[String] = ["balanced", "swift", "focus"]
+const ITEM_SLOTS: Array[String] = ["weapon", "bond"]
+const SLOT_NAMES: Dictionary = {"weapon": "Arma", "bond": "Vínculo"}
+const SANCTUARY_NAMES: Dictionary = {"glade": "Claro del Guardián", "autumn": "Bosque otoñal"}
 const ADDON_IDS: Array[String] = ["thorn", "frost", "empty"]
 const HERO_NAMES: Dictionary = {"archer": "Vigía", "mage": "Tejedor", "sentinel": "Paladín"}
-const GEAR_TABS: Dictionary = {"balanced": "Equilibrado", "swift": "Ligero", "focus": "Contundente"}
 const TALENT_IDS: Dictionary = {"archer": ["precision", "volley"], "mage": ["roots", "burst"], "sentinel": ["shield", "repair"]}
 const ADDON_NAMES: Dictionary = {"thorn": "Espinas", "frost": "Escarcha", "empty": "Vacío"}
 
@@ -28,6 +28,7 @@ var _app: Control
 var _root: Control
 var _body: VBoxContainer
 var _mobile_sheet: bool = false
+var _settings_menu: PopupMenu
 
 
 func build(app: Control) -> void:
@@ -63,10 +64,8 @@ func build(app: Control) -> void:
 	var preview = load("res://scripts/battle.gd").new()
 	_app.hub_world = preview
 	map_stage.add_child(preview)
-	var preview_mode: String = _training_mode()
 	var preview_roster: Array = _app._roster_for_run() if _app.has_method("_roster_for_run") else []
-	var preview_capacity: int = _capacity()
-	preview.setup({"team": _app.selected_team.duplicate(), "talents": _app.talents.duplicate(), "defender_sectors": _app._formation_array(), "equipment": _app.equipment.duplicate(), "defense_mode": _app.defense_mode, "mobile_defenders": false, "addon_loadout": _read("addon_loadout", []), "deployment_mode": preview_mode, "guardian_capacity": preview_capacity, "eligible_guardian_count": int(_app.call("get_eligible_guardian_count")) if _app.has_method("get_eligible_guardian_count") else preview_roster.size(), "runtime_profile_id": "squad14" if preview_mode == "assigned_posts" else "legacy-reference", "roster": preview_roster})
+	preview.setup({"run_id": "refuge-preview", "team": _app.selected_team.duplicate(), "seed": 42, "talents": _app.talents.duplicate(), "equipment": _app.equipment.duplicate(), "defense_mode": "tree", "tree_addons": bool(_read("tree_addons", true)), "manual_tree_control": true, "scenario_id": "iteration_16_horde", "scenario_file": "res://data/scenarios/iteration_16_horde.json", "roster": preview_roster})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
@@ -100,7 +99,7 @@ func _build_top_bar(viewport: Vector2) -> void:
 	var nav: HBoxContainer = HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 5)
 	nav_panel.add_child(nav)
-	for entry: Array in [["tree", "Mi árbol"], ["team", "Guardianes"], ["armory", "Armería"]]:
+	for entry: Array in [["tree", "Árbol"], ["team", "Guardianes"], ["armory", "Equipo"], ["collection", "Colección"]]:
 		var page_id: String = str(entry[0])
 		var active: bool = str(_read("hub_page", "tree")) == page_id
 		var tab: Button = _action_button(str(entry[1]), _open_page.bind(page_id), "nav_active" if active else "nav")
@@ -127,18 +126,6 @@ func _build_top_bar(viewport: Vector2) -> void:
 		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -158.0, 60.0, -62.0, 104.0)
 	else:
 		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -210.0, 10.0, -86.0, 68.0)
-
-	var help_button: Button = _action_button("Ayuda", _invoke.bind("_show_help", []), "nav")
-	help_button.tooltip_text = "Cómo jugar"
-	help_button.custom_minimum_size = Vector2(64.0, 44.0)
-	help_button.add_theme_font_size_override("font_size", 12)
-	_root.add_child(help_button)
-	if _mobile_sheet:
-		help_button.custom_minimum_size.x = 46.0
-		_place(help_button, 1.0, 0.0, 1.0, 0.0, -56.0, 60.0, -10.0, 104.0)
-	else:
-		_place(help_button, 1.0, 0.0, 1.0, 0.0, -78.0, 12.0, -10.0, 66.0)
-
 
 func _build_information_panel(viewport: Vector2) -> void:
 	var outer: PanelContainer = PanelContainer.new()
@@ -183,12 +170,6 @@ func _build_information_panel(viewport: Vector2) -> void:
 	_body.clip_contents = true
 	_body.add_theme_constant_override("separation", 9)
 	scroll.add_child(_body)
-	if _mobile_sheet:
-		var sticky_play: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
-		sticky_play.custom_minimum_size.y = 46
-		sticky_play.disabled = not _can_train()
-		panel_layout.add_child(sticky_play)
-
 	var message: String = str(_read("hub_message", ""))
 	if not message.is_empty():
 		var status: Label = _paragraph(message, 14, ERROR_INK if _looks_like_error(message) else MOSS_DARK)
@@ -199,126 +180,157 @@ func _build_information_panel(viewport: Vector2) -> void:
 	match str(_read("hub_page", "tree")):
 		"team": _build_guardians_page()
 		"armory": _build_armory_page()
+		"collection": _build_collection_page()
 		_: _build_tree_page()
 	_add_settings()
+	var defend: Button = _action_button("Defender", _invoke.bind("start_run", []), "primary")
+	defend.custom_minimum_size.y = 52
+	defend.disabled = not _can_defend()
+	if defend.disabled:
+		defend.tooltip_text = "Prepara dos o tres guardianes y asegúrate de que el guardado esté disponible."
+	panel_layout.add_child(defend)
 
 
 func _build_tree_page() -> void:
-	_page_heading("Mi árbol", "Elige cómo defender el claro.")
+	_page_heading("Árbol", "El centro del claro está listo. Prepara el equipo y sal a defender.")
 	var wins: int = int(_expedition_data().get("victories", 0))
-	_body.add_child(_paragraph("%d victoria%s · el mapa conserva la pareja que preparaste." % [wins, "" if wins == 1 else "s"], 14, MUTED))
+	_body.add_child(_paragraph("%d defensa%s ganada%s." % [wins, "" if wins == 1 else "s", "" if wins == 1 else "s"], 14, MUTED))
+	_build_sanctuary_selector()
 	_add_divider(_body)
-	_body.add_child(_label("Modo de defensa", 18, INK))
-	var modes: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
-	modes.add_theme_constant_override("separation", 7)
-	_body.add_child(modes)
-	var active_training: bool = _training_mode() == "assigned_posts"
-	var active_mode: String = "tree" if active_training else str(_read("defense_mode", "tree"))
-	var ring_button: Button = _mode_button("wall", "Anillo", "Cuatro muros y el cristal central.", active_mode == "wall")
-	ring_button.disabled = active_training
-	if active_training:
-		ring_button.modulate = Color(0.72, 0.72, 0.72)
-		ring_button.tooltip_text = "Disponible en Guardia automática."
-	modes.add_child(ring_button)
-	modes.add_child(_mode_button("tree", "Árbol sin muros", "Un núcleo expuesto; 600 de vida provisionales.", active_mode == "tree"))
-	if active_training:
-		_body.add_child(_paragraph("En defensa activa, el árbol permanece en el centro y no hay muros.", 12, MUTED))
+	_build_tree_upgrades()
 	_add_divider(_body)
-	_body.add_child(_label("Control durante la defensa", 18, INK))
-	var deployment_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
-	deployment_row.add_theme_constant_override("separation", 6)
-	_body.add_child(deployment_row)
-	var deployment_mode: String = _training_mode()
-	deployment_row.add_child(_deployment_mode_button("Defensa activa", "assigned_posts", "Controla al guardián elegido apuntando sobre la arena; los demás cubren sus puestos. Puedes desplegar dos o tres.", deployment_mode == "assigned_posts"))
-	deployment_row.add_child(_deployment_mode_button("Guardia automática", "legacy_static", "Los dos guardianes atacan por su cuenta y eligen sus objetivos automáticamente.", deployment_mode == "legacy_static"))
-	_body.add_child(_paragraph("La defensa activa sigue tu apuntado y conserva la cadencia del arma. En la guardia automática, todo el escuadrón combate por su cuenta.", 12, MUTED))
-	if deployment_mode == "assigned_posts":
-		_body.add_child(_label("Duración experimental por oleada", 16, INK))
-		var duration_row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
-		duration_row.add_theme_constant_override("separation", 6)
-		_body.add_child(duration_row)
-		var duration: String = _training_duration()
-		duration_row.add_child(_duration_button("60 s · ritual 3 min", "quick", duration == "quick"))
-		duration_row.add_child(_duration_button("180 s · ritual 9 min", "long", duration == "long"))
-		_body.add_child(_paragraph("Tres oleadas. El ritmo sigue en ajuste; estas duraciones sirven para comparar la progresión.", 12, MUTED))
+	_body.add_child(_label("Equipo preparado", 18, INK))
+	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
+	_body.add_child(_action_button("Cambiar guardianes", _open_page.bind("team"), "secondary"))
+	_body.add_child(_action_button("Revisar equipo", _open_page.bind("armory"), "quiet"))
 	_add_divider(_body)
 	_build_addon_slots()
-	_add_divider(_body)
-	_body.add_child(_label("Guardianes instalados", 18, INK))
-	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
-	_body.add_child(_paragraph("Incursión: dos guardianes · +15 luz al ganar o +2 por oleada completa si pierdes.", 12, MUTED))
-	var training: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
-	training.disabled = not _can_train()
-	if not _mobile_sheet:
-		_body.add_child(training)
-	else:
-		training.free()
+
+
+func _build_tree_upgrades() -> void:
 	var expedition: Variant = _read("expedition")
-	var incursion: Button = _action_button("Incursión · equipo listo", _invoke.bind("_begin_mode", [true]), "secondary")
-	incursion.disabled = not _can_expedition() or (is_instance_valid(expedition) and bool(expedition.get("read_only")))
-	_body.add_child(incursion)
-	if not _can_train():
-		_body.add_child(_paragraph("Reúne al menos dos guardianes; el tercer puesto se habilita cuando el perfil tiene otra instancia elegible.", 14, MUTED))
-	elif not _can_expedition():
-		_body.add_child(_paragraph("La incursión requiere exactamente dos guardianes.", 14, MUTED))
-	elif is_instance_valid(expedition) and bool(expedition.get("read_only")):
-		_body.add_child(_paragraph("El guardado está protegido; puedes entrenar sin registrar una recompensa.", 14, ERROR_INK))
-	_body.add_child(_action_button("Reconocer la incursión", _invoke.bind("_show_encounter_brief", []), "quiet"))
+	if not is_instance_valid(expedition) or not expedition.has_method("preview_tree_upgrade"):
+		return
+	_body.add_child(_label("Raíces del árbol", 18, INK))
+	_body.add_child(_paragraph("Mejoras permanentes para tus próximas defensas.", 13, MUTED))
+	var state: Dictionary = expedition.call("tree_progress_state")
+	var ranks: Dictionary = state.get("ranks", {})
+	for branch: Array in [["vitalidad", "Raíces vitales", "+5% de vida del árbol"], ["precision", "Savia despierta", "+3% de daño básico"], ["renuevo", "Ciclo de renuevo", "−3% de recarga de habilidades"]]:
+		var branch_id: String = branch[0]
+		var rank: int = int(ranks.get(branch_id, 0))
+		var offer: Dictionary = expedition.call("preview_tree_upgrade", branch_id)
+		var price: String = "%d luz" % int(offer.get("cost", 0)) if bool(offer.get("ok", false)) else "Máximo"
+		var button: Button = _action_button("%s · %d/3\n%s por rango · %s" % [branch[1], rank, branch[2], price], _purchase_tree_upgrade.bind(branch_id), "secondary")
+		button.disabled = _is_read_only() or not bool(offer.get("ok", false)) or not bool(offer.get("affordable", false))
+		_body.add_child(button)
 
 
-func _mode_button(mode: String, title: String, detail: String, active: bool) -> Button:
-	var button: Button = Button.new()
-	button.text = title + (" · activo" if active else "")
-	button.custom_minimum_size = Vector2(0, 112 if _mobile_sheet else 94)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.focus_mode = Control.FOCUS_ALL
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_color_override("font_color", Color(0, 0, 0, 0))
-	button.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
-	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var selected: bool = active or state == "pressed"
-		var background: Color = Color("dbe5c5") if selected else PAPER_LIGHT
-		if state == "hover":
-			background = Color("e1e6c8")
-		button.add_theme_stylebox_override(state, _frame_style(background, MOSS if selected else Color("b3a579"), 8, 8))
-	button.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 8, 0))
-	button.pressed.connect(_select_mode.bind(mode))
-	var stack: VBoxContainer = VBoxContainer.new()
-	stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stack.add_theme_constant_override("separation", 3)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(stack)
-	var heading: Label = _label(title, 16, MOSS_DARK if active else INK)
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(heading)
-	var explanation: Label = _paragraph(detail, 13, MUTED)
-	explanation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(explanation)
-	if active:
-		stack.add_child(_label("ACTIVO", 9, MOSS))
-	return button
+func _purchase_tree_upgrade(branch_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir el progreso del árbol.")
+		return
+	var result: Dictionary = expedition.call("purchase_tree_upgrade", branch_id, _new_inventory_transaction_id("tree-upgrade"))
+	if not bool(result.get("accepted", false)):
+		_refresh_hub("No se pudo guardar la mejora: %s." % str(result.get("reason", "error")))
+		return
+	_refresh_hub("La raíz creció al rango %d. Te quedan %d de luz." % [int(result.get("rank", 0)), int(result.get("total_light", 0))])
 
 
-func _deployment_mode_button(title: String, mode: String, detail: String, active: bool) -> Button:
-	var button: Button = _action_button(title + (" · activo" if active else ""), _invoke.bind("_set_training_deployment_mode", [mode]), "selected" if active else "quiet")
-	button.custom_minimum_size = Vector2(0, 46)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 11 if _mobile_sheet else 12)
-	button.tooltip_text = detail
-	return button
+func _build_sanctuary_selector() -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("get_sanctuary_state"):
+		return
+	var state_value: Variant = expedition.call("get_sanctuary_state")
+	if not state_value is Dictionary:
+		return
+	var options: Array = []
+	if is_instance_valid(_app) and _app.has_method("get_sanctuary_options"):
+		var option_value: Variant = _app.call("get_sanctuary_options")
+		if option_value is Array:
+			options = option_value
+	if options.is_empty():
+		var selected_id: String = str(state_value.get("selected_id", "glade"))
+		var unlocked: Array = state_value.get("unlocked_ids", ["glade"])
+		var completed: Array = state_value.get("completed_ids", [])
+		options = [
+			{"id": "glade", "title": "Claro del Guardián", "description": "Defiende el claro y su árbol central.", "unlocked": "glade" in unlocked, "completed": "glade" in completed, "selected": selected_id == "glade"},
+			{"id": "autumn", "title": "Bosque otoñal", "description": "Se abre al vencer en el Claro del Guardián.", "unlocked": "autumn" in unlocked, "completed": "autumn" in completed, "selected": selected_id == "autumn"}
+		]
+	_add_divider(_body)
+	_body.add_child(_label("Santuarios", 17, INK))
+	_body.add_child(_paragraph("Cada santuario conserva su avance. La victoria en el claro abre el bosque otoñal.", 12, MUTED))
+	for option_value: Variant in options:
+		if not option_value is Dictionary:
+			continue
+		var option: Dictionary = option_value
+		var sanctuary_id: String = str(option.get("id", ""))
+		var is_unlocked: bool = bool(option.get("unlocked", false))
+		var is_selected: bool = bool(option.get("selected", false))
+		var is_completed: bool = bool(option.get("completed", false))
+		var title: String = str(option.get("title", SANCTUARY_NAMES.get(sanctuary_id, sanctuary_id)))
+		var state_note: String = " · Completado" if is_completed else (" · Seleccionado" if is_selected else "")
+		var button: Button = _action_button(("Jugar: " if is_unlocked else "Bloqueado: ") + title + state_note, _select_sanctuary.bind(sanctuary_id), "selected" if is_selected else "quiet")
+		button.disabled = not is_unlocked or is_selected or _is_read_only()
+		_body.add_child(button)
+		var description: String = str(option.get("description", ""))
+		if not description.is_empty():
+			_body.add_child(_paragraph(description, 11, MUTED))
+		if not is_unlocked:
+			_body.add_child(_paragraph("Gana una defensa en el Claro del Guardián para desbloquearlo.", 11, MUTED))
 
 
-func _duration_button(title: String, duration: String, active: bool) -> Button:
-	var button: Button = _action_button(title + (" · activo" if active else ""), _invoke.bind("_set_training_scenario_duration", [duration]), "selected" if active else "quiet")
-	button.custom_minimum_size = Vector2(0, 48)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 12)
-	return button
+func _build_collection_page() -> void:
+	var expedition: Variant = _read("expedition")
+	_page_heading("Colección", "Registro permanente de piezas descubiertas. Vender una pieza no borra su descubrimiento.")
+	if not is_instance_valid(expedition) or not expedition.has_method("collection_state"):
+		_body.add_child(_paragraph("No se pudo leer la colección.", 13, ERROR_INK))
+		return
+	var collection: Dictionary = expedition.call("collection_state")
+	_body.add_child(_label("%d de %d piezas" % [int(collection.get("discovered_count", 0)), int(collection.get("total_count", 0))], 17, MOSS_DARK))
+	for milestone: Array in [["3", 5], ["6", 10], ["9", 15], ["12", 20]]:
+		var milestone_id: String = milestone[0]
+		var claimed: bool = milestone_id in collection.get("claimed_milestones", [])
+		var unlocked: bool = int(collection.get("discovered_count", 0)) >= int(milestone_id)
+		var status: String = "Reclamado" if claimed else ("Reclamar" if unlocked else "Por descubrir")
+		var milestone_button: Button = _action_button("%s · %s piezas · %d luz" % [status, milestone_id, milestone[1]], _claim_collection_milestone.bind(milestone_id), "secondary")
+		milestone_button.disabled = claimed or not unlocked or _is_read_only()
+		_body.add_child(milestone_button)
+	_add_divider(_body)
+	var entries: Variant = collection.get("items", [])
+	if not entries is Array or entries.is_empty():
+		_body.add_child(_paragraph("Todavía no hay piezas en el catálogo.", 13, MUTED))
+		return
+	for entry_value: Variant in entries:
+		if not entry_value is Dictionary:
+			continue
+		var definition: Dictionary = entry_value.get("definition", {})
+		var discovered: bool = bool(entry_value.get("discovered", false))
+		var item_name: String = str(definition.get("name", "Pieza")) if discovered else "Pieza por descubrir"
+		var slot_name: String = str(SLOT_NAMES.get(str(definition.get("slot", "")), "Equipo"))
+		var status: String = "Descubierta" if discovered else "Sin descubrir"
+		var row: PanelContainer = PanelContainer.new()
+		row.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT if discovered else PAPER_SHADE, Color("c7bd9d"), 6, 7))
+		var content: VBoxContainer = VBoxContainer.new()
+		content.add_theme_constant_override("separation", 1)
+		row.add_child(content)
+		content.add_child(_label("%s · %s" % [item_name, status], 13, MOSS_DARK if discovered else MUTED))
+		if discovered:
+			content.add_child(_paragraph("%s · %s" % [slot_name, str(definition.get("description", ""))], 11, MUTED))
+		else:
+			content.add_child(_paragraph("%s · La ficha aparecerá cuando la encuentres." % slot_name, 11, MUTED))
+		_body.add_child(row)
+
+
+func _claim_collection_milestone(milestone_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition): return
+	var result: Dictionary = expedition.call("claim_collection_milestone", milestone_id)
+	_refresh_hub("Colección: +%d luz." % int(result.get("light", 0)) if bool(result.get("accepted", false)) else "No se pudo reclamar el premio de colección.")
 
 
 func _build_guardians_page() -> void:
-	_page_heading("Guardianes", "Forma el roster y asigna sus puestos antes de salir.")
+	_page_heading("Guardianes", "Elige quiénes defienden el árbol y revisa su estilo de ataque.")
 	_build_hero_picker()
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	var info: Dictionary = _hero_info(hero_id)
@@ -329,12 +341,6 @@ func _build_guardians_page() -> void:
 	_build_skill_cards(hero_id, info)
 	_add_divider(_body)
 	_build_talent_cards(hero_id, info)
-
-	var mode: String = str(_read("defense_mode", "tree"))
-	if not _mobile_sheet:
-		var training: Button = _action_button(_training_button_label(), _invoke.bind("_begin_mode", [false]), "primary")
-		training.disabled = not _can_train()
-		_body.add_child(training)
 
 
 func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
@@ -358,30 +364,21 @@ func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
 	identity.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 23, INK))
 	identity.add_child(_label(str(info.get("tag", "GUARDIÁN")), 10, MOSS))
 	identity.add_child(_paragraph(_hero_role_hint(hero_id), 13, MUTED))
-	var equipped_id: String = _equipped_id(hero_id)
-	var equipped: Dictionary = _gear_info(equipped_id)
-	var temporary: bool = equipped_id not in _owned_gear()
-	var gear_state: String = str(equipped.get("name", "Equipo equilibrado")) + (" · PRUEBA" if temporary else " · EQUIPADO")
-	identity.add_child(_label(gear_state, 9, BRASS if temporary else MOSS_DARK))
+	identity.add_child(_paragraph(_hero_equipment_summary(hero_id), 11, BRASS))
 	var team: Array = _team()
 	var in_team: bool = hero_id in team
-	var seat: int = team.find(hero_id)
-	var seat_name: String = _post_name(int(_formation().get(hero_id, 0))) if in_team else ""
-	if in_team and str(_read("training_deployment_mode", "legacy_static")) != "assigned_posts":
-		seat_name = "guardia %d" % (seat + 1)
-	var team_action: Button = _action_button(("Quitar · " + seat_name) if in_team else "Añadir al roster", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
+	var team_action: Button = _action_button("Quitar del equipo" if in_team else "Añadir al equipo", _invoke.bind("_toggle_unit", [hero_id]), "secondary" if in_team else "primary")
 	team_action.disabled = not in_team and _team().size() >= _capacity()
 	if team_action.disabled:
-		team_action.tooltip_text = "Capacidad actual: %d. Quita a un guardián para hacerle lugar." % _capacity()
+		team_action.tooltip_text = "El equipo ya tiene %d guardianes." % _capacity()
 	identity.add_child(team_action)
 	_maybe_reveal_selection(face, "hero", hero_id)
-	_build_hero_stats(hero_id, info, equipped_id)
+	_build_hero_stats(hero_id, info)
 
 
-func _build_hero_stats(hero_id: String, info: Dictionary, gear_id: String) -> void:
-	var gear: Dictionary = _gear_info(gear_id)
-	var damage: float = float(info.get("damage", 0.0)) * float(gear.get("damage_multiplier", 1.0))
-	var interval: float = float(info.get("interval", 1.0)) * float(gear.get("interval_multiplier", 1.0))
+func _build_hero_stats(hero_id: String, info: Dictionary) -> void:
+	var damage: float = float(info.get("damage", 0.0))
+	var interval: float = float(info.get("interval", 1.0))
 	var cadence: float = 60.0 / maxf(interval, 0.01)
 	var reach: float = float(info.get("range", 0.0))
 	var metrics: Array[Dictionary] = [
@@ -439,9 +436,7 @@ func _build_hero_picker() -> void:
 	for hero_id: String in HEROES:
 		var info: Dictionary = _hero_info(hero_id)
 		var member_index: int = _team().find(hero_id)
-		var state_text: String = "Libre"
-		if member_index >= 0:
-			state_text = _post_name(int(_formation().get(hero_id, 0))) if str(_read("training_deployment_mode", "legacy_static")) == "assigned_posts" else ("Guardia %d" % (member_index + 1))
+		var state_text: String = "Disponible" if member_index < 0 else "En el equipo"
 		var card: Button = Button.new()
 		card.text = ""
 		card.tooltip_text = "%s · %s" % [str(info.get("name", HERO_NAMES[hero_id])), state_text]
@@ -476,11 +471,9 @@ func _build_hero_picker() -> void:
 func _build_team_slots() -> void:
 	var team: Array = _team()
 	var capacity: int = _capacity()
-	var assigned_posts: bool = str(_read("training_deployment_mode", "legacy_static")) == "assigned_posts"
-	var header: String = "Escuadrón · %d/%d · coste %d/11" % [team.size(), capacity, _team_cost()] if assigned_posts else "Roster · %d/2" % team.size()
-	_body.add_child(_label(header, 17, INK))
+	_body.add_child(_label("Equipo preparado · %d/%d" % [team.size(), capacity], 17, INK))
 	var row: GridContainer = GridContainer.new()
-	row.columns = 2 if _mobile_sheet else mini(maxi(1, capacity), 3)
+	row.columns = 2 if _mobile_sheet else 3
 	row.add_theme_constant_override("h_separation", 7)
 	row.add_theme_constant_override("v_separation", 6)
 	_body.add_child(row)
@@ -506,28 +499,13 @@ func _build_team_slots() -> void:
 			identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			identity.add_theme_constant_override("separation", 1)
 			contents.add_child(identity)
-			var sector: int = int(_formation().get(member, slot % 4))
-			identity.add_child(_label(("PUESTO · " if assigned_posts else "SECTOR · ") + _post_name(sector).to_upper(), 9, MOSS))
 			identity.add_child(_label(str(info.get("name", HERO_NAMES.get(member, member))), 13, INK))
-			if assigned_posts:
-				var post_selector: OptionButton = OptionButton.new()
-				post_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				post_selector.clip_text = _mobile_sheet
-				post_selector.custom_minimum_size.y = 40
-				for post_name: String in ["Norte", "Este", "Sur", "Oeste"]:
-					post_selector.add_item(post_name)
-				post_selector.select(clampi(sector, 0, 3))
-				post_selector.item_selected.connect(_select_post.bind(member))
-				post_selector.tooltip_text = "Asigna a este guardián a un puesto antes de la incursión."
-				_style_option_button(post_selector)
-				identity.add_child(post_selector)
 		else:
 			var vacancy: VBoxContainer = VBoxContainer.new()
 			vacancy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			vacancy.add_theme_constant_override("separation", 1)
 			contents.add_child(vacancy)
-			vacancy.add_child(_label("PUESTO %d" % (slot + 1), 9, MUTED))
-			vacancy.add_child(_label("Vacante", 13, MUTED))
+			vacancy.add_child(_label("Disponible", 13, MUTED))
 
 
 func _build_skill_cards(hero_id: String, info: Dictionary) -> void:
@@ -595,15 +573,15 @@ func _build_talent_cards(hero_id: String, info: Dictionary) -> void:
 
 
 func _build_addon_slots() -> void:
-	_body.add_child(_label("Brotes del árbol", 18, INK))
-	_body.add_child(_paragraph("Dos puestos independientes de los guardianes; sin costo de luz durante el prototipo.", 12, MUTED))
+	_body.add_child(_label("Raíces de apoyo", 18, INK))
+	_body.add_child(_paragraph("Elige qué ayuda al árbol mientras los guardianes atacan.", 12, MUTED))
 	var loadout_value: Variant = _read("addon_loadout", [])
 	var loadout: Array = loadout_value if loadout_value is Array else []
 	var row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	_body.add_child(row)
 	for slot: int in range(2):
-		var side: String = "NORTE" if slot == 0 else "SUR"
+		var side: String = "RAÍZ I" if slot == 0 else "RAÍZ II"
 		var kind: String = str(loadout[slot]) if slot < loadout.size() else "empty"
 		if not ADDON_IDS.has(kind):
 			kind = "empty"
@@ -644,11 +622,11 @@ func _build_addon_slots() -> void:
 func _addon_effect(kind: String) -> String:
 	match kind:
 		"thorn":
-			return "10 de daño cada 1,8 s."
+			return "Hiere a las amenazas que se acercan."
 		"frost":
-			return "5 de daño cada 2,2 s · ralentiza 1,8 s."
+			return "Daña y ralentiza a las amenazas."
 		_:
-			return "Sin disparo ni efecto adicional."
+			return "Esta raíz queda libre."
 
 
 func _addon_icon_kind(kind: String) -> String:
@@ -672,135 +650,310 @@ func _addon_icon_tint(kind: String) -> Color:
 
 
 func _build_armory_page() -> void:
-	_page_heading("Armería", "")
+	_page_heading("Equipo", "Elige una ranura, compara una pieza y prepara el siguiente intento.")
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	_build_armory_hero_select(hero_id)
-	var selected_gear: String = _selected_gear(hero_id)
-	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	_body.add_child(tabs)
-	for gear_id: String in GEAR_IDS:
-		var active: bool = gear_id == selected_gear
-		var option: VBoxContainer = VBoxContainer.new()
-		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		option.add_theme_constant_override("separation", 2)
-		tabs.add_child(option)
-		_add_equipment_art(option, hero_id, gear_id, Vector2(54, 54))
-		var tab: Button = _action_button(str(GEAR_TABS[gear_id]), _select_gear.bind(hero_id, gear_id), "tab_active" if active else "tab")
-		tab.custom_minimum_size.y = 44
-		tab.add_theme_font_size_override("font_size", 11)
-		option.add_child(tab)
-
-	var current_gear: String = _equipped_id(hero_id)
-	var current: Dictionary = _gear_info(current_gear)
-	var selected: Dictionary = _gear_info(selected_gear)
-	var hero_info: Dictionary = _hero_info(hero_id)
-	var owned: bool = selected_gear in _owned_gear()
-	var item_cost: int = int(selected.get("cost", 0))
-	var current_damage: float = _gear_damage(hero_info, current)
-	var proposed_damage: float = _gear_damage(hero_info, selected)
-	var current_cadence: float = _gear_cadence(hero_info, current)
-	var proposed_cadence: float = _gear_cadence(hero_info, selected)
-
-	_add_divider(_body)
-	_body.add_child(_label("Equipo actual · selección", 16, INK))
-	var comparison: HBoxContainer = HBoxContainer.new()
-	comparison.add_theme_constant_override("separation", 7)
-	_body.add_child(comparison)
-	_build_loadout_card(comparison, hero_id, current_gear, "ACTUAL", current_gear == selected_gear, false)
-	var preview_art: Control = _build_loadout_card(comparison, hero_id, selected_gear, "SELECCIÓN", current_gear == selected_gear, true)
-	_maybe_reveal_selection(preview_art, "gear", "%s:%s" % [hero_id, selected_gear])
-
-	var damage_max: float = _max_gear_damage(hero_info)
-	var cadence_max: float = _max_gear_cadence(hero_info)
-	_build_comparison_stat("Daño por golpe", current_damage, proposed_damage, damage_max, "%0.1f" % current_damage, "%0.1f" % proposed_damage, _percent_change(current_damage, proposed_damage))
-	_build_comparison_stat("Cadencia · golpes/min", current_cadence, proposed_cadence, cadence_max, "%0.0f" % current_cadence, "%0.0f" % proposed_cadence, _percent_change(current_cadence, proposed_cadence))
-	var current_dps: float = current_damage * current_cadence / 60.0
-	var proposed_dps: float = proposed_damage * proposed_cadence / 60.0
-	var dps_note: Label = _label("Daño/s nominal · %0.1f / %0.1f" % [current_dps, proposed_dps], 12, MUTED)
-	dps_note.tooltip_text = "Cálculo de ataques automáticos; no incluye sobre-daño, alcance ni habilidades."
-	_body.add_child(dps_note)
+	var slot_id: String = _selected_item_slot(hero_id)
+	var slot_row: HBoxContainer = HBoxContainer.new()
+	slot_row.add_theme_constant_override("separation", 8)
+	_body.add_child(slot_row)
+	for candidate_slot: String in ITEM_SLOTS:
+		var active: bool = slot_id == candidate_slot
+		slot_row.add_child(_action_button(str(SLOT_NAMES[candidate_slot]), _select_item_slot.bind(hero_id, candidate_slot), "tab_active" if active else "tab"))
 
 	var expedition: Variant = _read("expedition")
-	var read_only: bool = is_instance_valid(expedition) and bool(expedition.get("read_only"))
-	var equipped: bool = current_gear == selected_gear
-	var action: Button
-	if owned:
-		if equipped:
-			action = _action_button("Ya equipado", Callable(), "selected")
-			action.disabled = true
-		else:
-			action = _action_button("Equipar a %s" % str(hero_info.get("name", HERO_NAMES[hero_id])), _invoke.bind("_equip_gear", [selected_gear]), "primary")
-			action.disabled = read_only
-			if read_only:
-				action.tooltip_text = "Guardado protegido; no se puede guardar el cambio durante esta sesión."
+	if not is_instance_valid(expedition):
+		_body.add_child(_paragraph("No se pudo abrir el inventario de equipo.", 13, ERROR_INK))
+		return
+	var current_id: String = str(expedition.call("equipped_instance_id", hero_id, slot_id))
+	var owned_items: Array = expedition.call("available_items", hero_id, slot_id)
+	var equipped_locations: Dictionary = _equipped_item_locations(expedition)
+	var selected_key: String = "refuge_item_candidate_%s_%s" % [hero_id, slot_id]
+	var selected_id: String = str(_app.get_meta(selected_key, current_id))
+	var selected_owned: bool = false
+	for entry: Variant in owned_items:
+		if entry is Dictionary and str(entry.get("instance", {}).get("instance_id", "")) == selected_id:
+			selected_owned = true
+			break
+	if not selected_owned:
+		selected_id = current_id
+		if selected_id.is_empty() and not owned_items.is_empty():
+			selected_id = str(owned_items[0].get("instance", {}).get("instance_id", ""))
+		_app.set_meta(selected_key, selected_id)
+
+	_add_divider(_body)
+	_body.add_child(_label("Piezas compatibles · %s" % str(SLOT_NAMES[slot_id]).to_lower(), 15, INK))
+	if owned_items.is_empty():
+		_body.add_child(_paragraph("Todavía no tienes piezas compatibles en esta ranura.", 13, MUTED))
 	else:
-		if equipped:
-			action = _action_button("Prueba lista · Entrenar", Callable(), "selected")
-			action.disabled = true
+		for entry_value: Variant in owned_items:
+			if not entry_value is Dictionary:
+				continue
+			var entry: Dictionary = entry_value
+			var instance: Dictionary = entry.get("instance", {})
+			var definition: Dictionary = entry.get("definition", {})
+			var instance_id: String = str(instance.get("instance_id", ""))
+			var equipped: bool = instance_id == current_id
+			var picked: bool = instance_id == selected_id
+			var location: Dictionary = equipped_locations.get(instance_id, {})
+			var suffix: String = " · En uso" if equipped else ""
+			if not equipped and not location.is_empty():
+				var owner_id: String = str(location.get("hero_id", ""))
+				var owner_name: String = str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
+				var owner_slot: String = str(SLOT_NAMES.get(str(location.get("slot_id", "")), "ranura"))
+				suffix = " · En uso por %s · %s" % [owner_name, owner_slot.to_lower()]
+			var item_button: Button = _action_button("%s%s\n%s · %s · Rango %d" % [_visible_item_name(definition), suffix, _affinity_name(str(definition.get("affinity", ""))), _rarity_name(str(definition.get("rarity", ""))), int(instance.get("rank", 1))], _select_armory_item.bind(hero_id, slot_id, instance_id), "selected" if picked else "quiet")
+			item_button.custom_minimum_size.y = 64
+			item_button.tooltip_text = str(definition.get("description", ""))
+			_body.add_child(item_button)
+
+	if selected_id.is_empty():
+		_add_divider(_body)
+		_build_gem_section(hero_id)
+		_restore_armory_scroll()
+		return
+	var comparison: Dictionary = expedition.call("compare_item", hero_id, slot_id, selected_id, _team())
+	if not bool(comparison.get("accepted", false)):
+		if str(comparison.get("reason", "")) == "already_equipped":
+			var owner_id: String = str(comparison.get("equipped_hero_id", ""))
+			var owner_name: String = str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
+			var owner_slot: String = str(SLOT_NAMES.get(str(comparison.get("equipped_slot_id", "")), "ranura"))
+			_body.add_child(_paragraph("Esta pieza ya está en uso por %s, en %s. Retírala allí para poder equiparla aquí." % [owner_name, owner_slot.to_lower()], 12, MUTED))
 		else:
-			action = _action_button("Preparar prueba gratis", _invoke.bind("_equip_gear", [selected_gear]), "primary")
-	_body.add_child(action)
+			_body.add_child(_paragraph("No se pudo comparar esta pieza.", 12, ERROR_INK))
+		return
+	var selected_entry: Dictionary = expedition.call("item_instance", selected_id)
+	var selected_definition: Dictionary = expedition.call("item_definition", str(selected_entry.get("definition_id", "")))
+	var current_entry: Dictionary = comparison.get("current", {}).get("definition", {})
+	var selected_effect: String = _item_effect_text(selected_definition.get("effect", {}))
+	var current_effect: String = _item_effect_text(current_entry.get("effect", {}))
+	_add_divider(_body)
+	_body.add_child(_label("Comparación", 15, INK))
+	_body.add_child(_paragraph("Ahora: %s" % (current_effect if not str(comparison.get("current", {}).get("instance", {}).get("instance_id", "")).is_empty() else "Sin pieza"), 12, MUTED))
+	_body.add_child(_paragraph("Con esta pieza: %s" % selected_effect, 13, MOSS_DARK))
+	var affinity_before: Dictionary = comparison.get("affinity_before", {})
+	var affinity_after: Dictionary = comparison.get("affinity_after", {})
+	_body.add_child(_paragraph("Afinidad del equipo · ahora: %s" % _affinity_summary(affinity_before), 11, MUTED))
+	_body.add_child(_paragraph("Al equipar: %s" % _affinity_summary(affinity_after), 11, MOSS_DARK))
+	var definition_description: String = "Esta arma conserva su efecto para que la migración no cambie tu preparación." if bool(selected_definition.get("legacy", false)) else str(selected_definition.get("description", ""))
+	if not definition_description.is_empty():
+		_body.add_child(_paragraph(definition_description, 12, MUTED))
 
-	if not owned:
-		if read_only:
-			_body.add_child(_paragraph("Guardado protegido · la prueba solo afecta a esta sesión de entrenamiento.", 11, ERROR_INK))
-		elif item_cost > 0 and _light_total() >= item_cost:
-			_body.add_child(_action_button("Desbloquear · %d luz" % item_cost, _invoke.bind("_buy_gear", [selected_gear]), "quiet"))
-		elif item_cost > 0:
-			_body.add_child(_label("Desbloqueo · %d luz (faltan %d)" % [item_cost, item_cost - _light_total()], 11, MUTED))
-		_body.add_child(_paragraph("Entrenar admite pruebas gratis; la Incursión requiere dos guardianes y equipo desbloqueado.", 11, MUTED))
+	var action_row: HBoxContainer = HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 8)
+	_body.add_child(action_row)
+	if selected_id == current_id:
+		var equipped_button: Button = _action_button("Ya equipado", Callable(), "selected")
+		equipped_button.disabled = true
+		action_row.add_child(equipped_button)
+		var remove_button: Button = _action_button("Retirar", _unequip_item.bind(hero_id, slot_id, selected_id), "quiet")
+		remove_button.disabled = _is_read_only()
+		action_row.add_child(remove_button)
+	else:
+		var equip_button: Button = _action_button("Equipar", _invoke.bind("_equip_item", [hero_id, slot_id, selected_id]), "primary")
+		equip_button.disabled = _is_read_only()
+		action_row.add_child(equip_button)
+	var is_sellable: bool = bool(selected_definition.get("sellable", true))
+	if selected_id != current_id and is_sellable:
+		var sell_button: Button = _action_button("Vender · %d luz" % (int(selected_definition.get("sell_value", 0)) * int(selected_entry.get("rank", 1))), _confirm_sell_item.bind(selected_id, selected_definition), "quiet")
+		sell_button.disabled = _is_read_only()
+		action_row.add_child(sell_button)
+	elif not is_sellable:
+		_body.add_child(_paragraph("Esta pieza se conserva y no se puede vender.", 11, MUTED))
+	_add_divider(_body)
+	_build_gem_section(hero_id)
+	_add_divider(_body)
+	_build_forge_section(expedition, selected_id, selected_entry, selected_definition)
+	_restore_armory_scroll()
 
 
-func _build_loadout_card(parent: Node, hero_id: String, gear_id: String, eyebrow: String, is_equipped: bool, is_proposal: bool) -> Control:
-	var card: PanelContainer = PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", _frame_style(Color("e2d7b9") if not is_proposal else Color("dce4c5"), GOLD if is_proposal else Color("ad9865"), 7, 6))
-	parent.add_child(card)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 5)
-	card.add_child(row)
-	var art: Control = _add_equipment_art(row, hero_id, gear_id, Vector2(56, 68))
-	var details: VBoxContainer = VBoxContainer.new()
-	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	details.add_theme_constant_override("separation", 2)
-	row.add_child(details)
-	details.add_child(_label(eyebrow, 9, MOSS if is_proposal else MUTED))
-	var gear_name: Label = _label(str(GEAR_TABS.get(gear_id, "Equipo")), 11, INK)
-	gear_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	gear_name.tooltip_text = str(_gear_info(gear_id).get("description", ""))
-	details.add_child(gear_name)
-	var status: String = "Prueba activa" if gear_id not in _owned_gear() and is_equipped else ("Prueba" if gear_id not in _owned_gear() else ("En uso" if is_equipped else "Desbloqueado"))
-	details.add_child(_label(status, 9, BRASS if status == "Prueba" else MUTED))
-	return art
+func _build_gem_section(hero_id: String) -> void:
+	_body.add_child(_label("Gemas", 17, INK))
+	_body.add_child(_paragraph("Cada guardián tiene una ranura. Puedes cambiar o retirar la gema; siempre vuelve al inventario.", 12, MUTED))
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("available_gems"):
+		_body.add_child(_paragraph("No se pudo cargar el inventario de gemas.", 12, ERROR_INK))
+		return
+	var gems: Array = expedition.call("available_gems")
+	var current_gem: Dictionary = expedition.call("socketed_gem", hero_id) if expedition.has_method("socketed_gem") else {}
+	if current_gem.is_empty():
+		_body.add_child(_paragraph("Ranura vacía para %s." % str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), 12, MUTED))
+	else:
+		var current_instance: Dictionary = current_gem.get("instance", {})
+		var current_definition: Dictionary = current_gem.get("definition", {})
+		_body.add_child(_paragraph("Engastada: %s · Rango %d · %s" % [str(current_definition.get("name", "Gema")), int(current_instance.get("rank", 1)), _item_effect_text(current_gem.get("effect", {}))], 12, MOSS_DARK))
+		var unsocket_key: String = "refuge_gem_unsocket_transaction_%s_%s" % [hero_id, str(current_instance.get("instance_id", "")).sha256_text()]
+		var unsocket_transaction_id: String = str(_app.get_meta(unsocket_key, ""))
+		if unsocket_transaction_id.is_empty():
+			unsocket_transaction_id = _new_inventory_transaction_id("gem-unsocket")
+			_app.set_meta(unsocket_key, unsocket_transaction_id)
+		var remove_button: Button = _action_button("Retirar y conservar gema", _confirm_gem_unsocket.bind(hero_id, unsocket_transaction_id), "quiet")
+		remove_button.disabled = _is_read_only()
+		_body.add_child(remove_button)
+
+	var selected_key: String = "refuge_gem_candidate_%s" % hero_id
+	var selected_id: String = str(_app.get_meta(selected_key, ""))
+	var selected_available: bool = false
+	for entry_value: Variant in gems:
+		if not entry_value is Dictionary:
+			continue
+		var entry: Dictionary = entry_value
+		var instance: Dictionary = entry.get("instance", {})
+		var definition: Dictionary = entry.get("definition", {})
+		var gem_id: String = str(instance.get("instance_id", ""))
+		var socketed_hero: String = str(entry.get("socketed_hero", ""))
+		if gem_id.is_empty():
+			continue
+		if gem_id == selected_id and socketed_hero.is_empty():
+			selected_available = true
+		var status: String = "· Engastada en %s" % str(_hero_info(socketed_hero).get("name", HERO_NAMES.get(socketed_hero, socketed_hero))) if not socketed_hero.is_empty() else "· En inventario"
+		var button: Button = _action_button("%s · Rango %d %s\n%s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, _item_effect_text(entry.get("effect", {}))], _select_gem_candidate.bind(hero_id, gem_id), "selected" if gem_id == selected_id else "quiet")
+		button.custom_minimum_size.y = 60
+		button.disabled = _is_read_only() or not socketed_hero.is_empty()
+		button.tooltip_text = str(definition.get("description", ""))
+		_body.add_child(button)
+	if not selected_available and not selected_id.is_empty():
+		_app.set_meta(selected_key, "")
+		selected_id = ""
+	if selected_id.is_empty() and gems.is_empty():
+		_body.add_child(_paragraph("Aún no tienes gemas. El primer resultado de incursión entrega tres gemas de Filo para probar el engaste y la fusión.", 12, MUTED))
+	elif selected_available:
+		var preview: Dictionary = expedition.call("preview_gem_socket", hero_id, selected_id)
+		if bool(preview.get("accepted", false)):
+			var preview_gem: Dictionary = preview.get("gem", {})
+			var preview_instance: Dictionary = preview_gem.get("instance", {})
+			var preview_definition: Dictionary = preview_gem.get("definition", {})
+			_body.add_child(_paragraph("Vista previa: %s · Rango %d · %s" % [str(preview_definition.get("name", "Gema")), int(preview_instance.get("rank", 1)), _item_effect_text(preview_gem.get("effect", {}))], 12, MOSS_DARK))
+			if not current_gem.is_empty():
+				_body.add_child(_paragraph("La gema actual volverá al inventario al confirmar.", 11, MUTED))
+			var socket_tx_key: String = "refuge_gem_socket_transaction_%s_%s" % [hero_id, selected_id.sha256_text()]
+			var socket_transaction_id: String = str(_app.get_meta(socket_tx_key, ""))
+			if socket_transaction_id.is_empty():
+				socket_transaction_id = _new_inventory_transaction_id("gem-socket")
+				_app.set_meta(socket_tx_key, socket_transaction_id)
+			var socket_button: Button = _action_button("Confirmar engaste", _confirm_gem_socket.bind(hero_id, selected_id, socket_transaction_id), "primary")
+			socket_button.disabled = _is_read_only()
+			_body.add_child(socket_button)
+		else:
+			_body.add_child(_paragraph("No se puede engastar esta gema en este momento.", 11, ERROR_INK))
+
+	_add_divider(_body)
+	_build_gem_fusion_section(expedition, gems)
 
 
-func _build_comparison_stat(title: String, current: float, proposed: float, maximum: float, current_text: String, proposed_text: String, delta_text: String) -> void:
-	var section: VBoxContainer = VBoxContainer.new()
-	section.add_theme_constant_override("separation", 3)
-	_body.add_child(section)
-	var heading: HBoxContainer = HBoxContainer.new()
-	section.add_child(heading)
-	var name: Label = _label(title, 13, INK)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(name)
-	heading.add_child(_label(delta_text, 12, MOSS_DARK if delta_text == "sin cambio" else BRASS))
-	var values: HBoxContainer = HBoxContainer.new()
-	values.add_theme_constant_override("separation", 8)
-	section.add_child(values)
-	var current_stack: VBoxContainer = VBoxContainer.new()
-	current_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	current_stack.add_theme_constant_override("separation", 2)
-	values.add_child(current_stack)
-	current_stack.add_child(_label("ACTUAL · " + current_text, 10, MUTED))
-	current_stack.add_child(_progress_meter(current, maximum, MOSS_DARK))
-	var proposal_stack: VBoxContainer = VBoxContainer.new()
-	proposal_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	proposal_stack.add_theme_constant_override("separation", 2)
-	values.add_child(proposal_stack)
-	proposal_stack.add_child(_label("SELECCIÓN · " + proposed_text, 10, INK))
-	proposal_stack.add_child(_progress_meter(proposed, maximum, BRASS))
+func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
+	_body.add_child(_label("Fusionar gemas", 15, INK))
+	_body.add_child(_paragraph("Elige tres gemas de la misma familia y rango. Se consumen al confirmar; el resultado y el costo aparecen antes.", 11, MUTED))
+	var selected_value: Variant = _app.get_meta("refuge_fusion_gem_ids", [])
+	var selected_ids: Array = selected_value.duplicate() if selected_value is Array else []
+	for entry_value: Variant in gems:
+		if not entry_value is Dictionary:
+			continue
+		var entry: Dictionary = entry_value
+		var instance: Dictionary = entry.get("instance", {})
+		var definition: Dictionary = entry.get("definition", {})
+		var gem_id: String = str(instance.get("instance_id", ""))
+		var socketed_hero: String = str(entry.get("socketed_hero", ""))
+		if gem_id.is_empty():
+			continue
+		var picked: bool = gem_id in selected_ids
+		var action: String = "Elegida · %d/3" % selected_ids.size() if picked else "Elegir para fusionar · %d/3" % selected_ids.size()
+		var status: String = "· Engastada" if not socketed_hero.is_empty() else ""
+		var gem_button: Button = _action_button("%s · Rango %d %s\n%s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, action], _toggle_fusion_gem.bind(gem_id), "selected" if picked else "quiet")
+		gem_button.custom_minimum_size.y = 58
+		gem_button.disabled = _is_read_only() or not socketed_hero.is_empty() or (selected_ids.size() >= 3 and not picked)
+		_body.add_child(gem_button)
+	if selected_ids.size() < 3:
+		_body.add_child(_paragraph("Seleccionadas: %d/3." % selected_ids.size(), 11, MUTED))
+		return
+	var transaction_key: String = "refuge_fusion_transaction_id"
+	var transaction_id: String = str(_app.get_meta(transaction_key, ""))
+	if transaction_id.is_empty():
+		transaction_id = _new_inventory_transaction_id("gem-fusion")
+		_app.set_meta(transaction_key, transaction_id)
+	var preview: Dictionary = expedition.call("preview_gem_fusion", selected_ids, transaction_id)
+	if not bool(preview.get("accepted", false)):
+		_body.add_child(_paragraph("La selección no se puede fusionar. Elige tres gemas idénticas sin engastar.", 11, ERROR_INK))
+		return
+	var materials: Array = preview.get("materials", [])
+	var result_gem: Dictionary = preview.get("resulting_gem", {})
+	var result_instance: Dictionary = result_gem.get("instance", {})
+	var result_definition: Dictionary = result_gem.get("definition", {})
+	_body.add_child(_paragraph("Vista previa: %d gemas rango %d → %s rango %d. Costo: %d luz · Saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
+	var fuse_button: Button = _action_button("Confirmar fusión", _confirm_gem_fusion.bind(selected_ids.duplicate(), transaction_id), "primary")
+	fuse_button.disabled = _is_read_only() or not bool(preview.get("ready_to_confirm", false))
+	_body.add_child(fuse_button)
+
+
+func _build_forge_section(expedition: Variant, instance_id: String, instance: Dictionary, definition: Dictionary) -> void:
+	_body.add_child(_label("Forja", 17, INK))
+	_body.add_child(_paragraph("Mejorar aumenta un efecto hasta +3. Reforjar reemplaza un atributo secundario por una de dos opciones visibles.", 12, MUTED))
+	var upgrade_preview: Dictionary = expedition.call("preview_item_upgrade", instance_id)
+	if bool(upgrade_preview.get("accepted", false)):
+		var current_level: int = int(upgrade_preview.get("current_level", 0))
+		var next_level: int = int(upgrade_preview.get("next_level", current_level))
+		_body.add_child(_paragraph("Mejorar %s · +%d → +%d\nAhora: %s\nDespués: %s\nCosto: %d luz · Saldo: %d" % [str(definition.get("name", "Pieza")), current_level, next_level, _item_effect_text(upgrade_preview.get("current_effect", {})), _item_effect_text(upgrade_preview.get("resulting_effect", {})), int(upgrade_preview.get("cost_light", 0)), int(upgrade_preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(upgrade_preview.get("can_afford", false)) else ERROR_INK))
+		var upgrade_tx_key: String = "refuge_upgrade_transaction_%s_%d" % [instance_id.sha256_text(), next_level]
+		var upgrade_transaction_id: String = str(_app.get_meta(upgrade_tx_key, ""))
+		if upgrade_transaction_id.is_empty():
+			upgrade_transaction_id = _new_inventory_transaction_id("item-upgrade")
+			_app.set_meta(upgrade_tx_key, upgrade_transaction_id)
+		var upgrade_button: Button = _action_button("Confirmar mejora · %d luz" % int(upgrade_preview.get("cost_light", 0)), _confirm_item_upgrade.bind(instance_id, next_level, upgrade_transaction_id), "primary")
+		upgrade_button.disabled = _is_read_only() or not bool(upgrade_preview.get("ready_to_confirm", false))
+		_body.add_child(upgrade_button)
+	else:
+		_body.add_child(_paragraph(_forge_reason_text(str(upgrade_preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED))
+	var affixes: Variant = instance.get("affixes", [])
+	if not affixes is Array or affixes.is_empty():
+		_body.add_child(_paragraph("Esta pieza no tiene atributos secundarios para reforjar.", 11, MUTED))
+		return
+	for affix_index: int in range(affixes.size()):
+		var reforge_key: String = "refuge_reforge_option_%s_%d" % [instance_id.sha256_text(), affix_index]
+		var option_id: String = str(_app.get_meta(reforge_key, ""))
+		var preview: Dictionary = expedition.call("preview_item_reforge", instance_id, affix_index, option_id)
+		if not bool(preview.get("accepted", false)):
+			_body.add_child(_paragraph(_forge_reason_text(str(preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED))
+			continue
+		var current_affix: Dictionary = preview.get("current_affix", {})
+		_body.add_child(_label("Reforjar · %s" % str(current_affix.get("label", "Atributo %d" % (affix_index + 1))), 13, INK))
+		_body.add_child(_paragraph("Actual: %s" % _item_effect_text(current_affix.get("effect", {})), 11, MUTED))
+		for option_value: Variant in preview.get("options", []):
+			if not option_value is Dictionary:
+				continue
+			var option: Dictionary = option_value
+			var option_key: String = str(option.get("id", ""))
+			var option_button: Button = _action_button("%s\n%s" % [str(option.get("label", "Opción")), str(option.get("description", ""))], _select_reforge_option.bind(instance_id, affix_index, option_key), "selected" if option_key == option_id else "quiet")
+			option_button.custom_minimum_size.y = 58
+			option_button.disabled = _is_read_only()
+			_body.add_child(option_button)
+		if not option_id.is_empty() and not preview.get("selected_option", {}).is_empty():
+			var chosen_option: Dictionary = preview.get("selected_option", {})
+			_body.add_child(_paragraph("Vista previa: %s · %s\nCosto: %d luz · Saldo: %d" % [str(chosen_option.get("label", "Opción")), _item_effect_text(chosen_option.get("effect", {})), int(preview.get("cost_light", 0)), int(preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
+			var reforge_tx_key: String = "refuge_reforge_transaction_%s_%d" % [instance_id.sha256_text(), affix_index]
+			var reforge_transaction_id: String = str(_app.get_meta(reforge_tx_key, ""))
+			if reforge_transaction_id.is_empty():
+				reforge_transaction_id = _new_inventory_transaction_id("item-reforge")
+				_app.set_meta(reforge_tx_key, reforge_transaction_id)
+			var reforge_button: Button = _action_button("Confirmar reforja · %d luz" % int(preview.get("cost_light", 0)), _confirm_item_reforge.bind(instance_id, affix_index, option_id, reforge_transaction_id), "primary")
+			reforge_button.disabled = _is_read_only() or not bool(preview.get("ready_to_confirm", false))
+			_body.add_child(reforge_button)
+
+
+func _forge_reason_text(reason: String, fallback: String = "") -> String:
+	if not fallback.is_empty():
+		return fallback
+	match reason:
+		"max_upgrade_level": return "Esta pieza ya alcanzó la mejora máxima (+3)."
+		"legacy_item": return "El equipo conservado no se puede modificar en la forja."
+		"no_reforgeable_affix": return "Esta pieza no tiene un atributo secundario para reforjar."
+		"invalid_reforge_options": return "No hay dos opciones válidas para este atributo."
+		_: return "No hay una acción de forja disponible para esta pieza."
+
+
+func _new_inventory_transaction_id(kind: String) -> String:
+	if is_instance_valid(_app) and _app.has_method("_inventory_transaction_id"):
+		return str(_app.call("_inventory_transaction_id", kind))
+	return "%s:%d" % [kind, Time.get_ticks_usec()]
 
 
 func _build_armory_hero_select(hero_id: String) -> void:
@@ -824,23 +977,33 @@ func _build_armory_hero_select(hero_id: String) -> void:
 
 func _add_settings() -> void:
 	_add_divider(_body)
-	var row: BoxContainer = VBoxContainer.new() if _mobile_sheet else HBoxContainer.new()
-	row.add_theme_constant_override("separation", 5 if _mobile_sheet else 7)
-	_body.add_child(row)
-	var sound_text: String = "Sonido · %s" % ("no" if bool(_read("muted", false)) else "sí")
-	var sound: Button = _action_button(sound_text, _toggle_sound_and_refresh, "quiet")
-	sound.custom_minimum_size.y = 44
-	if _mobile_sheet:
-		sound.clip_text = true
-		sound.add_theme_font_size_override("font_size", 12)
-	row.add_child(sound)
-	var motion_text: String = "Movimiento · %s" % ("mínimo" if bool(_read("reduced_motion", false)) else "suave")
-	var motion: Button = _action_button(motion_text, _toggle_motion_and_refresh, "quiet")
-	motion.custom_minimum_size.y = 44
-	if _mobile_sheet:
-		motion.clip_text = true
-		motion.add_theme_font_size_override("font_size", 12)
-	row.add_child(motion)
+	_settings_menu = PopupMenu.new()
+	_settings_menu.add_check_item("Sonido", 0)
+	_settings_menu.add_check_item("Reducir movimiento", 1)
+	_settings_menu.add_separator()
+	_settings_menu.add_item("Cómo jugar", 2)
+	_settings_menu.id_pressed.connect(_on_settings_menu_action)
+	_root.add_child(_settings_menu)
+	var settings: Button = _action_button("Ajustes", Callable(), "quiet")
+	settings.pressed.connect(func() -> void:
+		_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
+		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
+		var rect: Rect2 = settings.get_global_rect()
+		_settings_menu.popup(Rect2i(Vector2i(rect.position), Vector2i(maxi(180, roundi(rect.size.x)), 1)))
+	)
+	_body.add_child(settings)
+
+
+func _on_settings_menu_action(item_id: int) -> void:
+	match item_id:
+		0:
+			_invoke("_toggle_sound", [])
+			_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
+		1:
+			_invoke("_toggle_motion", [])
+			_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
+		2:
+			_invoke("_show_help", [])
 
 
 func _page_heading(title: String, subtitle: String) -> void:
@@ -854,49 +1017,14 @@ func _page_heading(title: String, subtitle: String) -> void:
 		_body.add_child(subtitle_label)
 
 
-func _add_equipment_art(parent: Node, hero_id: String, gear_id: String, dimensions: Vector2) -> Control:
-	var art: Control = EquipmentArt.new()
-	art.hero_id = hero_id
-	art.gear_id = gear_id
-	parent.add_child(art)
-	# EquipmentArt has a full-size default; shrink after _ready applies it.
-	art.custom_minimum_size = dimensions
-	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return art
-
-
-func _gear_damage(hero: Dictionary, gear: Dictionary) -> float:
-	return float(hero.get("damage", 0.0)) * float(gear.get("damage_multiplier", 1.0))
-
-
-func _gear_cadence(hero: Dictionary, gear: Dictionary) -> float:
-	var interval: float = float(hero.get("interval", 1.0)) * float(gear.get("interval_multiplier", 1.0))
-	return 60.0 / maxf(interval, 0.01)
-
-
-func _max_gear_damage(hero: Dictionary) -> float:
-	var maximum: float = 1.0
-	for gear_id: String in GEAR_IDS:
-		maximum = maxf(maximum, _gear_damage(hero, _gear_info(gear_id)))
-	return maximum
-
-
-func _max_gear_cadence(hero: Dictionary) -> float:
-	var maximum: float = 1.0
-	for gear_id: String in GEAR_IDS:
-		maximum = maxf(maximum, _gear_cadence(hero, _gear_info(gear_id)))
-	return maximum
-
-
 func _hero_metric_max(metric: String) -> float:
 	var maximum: float = 1.0
 	for hero_id: String in HEROES:
 		var hero: Dictionary = _hero_info(hero_id)
 		if metric == "damage":
-			maximum = maxf(maximum, _max_gear_damage(hero))
+			maximum = maxf(maximum, float(hero.get("damage", 0.0)))
 		elif metric == "cadence":
-			maximum = maxf(maximum, _max_gear_cadence(hero))
+			maximum = maxf(maximum, 60.0 / maxf(float(hero.get("interval", 1.0)), 0.01))
 		else:
 			maximum = maxf(maximum, float(hero.get(metric, 0.0)))
 	return maximum
@@ -937,17 +1065,10 @@ func _percent_change(current: float, proposed: float) -> String:
 func _team_summary() -> String:
 	var team: Array = _team()
 	var descriptions: Array[String] = []
-	var assigned_posts: bool = _training_mode() == "assigned_posts"
-	for slot: int in range(team.size()):
-		var hero_id: String = str(team[slot])
-		var gear: Dictionary = _gear_info(_equipped_id(hero_id))
-		var place: String = _post_name(int(_formation().get(hero_id, slot % 4))) if assigned_posts else "Guardia %d" % (slot + 1)
-		descriptions.append("%s: %s · %s" % [place, str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), str(gear.get("name", "Equipo equilibrado"))])
-	return " / ".join(descriptions) if not descriptions.is_empty() else "Sin guardianes desplegados."
-
-
-func _mode_name(mode: String) -> String:
-	return "Árbol sin muros" if mode == "tree" else "Anillo"
+	for hero_value: Variant in team:
+		var hero_id: String = str(hero_value)
+		descriptions.append("%s · %s" % [str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), _hero_equipment_summary(hero_id)])
+	return " · ".join(descriptions) if not descriptions.is_empty() else "Añade guardianes para preparar el equipo."
 
 
 func _light_total() -> int:
@@ -962,54 +1083,12 @@ func _team() -> Array:
 func _capacity() -> int:
 	if is_instance_valid(_app) and _app.has_method("get_guardian_capacity"):
 		return int(_app.call("get_guardian_capacity"))
-	return 2
+	return 3
 
 
-func _training_mode() -> String:
-	var mode: String = str(_read("training_deployment_mode", "legacy_static"))
-	return mode if mode in ["legacy_static", "assigned_posts"] else "legacy_static"
-
-
-func _training_duration() -> String:
-	var duration: String = str(_read("training_scenario_duration", "quick"))
-	return duration if duration in ["quick", "long"] else "quick"
-
-
-func _training_button_label() -> String:
-	if _training_mode() == "assigned_posts":
-		return "Entrenar · Defensa activa"
-	return "Entrenar · Guardia automática"
-
-
-func _team_cost() -> int:
-	var total: int = 0
-	for hero_value: Variant in _team():
-		total += int(_hero_info(str(hero_value)).get("cost", 0))
-	return total
-
-
-func _can_train() -> bool:
-	var team_size: int = _team().size()
-	if _training_mode() == "legacy_static":
-		return team_size == 2
-	return team_size >= 2 and team_size <= _capacity()
-
-
-func _can_expedition() -> bool:
-	return _team().size() == 2
-
-
-func _formation() -> Dictionary:
-	var value: Variant = _read("formation", {})
-	return value if value is Dictionary else {}
-
-
-func _post_name(sector: int) -> String:
-	return ["Norte", "Este", "Sur", "Oeste"][clampi(sector, 0, 3)]
-
-
-func _select_post(sector: int, hero_id: String) -> void:
-	_invoke("_set_formation", [sector, hero_id])
+func _can_defend() -> bool:
+	var count: int = _team().size()
+	return count >= 2 and count <= _capacity() and not _is_read_only()
 
 
 func _expedition_data() -> Dictionary:
@@ -1028,31 +1107,119 @@ func _hero_info(hero_id: String) -> Dictionary:
 	return {}
 
 
-func _gear_info(gear_id: String) -> Dictionary:
-	var definitions: Variant = _read("gear_defs", {})
-	if definitions is Dictionary:
-		var item: Variant = definitions.get(gear_id, {})
-		return item if item is Dictionary else {}
-	return {}
+func _equipped_item(hero_id: String, slot_id: String) -> Dictionary:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		return {}
+	var instance_id: String = str(expedition.call("equipped_instance_id", hero_id, slot_id))
+	if instance_id.is_empty():
+		return {}
+	var instance: Dictionary = expedition.call("item_instance", instance_id)
+	var definition: Dictionary = expedition.call("item_definition", str(instance.get("definition_id", "")))
+	return {"instance": instance, "definition": definition} if not instance.is_empty() and not definition.is_empty() else {}
 
 
-func _owned_gear() -> Array:
-	var owned: Variant = _expedition_data().get("owned", [])
-	return owned if owned is Array else []
+func _equipped_item_locations(expedition: Variant) -> Dictionary:
+	var item_state: Variant = expedition.call("item_inventory_state")
+	if not item_state is Dictionary:
+		return {}
+	var equipment: Variant = item_state.get("equipment", {})
+	if not equipment is Dictionary:
+		return {}
+	var locations: Dictionary = {}
+	for hero_id: String in HEROES:
+		var hero_equipment: Variant = equipment.get(hero_id, {})
+		if not hero_equipment is Dictionary:
+			continue
+		for slot_id: String in ITEM_SLOTS:
+			var instance_id: String = str(hero_equipment.get(slot_id, ""))
+			if not instance_id.is_empty():
+				locations[instance_id] = {"hero_id": hero_id, "slot_id": slot_id}
+	return locations
 
 
-func _equipped_id(hero_id: String) -> String:
-	var current: Variant = _read("equipment", {})
-	if current is Dictionary:
-		var gear_id: String = str(current.get(hero_id, "balanced"))
-		return gear_id if GEAR_IDS.has(gear_id) else "balanced"
-	return "balanced"
+func _hero_equipment_summary(hero_id: String) -> String:
+	var weapon: Dictionary = _equipped_item(hero_id, "weapon")
+	var bond: Dictionary = _equipped_item(hero_id, "bond")
+	var weapon_name: String = _visible_item_name(weapon.get("definition", {})) if not weapon.is_empty() else "Sin arma"
+	var bond_name: String = _visible_item_name(bond.get("definition", {})) if not bond.is_empty() else "Vínculo vacío"
+	return "%s · %s" % [weapon_name, bond_name]
 
 
-func _selected_gear(hero_id: String) -> String:
-	var key: String = "refuge_gear_tab_%s" % hero_id
-	var selected: String = str(_app.get_meta(key, _equipped_id(hero_id)))
-	return selected if GEAR_IDS.has(selected) else "balanced"
+func _visible_item_name(definition: Dictionary) -> String:
+	if bool(definition.get("legacy", false)):
+		return "Arma conservada"
+	return str(definition.get("name", "Pieza de equipo"))
+
+
+func _affinity_name(affinity: String) -> String:
+	match affinity:
+		"senda": return "Senda"
+		"raiz": return "Raíz"
+		"amparo": return "Amparo"
+		_: return "Sin afinidad"
+
+
+func _rarity_name(rarity: String) -> String:
+	match rarity:
+		"common": return "Común"
+		"uncommon": return "Poco común"
+		"rare": return "Rara"
+		"epic": return "Épica"
+		"legacy": return "Conservada"
+		_: return "Pieza"
+
+
+func _item_effect_text(effect_value: Variant) -> String:
+	if effect_value is Array:
+		var parts: Array[String] = []
+		for effect: Variant in effect_value:
+			var part: String = _item_effect_text(effect)
+			if not part.is_empty():
+				parts.append(part)
+		return "; ".join(parts) if not parts.is_empty() else "Sin efecto visible"
+	if not effect_value is Dictionary:
+		return "Sin efecto visible"
+	var effect: Dictionary = effect_value
+	var stat: String = str(effect.get("stat", ""))
+	var value: Variant = effect.get("value")
+	if stat == "legacy_preset" and value is Dictionary:
+		return "Conserva fuerza ×%0.2f y ritmo ×%0.2f" % [float(value.get("damage_multiplier", 1.0)), 1.0 / maxf(float(value.get("interval_multiplier", 1.0)), 0.01)]
+	var amount: String = str(value)
+	if value is int or value is float:
+		amount = "%0.2f" % float(value)
+		if amount.contains("."):
+			while amount.ends_with("0"):
+				amount = amount.trim_suffix("0")
+			amount = amount.trim_suffix(".")
+		if float(value) > 0.0:
+			amount = "+" + amount
+	match stat:
+		"damage": return "Ataque básico: %s daño" % amount
+		"range": return "Alcance básico: %s" % amount
+		"splash_radius": return "Radio de impacto: %s" % amount
+		"pierce_targets": return "Atraviesa %s objetivo(s) adicional(es)" % amount
+		"radius": return "Radio del poder: %s" % amount
+		"duration": return "Duración del poder: %s s" % amount
+		"barrier": return "Barrera del árbol: %s" % amount
+		"interrupt_windup": return "Puede interrumpir una preparación enemiga"
+		_: return "Efecto: %s" % stat.replace("_", " ")
+
+
+func _affinity_summary(state: Dictionary) -> String:
+	var counts: Dictionary = state.get("counts", {})
+	var tiers: Dictionary = state.get("tiers", {})
+	var labels: Array[String] = []
+	for affinity: String in ["senda", "raiz", "amparo"]:
+		var active_tiers: Array = tiers.get(affinity, [])
+		var tier_note: String = " · efectos 2/4 activos" if 4 in active_tiers else (" · efecto activo" if 2 in active_tiers else "")
+		labels.append("%s %d piezas%s" % [_affinity_name(affinity), int(counts.get(affinity, 0)), tier_note])
+	return " · ".join(labels)
+
+
+func _selected_item_slot(hero_id: String) -> String:
+	var slot: String = str(_app.get_meta("refuge_item_slot_%s" % hero_id, "weapon"))
+	return slot if ITEM_SLOTS.has(slot) else "weapon"
 
 
 func _is_read_only() -> bool:
@@ -1081,6 +1248,17 @@ func _open_page(page: String) -> void:
 	_refresh_hub()
 
 
+func _select_sanctuary(sanctuary_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("select_sanctuary"):
+		_refresh_hub("No se pudo guardar la selección del santuario.")
+		return
+	if not bool(expedition.call("select_sanctuary", sanctuary_id)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	_refresh_hub()
+
+
 func _refresh_hub(message: String = "") -> void:
 	if is_instance_valid(_app) and _app.has_method("show_hub"):
 		_app.call("show_hub", message)
@@ -1088,18 +1266,6 @@ func _refresh_hub(message: String = "") -> void:
 
 func _inspect_hero(hero_id: String) -> void:
 	_invoke("_inspect_hero", [hero_id])
-
-
-func _select_mode(mode: String) -> void:
-	if mode == "wall" and _training_mode() == "assigned_posts":
-		_app.set("defense_mode", "tree")
-		_refresh_hub("La defensa activa protege un árbol fijo, sin muros.")
-		return
-	_app.set("defense_mode", mode)
-	var message: String = "Anillo · cuatro frentes con murallas y cristal central."
-	if mode == "tree":
-		message = "Árbol fijo, sin muros." if _training_mode() == "assigned_posts" else "Árbol sin muros; puedes volver al anillo cuando quieras."
-	_refresh_hub(message)
 
 
 func _select_armory_hero(index: int) -> void:
@@ -1116,9 +1282,176 @@ func _select_addon(index: int, slot: int) -> void:
 	_invoke("_set_addon", [slot, ADDON_IDS[index]])
 
 
-func _select_gear(hero_id: String, gear_id: String) -> void:
-	_app.set_meta("refuge_gear_tab_%s" % hero_id, gear_id)
+func _select_item_slot(hero_id: String, slot_id: String) -> void:
+	if not ITEM_SLOTS.has(slot_id):
+		return
+	_app.set_meta("refuge_item_slot_%s" % hero_id, slot_id)
 	_refresh_hub()
+
+
+func _select_armory_item(hero_id: String, slot_id: String, instance_id: String) -> void:
+	_app.set_meta("refuge_item_slot_%s" % hero_id, slot_id)
+	_app.set_meta("refuge_item_candidate_%s_%s" % [hero_id, slot_id], instance_id)
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _select_gem_candidate(hero_id: String, instance_id: String) -> void:
+	_app.set_meta("refuge_gem_candidate_%s" % hero_id, instance_id)
+	_app.set_meta("refuge_gem_socket_transaction_%s_%s" % [hero_id, instance_id.sha256_text()], _new_inventory_transaction_id("gem-socket"))
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _confirm_gem_socket(hero_id: String, instance_id: String, transaction_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir el inventario de gemas.")
+		return
+	var response: Dictionary = expedition.call("socket_gem", hero_id, instance_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	_app.set_meta("refuge_gem_candidate_%s" % hero_id, "")
+	_app.set_meta("refuge_gem_socket_transaction_%s_%s" % [hero_id, instance_id.sha256_text()], "")
+	var gem: Dictionary = response.get("gem", {})
+	var definition: Dictionary = gem.get("definition", {})
+	_refresh_hub("Engastaste %s · Rango %d." % [str(definition.get("name", "la gema")), int(gem.get("instance", {}).get("rank", 1))])
+
+
+func _confirm_gem_unsocket(hero_id: String, transaction_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir el inventario de gemas.")
+		return
+	var response: Dictionary = expedition.call("unsocket_gem", hero_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	var gem: Dictionary = response.get("gem", {})
+	var instance_id: String = str(gem.get("instance", {}).get("instance_id", ""))
+	_app.set_meta("refuge_gem_unsocket_transaction_%s_%s" % [hero_id, instance_id.sha256_text()], "")
+	_refresh_hub("Retiraste %s · Rango %d. La gema vuelve al inventario." % [str(gem.get("definition", {}).get("name", "la gema")), int(gem.get("instance", {}).get("rank", 1))])
+
+
+func _toggle_fusion_gem(instance_id: String) -> void:
+	var selected_value: Variant = _app.get_meta("refuge_fusion_gem_ids", [])
+	var selected_ids: Array = selected_value.duplicate() if selected_value is Array else []
+	if instance_id in selected_ids:
+		selected_ids.erase(instance_id)
+	elif selected_ids.size() < 3:
+		selected_ids.append(instance_id)
+	else:
+		return
+	_app.set_meta("refuge_fusion_gem_ids", selected_ids)
+	_app.set_meta("refuge_fusion_transaction_id", "")
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _confirm_gem_fusion(instance_ids: Array, transaction_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir la forja.")
+		return
+	var response: Dictionary = expedition.call("fuse_gems", instance_ids, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	_app.set_meta("refuge_fusion_gem_ids", [])
+	_app.set_meta("refuge_fusion_transaction_id", "")
+	var result_gem: Dictionary = response.get("resulting_gem", {})
+	var result_instance: Dictionary = result_gem.get("instance", {})
+	var result_definition: Dictionary = result_gem.get("definition", {})
+	_refresh_hub("Fusión completada: %s · Rango %d. Saldo: %d luz." % [str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(response.get("total_light", _light_total()))])
+
+
+func _confirm_item_upgrade(instance_id: String, next_level: int, transaction_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir la forja.")
+		return
+	var response: Dictionary = expedition.call("upgrade_item", instance_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	if int(response.get("next_level", -1)) != next_level:
+		next_level = int(response.get("next_level", next_level))
+	var tx_key: String = "refuge_upgrade_transaction_%s_%d" % [instance_id.sha256_text(), next_level]
+	_app.set_meta(tx_key, "")
+	_refresh_hub("Pieza mejorada a +%d. Saldo: %d luz." % [next_level, int(response.get("total_light", _light_total()))])
+
+
+func _select_reforge_option(instance_id: String, affix_index: int, option_id: String) -> void:
+	var option_key: String = "refuge_reforge_option_%s_%d" % [instance_id.sha256_text(), affix_index]
+	var transaction_key: String = "refuge_reforge_transaction_%s_%d" % [instance_id.sha256_text(), affix_index]
+	_app.set_meta(option_key, option_id)
+	_app.set_meta(transaction_key, _new_inventory_transaction_id("item-reforge"))
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _confirm_item_reforge(instance_id: String, affix_index: int, option_id: String, transaction_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_refresh_hub("No se pudo abrir la forja.")
+		return
+	var response: Dictionary = expedition.call("reforge_item", instance_id, affix_index, option_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	_app.set_meta("refuge_reforge_option_%s_%d" % [instance_id.sha256_text(), affix_index], "")
+	_app.set_meta("refuge_reforge_transaction_%s_%d" % [instance_id.sha256_text(), affix_index], "")
+	_refresh_hub("Atributo reforjado: %s. Saldo: %d luz." % [str(response.get("selected_option", {}).get("label", "opción elegida")), int(response.get("total_light", _light_total()))])
+
+
+func _confirm_sell_item(instance_id: String, definition: Dictionary) -> void:
+	if _is_read_only() or instance_id.is_empty() or not bool(definition.get("sellable", true)):
+		return
+	var instance: Dictionary = _read("expedition").call("item_instance", instance_id)
+	var amount: int = int(definition.get("sell_value", 0)) * int(instance.get("rank", 1))
+	var dialog: ConfirmationDialog = ConfirmationDialog.new()
+	dialog.title = "Vender pieza"
+	dialog.dialog_text = "¿Vender %s por %d luz? La venta no se puede deshacer." % [_visible_item_name(definition), amount]
+	_root.add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		_invoke("_sell_item", [instance_id])
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(mini(440, int(_app.get_viewport_rect().size.x) - 24), 180))
+
+
+func _armory_scroll_position() -> float:
+	if _body == null:
+		return 0.0
+	var parent: Node = _body.get_parent()
+	return float(parent.scroll_vertical) if parent is ScrollContainer else 0.0
+
+
+func _restore_armory_scroll() -> void:
+	if _body == null or _app == null:
+		return
+	var parent: Node = _body.get_parent()
+	if parent is ScrollContainer:
+		parent.set_deferred("scroll_vertical", int(_app.get_meta("refuge_armory_scroll", 0.0)))
+
+
+func _unequip_item(hero_id: String, slot_id: String, instance_id: String) -> void:
+	var expedition: Variant = _read("expedition")
+	if _is_read_only() or not is_instance_valid(expedition) or instance_id.is_empty():
+		return
+	var transaction_id: String = ""
+	if is_instance_valid(_app) and _app.has_method("_inventory_transaction_id"):
+		transaction_id = str(_app.call("_inventory_transaction_id", "unequip"))
+	else:
+		transaction_id = "unequip:%s:%s:%d" % [hero_id, slot_id, Time.get_ticks_usec()]
+	var response: Dictionary = expedition.call("unequip_item", hero_id, slot_id, transaction_id)
+	if not bool(response.get("accepted", false)):
+		_refresh_hub(str(expedition.get("last_error")))
+		return
+	_app.set("inspected_hero", hero_id)
+	_app.set_meta("refuge_item_candidate_%s_%s" % [hero_id, slot_id], instance_id)
+	_refresh_hub("Pieza retirada. Sigue en tu inventario y puedes equiparla en otro guardián.")
 
 
 func _toggle_skill_detail(hero_id: String, index: int) -> void:

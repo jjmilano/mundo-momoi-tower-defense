@@ -45,8 +45,9 @@ const RANGED_STANDOFF_FACTOR: float = 0.58
 const BRUTE_EXPOSED_DURATION: float = 2.5
 const BRUTE_EXPOSED_DAMAGE_MULTIPLIER: float = 1.25
 const COMBAT_LOG_SCHEMA_VERSION: int = 1
-const RUNTIME_VERSION: String = "15.0"
-const MANUAL_TREE_RING_RADIUS: float = 118.0
+const RUNTIME_VERSION: String = "16.0-pilot"
+const MANUAL_TREE_RING_RADIUS: float = 88.0
+const MANUAL_PALADIN_RADIUS: float = 50.0
 const MANUAL_PROJECTILE_SPEED: float = 650.0
 const MANUAL_PROJECTILE_RADIUS: float = 7.0
 const MANUAL_MELEE_HALF_ANGLE: float = 0.62
@@ -79,6 +80,16 @@ var content_valid: bool = false
 var diagnostic_scenario_id: String = ""
 var active_scenario_id: String = "campaign"
 var content_version: String = ""
+var continuous_encounter: bool = false
+var encounter_duration_s: float = 0.0
+var encounter_id: String = ""
+var encounter_boss_id: String = ""
+var boss_spawned: bool = false
+var boss_defeated: bool = false
+var boss_kills: int = 0
+var spawn_queue_limit: int = 0
+var completed_encounter_rewards: Array[String] = []
+var encounter_warnings: Dictionary = {}
 var combat_run_id: String = ""
 var combat_seed: int = 42
 var combat_events: Array[Dictionary] = []
@@ -95,6 +106,7 @@ var mobile_defenders: bool = false
 var manual_tree_control: bool = false
 var controlled_guardian_instance_id: String = ""
 var manual_aim_world_position: Vector2 = CENTER
+var manual_aim_last_direction: Vector2 = Vector2.UP
 var manual_aim_valid: bool = false
 var manual_firing: bool = false
 var manual_basic_attacks: int = 0
@@ -115,6 +127,13 @@ var attack_timers: Array[float] = []
 var defender_sectors: Array[int] = []
 var talents: Dictionary = {}
 var equipment: Dictionary = {}
+var item_loadouts: Dictionary = {}
+var item_definitions: Dictionary = {}
+var affinity_modifiers: Dictionary = {}
+var affinity_effects: Array[Dictionary] = []
+var item_effects_by_instance: Dictionary = {}
+var tree_progress_modifiers: Dictionary = {}
+var affinity_barrier_cooldown_remaining: float = 0.0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var running: bool = false
 var paused: bool = false
@@ -395,6 +414,8 @@ func _validate_content() -> Array[String]:
 	var raw_duration: Variant = wave_defs.get("phase_duration", 0)
 	if not raw_duration is int and not raw_duration is float or float(raw_duration) <= 0.0:
 		errors.append("La duración de fase debe ser positiva.")
+	var encounter_event_ids: Dictionary = {}
+	var continuous: bool = bool(wave_defs.get("continuous_encounter", false))
 	for phase_index: int in range(raw_waves.size()):
 		var phase: Variant = raw_waves[phase_index]
 		if not phase is Dictionary:
@@ -404,6 +425,7 @@ func _validate_content() -> Array[String]:
 		if not events is Array or events.is_empty():
 			errors.append("Fase %d: falta un calendario de encuentros." % (phase_index + 1))
 			continue
+		var previous_event_at: float = -INF
 		for event_index: int in range(events.size()):
 			var event: Variant = events[event_index]
 			if not event is Dictionary:
@@ -414,6 +436,17 @@ func _validate_content() -> Array[String]:
 			var kinds: Variant = event.get("enemies", [])
 			if not _is_number_value(at_value) or float(at_value) < 0.0 or float(at_value) >= float(raw_duration):
 				errors.append("Fase %d, encuentro %d: instante fuera de la fase." % [phase_index + 1, event_index + 1])
+			elif float(at_value) < previous_event_at:
+				errors.append("Fase %d: los encuentros están fuera de orden." % (phase_index + 1))
+			else:
+				previous_event_at = float(at_value)
+			var encounter_event_id: String = str(event.get("id", ""))
+			if continuous and encounter_event_id.is_empty():
+				errors.append("Fase %d, encuentro %d: falta un ID estable." % [phase_index + 1, event_index + 1])
+			elif not encounter_event_id.is_empty():
+				if encounter_event_ids.has(encounter_event_id):
+					errors.append("ID de encuentro duplicado: %s." % encounter_event_id)
+				encounter_event_ids[encounter_event_id] = true
 			if not _is_integer_value(sector_value) or int(sector_value) < 0 or int(sector_value) > 3:
 				errors.append("Fase %d, encuentro %d: sector inválido." % [phase_index + 1, event_index + 1])
 			if not kinds is Array or kinds.is_empty():
@@ -421,6 +454,33 @@ func _validate_content() -> Array[String]:
 			elif kinds is Array:
 				for kind: Variant in kinds:
 					if not enemy_defs.has(str(kind)): errors.append("Enemigo desconocido %s en fase %d." % [str(kind), phase_index + 1])
+	if continuous:
+		var duration_value: Variant = wave_defs.get("duration_s", 0)
+		var queue_limit_value: Variant = wave_defs.get("spawn_queue_limit", 0)
+		var boss_id: String = str(wave_defs.get("boss_id", ""))
+		if not bool(wave_defs.get("run_progression", false)):
+			errors.append("El encuentro continuo debe usar progresión de partida.")
+		if not _is_number_value(duration_value) or not is_equal_approx(float(duration_value), float(raw_duration) * float(raw_waves.size())):
+			errors.append("La duración total debe coincidir con las fases del encuentro.")
+		if not _is_integer_value(queue_limit_value) or int(queue_limit_value) < 1:
+			errors.append("spawn_queue_limit debe ser un entero positivo.")
+		if boss_id.is_empty() or not enemy_defs.has(boss_id):
+			errors.append("El encuentro continuo debe referir un jefe existente.")
+		var boss_event_count: int = 0
+		for phase_index: int in range(raw_waves.size()):
+			var phase: Variant = raw_waves[phase_index]
+			if not phase is Dictionary:
+				continue
+			for raw_event: Variant in phase.get("events", []):
+				if not raw_event is Dictionary:
+					continue
+				var event_kinds: Variant = raw_event.get("enemies", [])
+				if event_kinds is Array and boss_id in event_kinds:
+					boss_event_count += 1
+					if phase_index != raw_waves.size() - 1:
+						errors.append("El jefe debe aparecer en el último capítulo.")
+		if boss_event_count != 1:
+			errors.append("El calendario debe incluir al jefe exactamente una vez.")
 	var scenario_ids: Array[String] = []
 	var scenarios: Variant = wave_defs.get("diagnostic_scenarios", [])
 	if not scenarios is Array:
@@ -557,6 +617,12 @@ func _configure_roster(config: Dictionary) -> bool:
 func setup(config: Dictionary) -> void:
 	run_progression_enabled = false
 	progression = null
+	item_loadouts.clear()
+	item_definitions.clear()
+	affinity_modifiers.clear()
+	affinity_effects.clear()
+	item_effects_by_instance.clear()
+	affinity_barrier_cooldown_remaining = 0.0
 	enemy_defs = _load_json("res://data/enemies.json")
 	unit_defs = _load_json("res://data/units.json")
 	equipment_defs = _load_json("res://data/equipment.json")
@@ -568,7 +634,11 @@ func setup(config: Dictionary) -> void:
 	runtime_profile_defs = _load_json("res://data/runtime_profiles.json")
 	legacy_ability_slots = _load_json("res://data/legacy_ability_slots.json")
 	_build_formation_lookup()
+	manual_tree_control = bool(config.get("manual_tree_control", false))
+	continuous_encounter = bool(wave_defs.get("continuous_encounter", false))
 	content_errors = _validate_content()
+	if continuous_encounter and not manual_tree_control:
+		content_errors.append("El encuentro continuo 16 requiere apuntado manual del árbol.")
 	content_valid = content_errors.is_empty()
 	if not content_valid:
 		push_error("Contenido de combate inválido: " + "; ".join(content_errors))
@@ -576,6 +646,12 @@ func setup(config: Dictionary) -> void:
 	content_version = str(wave_defs.get("content_version", "unknown"))
 	run_progression_enabled = bool(wave_defs.get("run_progression", false))
 	combat_run_id = str(config.get("run_id", ""))
+	encounter_id = str(wave_defs.get("scenario_id", config.get("scenario_id", "campaign")))
+	if is_instance_valid(visual) and visual.has_method("set_encounter_terrain"):
+		visual.set_encounter_terrain(encounter_id)
+	encounter_duration_s = maxf(0.0, float(wave_defs.get("duration_s", 0.0)))
+	encounter_boss_id = str(wave_defs.get("boss_id", ""))
+	spawn_queue_limit = maxi(0, int(wave_defs.get("spawn_queue_limit", 0)))
 	var raw_phases: Array = wave_defs.get("waves", []).duplicate(true)
 	active_waves = raw_phases
 	diagnostic_scenario_id = str(config.get("diagnostic_scenario_id", ""))
@@ -596,12 +672,12 @@ func setup(config: Dictionary) -> void:
 			content_errors.append("No existe el escenario diagnóstico %s." % diagnostic_scenario_id)
 			push_error(content_errors[-1])
 			return
-	manual_tree_control = bool(config.get("manual_tree_control", false))
 	defense_mode = "tree" if manual_tree_control or str(config.get("defense_mode", "wall")) == "tree" else "wall"
 	mobile_defenders = false if manual_tree_control else bool(config.get("mobile_defenders", false))
 	assigned_movement_enabled = false if manual_tree_control else bool(config.get("assigned_movement_enabled", true))
 	controlled_guardian_instance_id = ""
 	manual_aim_world_position = CENTER
+	manual_aim_last_direction = Vector2.UP
 	manual_aim_valid = false
 	manual_firing = false
 	manual_basic_attacks = 0
@@ -629,6 +705,7 @@ func setup(config: Dictionary) -> void:
 	for key: String in team:
 		var gear_id: String = str(requested_equipment.get(key, "balanced")) if requested_equipment is Dictionary else "balanced"
 		equipment[key] = gear_id if equipment_defs.has(gear_id) else "balanced"
+	_configure_item_snapshot(config)
 	combat_seed = int(config.get("seed", scenario_seed))
 	rng.seed = combat_seed
 	enemies.clear()
@@ -703,11 +780,11 @@ func setup(config: Dictionary) -> void:
 		rings[index] = ring_max[index] if defense_mode == "wall" else 0.0
 		shields[index] = 0.0
 		damage_by_sector[index] = 0.0
-	core_max = 600.0 if defense_mode == "tree" else float(wave_defs.get("core_health", 240))
+	core_max = maxf(1.0, float(_combat_effect_value_for_squad("tree", "max_hp", float(wave_defs.get("core_health", 600.0 if defense_mode == "tree" else 240.0)))) * clampf(float(tree_progress_modifiers.get("core_health_multiplier", 1.0)), 1.0, 2.0))
 	core = core_max
 	phase_duration = maxf(1.0, float(wave_defs.get("phase_duration", 40)))
 	run_live_enemy_cap = maxi(1, int(wave_defs.get("live_enemy_cap", 60)))
-	ritual_duration = phase_duration * float(active_waves.size())
+	ritual_duration = encounter_duration_s if continuous_encounter else phase_duration * float(active_waves.size())
 	encounter_schedule.clear()
 	wave_event_totals.clear()
 	wave_events_spawned.clear()
@@ -718,7 +795,7 @@ func setup(config: Dictionary) -> void:
 		wave_events_spawned.append(0)
 		for event: Dictionary in phase_events:
 			var scheduled: Dictionary = event.duplicate(true)
-			scheduled["at"] = float(event["at"]) if run_progression_enabled else phase_index * phase_duration + float(event["at"])
+			scheduled["at"] = phase_index * phase_duration + float(event["at"]) if continuous_encounter or not run_progression_enabled else float(event["at"])
 			scheduled["wave_id"] = phase_index + 1
 			encounter_schedule.append(scheduled)
 	if run_progression_enabled:
@@ -744,6 +821,11 @@ func setup(config: Dictionary) -> void:
 	run_wave_elapsed = 0.0
 	run_wave_cleared = false
 	run_spawn_queue.clear()
+	boss_spawned = false
+	boss_defeated = false
+	boss_kills = 0
+	completed_encounter_rewards.clear()
+	encounter_warnings.clear()
 	run_barrier_hp = 0.0
 	run_barrier_remaining = 0.0
 	pending_loot.clear()
@@ -779,7 +861,7 @@ func setup(config: Dictionary) -> void:
 	for binding: Dictionary in cooldown_bindings:
 		ability_use_counts["%s|%s" % [str(binding["roster_instance_id"]), str(binding["ability_id"])]] = 0
 	simulation_tick = 0
-	combat_loadout = {"team": team.duplicate(), "defender_sectors": defender_sectors.duplicate(), "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "roster": roster_instances.duplicate(true), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "defense_mode": defense_mode, "manual_tree_control": manual_tree_control, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
+	combat_loadout = {"team": team.duplicate(), "defender_sectors": defender_sectors.duplicate(), "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "runtime_profile_id": runtime_profile_id, "guardian_capacity": guardian_capacity, "roster": roster_instances.duplicate(true), "talents": talents.duplicate(true), "equipment": equipment.duplicate(true), "item_loadouts": item_loadouts.duplicate(true), "item_definitions": item_definitions.duplicate(true), "affinity_modifiers": affinity_modifiers.duplicate(true), "defense_mode": defense_mode, "manual_tree_control": manual_tree_control, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate()}
 	progression = null
 	if run_progression_enabled:
 		progression = RunProgression.new()
@@ -822,6 +904,14 @@ func _record_event(event_type: String, details: Dictionary = {}) -> void:
 func _scenario_name() -> String:
 	return diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else active_scenario_id
 
+func _completed_chapter_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for chapter_number: int in completed_wave_ids:
+		var chapter_index: int = chapter_number - 1
+		var chapter: Dictionary = active_waves[chapter_index] if chapter_index >= 0 and chapter_index < active_waves.size() else {}
+		ids.append(str(chapter.get("chapter_id", "chapter_%02d" % chapter_number)))
+	return ids
+
 func _experiment_id() -> String:
 	if manual_tree_control: return "manual_tree_control"
 	return "assigned_posts" if deployment_mode == "assigned_posts" else "legacy_static"
@@ -853,6 +943,13 @@ func get_combat_record(result: Dictionary = {}) -> Dictionary:
 			"manual_basic_attacks": manual_basic_attacks,
 			"manual_shots_hit": manual_shots_hit,
 			"manual_shots_missed": manual_shots_missed,
+			"encounter_id": encounter_id,
+			"boss_spawned": boss_spawned,
+			"boss_defeated": boss_defeated,
+			"boss_kills": boss_kills,
+			"chapter_rewards": completed_encounter_rewards.duplicate(),
+			"affinity_counts": affinity_modifiers.get("counts", {}).duplicate(true) if affinity_modifiers.get("counts", {}) is Dictionary else {},
+			"affinity_tiers": affinity_modifiers.get("tiers", {}).duplicate(true) if affinity_modifiers.get("tiers", {}) is Dictionary else {},
 			"loot_consumed": loot_applied + loot_skipped,
 			"loot_skipped": loot_skipped,
 			"core_remaining": snappedf(core, 0.001)
@@ -921,6 +1018,11 @@ func set_manual_aim(world_position: Vector2, firing: bool) -> void:
 		return
 	if not is_finite(world_position.x) or not is_finite(world_position.y):
 		return
+	var selected_slot: int = _controlled_guardian_slot()
+	var direction_origin: Vector2 = _manual_attack_origin(selected_slot) if selected_slot >= 0 else CENTER
+	var new_direction: Vector2 = direction_origin.direction_to(world_position)
+	if not new_direction.is_zero_approx():
+		manual_aim_last_direction = new_direction
 	manual_aim_world_position = world_position
 	manual_aim_valid = true
 	manual_firing = firing and running and not paused and not awaiting_choice and not finished
@@ -1000,6 +1102,152 @@ func _progression_modifiers(instance_id: String) -> Dictionary:
 	if not run_progression_enabled or progression == null: return {}
 	return progression.get_modifiers(instance_id)
 
+func _configure_item_snapshot(config: Dictionary) -> void:
+	var raw_loadouts: Variant = config.get("item_loadouts", {})
+	var raw_definitions: Variant = config.get("item_definitions", {})
+	var raw_affinities: Variant = config.get("affinity_modifiers", {})
+	var raw_gems: Variant = config.get("gem_loadouts", {})
+	var raw_tree_progress: Variant = config.get("tree_progress_modifiers", {})
+	tree_progress_modifiers = raw_tree_progress.duplicate(true) if raw_tree_progress is Dictionary else {}
+	item_loadouts = raw_loadouts.duplicate(true) if raw_loadouts is Dictionary else {}
+	item_definitions = raw_definitions.duplicate(true) if raw_definitions is Dictionary else {}
+	affinity_modifiers = raw_affinities.duplicate(true) if raw_affinities is Dictionary else {}
+	var raw_affinity_effects: Variant = affinity_modifiers.get("effects", [])
+	if raw_affinity_effects is Array:
+		for raw_entry: Variant in raw_affinity_effects:
+			if not raw_entry is Dictionary: continue
+			var wrapped: Dictionary = raw_entry
+			var raw_effect: Variant = wrapped.get("effect", wrapped)
+			if not raw_effect is Dictionary or raw_effect.is_empty(): continue
+			var effect: Dictionary = raw_effect.duplicate(true)
+			if wrapped.has("family_id"): effect["family_id"] = str(wrapped.get("family_id", ""))
+			if wrapped.has("threshold"): effect["threshold"] = int(wrapped.get("threshold", 0))
+			if wrapped.has("hero_id"): effect["hero_id"] = str(wrapped.get("hero_id", ""))
+			affinity_effects.append(effect)
+	for roster_entry: Dictionary in roster_instances:
+		var instance_id: String = str(roster_entry.get("roster_instance_id", ""))
+		var effects_for_guardian: Array[Dictionary] = []
+		var raw_loadout: Variant = item_loadouts.get(instance_id, {})
+		if raw_loadout is Dictionary:
+			for slot_name: String in ["weapon", "bond"]:
+				var raw_piece: Variant = raw_loadout.get(slot_name, {})
+				if not raw_piece is Dictionary: continue
+				var piece: Dictionary = raw_piece
+				var raw_instance: Variant = piece.get("instance", {})
+				var instance: Dictionary = raw_instance if raw_instance is Dictionary else {}
+				var raw_definition: Variant = piece.get("definition", {})
+				var definition: Dictionary = raw_definition if raw_definition is Dictionary else {}
+				if definition.is_empty():
+					var definition_id: String = str(instance.get("definition_id", ""))
+					var catalog_definition: Variant = item_definitions.get(definition_id, {})
+					if catalog_definition is Dictionary: definition = catalog_definition
+				if definition.is_empty(): continue
+				_append_item_effects(effects_for_guardian, definition.get("effect", definition.get("effects", [])), slot_name, str(definition.get("id", instance.get("definition_id", ""))))
+				var raw_affixes: Variant = instance.get("affixes", [])
+				if raw_affixes is Array:
+					for affix: Variant in raw_affixes:
+						if affix is Dictionary:
+							_append_item_effects(effects_for_guardian, affix.get("effect", {}), slot_name, str(affix.get("id", "affix")))
+		if raw_gems is Dictionary:
+			var gem: Variant = raw_gems.get(str(roster_entry.get("definition_id", "")), {})
+			if gem is Dictionary:
+				_append_item_effects(effects_for_guardian, gem.get("effect", {}), "gem", str(gem.get("instance", {}).get("definition_id", "")))
+		item_effects_by_instance[instance_id] = effects_for_guardian
+
+func _append_item_effects(target: Array[Dictionary], raw_effects: Variant, item_slot: String, definition_id: String) -> void:
+	if raw_effects is Array:
+		for raw_effect: Variant in raw_effects:
+			if not raw_effect is Dictionary: continue
+			var effect: Dictionary = raw_effect.duplicate(true)
+			effect["source_kind"] = "item"
+			effect["item_slot"] = item_slot
+			effect["definition_id"] = definition_id
+			target.append(effect)
+	elif raw_effects is Dictionary and not raw_effects.is_empty():
+		if raw_effects.has("effects") and raw_effects["effects"] is Array:
+			_append_item_effects(target, raw_effects["effects"], item_slot, definition_id)
+		else:
+			var effect: Dictionary = raw_effects.duplicate(true)
+			effect["source_kind"] = "item"
+			effect["item_slot"] = item_slot
+			effect["definition_id"] = definition_id
+			target.append(effect)
+
+func _combat_effects_for_slot(slot: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if slot >= 0 and slot < roster_instances.size():
+		var instance_id: String = str(roster_instances[slot].get("roster_instance_id", ""))
+		var raw_item_effects: Variant = item_effects_by_instance.get(instance_id, [])
+		if raw_item_effects is Array:
+			for effect: Variant in raw_item_effects:
+				if effect is Dictionary: result.append(effect.duplicate(true))
+	for effect: Dictionary in affinity_effects:
+		result.append(effect.duplicate(true))
+	return result
+
+func _equipment_effects_status() -> Dictionary:
+	var result: Dictionary = {}
+	for slot: int in range(roster_instances.size()):
+		var instance_id: String = str(roster_instances[slot].get("roster_instance_id", ""))
+		var effects: Variant = item_effects_by_instance.get(instance_id, [])
+		result[instance_id] = {"hero_id": team[slot], "effects": effects.duplicate(true) if effects is Array else []}
+	return result
+
+func _resolve_effect_value(effects: Array[Dictionary], target: String, stat: String, default_value: Variant, ability_id: String = "", hero_id: String = "") -> Variant:
+	var resolved: Variant = default_value
+	for effect: Dictionary in effects:
+		if str(effect.get("target", "")) != target or str(effect.get("stat", "")) != stat: continue
+		if target == "skill" and not str(effect.get("ability_id", "")).is_empty() and str(effect.get("ability_id", "")) != ability_id: continue
+		if not str(effect.get("hero_id", "")).is_empty() and str(effect.get("hero_id", "")) != hero_id: continue
+		var value: Variant = effect.get("value", null)
+		match str(effect.get("operation", "set")):
+			"add":
+				if _is_number_value(resolved) and _is_number_value(value): resolved = float(resolved) + float(value)
+			"multiply":
+				if _is_number_value(resolved) and _is_number_value(value): resolved = float(resolved) * float(value)
+			"enable": resolved = bool(value)
+			"set": resolved = value.duplicate(true) if value is Dictionary or value is Array else value
+	return resolved
+
+func _combat_effect_value(slot: int, target: String, stat: String, default_value: Variant, ability_id: String = "") -> Variant:
+	var hero_id: String = team[slot] if slot >= 0 and slot < team.size() else ""
+	return _resolve_effect_value(_combat_effects_for_slot(slot), target, stat, default_value, ability_id, hero_id)
+
+func _combat_effect_value_for_squad(target: String, stat: String, default_value: Variant) -> Variant:
+	var effects: Array[Dictionary] = []
+	for roster_entry: Dictionary in roster_instances:
+		var instance_id: String = str(roster_entry.get("roster_instance_id", ""))
+		var raw_item_effects: Variant = item_effects_by_instance.get(instance_id, [])
+		if raw_item_effects is Array:
+			for effect: Variant in raw_item_effects:
+				if effect is Dictionary: effects.append(effect.duplicate(true))
+	for effect: Dictionary in affinity_effects: effects.append(effect.duplicate(true))
+	return _resolve_effect_value(effects, target, stat, default_value)
+
+func _ability_effect_value(slot: int, ability_id: String, stat: String, default_value: Variant) -> Variant:
+	return _combat_effect_value(slot, "skill", stat, default_value, ability_id)
+
+func _basic_damage(slot: int) -> float:
+	if slot < 0 or slot >= team.size(): return 0.0
+	var base_damage: float = float(unit_defs.get(team[slot], {}).get("damage", 0.0))
+	return maxf(0.0, float(_combat_effect_value(slot, "basic", "damage", base_damage)))
+
+func _basic_attack_range(slot: int) -> float:
+	if slot < 0 or slot >= team.size(): return 1.0
+	var base_range: float = float(unit_defs.get(team[slot], {}).get("range", 180.0))
+	return maxf(1.0, float(_combat_effect_value(slot, "basic", "range", base_range)))
+
+func _basic_melee_half_angle(slot: int, base_angle: float = MANUAL_MELEE_HALF_ANGLE) -> float:
+	return minf(PI * 0.48, base_angle + atan2(_basic_splash_radius(slot), _basic_attack_range(slot)))
+
+func _basic_splash_radius(slot: int) -> float:
+	if slot < 0 or slot >= team.size(): return 0.0
+	var base_splash: float = float(unit_defs.get(team[slot], {}).get("splash", 0.0))
+	base_splash = maxf(0.0, float(_combat_effect_value(slot, "basic", "splash_radius", base_splash)))
+	if run_progression_enabled and team[slot] == "mage":
+		base_splash *= float(_progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
+	return base_splash
+
 func _progression_modifiers_for_slot(slot: int) -> Dictionary:
 	if slot < 0 or slot >= roster_instances.size(): return {}
 	return _progression_modifiers(str(roster_instances[slot].get("roster_instance_id", "")))
@@ -1014,7 +1262,7 @@ func _paladin_guard_max(slot: int) -> float:
 
 func _effective_cooldown_max(index: int) -> float:
 	if index < 0 or index >= cooldown_max.size(): return 0.0
-	var base_max: float = cooldown_max[index]
+	var base_max: float = cooldown_max[index] * clampf(float(tree_progress_modifiers.get("ability_cooldown_multiplier", 1.0)), 0.5, 1.0)
 	if not run_progression_enabled: return base_max
 	var binding: Dictionary = _binding_for_cooldown_index(index)
 	var slot: int = int(binding.get("guardian_slot", -1))
@@ -1026,10 +1274,11 @@ func _effective_cooldown_max(index: int) -> float:
 
 func _basic_attack_interval(slot: int) -> float:
 	if slot < 0 or slot >= team.size(): return 0.3
-	var interval: float = float(unit_defs[team[slot]]["interval"]) * _equipment_modifier(slot, "interval_multiplier")
-	if not run_progression_enabled: return interval
-	var team_modifiers: Dictionary = _progression_modifiers("squad")
-	interval *= float(team_modifiers.get("basic_interval_multiplier", 1.0))
+	var base_interval: float = float(unit_defs[team[slot]]["interval"])
+	var interval: float = float(_combat_effect_value(slot, "basic", "interval_s", base_interval)) * _equipment_modifier(slot, "interval_multiplier")
+	if run_progression_enabled:
+		var team_modifiers: Dictionary = _progression_modifiers("squad")
+		interval *= float(team_modifiers.get("basic_interval_multiplier", 1.0))
 	return maxf(0.3, interval)
 
 func _auto_addon_attack(index: int) -> bool:
@@ -1083,6 +1332,7 @@ func step(dt: float) -> void:
 		run_wave_elapsed += dt
 		run_barrier_remaining = maxf(0.0, run_barrier_remaining - dt)
 		if run_barrier_remaining <= 0.0: run_barrier_hp = 0.0
+	affinity_barrier_cooldown_remaining = maxf(0.0, affinity_barrier_cooldown_remaining - dt)
 	wave_banner_timer = maxf(0.0, wave_banner_timer - dt)
 	for index: int in range(4): shields[index] = maxf(0.0, shields[index] - dt)
 	for index: int in range(cooldowns.size()): cooldowns[index] = maxf(0.0, cooldowns[index] - dt)
@@ -1105,6 +1355,9 @@ func step(dt: float) -> void:
 	_update_completed_waves()
 	_sync_progression_pause()
 	if core <= 0.0: _finish(false)
+	elif continuous_encounter:
+		if boss_defeated and not awaiting_choice:
+			_finish(true)
 	elif run_progression_enabled:
 		_resolve_run_intermission()
 	elif encounter_cursor >= encounter_schedule.size() and enemies.is_empty(): _finish(true)
@@ -1116,7 +1369,10 @@ func step(dt: float) -> void:
 
 func _advance_waves(_dt: float) -> void:
 	if run_progression_enabled:
-		_advance_run_waves()
+		if continuous_encounter:
+			_advance_continuous_encounter()
+		else:
+			_advance_run_waves()
 		return
 	var phases: Array = active_waves
 	if phases.is_empty(): return
@@ -1163,16 +1419,130 @@ func _advance_run_waves() -> void:
 	else:
 		spawn_timer = 0.0
 
+
+func _advance_continuous_encounter() -> void:
+	if not run_progression_enabled or active_waves.is_empty():
+		return
+	var target_chapter: int = clampi(int(floor(run_wave_elapsed / phase_duration)) + 1, 1, active_waves.size())
+	while run_wave_index < target_chapter:
+		_complete_continuous_chapter(run_wave_index)
+		run_wave_index += 1
+		wave = run_wave_index
+		phase_spawned = 0
+		wave_banner_timer = 1.8
+		feedback.emit("wave", CENTER, float(wave), Color("b5d28f"))
+		_record_event("run_chapter_started", {"chapter": run_wave_index, "chapter_id": str(active_waves[run_wave_index - 1].get("chapter_id", ""))})
+		_refresh_skill_targets(0.0, true)
+	while encounter_cursor < encounter_schedule.size():
+		var event: Dictionary = encounter_schedule[encounter_cursor]
+		var event_time: float = float(event.get("at", 0.0))
+		var warning_s: float = maxf(0.0, float(event.get("warning_s", 0.0)))
+		var event_id: String = str(event.get("id", ""))
+		if warning_s > 0.0 and not encounter_warnings.has(event_id) and run_wave_elapsed >= event_time - warning_s:
+			_emit_encounter_warning(event, event_time)
+		if run_wave_elapsed + 0.0001 < event_time:
+			break
+		var kinds: Array = event.get("enemies", [])
+		for member: int in range(kinds.size()):
+			var enemy_kind: String = str(kinds[member])
+			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
+			if run_spawn_queue.size() >= spawn_queue_limit and enemy_kind == encounter_boss_id:
+				for queue_index: int in range(run_spawn_queue.size() - 1, -1, -1):
+					if str(run_spawn_queue[queue_index].get("kind", "")) == encounter_boss_id:
+						break
+					var displaced: Dictionary = run_spawn_queue[queue_index]
+					run_spawn_queue.remove_at(queue_index)
+					_record_event("spawn_suppressed", {"event_id": str(displaced.get("event_id", "")), "kind": str(displaced.get("kind", "")), "reason": "boss_priority"})
+					break
+			if run_spawn_queue.size() < spawn_queue_limit:
+				run_spawn_queue.append(queued)
+			else:
+				_record_event("spawn_suppressed", {"event_id": event_id, "kind": enemy_kind, "reason": "queue_limit"})
+		phase_spawned += 1
+		if int(event.get("wave_id", 0)) > 0 and int(event.get("wave_id", 0)) <= wave_events_spawned.size():
+			wave_events_spawned[int(event.get("wave_id", 0)) - 1] += 1
+		encounter_cursor += 1
+	_drain_run_spawn_queue()
+	if encounter_cursor < encounter_schedule.size():
+		spawn_timer = maxf(0.0, float(encounter_schedule[encounter_cursor].get("at", run_wave_elapsed)) - run_wave_elapsed)
+	else:
+		spawn_timer = 0.0
+
+
+func _emit_encounter_warning(event: Dictionary, event_time: float) -> void:
+	var event_id: String = str(event.get("id", ""))
+	if event_id.is_empty() or encounter_warnings.has(event_id):
+		return
+	encounter_warnings[event_id] = true
+	var kinds: Array = event.get("enemies", [])
+	var warning_kind: String = "encounter_warning"
+	var tint: Color = Color("e4c07d")
+	if encounter_boss_id in kinds:
+		warning_kind = "boss_warning"
+		tint = Color("d7b5ef")
+	elif "elite" in kinds:
+		warning_kind = "elite_warning"
+		tint = Color("efbd79")
+	var side: int = clampi(int(event.get("sector", 0)), 0, 3)
+	var position: Vector2 = CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * 285.0
+	feedback.emit(warning_kind, position, maxf(0.0, event_time - run_wave_elapsed), tint)
+	_record_event("encounter_warning", {"event_id": event_id, "enemy_kinds": kinds.duplicate(), "at_s": event_time, "warning_s": float(event.get("warning_s", 0.0))})
+
+
+func _complete_continuous_chapter(chapter_index: int) -> void:
+	if chapter_index < 1 or chapter_index > active_waves.size() or chapter_index in completed_wave_ids:
+		return
+	var chapter: Dictionary = active_waves[chapter_index - 1]
+	var chapter_id: String = str(chapter.get("chapter_id", "chapter_%02d" % chapter_index))
+	completed_wave_ids.append(chapter_index)
+	completed_wave_ids.sort()
+	completed_waves = completed_wave_ids.size()
+	_record_event("run_chapter_completed", {"chapter": chapter_index, "chapter_id": chapter_id, "elapsed_s": snappedf(run_wave_elapsed, 0.001)})
+	var loot_kind: String = str(chapter.get("loot_kind", ""))
+	if not loot_kind.is_empty():
+		_apply_temporary_chapter_loot(chapter_index, chapter_id, loot_kind)
+	if bool(chapter.get("choice_reward", false)) and progression != null:
+		var reward_id: String = "chapter:%s:%s" % [encounter_id, chapter_id]
+		if progression.request_encounter_reward(reward_id, "chapter", chapter_index):
+			completed_encounter_rewards.append(reward_id)
+			_record_event("chapter_reward_queued", {"encounter_id": reward_id, "chapter": chapter_index})
+
+
+func _apply_temporary_chapter_loot(chapter_index: int, chapter_id: String, loot_kind: String) -> void:
+	var drop_id: int = 1000 + chapter_index
+	for drop: Dictionary in pending_loot:
+		if int(drop.get("id", -1)) == drop_id:
+			return
+	var label: String = "Brote de vigor" if loot_kind == "ward" else "Chispa de savia"
+	var description: String = "Potencia durante unos segundos al guardián asignado." if loot_kind == "ward" else "Acelera los poderes o refuerza el siguiente ataque del guardián."
+	pending_loot.append({"id": drop_id, "kind": loot_kind, "name": label, "description": description, "encounter_id": "chapter:%s:%s" % [encounter_id, chapter_id]})
+	var preferred_slot: int = _controlled_guardian_slot()
+	if loot_kind == "ward" and preferred_slot >= 0 and team[preferred_slot] == "sentinel":
+		for slot: int in range(team.size()):
+			if team[slot] != "sentinel":
+				preferred_slot = slot
+				break
+	if preferred_slot < 0 and not team.is_empty():
+		preferred_slot = 0
+	if preferred_slot >= 0 and apply_battle_loot(drop_id, "hero", preferred_slot):
+		feedback.emit("loot", _slot_position(preferred_slot), float(chapter_index), Color("dce7a8"))
+		return
+	if not apply_battle_loot(drop_id, "skip", -1):
+		pending_loot.erase(pending_loot.back())
+
 func _drain_run_spawn_queue() -> void:
 	while not run_spawn_queue.is_empty() and enemies.size() < run_live_enemy_cap:
 		var entry: Dictionary = run_spawn_queue.pop_front()
-		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), int(entry.get("wave_id", run_wave_index)))
+		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), int(entry.get("wave_id", run_wave_index)), str(entry.get("event_id", "")))
 		enemies[-1]["angle"] = int(entry.get("sector", 0)) * PI / 2.0 - PI / 2.0 + float(entry.get("angle_offset", 0.0))
 		spawned += 1
 
 func _update_completed_waves() -> void:
 	if run_progression_enabled:
-		_update_completed_run_wave()
+		if continuous_encounter:
+			_update_completed_continuous_encounter()
+		else:
+			_update_completed_run_wave()
 		return
 	for index: int in range(wave_event_totals.size()):
 		var wave_id: int = index + 1
@@ -1189,6 +1559,11 @@ func _update_completed_waves() -> void:
 		if diagnostic_scenario_id.is_empty() and wave_id == 2 and tree_emergency_uses < TREE_EMERGENCY_MAX_USES:
 			tree_emergency_charges = mini(TREE_EMERGENCY_MAX_CHARGES, tree_emergency_charges + 1)
 		if diagnostic_scenario_id.is_empty() and wave_id <= 2: _grant_wave_loot(wave_id)
+
+
+func _update_completed_continuous_encounter() -> void:
+	if continuous_encounter and boss_defeated:
+		_complete_continuous_chapter(active_waves.size())
 
 func _update_completed_run_wave() -> void:
 	if run_wave_cleared or run_wave_index < 1 or run_wave_index > active_waves.size(): return
@@ -1266,11 +1641,12 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 			drop_index = index
 			break
 	if drop_index < 0: return false
-	var loot_kind: String = str(pending_loot[drop_index].get("kind", ""))
+	var drop: Dictionary = pending_loot[drop_index]
+	var loot_kind: String = str(drop.get("kind", ""))
 	if target_kind == "skip":
 		pending_loot.remove_at(drop_index)
 		loot_skipped += 1
-		_record_event("loot_skipped", {"drop_id": drop_id, "loot_kind": loot_kind})
+		_record_event("loot_skipped", {"drop_id": drop_id, "encounter_id": str(drop.get("encounter_id", "")), "loot_kind": loot_kind})
 		_emit_status()
 		return true
 	var applied: bool = false
@@ -1279,12 +1655,15 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 		if loot_kind == "ward":
 			if team[target_slot] == "sentinel":
 				var guard_maximum: float = _paladin_guard_max(target_slot)
-				if _guardian_is_retreating(target_slot) or guardian_guard[target_slot] >= guard_maximum: return false
-				var restored: float = minf(40.0, guard_maximum - guardian_guard[target_slot])
-				guardian_guard[target_slot] += restored
-				healing_real += restored
-				healing_effective += restored
-				feedback.emit("heal", _slot_position(target_slot), restored, Color(str(unit_defs[team[target_slot]]["color"])))
+				if not _guardian_is_retreating(target_slot) and guardian_guard[target_slot] < guard_maximum:
+					var restored: float = minf(40.0, guard_maximum - guardian_guard[target_slot])
+					guardian_guard[target_slot] += restored
+					healing_real += restored
+					healing_effective += restored
+					feedback.emit("heal", _slot_position(target_slot), restored, Color(str(unit_defs[team[target_slot]]["color"])))
+				else:
+					hero_damage_boost_timers[target_slot] = maxf(hero_damage_boost_timers[target_slot], 12.0)
+					feedback.emit("skill", _slot_position(target_slot), 38.0, Color(str(unit_defs[team[target_slot]]["color"])))
 			else:
 				hero_damage_boost_timers[target_slot] = maxf(hero_damage_boost_timers[target_slot], 12.0)
 				feedback.emit("skill", _slot_position(target_slot), 38.0, Color(str(unit_defs[team[target_slot]]["color"])))
@@ -1293,9 +1672,12 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 			var hero_skill_indices: Array[int] = _cooldown_indices_for_guardian(target_slot)
 			var has_cooldown: bool = false
 			for skill_index: int in hero_skill_indices:
-				if cooldowns[skill_index] > 0.0: has_cooldown = true
-			if not has_cooldown: return false
-			for skill_index: int in hero_skill_indices: cooldowns[skill_index] *= 0.75
+				if cooldowns[skill_index] > 0.0:
+					has_cooldown = true
+			if has_cooldown:
+				for skill_index: int in hero_skill_indices: cooldowns[skill_index] *= 0.75
+			else:
+				hero_damage_boost_timers[target_slot] = maxf(hero_damage_boost_timers[target_slot], 6.0)
 			feedback.emit("skill", _slot_position(target_slot), 38.0, Color(str(unit_defs[team[target_slot]]["color"])))
 			applied = true
 	elif target_kind == "addon":
@@ -1311,7 +1693,7 @@ func apply_battle_loot(drop_id: int, target_kind: String, target_slot: int) -> b
 	if not applied: return false
 	pending_loot.remove_at(drop_index)
 	loot_applied += 1
-	_record_event("loot_consumed", {"drop_id": drop_id, "loot_kind": loot_kind, "target_kind": target_kind, "target_slot": target_slot})
+	_record_event("loot_consumed", {"drop_id": drop_id, "encounter_id": str(drop.get("encounter_id", "")), "loot_kind": loot_kind, "target_kind": target_kind, "target_slot": target_slot})
 	_emit_status()
 	return true
 
@@ -1340,12 +1722,15 @@ func _tree_emergency_is_ready() -> bool:
 func choose_blessing(_choice: String) -> bool: return false
 func reduce_cooldown(_index: int) -> bool: return false
 
-func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1, wave_id: int = -1) -> void:
+func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1, wave_id: int = -1, encounter_event_id: String = "") -> void:
 	var kind: String = chosen_kind if enemy_defs.has(chosen_kind) else ("brute" if brute else "sprout")
 	var definition: Dictionary = enemy_defs[kind]
 	var entry_sector: int = entry if entry >= 0 and entry < 4 else rng.randi_range(0, 3)
-	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "heal_timer": 6.0, "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
-	_record_event("spawn", {"enemy_id": next_enemy_id, "kind": kind, "sector": entry_sector, "wave": wave_id})
+	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "encounter_event_id": encounter_event_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "attack_recovery": float(definition.get("recovery", 0.0)), "boss_phase": 1, "boss_attack_index": 0, "attack_pattern_id": "", "attack_pattern_name": "", "heal_timer": float(definition.get("heal_interval", 6.0)), "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
+	if kind == encounter_boss_id:
+		boss_spawned = true
+		_record_event("boss_spawned", {"enemy_id": next_enemy_id, "kind": kind, "event_id": encounter_event_id, "chapter": wave_id})
+	_record_event("spawn", {"enemy_id": next_enemy_id, "kind": kind, "sector": entry_sector, "wave": wave_id, "event_id": encounter_event_id})
 	next_enemy_id += 1
 
 func _enemy_position(enemy: Dictionary) -> Vector2:
@@ -1355,7 +1740,8 @@ func _home_position(slot: int) -> Vector2:
 	if manual_tree_control:
 		if slot < 0 or team.is_empty(): return CENTER
 		var angle: float = -PI / 2.0 + TAU * float(slot) / float(team.size())
-		return CENTER + Vector2.from_angle(angle) * MANUAL_TREE_RING_RADIUS
+		var radius: float = MANUAL_PALADIN_RADIUS if team[slot] == "sentinel" else MANUAL_TREE_RING_RADIUS
+		return CENTER + Vector2.from_angle(angle) * radius
 	if deployment_mode == "assigned_posts" and slot >= 0 and slot < roster_instances.size():
 		return _formation_position(str(roster_instances[slot].get("post_id", "")), _post_subindex_for_slot(slot))
 	if defense_mode == "tree" and not mobile_defenders:
@@ -1369,6 +1755,45 @@ func _home_position(slot: int) -> Vector2:
 func _slot_position(slot: int) -> Vector2:
 	if (mobile_defenders or deployment_mode == "assigned_posts") and slot >= 0 and slot < defender_positions.size(): return defender_positions[slot]
 	return _home_position(slot)
+
+
+func _manual_attack_origin(slot: int) -> Vector2:
+	if slot < 0 or slot >= team.size():
+		return CENTER
+	var definition: Dictionary = unit_defs.get(team[slot], {})
+	var offset: Vector2 = _vector_from_data(definition.get("attack_origin_offset", [0.0, -20.0]), Vector2(0.0, -20.0))
+	return _slot_position(slot) + offset
+
+
+func get_manual_aim_preview(slot: int = -1) -> Dictionary:
+	if slot < 0:
+		slot = _controlled_guardian_slot()
+	if slot < 0 or slot >= team.size():
+		return {}
+	var origin: Vector2 = _manual_attack_origin(slot)
+	var requested: Vector2 = manual_aim_world_position
+	var offset: Vector2 = requested - origin
+	var distance: float = offset.length()
+	var direction: Vector2 = manual_aim_last_direction if offset.is_zero_approx() else offset.normalized()
+	var definition: Dictionary = unit_defs.get(team[slot], {})
+	var attack_range: float = _basic_attack_range(slot)
+	var effective: Vector2 = origin + direction * minf(distance, attack_range)
+	var attack_kind: String = str(definition.get("attack_kind", "ranged"))
+	var splash: float = _basic_splash_radius(slot)
+	return {
+		"slot": slot,
+		"origin": origin,
+		"requested": requested,
+		"effective": effective,
+		"direction": direction,
+		"distance": distance,
+		"range": attack_range,
+		"in_range": manual_aim_valid and distance > 1.0 and distance <= attack_range,
+		"valid": manual_aim_valid,
+		"attack_kind": attack_kind,
+		"splash_radius": splash,
+		"unit_id": team[slot]
+	}
 
 func _closest_mobile_threat(slot: int) -> Dictionary:
 	var home: Vector2 = _home_position(slot)
@@ -1818,6 +2243,15 @@ func _healable_allies(healer: Dictionary) -> Array[Dictionary]:
 
 func _update_enemy(enemy: Dictionary, dt: float) -> void:
 	for key: String in ["hit", "slow_time", "rooted_time", "stun_time", "marked", "exposed_time"]: enemy[key] = maxf(0.0, float(enemy.get(key, 0.0)) - dt)
+	if str(enemy.get("kind", "")) == encounter_boss_id and int(enemy.get("boss_phase", 1)) == 1:
+		var boss_definition: Dictionary = enemy_defs.get(encounter_boss_id, {})
+		var phase_threshold: float = clampf(float(boss_definition.get("phase_two_health_ratio", 0.5)), 0.05, 0.95)
+		if float(enemy.get("hp", 0.0)) / maxf(1.0, float(enemy.get("max_hp", 1.0))) <= phase_threshold:
+			enemy["boss_phase"] = 2
+			enemy["speed"] = float(enemy.get("speed", 0.0)) * maxf(1.0, float(boss_definition.get("phase_two_speed_multiplier", 1.2)))
+			enemy["damage"] = float(enemy.get("damage", 0.0)) * maxf(1.0, float(boss_definition.get("phase_two_damage_multiplier", 1.15)))
+			_record_event("boss_phase_changed", {"enemy_id": int(enemy.get("id", -1)), "phase": 2, "hp_ratio": float(enemy.get("hp", 0.0)) / maxf(1.0, float(enemy.get("max_hp", 1.0)))})
+			feedback.emit("boss_phase", _enemy_position(enemy), 2.0, Color("d9b6e8"))
 	if float(enemy["slow_time"]) <= 0.0: enemy["slow_factor"] = 1.0
 	if str(enemy["kind"]) == "shaman": enemy["heal_timer"] = maxf(0.0, float(enemy["heal_timer"]) - dt)
 	if float(enemy["stun_time"]) > 0.0: return
@@ -1839,7 +2273,7 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 				_resolve_enemy_threat(enemy, "healed" if enemy_healing_effective > healing_before else "no_effect")
 			else: _enemy_impact(enemy)
 			enemy["action"] = "recover"
-			enemy["recover"] = float(definition["recovery"])
+			enemy["recover"] = float(enemy.get("attack_recovery", definition["recovery"]))
 		return
 	if str(enemy["kind"]) == "shaman":
 		if float(enemy["heal_timer"]) <= 0.0 and not _healable_allies(enemy).is_empty():
@@ -1856,8 +2290,31 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 		var slow: float = float(enemy.get("slow_factor", 0.45)) if float(enemy["slow_time"]) > 0.0 else 1.0
 		enemy["distance"] = maxf(target_radius + 12.0, float(enemy["distance"]) - float(enemy["speed"]) * slow * dt)
 	else:
-		_begin_enemy_threat(enemy, "windup", float(definition["windup"]))
-		if str(enemy["kind"]) == "brute": feedback.emit("warning", _enemy_position(enemy), float(enemy["windup"]), Color("e4ab68"))
+		if str(enemy.get("kind", "")) == encounter_boss_id:
+			_begin_boss_attack(enemy, definition)
+		else:
+			_begin_enemy_threat(enemy, "windup", float(definition["windup"]))
+			if str(enemy["kind"]) in ["brute", "elite"]: feedback.emit("warning", _enemy_position(enemy), float(enemy["windup"]), Color("e4ab68"))
+
+
+func _begin_boss_attack(enemy: Dictionary, definition: Dictionary) -> void:
+	var attacks: Variant = definition.get("attacks", [])
+	if not attacks is Array or attacks.is_empty():
+		_begin_enemy_threat(enemy, "windup", float(definition.get("windup", 1.8)))
+		return
+	var attack_index: int = posmod(int(enemy.get("boss_attack_index", 0)), attacks.size())
+	var pattern: Dictionary = attacks[attack_index]
+	var phase_multiplier: float = maxf(1.0, float(definition.get("phase_two_damage_multiplier", 1.15))) if int(enemy.get("boss_phase", 1)) >= 2 else 1.0
+	enemy["attack_pattern_id"] = str(pattern.get("id", "boss_attack_%d" % attack_index))
+	enemy["attack_pattern_name"] = str(pattern.get("name", "Golpe anunciado"))
+	enemy["damage"] = float(pattern.get("damage", definition.get("damage", 48.0))) * phase_multiplier
+	enemy["attack_recovery"] = float(pattern.get("recovery", definition.get("recovery", 2.0)))
+	enemy["boss_attack_index"] = attack_index + 1
+	var windup: float = maxf(0.1, float(pattern.get("windup", definition.get("windup", 1.8))))
+	_begin_enemy_threat(enemy, "windup", windup)
+	var tint: Color = Color(str(pattern.get("color", definition.get("color", "8b72b5"))))
+	feedback.emit("boss_telegraph", _enemy_position(enemy), windup, tint)
+	_record_event("boss_telegraph", {"enemy_id": int(enemy.get("id", -1)), "pattern_id": str(enemy["attack_pattern_id"]), "pattern_name": str(enemy["attack_pattern_name"]), "phase": int(enemy.get("boss_phase", 1)), "windup_s": windup, "damage": float(enemy["damage"])})
 
 func _begin_enemy_threat(enemy: Dictionary, action: String, duration: float) -> void:
 	if bool(enemy.get("threat_active", false)):
@@ -1924,18 +2381,26 @@ func _enemy_impact(enemy: Dictionary) -> void:
 		var actual: float = before - core
 		damage_by_sector[side] += actual
 		core_damage += actual
-		_record_event("tree_hit" if defense_mode == "tree" else "core_hit", {"enemy_id": int(enemy["id"]), "sector": side, "damage": snappedf(actual, 0.001), "barrier_absorbed": snappedf(barrier_absorbed, 0.001)})
+		_record_event("tree_hit" if defense_mode == "tree" else "core_hit", {"enemy_id": int(enemy["id"]), "sector": side, "damage": snappedf(actual, 0.001), "barrier_absorbed": snappedf(barrier_absorbed, 0.001), "attack_pattern_id": str(enemy.get("attack_pattern_id", "")), "attack_pattern_name": str(enemy.get("attack_pattern_name", ""))})
 	feedback.emit("wall_hit", _enemy_position(enemy), damage, Color("d09b6d"))
 
 func _equipment_modifier(slot: int, modifier: String) -> float:
-	# Keep unit data immutable: only normal-attack damage and cadence use gear.
+	# A frozen item snapshot replaces the legacy preset for this guardian.
+	if slot < 0 or slot >= roster_instances.size(): return 1.0
+	var instance_id: String = str(roster_instances[slot].get("roster_instance_id", ""))
+	if item_loadouts.has(instance_id):
+		var legacy_preset: Variant = _combat_effect_value(slot, "basic", "legacy_preset", {})
+		if legacy_preset is Dictionary: return maxf(0.01, float(legacy_preset.get(modifier, 1.0)))
+		return 1.0
 	var gear: Dictionary = equipment_defs.get(str(equipment.get(team[slot], "balanced")), {})
 	return maxf(0.01, float(gear.get(modifier, 1.0)))
 
 func _hero_damage_multiplier(slot: int) -> float:
-	var multiplier: float = 1.2 if slot >= 0 and slot < hero_damage_boost_timers.size() and hero_damage_boost_timers[slot] > 0.0 else 1.0
+	var multiplier: float = (1.2 if slot >= 0 and slot < hero_damage_boost_timers.size() and hero_damage_boost_timers[slot] > 0.0 else 1.0) * clampf(float(tree_progress_modifiers.get("basic_damage_multiplier", 1.0)), 1.0, 2.0)
 	var modifiers: Dictionary = _progression_modifiers_for_slot(slot)
 	if run_progression_enabled and slot >= 0 and slot < team.size() and team[slot] == "archer":
+		multiplier *= float(modifiers.get("basic_damage_multiplier", 1.0))
+	elif run_progression_enabled and slot >= 0 and slot < team.size() and team[slot] == "sentinel":
 		multiplier *= float(modifiers.get("basic_damage_multiplier", 1.0))
 	return multiplier
 
@@ -1951,15 +2416,22 @@ func _update_basic_attacks(dt: float) -> void:
 	for slot: int in range(team.size()):
 		attack_timers[slot] = maxf(0.0, attack_timers[slot] - dt)
 	if controlled_slot >= 0 and manual_firing and not _guardian_is_retreating(controlled_slot) and attack_timers[controlled_slot] <= 0.0:
-		_manual_attack(controlled_slot)
-		attack_timers[controlled_slot] = _basic_attack_interval(controlled_slot)
+		var preview: Dictionary = get_manual_aim_preview(controlled_slot)
+		if bool(preview.get("in_range", false)):
+			_manual_attack(controlled_slot)
+			attack_timers[controlled_slot] = _basic_attack_interval(controlled_slot)
 
 func _manual_attack(slot: int) -> void:
 	if slot < 0 or slot >= team.size() or not manual_aim_valid:
 		return
-	var origin: Vector2 = _slot_position(slot)
-	var direction: Vector2 = origin.direction_to(manual_aim_world_position)
+	var preview: Dictionary = get_manual_aim_preview(slot)
+	if not bool(preview.get("in_range", false)):
+		return
+	var origin: Vector2 = preview.get("origin", _manual_attack_origin(slot))
+	var direction: Vector2 = preview.get("direction", manual_aim_last_direction)
 	if direction.is_zero_approx():
+		direction = manual_aim_last_direction
+	if float(preview.get("distance", 0.0)) <= 1.0:
 		return
 	var definition: Dictionary = unit_defs.get(team[slot], {})
 	if definition.is_empty():
@@ -1968,18 +2440,15 @@ func _manual_attack(slot: int) -> void:
 	basic_attack_counts[slot] += 1
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		_manual_melee_attack(slot, origin, direction, definition)
+		var melee_damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+		_maybe_fire_affinity_branch(slot, origin, direction, _basic_attack_range(slot), melee_damage, Color(str(definition.get("color", "e7b76d"))), true, {})
 		return
-	var maximum_range: float = maxf(1.0, float(definition.get("range", 180.0)))
-	var distance: float = minf(maximum_range, origin.distance_to(manual_aim_world_position))
+	var distance: float = float(preview.get("distance", 0.0))
 	if distance <= 1.0:
 		return
 	var tint: Color = Color(str(definition.get("color", "83e4c8")))
-	var damage: float = float(definition.get("damage", 0.0)) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
-	var splash: float = 0.0
-	if team[slot] == "mage":
-		splash = float(definition.get("splash", 0.0))
-		if run_progression_enabled:
-			splash *= float(_progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
+	var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	var splash: float = float(preview.get("splash_radius", 0.0))
 	_spawn_manual_projectile(slot, origin, direction, distance, damage, tint, splash, team[slot] == "mage", false)
 	if run_progression_enabled and team[slot] == "archer":
 		var branch: Dictionary = _progression_modifiers_for_slot(slot)
@@ -1988,23 +2457,47 @@ func _manual_attack(slot: int) -> void:
 			var branch_direction: Vector2 = direction.rotated(0.11 if basic_attack_counts[slot] % 2 == 0 else -0.11)
 			_spawn_manual_projectile(slot, origin, branch_direction, distance, damage * float(branch.get("branch_extra_damage_ratio", 0.0)), tint, 0.0, false, true)
 			_record_event("run_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "target_position": manual_aim_world_position, "damage_ratio": float(branch.get("branch_extra_damage_ratio", 0.0)), "secondary_projectile": true})
+	_maybe_fire_affinity_branch(slot, origin, direction, distance, damage, tint, true, {})
 	feedback.emit("magic" if team[slot] == "mage" else "shot", origin, float(slot), tint)
 
 func _spawn_manual_projectile(slot: int, origin: Vector2, direction: Vector2, distance: float, damage: float, tint: Color, splash: float, impact_zone: bool, secondary: bool) -> void:
 	var endpoint: Vector2 = origin + direction.normalized() * distance
 	var duration: float = maxf(0.08, distance / MANUAL_PROJECTILE_SPEED)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
-	effects.append({"from": origin, "to": endpoint, "life": duration, "duration": duration, "kind": kind, "color": tint, "manual_projectile": true, "manual_direction": direction.normalized(), "manual_distance": distance, "manual_travelled": 0.0, "manual_damage": damage, "manual_radius": MANUAL_PROJECTILE_RADIUS, "manual_splash": splash, "manual_impact_zone": impact_zone, "manual_secondary": secondary, "source_slot": slot})
+	var pierce_targets: int = maxi(0, int(_combat_effect_value(slot, "basic", "pierce_targets", 0))) if not impact_zone else 0
+	effects.append({"from": origin, "to": endpoint, "life": duration, "duration": duration, "kind": kind, "color": tint, "manual_projectile": true, "manual_direction": direction.normalized(), "manual_distance": distance, "manual_travelled": 0.0, "manual_damage": damage, "manual_radius": MANUAL_PROJECTILE_RADIUS, "manual_splash": splash, "manual_impact_zone": impact_zone, "manual_secondary": secondary, "manual_hits_remaining": 1 + pierce_targets, "manual_hit_count": 0, "manual_hit_enemy_ids": [], "source_slot": slot})
 	_record_event("manual_shot_fired", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "unit": team[slot], "target_position": endpoint, "secondary_projectile": secondary, "impact_zone": impact_zone})
 
+func _maybe_fire_affinity_branch(slot: int, origin: Vector2, direction: Vector2, distance: float, damage: float, tint: Color, manual: bool, primary: Dictionary) -> void:
+	var raw_settings: Variant = _combat_effect_value(slot, "basic", "every_nth_branch_shot", {})
+	if not raw_settings is Dictionary or raw_settings.is_empty() or slot < 0 or slot >= basic_attack_counts.size(): return
+	var settings: Dictionary = raw_settings
+	var interval: int = int(settings.get("interval", 0))
+	if interval <= 0 or basic_attack_counts[slot] % interval != 0: return
+	var ratio: float = maxf(0.0, float(settings.get("damage_ratio", 0.0)))
+	if ratio <= 0.0: return
+	if manual:
+		var branch_direction: Vector2 = direction.rotated(0.14 if basic_attack_counts[slot] % 2 == 0 else -0.14)
+		_spawn_manual_projectile(slot, origin, branch_direction, distance, damage * ratio, tint, 0.0, false, true)
+		_record_event("affinity_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "damage_ratio": ratio, "secondary_projectile": true, "manual": true})
+		return
+	if primary.is_empty(): return
+	var secondary: Dictionary = _nearest_branch_target(slot, primary)
+	if int(secondary.get("id", -1)) == int(primary.get("id", -2)): return
+	var secondary_position: Vector2 = _enemy_position(secondary)
+	var duration: float = maxf(0.12, origin.distance_to(secondary_position) / MANUAL_PROJECTILE_SPEED)
+	effects.append({"from": origin, "to": secondary_position, "life": duration, "duration": duration, "kind": "arrow", "color": tint, "splash": 0.0, "target_id": int(secondary.get("id", -1)), "damage": damage * ratio, "source_slot": slot, "secondary_projectile": true, "basic_attack": true})
+	_record_event("affinity_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "target_id": int(secondary.get("id", -1)), "damage_ratio": ratio, "secondary_projectile": true, "manual": false})
+
 func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, definition: Dictionary) -> void:
-	var reach: float = maxf(1.0, float(definition.get("range", 90.0)))
+	var reach: float = _basic_attack_range(slot)
+	var half_angle: float = _basic_melee_half_angle(slot)
 	var candidates: Array[Dictionary] = []
 	for enemy: Dictionary in enemies:
 		if float(enemy.get("hp", 0.0)) <= 0.0: continue
 		var offset: Vector2 = _enemy_position(enemy) - origin
 		if offset.length() > reach + float(enemy.get("radius", 0.0)) or offset.is_zero_approx(): continue
-		if direction.dot(offset.normalized()) < cos(MANUAL_MELEE_HALF_ANGLE): continue
+		if direction.dot(offset.normalized()) < cos(half_angle): continue
 		candidates.append(enemy)
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return origin.distance_to(_enemy_position(a)) < origin.distance_to(_enemy_position(b)))
 	var max_targets: int = int(definition.get("cleave_targets", 1))
@@ -2012,9 +2505,10 @@ func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, defini
 		max_targets += int(_progression_modifiers_for_slot(slot).get("cleave_targets_bonus", 0))
 	var hit_count: int = 0
 	var tint: Color = Color(str(definition.get("color", "e7b76d")))
-	var damage: float = float(definition.get("damage", 0.0)) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
 	for enemy: Dictionary in candidates:
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		_apply_basic_hit_effects(enemy, slot)
 		_deal_damage(enemy, damage * marked_multiplier, tint, slot)
 		hit_count += 1
 		if hit_count >= max_targets: break
@@ -2033,7 +2527,7 @@ func _auto_attack(slot: int) -> void:
 		var locked_target: Dictionary = _find_enemy_by_id(int(guardian_motion[slot].get("target_id", -1)))
 		if not locked_target.is_empty() and _assigned_target_is_valid(slot, locked_target):
 			var locked_distance: float = _slot_position(slot).distance_to(_enemy_position(locked_target))
-			if locked_distance <= float(definition["range"]): nearest = locked_target
+			if locked_distance <= _basic_attack_range(slot): nearest = locked_target
 	else:
 		var priority: float = INF
 		for enemy: Dictionary in enemies:
@@ -2041,10 +2535,11 @@ func _auto_attack(slot: int) -> void:
 			var distance: float = _slot_position(slot).distance_to(_enemy_position(enemy))
 			var focus_bonus: float = 55.0 if slot < mobile_target_ids.size() and int(enemy["id"]) == mobile_target_ids[slot] else 0.0
 			var rank: float = distance - focus_bonus - (24.0 if int(enemy["sector"]) == defender_sectors[slot] else 0.0)
-			if distance <= float(definition["range"]) and rank < priority:
+			if distance <= _basic_attack_range(slot) and rank < priority:
 				priority = rank
 				nearest = enemy
 	if nearest.is_empty(): return
+	basic_attack_counts[slot] += 1
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		var origin: Vector2 = _slot_position(slot)
 		var forward: Vector2 = origin.direction_to(_enemy_position(nearest))
@@ -2059,21 +2554,21 @@ func _auto_attack(slot: int) -> void:
 		for enemy: Dictionary in targets:
 			if float(enemy["hp"]) <= 0.0: continue
 			var offset: Vector2 = _enemy_position(enemy) - origin
-			if offset.length() > float(definition["range"]) or forward.dot(offset.normalized()) < 0.707: continue
-			var damage: float = float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+			var melee_half_angle: float = _basic_melee_half_angle(slot, PI / 4.0)
+			if offset.length() > _basic_attack_range(slot) or forward.dot(offset.normalized()) < cos(melee_half_angle): continue
+			var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+			_apply_basic_hit_effects(enemy, slot)
 			_deal_damage(enemy, damage * (1.25 if float(enemy["marked"]) > 0.0 else 1.0), tint, slot)
 			hit_count += 1
 			if hit_count >= cleave_targets: break
 		effects.append({"from": origin, "to": _enemy_position(nearest), "life": 0.22, "duration": 0.22, "kind": "slash", "color": tint})
+		_maybe_fire_affinity_branch(slot, origin, forward, _basic_attack_range(slot), _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), tint, false, nearest)
 		feedback.emit("shot", origin, float(slot), tint)
 		return
-	basic_attack_counts[slot] += 1
 	var duration: float = maxf(0.12, _slot_position(slot).distance_to(_enemy_position(nearest)) / 650.0)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
-	var splash: float = float(definition.get("splash", 0.0))
-	if run_progression_enabled and team[slot] == "mage":
-		splash *= float(_progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
-	effects.append({"from": _slot_position(slot), "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot})
+	var splash: float = _basic_splash_radius(slot)
+	effects.append({"from": _slot_position(slot), "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot, "basic_attack": true})
 	if run_progression_enabled and team[slot] == "archer":
 		var branch: Dictionary = _progression_modifiers_for_slot(slot)
 		var branch_interval: int = int(branch.get("branch_every_n_basic_attacks", 0))
@@ -2082,6 +2577,7 @@ func _auto_attack(slot: int) -> void:
 			var extra_duration: float = maxf(0.12, _slot_position(slot).distance_to(_enemy_position(secondary)) / 650.0)
 			effects.append({"from": _slot_position(slot), "to": _enemy_position(secondary), "life": extra_duration, "duration": extra_duration, "kind": "arrow", "color": Color(str(definition["color"])), "splash": 0.0, "target_id": int(secondary.get("id", nearest.get("id", -1))), "damage": float(definition["damage"]) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot) * float(branch.get("branch_extra_damage_ratio", 0.0)), "source_slot": slot, "secondary_projectile": true})
 			_record_event("run_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "target_id": int(secondary.get("id", -1)), "damage_ratio": float(branch.get("branch_extra_damage_ratio", 0.0)), "secondary_projectile": true})
+	_maybe_fire_affinity_branch(slot, _slot_position(slot), _slot_position(slot).direction_to(_enemy_position(nearest)), _slot_position(slot).distance_to(_enemy_position(nearest)), _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), Color(str(definition["color"])), false, nearest)
 	feedback.emit("magic" if kind == "magic" else "shot", _slot_position(slot), float(slot), Color(str(definition["color"])))
 
 func _nearest_branch_target(slot: int, primary: Dictionary) -> Dictionary:
@@ -2091,11 +2587,29 @@ func _nearest_branch_target(slot: int, primary: Dictionary) -> Dictionary:
 	for enemy: Dictionary in enemies:
 		if int(enemy.get("id", -1)) == int(primary.get("id", -1)) or float(enemy.get("hp", 0.0)) <= 0.0: continue
 		var distance: float = origin.distance_to(_enemy_position(enemy))
-		if distance > float(unit_defs[team[slot]].get("range", 0.0)): continue
+		if distance > _basic_attack_range(slot): continue
 		if distance < best_distance:
 			best = enemy
 			best_distance = distance
 	return best
+
+func _apply_basic_hit_effects(enemy: Dictionary, slot: int) -> void:
+	if float(enemy.get("hp", 0.0)) <= 0.0 or slot < 0 or slot >= roster_instances.size(): return
+	var raw_root: Variant = _combat_effect_value(slot, "basic", "root_on_hit", {})
+	if raw_root is Dictionary and not raw_root.is_empty():
+		var root_duration: float = maxf(0.0, float(raw_root.get("duration_s", 0.6)))
+		if root_duration > 0.0:
+			enemy["rooted_time"] = maxf(float(enemy.get("rooted_time", 0.0)), root_duration)
+			enemy["rooted_by_instance_id"] = str(roster_instances[slot].get("roster_instance_id", ""))
+			enemy["root_spread_inherited"] = false
+			enemy["slow_time"] = maxf(float(enemy.get("slow_time", 0.0)), root_duration)
+			enemy["slow_factor"] = minf(float(enemy.get("slow_factor", 1.0)), 0.45)
+	var raw_interrupt: Variant = _combat_effect_value(slot, "basic", "interrupt_windup", false)
+	if not bool(raw_interrupt): return
+	if str(enemy.get("action", "")) not in ["windup", "heal"] or float(enemy.get("windup", 0.0)) <= 0.0: return
+	var interrupt_duration: float = 0.25
+	if raw_interrupt is Dictionary: interrupt_duration = maxf(0.0, float(raw_interrupt.get("duration_s", interrupt_duration)))
+	_interrupt(enemy, interrupt_duration, "amparo_basic")
 
 func _update_effects(dt: float) -> void:
 	for effect: Dictionary in effects:
@@ -2119,6 +2633,7 @@ func _update_effects(dt: float) -> void:
 				if int(enemy["id"]) == int(target["id"]) or (float(effect["splash"]) > 0.0 and impact.distance_to(_enemy_position(enemy)) <= float(effect["splash"])):
 					var hp_before: float = float(enemy["hp"])
 					var impact_damage: float = float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0)
+					if bool(effect.get("basic_attack", false)): _apply_basic_hit_effects(enemy, int(effect.get("source_slot", -1)))
 					_deal_damage(enemy, impact_damage, effect["color"], int(effect.get("source_slot", -1)))
 					if str(effect.get("origin", "")) == "tree":
 						tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
@@ -2141,59 +2656,73 @@ func _update_manual_projectile(effect: Dictionary, dt: float) -> void:
 	if bool(effect.get("manual_impact_zone", false)):
 		if next_travelled >= total_distance:
 			_resolve_manual_projectile_impact(effect, to_position, -1)
+			_finish_manual_projectile(effect)
 			effect["life"] = 0.0
 		return
 	var segment: Vector2 = to_position - from_position
 	var segment_length_squared: float = segment.length_squared()
-	var first_hit_id: int = -1
-	var first_hit_position: Vector2 = Vector2.ZERO
-	var first_along: float = INF
+	var contacts: Array[Dictionary] = []
+	var hit_enemy_ids: Array = effect.get("manual_hit_enemy_ids", [])
 	for enemy: Dictionary in enemies:
-		if float(enemy.get("hp", 0.0)) <= 0.0: continue
+		var enemy_id: int = int(enemy.get("id", -1))
+		if float(enemy.get("hp", 0.0)) <= 0.0 or enemy_id in hit_enemy_ids: continue
 		var enemy_position: Vector2 = _enemy_position(enemy)
 		var along: float = 0.0 if segment_length_squared <= 0.0001 else clampf((enemy_position - from_position).dot(segment) / segment_length_squared, 0.0, 1.0)
 		var closest: Vector2 = from_position + segment * along
 		var collision_radius: float = float(effect.get("manual_radius", MANUAL_PROJECTILE_RADIUS)) + float(enemy.get("radius", 0.0))
-		if closest.distance_squared_to(enemy_position) <= collision_radius * collision_radius and along < first_along:
-			first_along = along
-			first_hit_id = int(enemy.get("id", -1))
-			first_hit_position = closest
-	if first_hit_id >= 0:
-		_resolve_manual_projectile_impact(effect, first_hit_position, first_hit_id)
-		effect["life"] = 0.0
-	elif next_travelled >= total_distance:
-		manual_shots_missed += 1
-		_record_event("manual_shot_resolved", {"roster_instance_id": str(roster_instances[int(effect.get("source_slot", -1))].get("roster_instance_id", "")) if int(effect.get("source_slot", -1)) >= 0 and int(effect.get("source_slot", -1)) < roster_instances.size() else "", "hit": false, "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": false})
+		if closest.distance_squared_to(enemy_position) <= collision_radius * collision_radius:
+			contacts.append({"enemy_id": enemy_id, "position": closest, "along": along})
+	contacts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("along", 0.0)) < float(b.get("along", 0.0)))
+	for contact: Dictionary in contacts:
+		if int(effect.get("manual_hits_remaining", 1)) <= 0: break
+		var contact_enemy_id: int = int(contact.get("enemy_id", -1))
+		var resolved_enemy_ids: Array = effect.get("manual_hit_enemy_ids", [])
+		if contact_enemy_id in resolved_enemy_ids: continue
+		_resolve_manual_projectile_impact(effect, contact.get("position", to_position), contact_enemy_id)
+		effect["manual_hits_remaining"] = int(effect.get("manual_hits_remaining", 1)) - 1
+	if int(effect.get("manual_hits_remaining", 1)) <= 0 or next_travelled >= total_distance:
+		_finish_manual_projectile(effect)
 		effect["life"] = 0.0
 
 func _resolve_manual_projectile_impact(effect: Dictionary, impact: Vector2, direct_enemy_id: int) -> void:
 	var source_slot: int = int(effect.get("source_slot", -1))
-	var source_id: String = str(roster_instances[source_slot].get("roster_instance_id", "")) if source_slot >= 0 and source_slot < roster_instances.size() else ""
 	var splash: float = maxf(0.0, float(effect.get("manual_splash", 0.0)))
+	var hit_enemy_ids: Array = effect.get("manual_hit_enemy_ids", [])
 	var hits: int = 0
 	for enemy: Dictionary in enemies:
 		if float(enemy.get("hp", 0.0)) <= 0.0: continue
 		var enemy_id: int = int(enemy.get("id", -1))
+		if enemy_id in hit_enemy_ids: continue
 		var in_direct_hit: bool = enemy_id == direct_enemy_id
 		var in_impact_zone: bool = bool(effect.get("manual_impact_zone", false)) and impact.distance_to(_enemy_position(enemy)) <= splash + float(enemy.get("radius", 0.0))
 		var in_splash: bool = splash > 0.0 and impact.distance_to(_enemy_position(enemy)) <= splash + float(enemy.get("radius", 0.0))
 		if not in_direct_hit and not in_impact_zone and not in_splash: continue
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		_apply_basic_hit_effects(enemy, source_slot)
 		_deal_damage(enemy, float(effect.get("manual_damage", 0.0)) * marked_multiplier, effect.get("color", Color.WHITE), source_slot)
+		hit_enemy_ids.append(enemy_id)
 		hits += 1
-	if hits > 0:
-		manual_shots_hit += 1
-	else:
-		manual_shots_missed += 1
-	_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": impact, "target_id": direct_enemy_id, "hit": hits > 0, "hit_count": hits, "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false))})
+	effect["manual_hit_enemy_ids"] = hit_enemy_ids
+	effect["manual_hit_count"] = int(effect.get("manual_hit_count", 0)) + hits
+
+func _finish_manual_projectile(effect: Dictionary) -> void:
+	if bool(effect.get("manual_projectile_resolved", false)): return
+	effect["manual_projectile_resolved"] = true
+	var source_slot: int = int(effect.get("source_slot", -1))
+	var source_id: String = str(roster_instances[source_slot].get("roster_instance_id", "")) if source_slot >= 0 and source_slot < roster_instances.size() else ""
+	var hit_count: int = int(effect.get("manual_hit_count", 0))
+	if hit_count > 0: manual_shots_hit += 1
+	else: manual_shots_missed += 1
+	_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": effect.get("to", CENTER), "target_id": -1, "hit": hit_count > 0, "hit_count": hit_count, "target_ids": effect.get("manual_hit_enemy_ids", []).duplicate(), "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false)), "pierced": hit_count > 1})
 
 func _deal_damage(enemy: Dictionary, damage: float, tint: Color, source_slot: int = -1) -> void:
 	if float(enemy["hp"]) <= 0.0: return
 	if run_progression_enabled and source_slot >= 0 and source_slot < team.size() and team[source_slot] == "mage" and float(enemy.get("slow_time", 0.0)) > 0.0:
 		damage *= float(_progression_modifiers_for_slot(source_slot).get("slow_target_damage_multiplier", 1.0))
 	var exposed_multiplier: float = 1.0
-	if str(enemy.get("kind", "")) == "brute" and float(enemy.get("exposed_time", 0.0)) > 0.0:
-		exposed_multiplier = float(enemy_defs.get("brute", {}).get("exposed_damage_multiplier", BRUTE_EXPOSED_DAMAGE_MULTIPLIER))
+	var enemy_kind: String = str(enemy.get("kind", ""))
+	if enemy_kind in ["brute", "elite", encounter_boss_id] and float(enemy.get("exposed_time", 0.0)) > 0.0:
+		exposed_multiplier = float(enemy_defs.get(enemy_kind, {}).get("exposed_damage_multiplier", BRUTE_EXPOSED_DAMAGE_MULTIPLIER))
 	var actual_damage: float = damage * exposed_multiplier
 	var hp_before: float = float(enemy["hp"])
 	enemy["hp"] = maxf(0.0, hp_before - actual_damage)
@@ -2212,16 +2741,31 @@ func _interrupt(enemy: Dictionary, duration: float, source: String = "control") 
 	if confirmed:
 		interrupts_confirmed += 1
 		_record_event("interruption", {"enemy_id": int(enemy.get("id", -1)), "kind": str(enemy.get("kind", "unknown")), "source": source, "confirmed": true})
-		if str(enemy.get("kind", "")) == "brute":
-			var brute_definition: Dictionary = enemy_defs.get("brute", {})
-			var exposure_duration: float = float(brute_definition.get("exposed_duration", BRUTE_EXPOSED_DURATION))
+		if str(enemy.get("kind", "")) in ["brute", "elite"] or str(enemy.get("kind", "")) == encounter_boss_id:
+			var exposed_definition: Dictionary = enemy_defs.get(str(enemy.get("kind", "")), {})
+			var exposure_duration: float = float(exposed_definition.get("exposed_duration", BRUTE_EXPOSED_DURATION))
 			enemy["exposed_time"] = exposure_duration
 			enemy["exposed_duration"] = exposure_duration
 			enemy["exposed_source"] = source
-			_record_event("exposed", {"enemy_id": int(enemy.get("id", -1)), "duration_s": exposure_duration, "damage_multiplier": float(brute_definition.get("exposed_damage_multiplier", BRUTE_EXPOSED_DAMAGE_MULTIPLIER))})
+			_record_event("exposed", {"enemy_id": int(enemy.get("id", -1)), "kind": str(enemy.get("kind", "")), "duration_s": exposure_duration, "damage_multiplier": float(exposed_definition.get("exposed_damage_multiplier", BRUTE_EXPOSED_DAMAGE_MULTIPLIER))})
 		feedback.emit("interrupt", _enemy_position(enemy), duration, Color("ead8a5"))
+		_apply_affinity_tree_barrier()
 	else:
 		_record_event("interruption", {"enemy_id": int(enemy.get("id", -1)), "kind": str(enemy.get("kind", "unknown")), "source": source, "confirmed": false})
+
+func _apply_affinity_tree_barrier() -> void:
+	if not run_progression_enabled or affinity_barrier_cooldown_remaining > 0.0 or roster_instances.is_empty(): return
+	var effect: Variant = _combat_effect_value(0, "interrupt", "tree_barrier", {})
+	if not effect is Dictionary or effect.is_empty(): return
+	var amount: float = maxf(0.0, float(effect.get("amount", 0.0))) + float(_combat_effect_value_for_squad("tree", "barrier", 0.0))
+	if amount <= 0.0: return
+	var duration: float = maxf(0.1, float(effect.get("duration_s", 4.0)))
+	var cooldown: float = maxf(0.1, float(effect.get("cooldown_s", 12.0)))
+	run_barrier_hp = maxf(run_barrier_hp, amount)
+	run_barrier_remaining = maxf(run_barrier_remaining, duration)
+	affinity_barrier_cooldown_remaining = cooldown
+	feedback.emit("skill", CENTER, run_barrier_hp, Color("9ed5b1"))
+	_record_event("affinity_tree_barrier", {"barrier_hp": snappedf(run_barrier_hp, 0.001), "remaining_s": snappedf(run_barrier_remaining, 0.001), "cooldown_s": cooldown})
 
 func _remove_dead() -> void:
 	for index: int in range(enemies.size() - 1, -1, -1):
@@ -2235,8 +2779,7 @@ func _remove_dead() -> void:
 				if progression.gain_xp(dead_id, xp_amount):
 					feedback.emit("xp", death_position, float(xp_amount), Color("d9df8c"))
 					_record_event("run_xp_gained", {"enemy_id": dead_id, "kind": str(dead_enemy.get("kind", "")), "amount": xp_amount})
-			if run_progression_enabled:
-				_trigger_roots_death_slow(dead_enemy, death_position)
+			_trigger_roots_death_slow(dead_enemy, death_position)
 			feedback.emit("death", death_position, 0.0, enemies[index]["color"])
 			enemies.remove_at(index)
 			for slot: int in range(mobile_target_ids.size()):
@@ -2254,38 +2797,63 @@ func _remove_dead() -> void:
 				for block_index: int in range(guardian_block_ids[slot].size()):
 					if int(guardian_block_ids[slot][block_index]) == dead_id: guardian_block_ids[slot][block_index] = -1
 			kills += 1
+			if continuous_encounter and str(dead_enemy.get("kind", "")) == encounter_boss_id:
+				boss_defeated = true
+				boss_kills += 1
+				_complete_continuous_chapter(int(dead_enemy.get("wave_id", run_wave_index)))
+				_record_event("boss_defeated", {"enemy_id": dead_id, "encounter_id": encounter_id, "time_s": snappedf(elapsed, 0.001), "chapter": int(dead_enemy.get("wave_id", run_wave_index))})
+				feedback.emit("boss_defeated", death_position, 1.0, Color("e7d38e"))
 
 func _xp_for_enemy_kind(enemy_kind: String) -> int:
+	if enemy_kind == encounter_boss_id and continuous_encounter:
+		return 0
 	match enemy_kind:
 		"sprout": return 1
 		"runner": return 2
 		"brute": return 5
 		"shaman": return 4
+		"elite": return 8
 		_: return 0
 
 func _trigger_roots_death_slow(dead_enemy: Dictionary, death_position: Vector2) -> void:
-	if float(dead_enemy.get("rooted_time", 0.0)) <= 0.0 or str(dead_enemy.get("rooted_by_instance_id", "")).is_empty(): return
+	if float(dead_enemy.get("rooted_time", 0.0)) <= 0.0 or bool(dead_enemy.get("root_spread_inherited", false)): return
 	var source_id: String = str(dead_enemy.get("rooted_by_instance_id", ""))
+	var source_slot: int = -1
+	for slot: int in range(roster_instances.size()):
+		if str(roster_instances[slot].get("roster_instance_id", "")) == source_id:
+			source_slot = slot
+			break
 	var modifiers: Dictionary = _progression_modifiers(source_id)
 	var evolution: Dictionary = modifiers.get("roots_death_slow", {})
-	if evolution.is_empty(): return
-	var radius: float = float(evolution.get("radius", 60.0))
-	var best: Dictionary = {}
-	var best_distance: float = INF
+	var raw_spread: Variant = _combat_effect_value(source_slot, "enemy_death", "root_spread", {})
+	var spread: Dictionary = raw_spread if raw_spread is Dictionary else {}
+	if evolution.is_empty() and spread.is_empty(): return
+	var radius: float = float(spread.get("radius", evolution.get("radius", 60.0)))
+	var max_targets: int = maxi(1, int(spread.get("max_targets", 1)))
+	var duration: float = float(spread.get("root_duration_s", spread.get("duration_s", evolution.get("duration_s", 2.0))))
+	var recursive: bool = bool(spread.get("recursive", false))
+	var candidates: Array[Dictionary] = []
 	for candidate: Dictionary in enemies:
 		if int(candidate.get("id", -1)) == int(dead_enemy.get("id", -1)) or float(candidate.get("hp", 0.0)) <= 0.0: continue
 		var distance: float = death_position.distance_to(_enemy_position(candidate))
 		if distance > radius: continue
-		var candidate_id: int = int(candidate.get("id", -1))
-		var best_id: int = int(best.get("id", 2147483647))
-		if distance < best_distance - 0.0001 or (is_equal_approx(distance, best_distance) and candidate_id < best_id):
-			best = candidate
-			best_distance = distance
-	if best.is_empty(): return
-	var duration: float = float(evolution.get("duration_s", 2.0))
-	best["slow_time"] = maxf(float(best.get("slow_time", 0.0)), duration)
-	best["slow_factor"] = minf(float(best.get("slow_factor", 1.0)), 0.45)
-	_record_event("roots_death_slow", {"source_instance_id": source_id, "from_enemy_id": int(dead_enemy.get("id", -1)), "target_enemy_id": int(best.get("id", -1)), "duration_s": duration, "radius": radius, "recursive": false})
+		candidates.append({"enemy": candidate, "distance": distance})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(float(a.get("distance", 0.0)), float(b.get("distance", 0.0))): return float(a.get("distance", 0.0)) < float(b.get("distance", 0.0))
+		return int(a.get("enemy", {}).get("id", -1)) < int(b.get("enemy", {}).get("id", -1)))
+	var affected_ids: Array[int] = []
+	for candidate_record: Dictionary in candidates:
+		if affected_ids.size() >= max_targets: break
+		var candidate: Dictionary = candidate_record.get("enemy", {})
+		candidate["slow_time"] = maxf(float(candidate.get("slow_time", 0.0)), duration)
+		candidate["slow_factor"] = minf(float(candidate.get("slow_factor", 1.0)), 0.45)
+		if not spread.is_empty() and duration > 0.0:
+			candidate["rooted_time"] = maxf(float(candidate.get("rooted_time", 0.0)), duration)
+			candidate["rooted_by_instance_id"] = source_id
+			candidate["root_spread_inherited"] = not recursive
+		affected_ids.append(int(candidate.get("id", -1)))
+	if affected_ids.is_empty(): return
+	_record_event("roots_death_slow", {"source_instance_id": source_id, "from_enemy_id": int(dead_enemy.get("id", -1)), "target_enemy_ids": affected_ids, "duration_s": duration, "radius": radius, "recursive": recursive})
 
 func _enemy_threat(enemy: Dictionary) -> float:
 	var active: bool = float(enemy.get("stun_time", 0.0)) <= 0.0
@@ -2316,6 +2884,7 @@ func _select_skill_target(index: int) -> Dictionary:
 	var area_radius: float = 75.0
 	if run_progression_enabled and kind == "volley":
 		area_radius *= float(modifiers.get("volley_radius_multiplier", 1.0))
+	area_radius = float(_ability_effect_value(slot, str(binding.get("ability_id", "")), "radius", area_radius))
 	selection["kind"] = kind
 	if kind == "mend":
 		if core < core_max:
@@ -2334,7 +2903,8 @@ func _select_skill_target(index: int) -> Dictionary:
 		return selection
 	if kind == "ward":
 		var pressure: Array[float] = [0.0, 0.0, 0.0, 0.0]
-		var duration: float = float(skill["duration"]) + (2.0 if int(talents.get(team[slot], 0)) == 0 else 0.0)
+		var ability_duration: float = float(_ability_effect_value(slot, str(binding.get("ability_id", "")), "duration", float(skill["duration"])))
+		var duration: float = ability_duration + (2.0 if int(talents.get(team[slot], 0)) == 0 else 0.0)
 		for enemy: Dictionary in enemies:
 			if float(enemy["hp"]) <= 0.0 or str(enemy["action"]) == "heal": continue
 			var side: int = int(enemy["sector"])
@@ -2560,7 +3130,7 @@ func _apply_run_choice_event(event: Dictionary) -> void:
 		feedback.emit("heal", CENTER, healed, Color("b9dba7"))
 		_record_event("run_fallback_heal", {"healed": snappedf(healed, 0.001), "core": snappedf(core, 0.001), "target_instance_id": str(event.get("target_instance_id", "tree"))})
 	elif effect_id == "barrier":
-		var amount: float = core_max * float(effect.get("amount_ratio", 0.1))
+		var amount: float = core_max * float(effect.get("amount_ratio", 0.1)) + float(_combat_effect_value_for_squad("tree", "barrier", 0.0))
 		run_barrier_hp = maxf(run_barrier_hp, amount)
 		run_barrier_remaining = maxf(run_barrier_remaining, float(effect.get("duration_s", 10.0)))
 		feedback.emit("skill", CENTER, run_barrier_hp, Color("9ed5b1"))
@@ -2609,7 +3179,8 @@ func _cast_bound_ability(index: int) -> bool:
 		healing_effective += actual_heal
 		feedback.emit("heal", target_position, actual_heal, tint)
 	elif kind == "ward":
-		shields[target_sector] = float(skill["duration"]) + (2.0 if talent == 0 else 0.0)
+		var ability_duration: float = float(_ability_effect_value(slot, ability_id, "duration", float(skill["duration"])))
+		shields[target_sector] = ability_duration + (2.0 if talent == 0 else 0.0)
 		if not perfect_ward_target.is_empty():
 			var perfect_enemy_id: int = int(perfect_ward_target["id"])
 			var prevented_damage: float = float(perfect_ward_target.get("damage", 0.0))
@@ -2631,7 +3202,8 @@ func _cast_bound_ability(index: int) -> bool:
 				damage *= float(volley_evolution.get("projectile_damage_ratio", 0.4))
 			_deal_damage(enemy, damage, tint, slot)
 			if kind == "roots":
-				var roots_duration: float = float(skill["duration"]) + (2.0 if talent == 0 else 0.0)
+				var ability_duration: float = float(_ability_effect_value(slot, ability_id, "duration", float(skill["duration"])))
+				var roots_duration: float = ability_duration + (2.0 if talent == 0 else 0.0)
 				if run_progression_enabled:
 					roots_duration += float(modifiers.get("roots_duration_bonus_s", 0.0))
 					enemy["rooted_by_instance_id"] = str(roster_instances[slot].get("roster_instance_id", ""))
@@ -2639,7 +3211,9 @@ func _cast_bound_ability(index: int) -> bool:
 				enemy["slow_time"] = roots_duration
 				enemy["slow_factor"] = 0.45
 				_interrupt(enemy, 0.35, "roots")
-			if kind == "piercing" and talent == 0: _interrupt(enemy, 0.8, "piercing")
+			if kind == "piercing" and talent == 0:
+				var piercing_duration: float = float(_ability_effect_value(slot, ability_id, "duration", 0.8))
+				_interrupt(enemy, piercing_duration, "piercing")
 			if kind == "volley" and talent == 1: enemy["marked"] = 6.0
 			if kind == "burst" and talent == 1:
 				enemy["distance"] = minf(325.0, float(enemy["distance"]) + 24.0)
@@ -2700,9 +3274,9 @@ func _priority_threat_status() -> Dictionary:
 			continue
 		var kind: String = str(enemy.get("kind", ""))
 		var action: String = str(enemy.get("threat_kind", enemy.get("action", "")))
-		if not (kind == "brute" and action == "windup") and not (kind == "shaman" and action == "heal"):
+		if not (kind in ["brute", "elite", encounter_boss_id] and action == "windup") and not (kind == "shaman" and action == "heal"):
 			continue
-		var base_priority: float = 30.0 if action == "heal" else (25.0 if kind == "brute" else 10.0)
+		var base_priority: float = 34.0 if kind == encounter_boss_id else (30.0 if action == "heal" else (28.0 if kind == "elite" else (25.0 if kind == "brute" else 10.0)))
 		var remaining: float = maxf(0.0, float(enemy.get("windup", 0.0)))
 		var score: float = base_priority + 1.0 / (0.1 + remaining)
 		var enemy_id: int = int(enemy.get("id", -1))
@@ -2737,13 +3311,15 @@ func get_status() -> Dictionary:
 		next_encounter_alert = "%d enemigos esperan sitio" % run_spawn_queue.size()
 	elif run_progression_enabled and run_wave_cleared:
 		next_encounter_alert = "Elección de oleada" if awaiting_choice else "Preparando la siguiente oleada"
-	elif encounter_cursor < encounter_schedule.size() and (not run_progression_enabled or int(encounter_schedule[encounter_cursor].get("wave_id", 0)) == run_wave_index):
+	elif encounter_cursor < encounter_schedule.size() and (continuous_encounter or not run_progression_enabled or int(encounter_schedule[encounter_cursor].get("wave_id", 0)) == run_wave_index):
 		var upcoming: Dictionary = encounter_schedule[encounter_cursor]
 		var kinds: Array = upcoming.get("enemies", [])
 		next_kind = str(kinds[0]) if not kinds.is_empty() else ""
 		next_sector = int(upcoming.get("sector", 0))
 		var label: String = "Grupo de %d enemigos" % kinds.size()
-		if "shaman" in kinds: label = "Chamán con escolta"
+		if encounter_boss_id in kinds: label = str(enemy_defs.get(encounter_boss_id, {}).get("name", "Jefe"))
+		elif "elite" in kinds: label = "Élite anunciado"
+		elif "shaman" in kinds: label = "Chamán con escolta"
 		elif "brute" in kinds: label = "Demoledor con escolta"
 		var spawn_clock: float = run_wave_elapsed if run_progression_enabled else elapsed
 		var spawn_in: float = maxf(0.0, float(upcoming.get("at", spawn_clock)) - spawn_clock)
@@ -2752,7 +3328,9 @@ func get_status() -> Dictionary:
 	var opportunity: String = "Reserva poderes para la próxima amenaza"
 	var priority_threat: Dictionary = _priority_threat_status()
 	var cleanup_phase: bool = encounter_cursor >= encounter_schedule.size()
-	if run_progression_enabled:
+	if continuous_encounter:
+		cleanup_phase = false
+	elif run_progression_enabled:
 		var run_schedule_drained: bool = encounter_cursor >= encounter_schedule.size()
 		if not run_schedule_drained:
 			run_schedule_drained = int(encounter_schedule[encounter_cursor].get("wave_id", 0)) > run_wave_index
@@ -2763,13 +3341,13 @@ func get_status() -> Dictionary:
 		if str(enemy["action"]) == "heal" and float(enemy["windup"]) < urgent_time:
 			urgent_time = float(enemy["windup"])
 			opportunity = "Chamán canaliza · interrumpe"
-		elif str(enemy["kind"]) == "brute" and str(enemy["action"]) == "windup" and float(enemy["windup"]) < urgent_time:
+		elif str(enemy["kind"]) in ["brute", "elite", encounter_boss_id] and str(enemy["action"]) == "windup" and float(enemy["windup"]) < urgent_time:
 			urgent_time = float(enemy["windup"])
-			opportunity = "Demoledor prepara golpe · corta o protege"
+			opportunity = str(enemy.get("attack_pattern_name", "Golpe anunciado")) + " · corta o protege" if str(enemy.get("kind", "")) == encounter_boss_id else "Demoledor prepara golpe · corta o protege"
 	if urgent_time == INF:
 		for enemy: Dictionary in enemies:
-			if str(enemy.get("kind", "")) == "brute" and float(enemy.get("exposed_time", 0.0)) > 0.0:
-				opportunity = "Demoledor expuesto · %.1f s" % float(enemy["exposed_time"])
+			if str(enemy.get("kind", "")) in ["brute", "elite", encounter_boss_id] and float(enemy.get("exposed_time", 0.0)) > 0.0:
+				opportunity = ("Jefe expuesto" if str(enemy.get("kind", "")) == encounter_boss_id else "Demoledor expuesto") + " · %.1f s" % float(enemy["exposed_time"])
 				break
 	if urgent_time == INF and opportunity == "Reserva poderes para la próxima amenaza":
 		for target: Dictionary in skill_targets:
@@ -2779,6 +3357,52 @@ func get_status() -> Dictionary:
 	var pending_loot_status: Array[Dictionary] = []
 	for drop: Dictionary in pending_loot: pending_loot_status.append(drop.duplicate())
 	var status: Dictionary = {"wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
+	if continuous_encounter:
+		var chapter_elapsed: float = clampf(run_wave_elapsed - float(run_wave_index - 1) * phase_duration, 0.0, phase_duration)
+		var chapter_fraction: float = chapter_elapsed / phase_duration
+		var current_chapter: Dictionary = active_waves[clampi(run_wave_index - 1, 0, active_waves.size() - 1)] if not active_waves.is_empty() else {}
+		var boss_state: Dictionary = {}
+		for enemy: Dictionary in enemies:
+			if str(enemy.get("kind", "")) == encounter_boss_id and float(enemy.get("hp", 0.0)) > 0.0:
+				boss_state = enemy
+				break
+		var aim_preview: Dictionary = get_manual_aim_preview()
+		status["continuous_encounter"] = true
+		status["encounter_id"] = encounter_id
+		status["duration_s"] = encounter_duration_s
+		status["chapter_index"] = run_wave_index
+		status["chapter_id"] = str(current_chapter.get("chapter_id", ""))
+		status["chapter_elapsed"] = chapter_elapsed
+		status["chapter_progress"] = chapter_fraction
+		status["encounter_phase"] = "victory" if boss_defeated else ("boss" if not boss_state.is_empty() else "chapter")
+		status["encounter_progress"] = clampf(run_wave_elapsed / maxf(1.0, encounter_duration_s), 0.0, 1.0)
+		status["boss_present"] = not boss_state.is_empty()
+		status["boss_id"] = encounter_boss_id
+		status["boss_hp"] = float(boss_state.get("hp", 0.0))
+		status["boss_hp_max"] = float(boss_state.get("max_hp", 0.0))
+		status["boss_hp_ratio"] = float(boss_state.get("hp", 0.0)) / maxf(1.0, float(boss_state.get("max_hp", 1.0))) if not boss_state.is_empty() else 0.0
+		status["boss_phase"] = int(boss_state.get("boss_phase", 0))
+		status["boss_defeated"] = boss_defeated
+		status["boss_kills"] = boss_kills
+		status["chapter_rewards"] = completed_encounter_rewards.duplicate()
+		status["completed_chapter_ids"] = _completed_chapter_ids()
+		status["completed_chapter_numbers"] = completed_wave_ids.duplicate()
+		status["next_encounter_alert"] = "Guardián derrotado" if boss_defeated else ("Guardián de la Raíz · %d%%" % roundi(float(status["boss_hp_ratio"]) * 100.0) if not boss_state.is_empty() else ("El guardián se acerca · mantén el foco" if run_wave_elapsed >= encounter_duration_s and run_spawn_queue.is_empty() else next_encounter_alert))
+		status["wave_progress"] = chapter_fraction
+		status["ritual_progress"] = clampf(run_wave_elapsed / maxf(1.0, encounter_duration_s), 0.0, 1.0)
+		status["ritual_remaining"] = maxf(0.0, encounter_duration_s - run_wave_elapsed)
+		status["wave_name"] = str(current_chapter.get("name", "Defensa"))
+		status["aim_requested"] = aim_preview.get("requested", manual_aim_world_position)
+		status["aim_effective"] = aim_preview.get("effective", manual_aim_world_position)
+		status["manual_attack_origin"] = aim_preview.get("origin", CENTER)
+		status["manual_aim_direction"] = aim_preview.get("direction", manual_aim_last_direction)
+		status["manual_aim_range"] = float(aim_preview.get("range", 0.0))
+		status["manual_aim_attack_kind"] = str(aim_preview.get("attack_kind", ""))
+		status["manual_aim_splash_radius"] = float(aim_preview.get("splash_radius", 0.0))
+		status["manual_aim_in_range"] = bool(aim_preview.get("in_range", false))
+		status["manual_aim_out_of_range"] = bool(manual_aim_valid and not bool(aim_preview.get("in_range", false)))
+		status["aim_in_range"] = bool(aim_preview.get("in_range", false))
+		status["aim_out_of_range"] = bool(manual_aim_valid and not bool(aim_preview.get("in_range", false)))
 	status["runtime_version"] = RUNTIME_VERSION
 	status["experiment_id"] = _experiment_id()
 	status["manual_tree_control"] = manual_tree_control
@@ -2794,6 +3418,9 @@ func get_status() -> Dictionary:
 	status["progression_state"] = progression_state
 	status["run_barrier_hp"] = run_barrier_hp
 	status["run_barrier_remaining"] = run_barrier_remaining
+	status["affinity_barrier_cooldown_remaining"] = affinity_barrier_cooldown_remaining
+	status["affinity_modifiers"] = affinity_modifiers.duplicate(true)
+	status["equipment_effects"] = _equipment_effects_status()
 	status["run_level"] = int(progression_state.get("run_level", 0))
 	status["xp_total"] = int(progression_state.get("xp_total", 0))
 	status["xp_current"] = int(progression_state.get("xp_current", 0))
@@ -2852,16 +3479,29 @@ func _finish(won: bool) -> void:
 	_record_event("result", {"outcome": "victory" if won else "defeat", "won": won})
 	_emit_status()
 	feedback.emit("win" if won else "lose", CENTER, 0.0, Color("e7b76d"))
-	var drops_earned: int = 0
-	for completed_wave_id: int in completed_wave_ids:
-		if completed_wave_id <= 2: drops_earned += 1
+	var drops_earned: int = loot_applied if continuous_encounter else 0
+	if not continuous_encounter:
+		for completed_wave_id: int in completed_wave_ids:
+			if completed_wave_id <= 2: drops_earned += 1
 	var result: Dictionary = {"won": won, "outcome": "victory" if won else "defeat", "run_id": combat_run_id, "seed": combat_seed, "scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign", "content_version": content_version, "kills": kills, "elapsed": elapsed, "waves": wave, "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "drops_earned": drops_earned, "loot_applied": loot_applied, "loot_skipped": loot_skipped, "pending_loot": pending_loot.duplicate(true), "tree_emergency_uses": tree_emergency_uses, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_useful": damage_useful, "damage_prevented": damage_prevented, "healing_real": healing_real, "healing_effective": healing_effective, "enemy_healing_effective": enemy_healing_effective, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "run_progression_enabled": run_progression_enabled}
+	result["item_loadouts"] = item_loadouts.duplicate(true)
+	result["affinity_modifiers"] = affinity_modifiers.duplicate(true)
+	result["equipment_effects"] = _equipment_effects_status()
 	if run_progression_enabled and progression != null:
 		_sync_progression_combat_context()
 		result["progression_state"] = progression.get_state()
 	result["scenario_id"] = _scenario_name()
 	result["runtime_version"] = RUNTIME_VERSION
 	result["experiment_id"] = _experiment_id()
+	result["encounter_id"] = encounter_id
+	result["encounter_duration_s"] = encounter_duration_s
+	result["boss_spawned"] = boss_spawned
+	result["boss_defeated"] = boss_defeated
+	result["boss_kills"] = boss_kills
+	result["chapter_rewards"] = completed_encounter_rewards.duplicate()
+	result["completed_chapter_ids"] = _completed_chapter_ids()
+	result["completed_chapter_numbers"] = completed_wave_ids.duplicate()
+	result["victory_condition"] = "boss_defeated" if won and continuous_encounter else ("tree_destroyed" if not won and continuous_encounter else "legacy")
 	result["perfect_blocks"] = perfect_blocks
 	battle_finished.emit(result)
 

@@ -1,4 +1,6 @@
 extends Node2D
+
+const MANUAL_MELEE_HALF_ANGLE: float = 0.62
 ## Layered sanctuary presentation with procedural cues. Gameplay belongs to Battle.
 const CENTER := Vector2(450, 350)
 const RADII := [175.0]
@@ -103,6 +105,22 @@ func _load_painted_art() -> void:
 		# Trim transparent canvas at rendering time; source pixels remain untouched.
 		var source: Image = texture.get_image()
 		painted_regions[key] = Rect2(source.get_used_rect()) if source != null else Rect2(Vector2.ZERO, texture.get_size())
+	var autumn_boss_path := "res://assets/iteration16/enemies/ciervo-ceniza.png"
+	if ResourceLoader.exists(autumn_boss_path):
+		var boss_texture: Texture2D = load(autumn_boss_path)
+		painted_textures["boss_autumn"] = boss_texture
+		var boss_image: Image = boss_texture.get_image()
+		painted_regions["boss_autumn"] = Rect2(boss_image.get_used_rect()) if boss_image != null else Rect2(Vector2.ZERO, boss_texture.get_size())
+
+func set_encounter_terrain(encounter: String) -> void:
+	var path := "res://assets/iteration16/terrain/santuario-otonio.png" if encounter == "iteration_16_autumn" else "res://assets/iteration14/terrain/santuario-cuatro-accesos.png"
+	if not ResourceLoader.exists(path):
+		return
+	terrain_texture = load(path)
+	if is_instance_valid(terrain_sprite):
+		terrain_sprite.texture = terrain_texture
+		terrain_sprite.scale = Vector2.ONE * (1600.0 / terrain_texture.get_width())
+	queue_redraw()
 
 func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE) -> bool:
 	if not painted_textures.has(key): return false
@@ -489,6 +507,20 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 	guardian_attack_cues[identity] = {"life": 0.22, "kind": kind, "direction": (target - origin).normalized()}
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
+	var encounter_toast: String = ""
+	match kind:
+		"boss_warning": encounter_toast = "JEFE · %.0f s" % maxf(1.0, amount)
+		"elite_warning": encounter_toast = "ÉLITE · %.0f s" % maxf(1.0, amount)
+		"boss_telegraph": encounter_toast = "JEFE · " + ("PULSO DE COPA" if amount >= 2.2 else "GOLPE DE RAÍZ")
+		"boss_phase": encounter_toast = "JEFE · FASE 2"
+		"boss_defeated": encounter_toast = "JEFE DERROTADO"
+		"loot": encounter_toast = "BOTÍN TEMPORAL · RECOGIDO"
+	if not encounter_toast.is_empty():
+		if labels.size() >= 32:
+			labels.pop_front()
+		labels.append({"p": point + Vector2(-62, -38), "velocity": Vector2(0, -12), "life": 1.25, "text": encounter_toast, "color": tint})
+		if kind in ["boss_warning", "elite_warning", "boss_telegraph", "boss_phase", "boss_defeated"]:
+			pulses.append({"p": point, "life": 0.65, "color": tint, "kind": kind, "radius": 58.0 if kind.begins_with("boss") else 42.0, "sector": int(world.sector)})
 	if kind == "xp":
 		if xp_motes.size() < 60:
 			xp_motes.append({"from": point, "life": 0.65})
@@ -577,13 +609,13 @@ func _draw() -> void:
 			draw_rect(Rect2(p.round() + Vector2(4, -3), Vector2(2, 6)), Color("82905b"))
 			if shade < 0.08:
 				draw_rect(Rect2(p.round() + Vector2(3, -5), Vector2(3, 3)), Color("c5b67d"))
-	if not preview_mode:
+	if not preview_mode and not bool(world.get("manual_tree_control")):
 		_draw_sector()
 	if str(world.get("defense_mode")) != "tree":
 		for wall_sector in range(4):
 			_draw_wall(wall_sector)
 	_draw_shields()
-	if painted_art and sanctuary_base_texture != null:
+	if painted_art and sanctuary_base_texture != null and not bool(world.get("manual_tree_control")):
 		draw_texture_rect(sanctuary_base_texture, Rect2(CENTER - Vector2(230, 153), Vector2(460, 306)), false)
 	_draw_tree()
 	_draw_tree_addons()
@@ -847,13 +879,15 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	if blocker >= 0 and blocker < world.team.size():
 		draw_line(p + Vector2(0, 5), _guardian_position(blocker, _guardian_for_slot(blocker)) + Vector2(0, 5), Color(0.83, 0.75, 0.43, 0.45), 2, true)
 		_ellipse(p + Vector2(0, 7), Vector2(18, 7), Color(0.83, 0.75, 0.43, 0.3))
-	var brute: bool = str(enemy.get("kind", "")) == "brute" or float(enemy.radius) > 12
-	var size := 1.4 if brute else 1.0
+	var enemy_key: String = str(enemy.get("kind", "brute" if float(enemy.get("radius", 0.0)) > 12.0 else "sprout"))
+	var is_boss: bool = enemy_key == str(world.get("encounter_boss_id")) and bool(world.get("continuous_encounter"))
+	var brute: bool = enemy_key in ["brute", "elite"] or is_boss or float(enemy.get("radius", 0.0)) > 12.0
+	var size := 2.0 if is_boss else (1.4 if brute else 1.0)
 	_ellipse(p + Vector2(2, 6), Vector2(14, 6) * size, Color(0.05, 0.11, 0.07, 0.62))
 	var acting: bool = str(enemy.get("action", "move")) != "move"
 	var stride := 0.0 if reduced_motion or acting else sin(clock * 10 + float(enemy.angle) * 5) * 3
 	_draw_enemy_intent(enemy, p, brute)
-	if brute and str(enemy.get("action", "move")) == "windup":
+	if brute and not is_boss and str(enemy.get("action", "move")) == "windup":
 		_draw_brute_weapon(enemy, p)
 	var tint: Color = Color("ce8c4e") if str(enemy.get("kind", "")) == "runner" else enemy.color
 	if float(enemy.get("hit", 0.0)) > 0:
@@ -867,19 +901,41 @@ func _draw_enemy(enemy: Dictionary) -> void:
 	for flash in flashes:
 		if p.distance_to(flash.p) < 18:
 			tint = Color("fff2c8")
-	var enemy_key: String = str(enemy.get("kind", "brute" if brute else "sprout"))
-	if painted_art and _draw_painted_actor(enemy_key, p + Vector2(0, stride * 0.3), 62.0 if brute else 43.0, "", Color("ffe2be") if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
+	if painted_art and _draw_painted_actor(enemy_key, p + Vector2(0, stride * 0.3), 82.0 if is_boss else (62.0 if brute else 43.0), "", Color("ffe2be") if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
 		_draw_enemy_health(enemy, p, brute)
 		_draw_enemy_cues(enemy, p)
 		return
-	if _outlined_sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(54, 54) if brute else Vector2(40, 40), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
+	if _outlined_sprite(enemy_key, p + Vector2(0, roundf(stride * 0.3)), Vector2(74, 74) if is_boss else (Vector2(54, 54) if brute else Vector2(40, 40)), Color(1.7, 1.7, 1.5) if float(enemy.get("hit", 0.0)) > 0 else Color.WHITE):
 		_draw_enemy_health(enemy, p, brute)
 		_draw_enemy_cues(enemy, p)
 		return
 	for sign_value in [-1, 1]:
 		var leg := p + Vector2(sign_value * 7 * size, 0)
 		draw_line(leg, leg + Vector2(sign_value * 7, 6 + stride * sign_value), Color("414234"), 3 if brute else 2, true)
-	if enemy_key == "shaman":
+	if is_boss:
+		# Silueta de tronco y copa propia: el boss no hereda la figura pequeña del Demoledor.
+		var boss_phase: int = int(enemy.get("boss_phase", 1))
+		var phase_tint: Color = Color("b89bd0") if boss_phase >= 2 else Color("9b7bb4")
+		_ellipse(p + Vector2(0, 7), Vector2(25, 11), Color("252e2b", 0.78))
+		for root_index in range(4):
+			var root_side: float = float(root_index - 1.5)
+			var root_start: Vector2 = p + Vector2(root_side * 7.0, 1)
+			var root_end: Vector2 = p + Vector2(root_side * 18.0, 13)
+			draw_line(root_start, root_end, Color("493d4a"), 7, true)
+			draw_line(root_start + Vector2(-1, -1), root_end + Vector2(-1, -1), Color("806b79"), 3, true)
+		_poly([p + Vector2(-20, -28), p + Vector2(-17, 3), p + Vector2(17, 3), p + Vector2(20, -28), p + Vector2(11, -43), p + Vector2(-11, -43)], Color("514457"))
+		_poly([p + Vector2(-13, -29), p + Vector2(-11, 0), p + Vector2(11, 0), p + Vector2(13, -29), p + Vector2(8, -37), p + Vector2(-8, -37)], phase_tint.darkened(0.18))
+		_poly([p + Vector2(-23, -37), p + Vector2(-20, -52), p + Vector2(-10, -44), p + Vector2(-6, -58), p + Vector2(0, -46), p + Vector2(9, -59), p + Vector2(13, -44), p + Vector2(24, -53), p + Vector2(20, -34)], Color("6b8a5a") if boss_phase == 1 else Color("a082ae"))
+		for eye_side in [-1, 1]:
+			draw_circle(p + Vector2(float(eye_side) * 7.0, -25), 3.4, Color("f4d28a") if boss_phase == 1 else Color("eea8da"), true, -1, true)
+		draw_line(p + Vector2(-9, -15), p + Vector2(9, -15), Color("302d36"), 3, true)
+	elif enemy_key == "elite":
+		_poly([p + Vector2(-18, -18), p + Vector2(-15, 6), p + Vector2(14, 6), p + Vector2(19, -16), p + Vector2(6, -27), p + Vector2(-8, -25)], tint.darkened(0.23))
+		_poly([p + Vector2(-13, -17), p + Vector2(0, -24), p + Vector2(13, -17), p + Vector2(9, -2), p + Vector2(-9, -2)], Color("ba8d9e"))
+		_poly([p + Vector2(-14, -25), p + Vector2(-22, -38), p + Vector2(-6, -30)], Color("d5c5a1"))
+		_poly([p + Vector2(8, -30), p + Vector2(23, -39), p + Vector2(16, -24)], Color("d5c5a1"))
+		draw_circle(p + Vector2(4, -15), 2.4, Color("f5d28b"), true, -1, true)
+	elif enemy_key == "shaman":
 		_poly([p + Vector2(-8, -19), p + Vector2(-13, 6), p + Vector2(13, 6), p + Vector2(7, -19)], Color("886b96"))
 		draw_rect(Rect2(p + Vector2(-6, -23), Vector2(12, 11)), Color("59415f"))
 		draw_line(p + Vector2(15, 5), p + Vector2(15, -27), Color("c2a478"), 3)
@@ -951,7 +1007,8 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 		return
 	var progress: float = clampf(1 - windup / duration, 0, 1)
 	var healer: bool = action == "heal"
-	var tint: Color = Color("abd7b8") if healer else (Color("f0ad71").lerp(Color("ee8066"), progress) if brute else Color("d4b985"))
+	var is_boss: bool = kind == str(world.get("encounter_boss_id")) and bool(world.get("continuous_encounter"))
+	var tint: Color = Color("abd7b8") if healer else (Color("c5a5df").lerp(Color("f18eac"), progress) if is_boss else (Color("f0ad71").lerp(Color("ee8066"), progress) if brute else Color("d4b985")))
 	if healer:
 		# Range and links mirror the actual radius; healthy/dead allies are excluded.
 		draw_arc(p, 105, 0, TAU, 64, Color(tint, 0.24), 1, true)
@@ -977,22 +1034,38 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			draw_line(impact + sideways * crack, impact + sideways * crack + inward * 10, tint, 2, true)
 	else:
 		_ellipse(p + Vector2(0, 3), Vector2(16, 7), Color(tint, 0.16))
-	var top: Vector2 = p + Vector2(0, -88 if brute else -64)
-	draw_rect(Rect2(top + Vector2(-19, 0), Vector2(38, 6)), Color("27372e"))
-	draw_rect(Rect2(top + Vector2(-17, 2), Vector2(34 * progress, 2)), tint)
+	var top: Vector2 = p + Vector2(0, -148 if is_boss else (-88 if brute else -64))
+	var bar_width: float = 68.0 if is_boss else 38.0
+	draw_rect(Rect2(top + Vector2(-bar_width * 0.5, 0), Vector2(bar_width, 7 if is_boss else 6)), Color("27372e"))
+	draw_rect(Rect2(top + Vector2(-bar_width * 0.5 + 2, 2), Vector2((bar_width - 4) * progress, 3 if is_boss else 2)), tint)
 	if healer or brute:
 		var caption_point: Vector2 = top + Vector2(0, -7)
 		var from_tree: Vector2 = p - CENTER
 		if from_tree.length() < 160.0:
 			var away_from_tree: Vector2 = from_tree.normalized() if from_tree.length() > 0.01 else Vector2.DOWN
 			caption_point = p + away_from_tree * (86.0 if brute else 70.0) + Vector2(0, -6)
-		_intent_caption("CURA" if healer else "GOLPE", caption_point, tint)
+		var caption: String = "CURA" if healer else "GOLPE"
+		if is_boss:
+			caption = str(enemy.get("attack_pattern_name", "Golpe de raíz")).to_upper()
+		elif kind == "elite":
+			caption = "GOLPE DE ÉLITE"
+		_intent_caption(caption, caption_point, tint)
 
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
-	if float(enemy.hp) < float(enemy.max_hp):
-		var y := -62.0 if brute else -47.0
-		draw_line(p + Vector2(-15, y), p + Vector2(15, y), Color("1d322c"), 7, true)
-		draw_line(p + Vector2(-14, y), p + Vector2(-14 + 28 * maxf(0, float(enemy.hp)) / float(enemy.max_hp), y), Color("e9ad84"), 4, true)
+	var is_boss: bool = str(enemy.get("kind", "")) == str(world.get("encounter_boss_id")) and bool(world.get("continuous_encounter"))
+	if is_boss or float(enemy.hp) < float(enemy.max_hp):
+		var ratio: float = clampf(maxf(0.0, float(enemy.hp)) / maxf(1.0, float(enemy.max_hp)), 0.0, 1.0)
+		var y: float = -103.0 if is_boss else (-62.0 if brute else -47.0)
+		var width: float = 76.0 if is_boss else 30.0
+		draw_line(p + Vector2(-width * 0.5, y), p + Vector2(width * 0.5, y), Color("1d322c"), 8 if is_boss else 7, true)
+		draw_line(p + Vector2(-width * 0.5 + 1, y), p + Vector2(-width * 0.5 + 1 + (width - 2) * ratio, y), Color("c9a9dd") if is_boss else Color("e9ad84"), 5 if is_boss else 4, true)
+		if is_boss:
+			var definitions: Variant = world.get("enemy_defs")
+			var boss_definition: Dictionary = definitions.get(str(enemy.get("kind", "")), {}) if definitions is Dictionary else {}
+			var boss_name: String = str(boss_definition.get("name", "Guardián de la Raíz"))
+			draw_string(ThemeDB.fallback_font, p + Vector2(-44, y - 18), boss_name, HORIZONTAL_ALIGNMENT_LEFT, 90, 13, Color("f0e2c1"))
+			var hp_text: String = "%d / %d" % [roundi(maxf(0.0, float(enemy.hp))), roundi(float(enemy.max_hp))]
+			draw_string(ThemeDB.fallback_font, p + Vector2(-27, y + 18), hp_text, HORIZONTAL_ALIGNMENT_LEFT, 70, 12, Color("e4d7c7"))
 
 func _draw_effects() -> void:
 	for effect: Dictionary in world.effects:
@@ -1111,7 +1184,8 @@ func _sprite(key: String, feet: Vector2, size: Vector2, modulation: Color = Colo
 	return true
 
 func _draw_ground_tiles() -> void:
-	if bool(world.get("manual_tree_control")):
+	var manual_arena: bool = bool(world.get("manual_tree_control"))
+	if manual_arena:
 		_draw_manual_tree_backdrop()
 	if terrain_texture != null:
 		if painted_art:
@@ -1128,24 +1202,36 @@ func _draw_ground_tiles() -> void:
 	for patch in range(20):
 		var p := Vector2(bounds.position.x + fmod(patch * 179.0, bounds.size.x), bounds.position.y + fmod(patch * 113.0, bounds.size.y))
 		_pixel_oval(p, Vector2(85 + patch % 4 * 15, 45), Color("294b40") if patch % 2 == 0 else Color("315344"))
-	if field_size.x > 1100:
+	if field_size.x > 1100 and not manual_arena:
 		_draw_sanctuary_edges()
-	_pixel_oval(CENTER + Vector2(-6, 10), Vector2(302, 285), Color("4f6850"))
-	_pixel_oval(CENTER + Vector2(7, 4), Vector2(274, 258), Color("83916a"))
-	_pixel_oval(CENTER + Vector2(-4, 2), Vector2(260, 245), Color("bca983"))
-	_pixel_oval(CENTER, Vector2(163, 154), Color("aaa681"))
-	_pixel_oval(CENTER, Vector2(112, 103), Color("91a17c"))
-	for side in range(4):
-		var direction := Vector2.from_angle(side * PI / 2 - PI / 2)
-		for step in range(10):
-			var distance := 38 + step * 32
-			var p := CENTER + direction * distance
-			var width := 19 + (step % 3) * 3
-			var size := Vector2(width * 2, 32) if side % 2 == 0 else Vector2(32, width * 2)
-			draw_rect(Rect2((p - size / 2 - Vector2(3, 3)).round(), size + Vector2(6, 6)), Color("b6a17c"))
-			draw_rect(Rect2((p - size / 2).round(), size), Color("cab48d"))
-			if step % 3 == 0:
-				draw_rect(Rect2(p.round() + Vector2(-5, 4), Vector2(9, 2)), Color("b2a17a"))
+	if manual_arena:
+		# Suelo despejado y piedras aisladas: los cuatro frentes quedan abiertos y sin una falsa barrera.
+		_pixel_oval(CENTER + Vector2(-8, 12), Vector2(266, 220), Color("4f6850"))
+		_pixel_oval(CENTER + Vector2(9, 3), Vector2(230, 192), Color("758565"))
+		for stone_index in range(26):
+			var angle: float = float(stone_index) * 2.39996
+			var radius: float = 128.0 + float(stone_index % 5) * 24.0
+			var stone: Vector2 = CENTER + Vector2(cos(angle) * radius, sin(angle) * radius * 0.8)
+			var stone_size: Vector2 = Vector2(13 + stone_index % 4 * 3, 6 + stone_index % 3 * 2)
+			_pixel_oval(stone + Vector2(1, 3), stone_size, Color("465b48"))
+			_pixel_oval(stone, stone_size * 0.72, Color("89886c"))
+	else:
+		_pixel_oval(CENTER + Vector2(-6, 10), Vector2(302, 285), Color("4f6850"))
+		_pixel_oval(CENTER + Vector2(7, 4), Vector2(274, 258), Color("83916a"))
+		_pixel_oval(CENTER + Vector2(-4, 2), Vector2(260, 245), Color("bca983"))
+		_pixel_oval(CENTER, Vector2(163, 154), Color("aaa681"))
+		_pixel_oval(CENTER, Vector2(112, 103), Color("91a17c"))
+		for side in range(4):
+			var direction := Vector2.from_angle(side * PI / 2 - PI / 2)
+			for step in range(10):
+				var distance := 38 + step * 32
+				var p := CENTER + direction * distance
+				var width := 19 + (step % 3) * 3
+				var size := Vector2(width * 2, 32) if side % 2 == 0 else Vector2(32, width * 2)
+				draw_rect(Rect2((p - size / 2 - Vector2(3, 3)).round(), size + Vector2(6, 6)), Color("b6a17c"))
+				draw_rect(Rect2((p - size / 2).round(), size), Color("cab48d"))
+				if step % 3 == 0:
+					draw_rect(Rect2(p.round() + Vector2(-5, 4), Vector2(9, 2)), Color("b2a17a"))
 	# Moss spreads in irregular patches beyond the defensive clearing.
 	for item in decoration:
 		var p: Vector2 = item.p
@@ -1295,46 +1381,61 @@ func _draw_manual_control_overlay() -> void:
 				break
 	if slot < 0 or not world.has_method("_slot_position"):
 		return
-	var attack_origin: Vector2 = world._slot_position(slot)
-	var draw_origin: Vector2 = attack_origin + Vector2(0, -28)
-	var aim: Vector2 = world.get("manual_aim_world_position")
-	var direction: Vector2 = attack_origin.direction_to(aim)
-	if direction.is_zero_approx():
+	var preview: Dictionary = world.get_manual_aim_preview(slot)
+	if preview.is_empty():
 		return
+	var attack_origin: Vector2 = preview.get("origin", world._slot_position(slot))
+	var draw_origin: Vector2 = attack_origin
+	var requested: Vector2 = preview.get("requested", world.get("manual_aim_world_position"))
+	var endpoint: Vector2 = preview.get("effective", requested)
+	var direction: Vector2 = preview.get("direction", Vector2.UP)
+	if direction.is_zero_approx():
+		direction = Vector2.UP
 	var units: Variant = world.get("unit_defs")
 	var unit_id: String = str(world.team[slot])
 	var definition: Dictionary = units.get(unit_id, {}) if units is Dictionary else {}
-	var attack_range: float = maxf(1.0, float(definition.get("range", 180.0)))
-	var distance: float = minf(attack_range, attack_origin.distance_to(aim))
-	var endpoint: Vector2 = attack_origin + direction * distance
+	var attack_range: float = maxf(1.0, float(preview.get("range", definition.get("range", 180.0))))
+	var in_range: bool = bool(preview.get("in_range", false))
 	var tint: Color = Color(str(definition.get("color", "f0dfaa")))
-	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.42), 2.0, 10.0, 8.0)
+	var active_tint: Color = tint if in_range else Color("e98576")
+	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.10), 1.2, true)
+	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.62), 2.0, 10.0, 8.0)
+	if not in_range:
+		draw_dashed_line(endpoint, requested, Color("e98576", 0.72), 2.0, 7.0, 6.0)
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		var base_angle: float = direction.angle()
-		var half_angle: float = 0.62
+		var melee_splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
+		var half_angle: float = minf(PI * 0.48, MANUAL_MELEE_HALF_ANGLE + atan2(melee_splash_radius, attack_range))
 		var wedge := PackedVector2Array([attack_origin])
 		for index: int in range(25):
 			var angle: float = base_angle - half_angle + (half_angle * 2.0) * float(index) / 24.0
 			wedge.append(attack_origin + Vector2.from_angle(angle) * attack_range)
-		draw_colored_polygon(wedge, Color(tint, 0.10))
-		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.8), 2, true)
-		draw_circle(endpoint, 25, Color(tint, 0.13), true, -1, true)
-		draw_arc(endpoint, 25, 0, TAU, 32, Color(tint, 0.9), 2.2, true)
+		draw_colored_polygon(wedge, Color(tint, 0.10 if in_range else 0.04))
+		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.72), 2, true)
 	elif unit_id == "mage":
-		var splash_radius: float = maxf(20.0, float(definition.get("splash", 55.0)))
-		if bool(world.get("run_progression_enabled")) and world.has_method("_progression_modifiers_for_slot"):
-			splash_radius *= float(world._progression_modifiers_for_slot(slot).get("splash_radius_multiplier", 1.0))
-		draw_circle(endpoint, splash_radius, Color(tint, 0.15), true, -1, true)
-		draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.95), 2.4, true)
-		draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2, true)
+		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", definition.get("splash", 0.0))))
+		if splash_radius > 0.0:
+			draw_circle(endpoint, splash_radius, Color(tint, 0.12 if in_range else 0.05), true, -1, true)
+			draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.92), 2.4, true)
+			draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2, true)
 	else:
-		var target_radius: float = 34.0
-		draw_circle(endpoint, target_radius, Color(tint, 0.11), true, -1, true)
-		draw_arc(endpoint, target_radius, 0, TAU, 40, Color(tint, 0.95), 2.4, true)
-		for side: int in range(4):
-			var tick: Vector2 = Vector2.from_angle(side * PI / 2.0) * (target_radius + 2.0)
-			draw_line(endpoint + tick, endpoint + tick * 1.2, tint, 2.0, true)
-	draw_circle(endpoint, 3.5, Color("fff3d0"), true, -1, true)
+		var impact_width: float = 9.0 if unit_id == "archer" else 14.0
+		draw_line(endpoint - direction.orthogonal() * impact_width, endpoint + direction.orthogonal() * impact_width, active_tint, 3.0, true)
+		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
+		if splash_radius > 0.0:
+			draw_circle(endpoint, splash_radius, Color(tint, 0.09 if in_range else 0.04), true, -1, true)
+			draw_arc(endpoint, splash_radius, 0.0, TAU, 32, Color(tint, 0.76), 1.8, true)
+	# Punto pedido siempre visible; si está fuera de alcance queda separado del impacto posible.
+	var reticle_color: Color = Color("fff3d0") if in_range else Color("ff9e88")
+	draw_circle(requested, 9.0, Color(reticle_color, 0.12), true, -1, true)
+	draw_arc(requested, 10.0, 0, TAU, 32, reticle_color, 2.0, true)
+	draw_line(requested - Vector2(15, 0), requested - Vector2(7, 0), reticle_color, 2.0, true)
+	draw_line(requested + Vector2(7, 0), requested + Vector2(15, 0), reticle_color, 2.0, true)
+	draw_line(requested - Vector2(0, 15), requested - Vector2(0, 7), reticle_color, 2.0, true)
+	draw_line(requested + Vector2(0, 7), requested + Vector2(0, 15), reticle_color, 2.0, true)
+	if not in_range:
+		draw_arc(endpoint, 7.0, 0, TAU, 24, Color("f2c376"), 2.0, true)
+		draw_string(ThemeDB.fallback_font, requested + Vector2(12, -10), "FUERA DE ALCANCE", HORIZONTAL_ALIGNMENT_LEFT, 180, 13, Color("ffd0aa"))
 
 func _draw_target_preview() -> void:
 	if hover_skill_index < 0 or preview_mode:

@@ -80,7 +80,11 @@ func _manual_tree_control_enabled() -> bool:
 func _set_manual_aim_from_view(view_position: Vector2, firing: bool) -> void:
 	if not _manual_tree_control_enabled() or not world.has_method("set_manual_aim"):
 		return
-	world.set_manual_aim(world.to_local(get_global_transform() * view_position), firing)
+	# El punto de entrada está en coordenadas locales del viewport; convertirlo una vez
+	# al espacio del mundo conserva el foco al cambiar zoom o tamaño de ventana.
+	var canvas_point: Vector2 = get_global_transform() * view_position
+	var world_point: Vector2 = world.to_local(canvas_point)
+	world.set_manual_aim(world_point, firing)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
@@ -131,6 +135,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if not interactive or not is_instance_valid(world):
+		return
+	# El combate manual ya representa cada enemigo y su frente dentro del campo.
+	# Los marcadores cardinales de fuera de cuadro se reservan al modo heredado.
+	if _manual_tree_control_enabled():
 		return
 	var counts: Array[int] = [0, 0, 0, 0]
 	var vertical: bool = size.x < 700 and size.y > size.x

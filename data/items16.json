@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "slots": ["weapon", "bond"],
+  "families": [
+    {
+      "id": "senda",
+      "name": "Senda de Precisión",
+      "thresholds": [
+        {
+          "pieces": 2,
+          "label": "Tiro perforante",
+          "effect": {"target": "basic", "stat": "pierce_targets", "operation": "add", "value": 1},
+          "description": "Los ataques básicos atraviesan a un enemigo adicional."
+        },
+        {
+          "pieces": 4,
+          "label": "Rama lateral",
+          "effect": {"target": "basic", "stat": "every_nth_branch_shot", "operation": "set", "value": {"interval": 3, "damage_ratio": 0.4}},
+          "description": "Cada tercer ataque básico lanza un proyectil lateral que inflige 40 % de daño."
+        }
+      ]
+    },
+    {
+      "id": "raiz",
+      "name": "Raíz",
+      "thresholds": [
+        {
+          "pieces": 2,
+          "label": "Agarre vivo",
+          "effect": {"target": "basic", "stat": "root_on_hit", "operation": "set", "value": {"duration_s": 0.6}},
+          "description": "Los ataques básicos aplican una raíz breve al impactar."
+        },
+        {
+          "pieces": 4,
+          "label": "Raíz expansiva",
+          "effect": {"target": "enemy_death", "stat": "root_spread", "operation": "set", "value": {"root_duration_s": 0.6, "max_targets": 1, "recursive": false}},
+          "description": "Al morir un enemigo enraizado, la raíz alcanza a un enemigo cercano."
+        }
+      ]
+    },
+    {
+      "id": "amparo",
+      "name": "Amparo",
+      "thresholds": [
+        {
+          "pieces": 2,
+          "label": "Golpe interruptor",
+          "effect": {"target": "basic", "hero_id": "sentinel", "stat": "interrupt_windup", "operation": "enable", "value": true},
+          "description": "El primer impacto básico del Paladín puede interrumpir una preparación enemiga."
+        },
+        {
+          "pieces": 4,
+          "label": "Barrera protectora",
+          "effect": {"target": "interrupt", "stat": "tree_barrier", "operation": "set", "value": {"amount": 18, "duration_s": 4, "cooldown_s": 12}},
+          "description": "Una interrupción confirmada concede una barrera temporal al árbol."
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "senda_weapon_archer",
+      "name": "Arco de Senda",
+      "slot": "weapon",
+      "affinity": "senda",
+      "compatible_heroes": ["archer"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 2},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Añade 2 de daño al ataque básico del Vigía.",
+      "icon": "gear:senda:weapon:archer",
+      "sell_value": 2,
+      "starter": true
+    },
+    {
+      "id": "senda_weapon_mage",
+      "name": "Báculo de Senda",
+      "slot": "weapon",
+      "affinity": "senda",
+      "compatible_heroes": ["mage"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 2},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Añade 2 de daño al ataque básico del Tejedor.",
+      "icon": "gear:senda:weapon:mage",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "senda_weapon_sentinel",
+      "name": "Hoja de Senda",
+      "slot": "weapon",
+      "affinity": "senda",
+      "compatible_heroes": ["sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 2},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Añade 2 de daño al ataque básico del Paladín.",
+      "icon": "gear:senda:weapon:sentinel",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "senda_bond_all",
+      "name": "Vínculo de Senda",
+      "slot": "bond",
+      "affinity": "senda",
+      "compatible_heroes": ["archer", "mage", "sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "range", "operation": "add", "value": 12},
+      "drop_source": "chapter_1_boss",
+      "rarity": "uncommon",
+      "description": "Amplía 12 unidades el alcance del ataque básico.",
+      "icon": "gear:senda:bond:all",
+      "sell_value": 3,
+      "starter": false
+    },
+    {
+      "id": "raiz_weapon_archer",
+      "name": "Arco de Raíz",
+      "slot": "weapon",
+      "affinity": "raiz",
+      "compatible_heroes": ["archer"],
+      "rank_base": 1,
+      "effect": {"target": "skill", "ability_id": "ability:archer:volley", "stat": "radius", "operation": "add", "value": 8},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Amplía 8 unidades el radio de Descarga.",
+      "icon": "gear:raiz:weapon:archer",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "raiz_weapon_mage",
+      "name": "Báculo de Raíz",
+      "slot": "weapon",
+      "affinity": "raiz",
+      "compatible_heroes": ["mage"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "splash_radius", "operation": "add", "value": 8},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Amplía 8 unidades el radio de impacto básico del Tejedor.",
+      "icon": "gear:raiz:weapon:mage",
+      "sell_value": 2,
+      "starter": true
+    },
+    {
+      "id": "raiz_weapon_sentinel",
+      "name": "Hoja de Raíz",
+      "slot": "weapon",
+      "affinity": "raiz",
+      "compatible_heroes": ["sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "splash_radius", "operation": "add", "value": 6},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Amplía 6 unidades el radio de impacto del ataque básico del Paladín.",
+      "icon": "gear:raiz:weapon:sentinel",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "raiz_bond_all",
+      "name": "Vínculo de Raíz",
+      "slot": "bond",
+      "affinity": "raiz",
+      "compatible_heroes": ["archer", "mage", "sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "basic", "stat": "splash_radius", "operation": "add", "value": 4},
+      "drop_source": "chapter_1_boss",
+      "rarity": "uncommon",
+      "description": "Amplía 4 unidades el radio de impacto de los ataques básicos.",
+      "icon": "gear:raiz:bond:all",
+      "sell_value": 3,
+      "starter": false
+    },
+    {
+      "id": "amparo_weapon_archer",
+      "name": "Arco de Amparo",
+      "slot": "weapon",
+      "affinity": "amparo",
+      "compatible_heroes": ["archer"],
+      "rank_base": 1,
+      "effect": {"target": "skill", "ability_id": "ability:archer:piercing", "stat": "duration", "operation": "add", "value": 0.2},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Extiende 0,2 s la interrupción del Tiro penetrante.",
+      "icon": "gear:amparo:weapon:archer",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "amparo_weapon_mage",
+      "name": "Báculo de Amparo",
+      "slot": "weapon",
+      "affinity": "amparo",
+      "compatible_heroes": ["mage"],
+      "rank_base": 1,
+      "effect": {"target": "skill", "ability_id": "ability:mage:roots", "stat": "duration", "operation": "add", "value": 0.3},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Extiende 0,3 s la ralentización de Raíces.",
+      "icon": "gear:amparo:weapon:mage",
+      "sell_value": 2,
+      "starter": false
+    },
+    {
+      "id": "amparo_weapon_sentinel",
+      "name": "Hoja de Amparo",
+      "slot": "weapon",
+      "affinity": "amparo",
+      "compatible_heroes": ["sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "skill", "ability_id": "ability:sentinel:ward", "stat": "duration", "operation": "add", "value": 0.4},
+      "drop_source": "chapter_1_elite",
+      "rarity": "common",
+      "description": "Extiende 0,4 s Amparo.",
+      "icon": "gear:amparo:weapon:sentinel",
+      "sell_value": 2,
+      "starter": true
+    },
+    {
+      "id": "amparo_bond_all",
+      "name": "Vínculo de Amparo",
+      "slot": "bond",
+      "affinity": "amparo",
+      "compatible_heroes": ["archer", "mage", "sentinel"],
+      "rank_base": 1,
+      "effect": {"target": "tree", "stat": "barrier", "operation": "add", "value": 12},
+      "drop_source": "chapter_1_boss",
+      "rarity": "uncommon",
+      "description": "Añade 12 puntos a las barreras del árbol.",
+      "icon": "gear:amparo:bond:all",
+      "sell_value": 3,
+      "starter": false
+    }
+  ],
+  "legacy_presets": {
+    "balanced": {"damage_multiplier": 1.0, "interval_multiplier": 1.0, "name": "Equipo equilibrado"},
+    "swift": {"damage_multiplier": 0.8, "interval_multiplier": 0.8, "name": "Equipo ligero"},
+    "focus": {"damage_multiplier": 1.4, "interval_multiplier": 1.4, "name": "Equipo contundente"}
+  }
+}

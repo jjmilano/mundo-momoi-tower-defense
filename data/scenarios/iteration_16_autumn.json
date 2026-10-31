@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "scenario_id": "iteration_16_autumn",
+  "content_version": "16.0-autumn-pilot",
+  "rules_version": "16.0.1",
+  "run_progression": true,
+  "continuous_encounter": true,
+  "duration_s": 180,
+  "phase_duration": 60,
+  "core_health": 600,
+  "live_enemy_cap": 18,
+  "spawn_queue_limit": 12,
+  "boss_id": "boss_autumn",
+  "boss_chapter": 3,
+  "waves": [
+    {
+      "chapter_id": "approach",
+      "name": "La arboleda rojiza",
+      "loot_kind": "ward",
+      "events": [
+        {
+          "id": "autumn-c1-01",
+          "at": 2,
+          "sector": 1,
+          "enemies": [
+            "sprout"
+          ]
+        },
+        {
+          "id": "autumn-c1-02",
+          "at": 12,
+          "sector": 1,
+          "enemies": [
+            "sprout"
+          ]
+        },
+        {
+          "id": "autumn-c1-03",
+          "at": 22,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "id": "autumn-c1-04",
+          "at": 33,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "id": "autumn-c1-05",
+          "at": 47,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "id": "autumn-c1-06",
+          "at": 56,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner"
+          ],
+          "warning_s": 2
+        }
+      ]
+    },
+    {
+      "chapter_id": "crossing",
+      "name": "Senderos cruzados",
+      "loot_kind": "spark",
+      "choice_reward": true,
+      "events": [
+        {
+          "id": "autumn-c2-01",
+          "at": 2,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "id": "autumn-c2-02",
+          "at": 12,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "autumn-c2-03",
+          "at": 22,
+          "sector": 2,
+          "enemies": [
+            "shaman",
+            "sprout"
+          ],
+          "warning_s": 3
+        },
+        {
+          "id": "autumn-c2-04",
+          "at": 33,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "autumn-c2-05",
+          "at": 44,
+          "sector": 3,
+          "enemies": [
+            "elite"
+          ],
+          "warning_s": 4
+        },
+        {
+          "id": "autumn-c2-06",
+          "at": 54,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "runner"
+          ],
+          "warning_s": 2
+        }
+      ]
+    },
+    {
+      "chapter_id": "root_guardian",
+      "name": "El ciervo de ceniza",
+      "events": [
+        {
+          "id": "autumn-c3-01",
+          "at": 1,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner",
+            "sprout"
+          ]
+        },
+        {
+          "id": "autumn-c3-02",
+          "at": 8,
+          "sector": 0,
+          "enemies": [
+            "boss_autumn"
+          ],
+          "warning_s": 6
+        },
+        {
+          "id": "autumn-c3-03",
+          "at": 19,
+          "sector": 2,
+          "enemies": [
+            "shaman",
+            "runner"
+          ],
+          "warning_s": 3
+        },
+        {
+          "id": "autumn-c3-04",
+          "at": 31,
+          "sector": 1,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "autumn-c3-05",
+          "at": 44,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "runner",
+            "sprout"
+          ]
+        }
+      ]
+    }
+  ]
+}
