@@ -10,6 +10,7 @@ const MUTED := Color("d0c4a5")
 const GOLD := Color("e1bd76")
 const FOREST := Color("17241d", 0.98)
 const ADDON_LABELS: Dictionary = {"thorn": "Espinas", "frost": "Escarcha"}
+const SkillIcon = preload("res://scripts/skill_icon.gd")
 
 var _choice: Dictionary = {}
 var _state: Dictionary = {}
@@ -254,10 +255,11 @@ func _make_choice_card(option: Dictionary) -> Button:
 	title_row.add_theme_constant_override("separation", 7)
 	title_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(title_row)
-	var icon := _label(_choice_icon(option), 22, GOLD)
+	var icon: Control = SkillIcon.new()
+	icon.set("kind", _choice_icon(option))
+	icon.set("tint", GOLD)
 	icon.custom_minimum_size = Vector2(28, 28)
-	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(icon)
 	var title := _label(str(option.get("name", "Mejora")), 17 if _vertical_layout else 18, INK)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -291,18 +293,18 @@ func _choice_icon(option: Dictionary) -> String:
 	var upgrade_id := str(option.get("upgrade_id", option.get("id", ""))).to_lower()
 	var scope := str(option.get("recipient_scope", "")).to_lower()
 	if upgrade_id.begins_with("evolution_"):
-		return "✦"
+		return "burst"
 	if scope == "tree" or upgrade_id.contains("tree") or upgrade_id.contains("root"):
-		return "♧"
+		return "roots"
 	if upgrade_id.contains("archer") or upgrade_id.contains("volley") or upgrade_id.contains("branch"):
-		return "➶"
+		return "volley"
 	if upgrade_id.contains("mage") or upgrade_id.contains("slow") or upgrade_id.contains("frost"):
-		return "✧"
+		return "burst"
 	if upgrade_id.contains("sentinel") or upgrade_id.contains("guard") or upgrade_id.contains("barrier"):
-		return "◇"
+		return "ward"
 	if scope == "squad":
-		return "✥"
-	return "✦"
+		return "ward"
+	return "burst"
 
 
 func _rank_text(option: Dictionary) -> String:
@@ -313,8 +315,8 @@ func _rank_text(option: Dictionary) -> String:
 	var current := int(option.get("rank", 0))
 	var next_rank := mini(maximum, current + 1)
 	if upgrade_id.begins_with("evolution_") or maximum == 1:
-		return "ÚNICA · %d → %d/%d" % [current, next_rank, maximum]
-	return "%d → %d/%d" % [current, next_rank, maximum]
+		return "ÚNICA · %d a %d/%d" % [current, next_rank, maximum]
+	return "%d a %d/%d" % [current, next_rank, maximum]
 
 
 func _recipient_name(option: Dictionary) -> String:

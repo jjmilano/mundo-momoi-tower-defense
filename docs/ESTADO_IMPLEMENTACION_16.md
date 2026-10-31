@@ -19,6 +19,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 - Una variante exploratoria de un enemigo común adicional por evento subió el claro a 64 apariciones y terminó con 48 % de vida para la política de apuntado de un segundo. Se conserva como hipótesis, no se activa hasta contrastarla en una sesión real: los bots reaccionan, usan poderes y eligen cartas de manera distinta de una persona.
 - Prueba diagnóstica local de 60 enemigos y 300 pasos: media 3,685 ms y percentil 95 17,379 ms por paso en esta ejecución. Sólo mide la simulación sin gráficos, sonido ni navegador; no permite concluir rendimiento real en celular ni estabilidad a 60 fps.
 - El motor importó los recursos y exportó Web y Windows sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar; también se compraron una mejora del árbol y un hito de colección.
+- La prueba en navegador mostró símbolos ausentes en las cartas y la pausa. Se sustituyeron por iconos dibujados y texto compatible; las pruebas de HUD y flujo pasan tras el cambio. Queda pendiente volver a observar esa elección en la exportación actualizada.
 - Para el límite de tamaño del alojamiento se preparó una versión local con el motor comprimido y los datos en dos partes. Se comprobó que arranca en Chrome; aún no acredita publicación ni soporte en todos los navegadores.
 - Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.
 

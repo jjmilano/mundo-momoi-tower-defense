@@ -303,7 +303,7 @@ func _build_ui() -> void:
 	_emergency_label = _label("ÁRBOL", 9, MUTED)
 	_emergency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_emergency_stack.add_child(_emergency_label)
-	_pause_button = _round_button("Ⅱ", "Pausa: continuar, opciones, ayuda o abandonar")
+	_pause_button = _round_button("II", "Pausa: continuar, opciones, ayuda o abandonar")
 	_pause_button.pressed.connect(_on_pause_pressed)
 	controls.add_child(_pause_button)
 
@@ -594,7 +594,7 @@ func _refresh_ui() -> void:
 	var emergency_charges := int(_status.get("tree_emergency_charges", 1))
 	_emergency_label.text = "LISTA" if emergency_ready else ("%ds" % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else ("AGOTADA" if emergency_charges <= 0 else "CARGA"))
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
-	_pause_button.text = "▶" if bool(_status.get("paused", false)) else "Ⅱ"
+	_pause_button.text = ">" if bool(_status.get("paused", false)) else "II"
 	var choice_pending := bool(_status.get("awaiting_choice", false))
 	_pause_button.disabled = choice_pending
 	_pause_button.tooltip_text = "Elige una mejora para continuar" if choice_pending else "Pausa: continuar, opciones, ayuda o abandonar"

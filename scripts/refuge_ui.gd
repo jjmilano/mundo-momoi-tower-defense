@@ -879,7 +879,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 	var result_gem: Dictionary = preview.get("resulting_gem", {})
 	var result_instance: Dictionary = result_gem.get("instance", {})
 	var result_definition: Dictionary = result_gem.get("definition", {})
-	_body.add_child(_paragraph("Vista previa: %d gemas rango %d → %s rango %d. Costo: %d luz · Saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
+	_body.add_child(_paragraph("Vista previa: %d gemas rango %d se convierten en %s rango %d. Costo: %d luz · Saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
 	var fuse_button: Button = _action_button("Confirmar fusión", _confirm_gem_fusion.bind(selected_ids.duplicate(), transaction_id), "primary")
 	fuse_button.disabled = _is_read_only() or not bool(preview.get("ready_to_confirm", false))
 	_body.add_child(fuse_button)
@@ -892,7 +892,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 	if bool(upgrade_preview.get("accepted", false)):
 		var current_level: int = int(upgrade_preview.get("current_level", 0))
 		var next_level: int = int(upgrade_preview.get("next_level", current_level))
-		_body.add_child(_paragraph("Mejorar %s · +%d → +%d\nAhora: %s\nDespués: %s\nCosto: %d luz · Saldo: %d" % [str(definition.get("name", "Pieza")), current_level, next_level, _item_effect_text(upgrade_preview.get("current_effect", {})), _item_effect_text(upgrade_preview.get("resulting_effect", {})), int(upgrade_preview.get("cost_light", 0)), int(upgrade_preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(upgrade_preview.get("can_afford", false)) else ERROR_INK))
+		_body.add_child(_paragraph("Mejorar %s · +%d a +%d\nAhora: %s\nDespués: %s\nCosto: %d luz · Saldo: %d" % [str(definition.get("name", "Pieza")), current_level, next_level, _item_effect_text(upgrade_preview.get("current_effect", {})), _item_effect_text(upgrade_preview.get("resulting_effect", {})), int(upgrade_preview.get("cost_light", 0)), int(upgrade_preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(upgrade_preview.get("can_afford", false)) else ERROR_INK))
 		var upgrade_tx_key: String = "refuge_upgrade_transaction_%s_%d" % [instance_id.sha256_text(), next_level]
 		var upgrade_transaction_id: String = str(_app.get_meta(upgrade_tx_key, ""))
 		if upgrade_transaction_id.is_empty():

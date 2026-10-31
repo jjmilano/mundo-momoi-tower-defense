@@ -1871,7 +1871,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 					continue
 				var rank_after: int = int(event.get("rank_after", 0))
 				var rank_text: String = " · rango %d" % rank_after if rank_after > 0 else ""
-				card.add_child(_paragraph("%s → %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 14, INK))
+				card.add_child(_paragraph("%s · %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 14, INK))
 				listed += 1
 		if listed == 0:
 			card.add_child(_paragraph("No se eligieron mejoras en esta incursión.", 14, MUTED))
