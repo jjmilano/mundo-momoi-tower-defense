@@ -4,21 +4,23 @@ Defensa de un árbol fijo en Godot 4 / GDScript: apuntado manual, cadencia autom
 
 ## Plan vigente de reemplazo
 
-La siguiente ejecución se rige por [Plan maestro16](docs/PLAN_MAESTRO_16_REEMPLAZO.md) y su [anexo de combate y progresión](docs/PLAN_16_COMBATE_PROGRESION.md). Incluye retiro de modos antiguos, reconstrucción de HUD y unificación de preparación, partida y recompensa. Es un plan pendiente; la demo sigue en15 hasta una entrega posterior verificada.
+El trabajo local sigue el [Plan maestro 16](docs/PLAN_MAESTRO_16_REEMPLAZO.md) y su [anexo de combate y progresión](docs/PLAN_16_COMBATE_PROGRESION.md). La implementación ya incluye un flujo Defender, HUD renovado y progresión persistente; el [estado de implementación](docs/ESTADO_IMPLEMENTACION_16.md) distingue lo probado y lo pendiente. La demo pública sigue en la versión anterior: no refleja automáticamente los cambios del repositorio.
 
 ## Jugar y compartir
 
 - [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL. Estado exacto en [Distribución](docs/DISTRIBUCION.md).
-- Código privado; localmente abrir `Jugar.cmd` o `project.godot` en Godot 4.7.2.
+- Código privado; abrir `project.godot` en Godot 4.7.2. La compilación local de trabajo se genera en `exports/v16/windows/MundoMomoi.exe`; no es una distribución final certificada.
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
 ## Cómo jugar a la defensa activa
 
-1. En Guardianes prepara dos o tres integrantes y asigna sus puestos. Armería permite elegir equipo y amuletos.
-2. En Mi árbol elige Escuadrón y Entrenar. El ritmo corto tiene tres oleadas de 60 segundos de entradas más limpieza; la prueba larga tiene 180 segundos por oleada.
-3. Los guardianes defienden desde puestos fijos alrededor del árbol. Toca o arrastra en la arena para apuntar el ataque del seleccionado. Cambia de héroe tocando o deslizando sus retratos; activa sus poderes con los dos botones inferiores. Q/E cambia foco, 1/2 activa poderes, R usa la emergencia del árbol y espacio pausa.
-4. Las bajas dan XP compartida. Al subir de nivel, el combate pausa para elegir una mejora u omitirla. Entre oleadas hay otra elección. Las mejoras duran esta partida.
-5. Defiende el núcleo y elimina los enemigos pendientes para ganar. El recinto nuevo en rombo es visual; no añade otra regla de muro. Los modos históricos conservan sus sistemas.
+Estas instrucciones describen la versión local de trabajo, no necesariamente la demo publicada.
+
+1. En Guardianes prepara dos o tres integrantes; en Equipo puedes comparar piezas, gemas y mejoras. Elige un santuario desbloqueado desde Árbol.
+2. Pulsa **Defender**. El árbol permanece fijo y el encuentro piloto dura aproximadamente tres minutos, con un jefe al final.
+3. Toca o arrastra en la arena para apuntar: el guardián seleccionado ataca con su cadencia. Cambia de héroe con sus retratos o Q/E y usa sus poderes con los botones inferiores o 1/2. R activa la emergencia del árbol y espacio abre la pausa.
+4. Las bajas dan XP compartida. Al subir de nivel, el combate se pausa para elegir una mejora u omitirla; puedes consultar la build en pausa. Las evoluciones aparecen como opciones cuando se cumple su combinación.
+5. Derrota al jefe antes de que caiga el árbol. La recompensa se guarda también al perder; desde el refugio puedes preparar la siguiente defensa.
 
 El balance es provisional. Las exportaciones no acreditan diversión ni compatibilidad con todos los dispositivos.
 
