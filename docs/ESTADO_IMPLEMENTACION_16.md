@@ -13,7 +13,8 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 
 ## Verificaciones realizadas
 
-- Pruebas automatizadas de combate (50, incluidas carga del santuario de otoño, efectos permanentes e invalidación de objetivos), equipo en combate (39), HUD y pausa (50), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- Pruebas automatizadas de combate (51, incluidas carga del santuario de otoño, efectos permanentes, invalidación de objetivos y señales distintas de impacto/fallo), equipo en combate (39), HUD y pausa (50), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- Se añadió una señal sonora suave y limitada para un fallo con enemigos presentes. Su mezcla y utilidad perceptiva siguen pendientes de escucha y prueba humana.
 - Una prueba adicional recorre elecciones por semilla y confirma que una evolución se puede elegir al subir de nivel una vez completada la receta.
 - Una simulación reproducible que apunta siempre al enemigo más cercano reveló que el calendario anterior sólo llegaba a 3–4 enemigos simultáneos. Se duplicaron los enemigos comunes salvo en las dos primeras entradas: el caso simulado del claro pasó de 28 a 50 apariciones y de 4 a 7 enemigos simultáneos. El caso sin apuntar pierde cerca de los 52 segundos. Una densidad experimental todavía mayor perdió en el claro y ganó en otoño. Son señales de calibración con una política automática, no una prueba de diversión ni una tasa de victoria humana.
 - En la curva elegida, una segunda política que actualiza el apuntado sólo una vez por segundo también supera ambos santuarios con la semilla probada; conserva aproximadamente 76 % de vida en el claro y 86 % en otoño. Esto sugiere que aún hay margen para aumentar tensión y que los santuarios no están equilibrados entre sí, pero no sustituye mediciones con jugadores.

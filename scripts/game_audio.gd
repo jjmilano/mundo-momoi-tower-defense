@@ -46,9 +46,9 @@ func play_cue(kind: String) -> void:
 	if _muted or not _sounds.has(kind) or _voices.is_empty():
 		return
 
-	if kind in ["shot", "hit", "warning", "wall_hit", "combo"]:
+	if kind in ["shot", "hit", "miss", "warning", "wall_hit", "combo"]:
 		var now: int = Time.get_ticks_msec()
-		var minimum_gap: int = 75 if kind == "shot" else (300 if kind in ["warning", "combo"] else 95)
+		var minimum_gap: int = 800 if kind == "miss" else (75 if kind == "shot" else (300 if kind in ["warning", "combo"] else 95))
 		var previous: int = int(_last_limited_play.get(kind, -minimum_gap))
 		if now - previous < minimum_gap:
 			return
@@ -72,6 +72,9 @@ func _build_all_sounds() -> void:
 		]),
 		"hit": _build_sound([
 			_note(0.0, 0.052, 205.0, 155.0, 0.17, 0.026, [1.0, 0.16]),
+		]),
+		"miss": _build_sound([
+			_note(0.0, 0.05, 340.0, 235.0, 0.035, 0.025, [1.0, 0.12]),
 		]),
 		"death": _build_sound([
 			_note(0.0, 0.13, 390.0, 145.0, 0.15, 0.12, [1.0, 0.24]),

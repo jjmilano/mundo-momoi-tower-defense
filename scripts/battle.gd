@@ -2515,6 +2515,7 @@ func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, defini
 	effects.append({"from": origin, "to": origin + direction * reach, "life": 0.22, "duration": 0.22, "kind": "slash", "color": tint})
 	manual_shots_hit += 1 if hit_count > 0 else 0
 	manual_shots_missed += 1 if hit_count == 0 else 0
+	if hit_count == 0 and not enemies.is_empty(): feedback.emit("miss", origin + direction * reach, 0.0, tint)
 	_record_event("manual_melee_resolved", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "direction": direction, "hit_count": hit_count, "range": reach})
 	feedback.emit("shot", origin, float(slot), tint)
 
@@ -2712,7 +2713,10 @@ func _finish_manual_projectile(effect: Dictionary) -> void:
 	var source_id: String = str(roster_instances[source_slot].get("roster_instance_id", "")) if source_slot >= 0 and source_slot < roster_instances.size() else ""
 	var hit_count: int = int(effect.get("manual_hit_count", 0))
 	if hit_count > 0: manual_shots_hit += 1
-	else: manual_shots_missed += 1
+	else:
+		manual_shots_missed += 1
+		if not enemies.is_empty() and not bool(effect.get("manual_secondary", false)):
+			feedback.emit("miss", effect.get("to", CENTER), 0.0, effect.get("color", Color.WHITE))
 	_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": effect.get("to", CENTER), "target_id": -1, "hit": hit_count > 0, "hit_count": hit_count, "target_ids": effect.get("manual_hit_enemy_ids", []).duplicate(), "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false)), "pierced": hit_count > 1})
 
 func _deal_damage(enemy: Dictionary, damage: float, tint: Color, source_slot: int = -1) -> void:

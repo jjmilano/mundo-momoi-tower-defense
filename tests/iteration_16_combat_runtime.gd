@@ -143,6 +143,8 @@ func _test_scenario_load_and_manual_aim() -> void:
 
 func _test_direct_attack_and_no_ai_fallback() -> void:
 	var battle: Variant = _new_battle("iter16-aim-rules")
+	var feedback_kinds: Array[String] = []
+	battle.feedback.connect(func(kind: String, _point: Vector2, _amount: float, _color: Color) -> void: feedback_kinds.append(kind))
 	var archer_origin: Vector2 = battle._manual_attack_origin(0)
 	var enemy_point: Vector2 = archer_origin + Vector2.RIGHT * 150.0
 	battle._spawn_enemy(false, "sprout", 0, 1, "test-hit")
@@ -160,6 +162,7 @@ func _test_direct_attack_and_no_ai_fallback() -> void:
 	battle._manual_attack(0)
 	battle._update_effects(0.5)
 	_check(is_equal_approx(float(enemy.get("hp", -1.0)), unchanged_hp) and int(battle.manual_shots_missed) == 1, "apuntar fuera de trayectoria no habilita selección automática de objetivo")
+	_check("hit" in feedback_kinds and "miss" in feedback_kinds, "impacto y fallo producen señales distintas para audio y efectos")
 	var before_out_of_range: int = battle.effects.size()
 	battle.set_manual_aim(archer_origin + Vector2.RIGHT * 330.0, false)
 	_check(not bool(battle.get_manual_aim_preview(0).get("in_range", true)), "el preview marca el punto pedido fuera del alcance")
