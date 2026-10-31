@@ -21,10 +21,10 @@ func _check(condition: bool, label: String) -> void:
 		push_error("FAIL | " + label)
 
 
-func _new_battle(run_id: String, scenario: String = "iteration_16_horde") -> Variant:
+func _new_battle(run_id: String, scenario: String = "iteration_16_horde", extra: Dictionary = {}) -> Variant:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
-	battle.setup({
+	var config: Dictionary = {
 		"run_id": run_id,
 		"scenario_id": scenario,
 		"scenario_file": "res://data/scenarios/%s.json" % scenario,
@@ -41,7 +41,9 @@ func _new_battle(run_id: String, scenario: String = "iteration_16_horde") -> Var
 			{"roster_instance_id": "test:sentinel", "definition_id": "sentinel"}
 		],
 		"equipment": {"archer": "balanced", "mage": "balanced", "sentinel": "balanced"}
-	})
+	}
+	config.merge(extra, true)
+	battle.setup(config)
 	return battle
 
 
@@ -59,6 +61,7 @@ func _run() -> void:
 	print("=== Iteración 16 · runtime de combate ===")
 	_test_scenario_load_and_manual_aim()
 	_test_autumn_sanctuary()
+	_test_persistent_bonuses()
 	_test_direct_attack_and_no_ai_fallback()
 	_test_chapter_transition_and_temporary_loot()
 	_test_defeat_and_boss_victory()
@@ -79,6 +82,20 @@ func _test_autumn_sanctuary() -> void:
 	_check(str(battle.active_scenario_id) == "iteration_16_autumn", "la defensa usa el escenario otoñal seleccionado")
 	_check(ResourceLoader.exists("res://assets/iteration16/terrain/santuario-otonio.png") and ResourceLoader.exists("res://assets/iteration16/enemies/ciervo-ceniza.png"), "los recursos del bosque y del jefe están importados")
 	battle.queue_free()
+
+
+func _test_persistent_bonuses() -> void:
+	var base: Variant = _new_battle("iter16-bonus-base")
+	var modified: Variant = _new_battle("iter16-bonus-modified", "iteration_16_horde", {
+		"tree_progress_modifiers": {"core_health_multiplier": 1.05, "basic_damage_multiplier": 1.03, "ability_cooldown_multiplier": 0.97},
+		"gem_loadouts": {"archer": {"instance": {"definition_id": "gema_filo"}, "effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 1}}}
+	})
+	_check(is_equal_approx(float(modified.core_max), float(base.core_max) * 1.05), "la mejora permanente aumenta la vida efectiva del árbol")
+	_check(is_equal_approx(float(modified._basic_damage(0)), float(base._basic_damage(0)) + 1.0), "la gema equipada aumenta el daño básico del guardián")
+	_check(is_equal_approx(float(modified._hero_damage_multiplier(0)), float(base._hero_damage_multiplier(0)) * 1.03), "la mejora permanente aumenta el multiplicador de daño")
+	_check(is_equal_approx(float(modified._effective_cooldown_max(0)), float(base._effective_cooldown_max(0)) * 0.97), "la mejora permanente reduce la recarga efectiva")
+	base.queue_free()
+	modified.queue_free()
 
 
 func _test_scenario_load_and_manual_aim() -> void:

@@ -13,7 +13,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 
 ## Verificaciones realizadas
 
-- Pruebas automatizadas de combate (44, incluidas carga del santuario de otoño y sus recursos), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- Pruebas automatizadas de combate (48, incluidas carga del santuario de otoño y efecto real de árbol y gemas), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
 - El motor importó los recursos y exportó Web y Windows sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar; también se compraron una mejora del árbol y un hito de colección.
 - Para el límite de tamaño del alojamiento se preparó una versión local con el motor comprimido y los datos en dos partes. Se comprobó que arranca en Chrome; aún no acredita publicación ni soporte en todos los navegadores.
 - Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.
