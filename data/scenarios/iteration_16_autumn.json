@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scenario_id": "iteration_16_autumn",
-  "content_version": "16.0-autumn-pilot",
+  "content_version": "16.1-horde-pilot",
   "rules_version": "16.0.1",
   "run_progression": true,
   "continuous_encounter": true,
@@ -40,6 +40,8 @@
           "sector": 1,
           "enemies": [
             "sprout",
+            "sprout",
+            "sprout",
             "sprout"
           ]
         },
@@ -48,6 +50,8 @@
           "at": 33,
           "sector": 3,
           "enemies": [
+            "sprout",
+            "runner",
             "sprout",
             "runner"
           ]
@@ -58,6 +62,8 @@
           "sector": 3,
           "enemies": [
             "sprout",
+            "sprout",
+            "sprout",
             "sprout"
           ]
         },
@@ -66,6 +72,8 @@
           "at": 56,
           "sector": 1,
           "enemies": [
+            "runner",
+            "runner",
             "runner",
             "runner"
           ],
@@ -85,6 +93,8 @@
           "sector": 2,
           "enemies": [
             "sprout",
+            "runner",
+            "sprout",
             "runner"
           ]
         },
@@ -93,6 +103,8 @@
           "at": 12,
           "sector": 0,
           "enemies": [
+            "runner",
+            "runner",
             "runner",
             "runner"
           ]
@@ -103,6 +115,7 @@
           "sector": 2,
           "enemies": [
             "shaman",
+            "sprout",
             "sprout"
           ],
           "warning_s": 3
@@ -112,6 +125,9 @@
           "at": 33,
           "sector": 0,
           "enemies": [
+            "sprout",
+            "runner",
+            "runner",
             "sprout",
             "runner",
             "runner"
@@ -132,6 +148,8 @@
           "sector": 1,
           "enemies": [
             "sprout",
+            "runner",
+            "sprout",
             "runner"
           ],
           "warning_s": 2
@@ -147,6 +165,9 @@
           "at": 1,
           "sector": 3,
           "enemies": [
+            "runner",
+            "runner",
+            "sprout",
             "runner",
             "runner",
             "sprout"
@@ -167,6 +188,7 @@
           "sector": 2,
           "enemies": [
             "shaman",
+            "runner",
             "runner"
           ],
           "warning_s": 3
@@ -177,6 +199,8 @@
           "sector": 1,
           "enemies": [
             "runner",
+            "runner",
+            "runner",
             "runner"
           ]
         },
@@ -185,6 +209,9 @@
           "at": 44,
           "sector": 0,
           "enemies": [
+            "sprout",
+            "runner",
+            "sprout",
             "sprout",
             "runner",
             "sprout"

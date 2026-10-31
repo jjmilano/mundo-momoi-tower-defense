@@ -14,6 +14,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 ## Verificaciones realizadas
 
 - Pruebas automatizadas de combate (48, incluidas carga del santuario de otoño y efecto real de árbol y gemas), equipo en combate (39), HUD (47), inventario (44), forja (61), flujo/migración (61) y árbol/gemas/santuario/colección (19).
+- Una simulación reproducible que apunta siempre al enemigo más cercano reveló que el calendario anterior sólo llegaba a 3–4 enemigos simultáneos. Se duplicaron los enemigos comunes salvo en las dos primeras entradas: el caso simulado del claro pasó de 28 a 50 apariciones y de 4 a 7 enemigos simultáneos. El caso sin apuntar pierde cerca de los 52 segundos. Una densidad experimental todavía mayor perdió en el claro y ganó en otoño. Son señales de calibración con una política automática, no una prueba de diversión ni una tasa de victoria humana.
 - El motor importó los recursos y exportó Web y Windows sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar; también se compraron una mejora del árbol y un hito de colección.
 - Para el límite de tamaño del alojamiento se preparó una versión local con el motor comprimido y los datos en dos partes. Se comprobó que arranca en Chrome; aún no acredita publicación ni soporte en todos los navegadores.
 - Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.

@@ -1,0 +1,55 @@
+extends SceneTree
+## Diagnostic policies compare pressure, not human skill or fun.
+const Battle = preload("res://scripts/battle.gd")
+const STEP := 0.05
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var rows: Array[Dictionary] = []
+	for scenario: String in ["iteration_16_horde", "iteration_16_autumn"]:
+		for policy: String in ["idle", "nearest"]:
+			for density: int in [1, 2]:
+				rows.append(_simulate(scenario, policy, density))
+	print("BALANCE16 | " + JSON.stringify(rows))
+	quit(0)
+
+func _simulate(scenario: String, policy: String, density: int) -> Dictionary:
+	var battle: Variant = Battle.new()
+	root.add_child(battle)
+	battle.set_process(false)
+	battle.setup({"run_id": "probe-" + scenario + "-" + policy, "scenario_id": scenario, "scenario_file": "res://data/scenarios/%s.json" % scenario, "manual_tree_control": true, "defense_mode": "tree", "runtime_profile_id": "squad14", "guardian_capacity": 2, "eligible_guardian_count": 2, "seed": 42, "team": ["archer", "mage"], "roster": [{"roster_instance_id": "probe:archer", "definition_id": "archer"}, {"roster_instance_id": "probe:mage", "definition_id": "mage"}]})
+	if not battle.content_valid:
+		return {"scenario": scenario, "error": battle.content_errors}
+	if density > 1:
+		for event: Dictionary in battle.encounter_schedule:
+			var enemies: Array = event.get("enemies", [])
+			for enemy_id: Variant in enemies.duplicate():
+				if str(enemy_id) in ["sprout", "runner"]: enemies.append(enemy_id)
+	battle.start_battle()
+	var maximum_alive := 0
+	var choices := 0
+	for frame in range(int(220.0 / STEP)):
+		if battle.finished: break
+		if battle.awaiting_choice:
+			var choice: Dictionary = battle.progression.get_state().get("current_choice", {})
+			var options: Array = choice.get("options", [])
+			if options.is_empty(): break
+			battle.choose_run_upgrade(str(choice.get("choice_id", "")), str(options[0].get("option_id", "")))
+			choices += 1
+			continue
+		maximum_alive = maxi(maximum_alive, battle.enemies.size())
+		if policy == "nearest" and not battle.enemies.is_empty():
+			var nearest: Dictionary = battle.enemies[0]
+			for enemy: Dictionary in battle.enemies:
+				if float(enemy.get("distance", INF)) < float(nearest.get("distance", INF)): nearest = enemy
+			battle.set_manual_aim(battle._enemy_position(nearest), true)
+			if frame % 10 == 0:
+				battle.cast_ability(0)
+				battle.cast_ability(1)
+				battle.cast_tree_emergency()
+		battle.step(STEP)
+	var result := {"scenario": scenario, "policy": policy, "density": density, "seconds": snappedf(battle.elapsed, 0.1), "finished": battle.finished, "core": snappedf(battle.core / maxf(1.0, battle.core_max), 0.01), "kills": battle.kills, "spawned": battle.spawned, "maximum_alive": maximum_alive, "choices": choices, "boss_defeated": battle.boss_defeated}
+	battle.queue_free()
+	return result

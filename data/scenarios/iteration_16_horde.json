@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scenario_id": "iteration_16_horde",
-  "content_version": "16.0-pilot-3m",
+  "content_version": "16.1-horde-pilot",
   "rules_version": "16.0.1",
   "run_progression": true,
   "continuous_encounter": true,
@@ -18,12 +18,67 @@
       "name": "El claro",
       "loot_kind": "ward",
       "events": [
-        {"id": "c1-01", "at": 2, "sector": 0, "enemies": ["sprout"]},
-        {"id": "c1-02", "at": 12, "sector": 0, "enemies": ["sprout"]},
-        {"id": "c1-03", "at": 22, "sector": 0, "enemies": ["sprout", "sprout"]},
-        {"id": "c1-04", "at": 33, "sector": 2, "enemies": ["sprout", "runner"]},
-        {"id": "c1-05", "at": 47, "sector": 2, "enemies": ["sprout", "sprout"]},
-        {"id": "c1-06", "at": 56, "sector": 0, "enemies": ["runner", "runner"], "warning_s": 2}
+        {
+          "id": "c1-01",
+          "at": 2,
+          "sector": 0,
+          "enemies": [
+            "sprout"
+          ]
+        },
+        {
+          "id": "c1-02",
+          "at": 12,
+          "sector": 0,
+          "enemies": [
+            "sprout"
+          ]
+        },
+        {
+          "id": "c1-03",
+          "at": 22,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "id": "c1-04",
+          "at": 33,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "runner",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "id": "c1-05",
+          "at": 47,
+          "sector": 2,
+          "enemies": [
+            "sprout",
+            "sprout",
+            "sprout",
+            "sprout"
+          ]
+        },
+        {
+          "id": "c1-06",
+          "at": 56,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ],
+          "warning_s": 2
+        }
       ]
     },
     {
@@ -32,23 +87,132 @@
       "loot_kind": "spark",
       "choice_reward": true,
       "events": [
-        {"id": "c2-01", "at": 2, "sector": 1, "enemies": ["sprout", "runner"]},
-        {"id": "c2-02", "at": 12, "sector": 3, "enemies": ["runner"]},
-        {"id": "c2-03", "at": 22, "sector": 1, "enemies": ["shaman", "sprout"], "warning_s": 3},
-        {"id": "c2-04", "at": 33, "sector": 3, "enemies": ["sprout", "runner", "runner"]},
-        {"id": "c2-05", "at": 44, "sector": 2, "enemies": ["elite"], "warning_s": 4},
-        {"id": "c2-06", "at": 54, "sector": 0, "enemies": ["sprout", "runner"], "warning_s": 2}
+        {
+          "id": "c2-01",
+          "at": 2,
+          "sector": 1,
+          "enemies": [
+            "sprout",
+            "runner",
+            "sprout",
+            "runner"
+          ]
+        },
+        {
+          "id": "c2-02",
+          "at": 12,
+          "sector": 3,
+          "enemies": [
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "c2-03",
+          "at": 22,
+          "sector": 1,
+          "enemies": [
+            "shaman",
+            "sprout",
+            "sprout"
+          ],
+          "warning_s": 3
+        },
+        {
+          "id": "c2-04",
+          "at": 33,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "runner",
+            "runner",
+            "sprout",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "c2-05",
+          "at": 44,
+          "sector": 2,
+          "enemies": [
+            "elite"
+          ],
+          "warning_s": 4
+        },
+        {
+          "id": "c2-06",
+          "at": 54,
+          "sector": 0,
+          "enemies": [
+            "sprout",
+            "runner",
+            "sprout",
+            "runner"
+          ],
+          "warning_s": 2
+        }
       ]
     },
     {
       "chapter_id": "root_guardian",
       "name": "La raíz antigua",
       "events": [
-        {"id": "c3-01", "at": 1, "sector": 2, "enemies": ["runner", "sprout"]},
-        {"id": "c3-02", "at": 8, "sector": 3, "enemies": ["boss"], "warning_s": 6},
-        {"id": "c3-03", "at": 19, "sector": 1, "enemies": ["shaman", "runner"], "warning_s": 3},
-        {"id": "c3-04", "at": 31, "sector": 0, "enemies": ["runner", "runner"]},
-        {"id": "c3-05", "at": 44, "sector": 3, "enemies": ["sprout", "runner", "sprout"]}
+        {
+          "id": "c3-01",
+          "at": 1,
+          "sector": 2,
+          "enemies": [
+            "runner",
+            "sprout",
+            "runner",
+            "sprout"
+          ]
+        },
+        {
+          "id": "c3-02",
+          "at": 8,
+          "sector": 3,
+          "enemies": [
+            "boss"
+          ],
+          "warning_s": 6
+        },
+        {
+          "id": "c3-03",
+          "at": 19,
+          "sector": 1,
+          "enemies": [
+            "shaman",
+            "runner",
+            "runner"
+          ],
+          "warning_s": 3
+        },
+        {
+          "id": "c3-04",
+          "at": 31,
+          "sector": 0,
+          "enemies": [
+            "runner",
+            "runner",
+            "runner",
+            "runner"
+          ]
+        },
+        {
+          "id": "c3-05",
+          "at": 44,
+          "sector": 3,
+          "enemies": [
+            "sprout",
+            "runner",
+            "sprout",
+            "sprout",
+            "runner",
+            "sprout"
+          ]
+        }
       ]
     }
   ]
