@@ -10,23 +10,25 @@ func _run() -> void:
 	var rows: Array[Dictionary] = []
 	for scenario: String in ["iteration_16_horde", "iteration_16_autumn"]:
 		for policy: String in ["idle", "nearest", "delayed_1s"]:
-			for density: int in [1, 2]:
+			for density: String in ["baseline", "plus_one", "double"]:
 				rows.append(_simulate(scenario, policy, density))
 	print("BALANCE16 | " + JSON.stringify(rows))
 	quit(0)
 
-func _simulate(scenario: String, policy: String, density: int) -> Dictionary:
+func _simulate(scenario: String, policy: String, density: String) -> Dictionary:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
 	battle.set_process(false)
 	battle.setup({"run_id": "probe-" + scenario + "-" + policy, "scenario_id": scenario, "scenario_file": "res://data/scenarios/%s.json" % scenario, "manual_tree_control": true, "defense_mode": "tree", "runtime_profile_id": "squad14", "guardian_capacity": 2, "eligible_guardian_count": 2, "seed": 42, "team": ["archer", "mage"], "roster": [{"roster_instance_id": "probe:archer", "definition_id": "archer"}, {"roster_instance_id": "probe:mage", "definition_id": "mage"}]})
 	if not battle.content_valid:
 		return {"scenario": scenario, "error": battle.content_errors}
-	if density > 1:
+	if density != "baseline":
 		for event: Dictionary in battle.encounter_schedule:
 			var enemies: Array = event.get("enemies", [])
 			for enemy_id: Variant in enemies.duplicate():
-				if str(enemy_id) in ["sprout", "runner"]: enemies.append(enemy_id)
+				if str(enemy_id) in ["sprout", "runner"]:
+					enemies.append(enemy_id)
+					if density == "plus_one": break
 	battle.start_battle()
 	var maximum_alive := 0
 	var choices := 0
