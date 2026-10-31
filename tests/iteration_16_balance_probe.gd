@@ -9,7 +9,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var rows: Array[Dictionary] = []
 	for scenario: String in ["iteration_16_horde", "iteration_16_autumn"]:
-		for policy: String in ["idle", "nearest"]:
+		for policy: String in ["idle", "nearest", "delayed_1s"]:
 			for density: int in [1, 2]:
 				rows.append(_simulate(scenario, policy, density))
 	print("BALANCE16 | " + JSON.stringify(rows))
@@ -40,11 +40,12 @@ func _simulate(scenario: String, policy: String, density: int) -> Dictionary:
 			choices += 1
 			continue
 		maximum_alive = maxi(maximum_alive, battle.enemies.size())
-		if policy == "nearest" and not battle.enemies.is_empty():
+		if policy != "idle" and not battle.enemies.is_empty():
 			var nearest: Dictionary = battle.enemies[0]
 			for enemy: Dictionary in battle.enemies:
 				if float(enemy.get("distance", INF)) < float(nearest.get("distance", INF)): nearest = enemy
-			battle.set_manual_aim(battle._enemy_position(nearest), true)
+			if policy == "nearest" or frame % 20 == 0:
+				battle.set_manual_aim(battle._enemy_position(nearest), true)
 			if frame % 10 == 0:
 				battle.cast_ability(0)
 				battle.cast_ability(1)
