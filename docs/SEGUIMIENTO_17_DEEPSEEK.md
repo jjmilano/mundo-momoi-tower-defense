@@ -10,13 +10,13 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | --- | --- | --- | --- |
 | G00 — baseline, índice de pruebas y fixtures | verificado | `6159293` | `tests/iteration_17_fixtures.gd` (36 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
 | G01 — apuntado y lectura del guardián activo | verificado | `2b561af` | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
-| G02 — calibración de clases y cobertura | verificado | `d6c91f9` | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
+| G02 — calibración de clases y cobertura | auditoría verificada | `d6c91f9` | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
 | G03 — director de hordas con ritmo | verificado | `a4b7fa4` | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
-| G04 — builds que transforman el combate | verificado | `6d1ea5b` | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
+| G04 — builds que transforman el combate | parcial: sin grabación de dos rutas | `6d1ea5b` | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
 | G05 — enemigos y jefe con contrajuego | verificado | `7c72821` | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
-| G06 — HUD orgánico y presentación | verificado | `350c927` | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
-| G07 — guardianes y armería visual | verificado | `8459590` | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
-| G08 — progreso y economía | verificado | `14d4cec` | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
+| G06 — HUD orgánico y presentación | parcial: HUD/recompensa; arte no tocado | `350c927` | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
+| G07 — guardianes y armería visual | parcial: lista, no cuadrícula | `8459590` | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
+| G08 — progreso y economía | auditoría verificada | `14d4cec` | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
 | G09 — expresividad audiovisual | verificado (rutas) | `919711b` | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
 | G10 — rendimiento, arquitectura y legado | verificado (medición) | `de5f921` | Frame time real 18/25/40/60 a dos resoluciones; inventario de legado sin poda |
 | G11 — entrega local y validación | verificado (técnico) / pendiente (humano) | `c787bd2` | Export v17, manifiesto, revisión web y protocolo humano; muestra de personas pendiente |
@@ -606,6 +606,68 @@ Apéndice para Drive (Codex sincroniza): «Corte 17: control y lectura del guard
 build, director con tregua y diferido, contrajuego de jefe, HUD con desglose de recompensa, armería con 100
 piezas y economía auditada. 522 comprobaciones en 17 suites; build local v17 con manifiesto. Pendiente:
 sesión humana, teléfono, audio y carta/resultado en navegador. Sin publicación.»
+
+## Tanda de correcciones R1–R4 (revisión de coordinación)
+
+Fecha: 01/11/2026. Fuente revisada: `docs/REVISION_COORDINACION_17.md` (`70193d4`). HEAD de partida
+`a9f5b85`.
+
+### R1 — bloqueo del jefe por básicos que interrumpen
+
+Reproducción (`tests/iteration_17_boss_lock.gd`): build legal de Paladín con familia Amparo 2/2
+(`amparo_weapon_sentinel` + `amparo_bond_all`), jefe con vida completa, apuntado fijo al jefe durante 20 s.
+Antes de la corrección: 8 avisos de jefe, **8 interrumpidos, 0 impactos, 0 golpes al árbol**; el jefe nunca
+completó una acción. Se confirma el bloqueo.
+
+Corrección en `scripts/battle.gd` y `data/enemies.json`:
+- Una interrupción por ataque básico (`source == "amparo_basic"`) sigue cortando el ataque actual, pero
+  deja `basic_interrupt_immunity` durante `basic_interrupt_window_s` (2,6 s) y una recuperación corta
+  (0,8 s) en el jefe. Durante esa ventana los básicos no vuelven a cancelar; las habilidades con recarga
+  siguen interrumpiendo y la resistencia de control sigue acortando su aturdimiento.
+- Se registra `boss_basic_interrupt_window` y `interruption` con `reason: boss_interrupt_window`.
+- No se cambió el daño, el alcance ni la utilidad de una interrupción oportuna.
+
+Después de la corrección, en la misma ventana: 8 avisos, 4 interrumpidos, **3 impactos y 3 golpes al árbol**;
+el jefe completó ataques y siguió recibiendo interrupciones puntuales. Evidencia:
+`evidence/iteracion-17/r1/boss-lock.json` y el log del test (8 checks).
+
+### R2 — limpieza de la suite de control
+
+El aviso no era ruido del fixture: `RunHUD` sacaba `_portrait_separator` del árbol con `remove_child()` al
+entrar en layouts móviles y no lo liberaba si el HUD se cerraba en ese estado. Quedaba un `VSeparator`
+huérfano con su `StyleBoxFlat` (1 RID CanvasItem + 3 ObjectDB). Corrección: el separador permanece
+emparentado y sólo se oculta/muestra. La prueba de control ahora recorre tres ciclos de orientación y
+comprueba que el separador sigue en el árbol; con `--verbose` ya no aparecen instancias filtradas.
+`iteration_17_control` pasa de 25 a 28 comprobaciones.
+
+### R3 — carta y resultado en web aislada
+
+Se sirvió el export v17 en un origen nuevo (`127.0.0.1:8771`), con pestaña activa
+(`Page.bringToFront`, foco emulado, ventana normal). El build arranca, acepta apuntado, pausa, abandono y
+persistencia. El avance de la partida sigue limitado por el navegador: con tiempo real sólo avanzó ~4 s en
+20 s, y con `Emulation.setVirtualTimePolicy` se logró un avance de ~10 s (reloj 02:56 → 02:46, 1 XP y daño
+visible), insuficiente para llegar a la carta. **Carta y resultado en web no se completaron**; se registra
+el límite y no se repite el mismo intento. Los estados siguen verificados en la ejecución de escritorio.
+Capturas: `evidence/iteracion-17/r3/web-r3-hub.png`, `web-r3-virtual-30s.png` y `web-r3-advance-4.png`
+(avance de ~10 s con 1 XP y daño visible, sin carta).
+
+### R4 — alcance y etiquetas
+
+El tablero se corrigió para no presentar como completo lo que es auditoría o entrega parcial:
+- G02 y G08: **auditoría verificada**, sin cambio de cifras ni prueba de retención.
+- G04: rutas probadas, **sin grabación de dos partidas**; el Paladín sigue sin evolución.
+- G06: HUD y recompensa; **no se modificaron animaciones, movimientos ni shaders**.
+- G07: demostración de patrón y armería con 100 piezas; **lista vertical, no cuadrícula**; sin fixtures
+  6/12 porque sólo hay tres definiciones.
+- G09: rutas y límites de audio; **sin escucha real**.
+- G10: medición y inventario; **sin poda de legado**.
+- G11: build local y revisión web parcial; **carta/resultado web y muestra humana pendientes**.
+
+### Cierre de la tanda
+
+Regresión final: 18 suites y **533 comprobaciones en verde** (`evidence/iteracion-17/r1-r2/*.log`), incluida
+`iteration_17_boss_lock` (8) y `iteration_17_control` (28). El runtime cambió (R1/R2), así que se regenera
+export local y manifiesto con el HEAD de esta tanda. Sin merge ni publicación.
 
 ## Plantilla de reporte por paquete
 

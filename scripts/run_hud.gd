@@ -561,8 +561,9 @@ func _layout_for_size() -> void:
 func _set_mobile_landscape_layout(enabled: bool) -> void:
 	_mobile_landscape_layout = enabled
 	if enabled:
-		if _portrait_separator.get_parent() == _bottom_row:
-			_bottom_row.remove_child(_portrait_separator)
+		# El separador permanece en el árbol y sólo se oculta: sacarlo sin liberarlo
+		# dejaba un CanvasItem huérfano al cerrar el combate en ese layout.
+		_portrait_separator.hide()
 		_power_group.custom_minimum_size.x = 122.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
 		_emergency_label.show()
@@ -571,7 +572,8 @@ func _set_mobile_landscape_layout(enabled: bool) -> void:
 	else:
 		if _portrait_separator.get_parent() != _bottom_row:
 			_bottom_row.add_child(_portrait_separator)
-			_bottom_row.move_child(_portrait_separator, 1)
+		_bottom_row.move_child(_portrait_separator, 1)
+		_portrait_separator.show()
 		_power_group.custom_minimum_size.x = 128.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
 		_emergency_label.show()
@@ -588,7 +590,7 @@ func _set_mobile_portrait_layout(enabled: bool) -> void:
 			_bottom_row.remove_child(_roster_scroll)
 			_mobile_roster_row.add_child(_roster_scroll)
 		if _portrait_separator.get_parent() == _bottom_row:
-			_bottom_row.remove_child(_portrait_separator)
+			_portrait_separator.hide()
 		if _power_group.get_parent() == _bottom_row:
 			_bottom_row.remove_child(_power_group)
 			_mobile_power_row.add_child(_power_group)
@@ -611,8 +613,10 @@ func _set_mobile_portrait_layout(enabled: bool) -> void:
 			_bottom_row.add_child(_roster_scroll)
 		if _power_group.get_parent() == _mobile_power_row:
 			_mobile_power_row.remove_child(_power_group)
-			_bottom_row.add_child(_portrait_separator)
 			_bottom_row.add_child(_power_group)
+		if _portrait_separator.get_parent() != _bottom_row:
+			_bottom_row.add_child(_portrait_separator)
+		_portrait_separator.show()
 		_bottom_row.move_child(_roster_scroll, 0)
 		_bottom_row.move_child(_portrait_separator, 1)
 		_bottom_row.move_child(_power_group, 2)

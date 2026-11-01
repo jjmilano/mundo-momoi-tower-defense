@@ -79,6 +79,7 @@
     "control_resistance_max": 0.75,
     "control_resistance_step": 0.2,
     "control_resistance_reset_s": 5.0,
+    "basic_interrupt_window_s": 2.6,
     "radius": 24,
     "color": "8b72b5",
     "attacks": [
@@ -117,6 +118,7 @@
     "control_resistance_max": 0.75,
     "control_resistance_step": 0.2,
     "control_resistance_reset_s": 5.0,
+    "basic_interrupt_window_s": 2.6,
     "radius": 24,
     "color": "d59a65",
     "attacks": [

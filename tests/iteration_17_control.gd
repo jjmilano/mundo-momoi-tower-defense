@@ -66,9 +66,10 @@ func _run() -> void:
 	_test_learned_hints(hud)
 	_test_portrait_long_press(hud)
 	_test_focus_out(hud)
+	await _test_hud_cycles()
 	_test_battle_geometry()
 	_test_three_guardian_config()
-	host.queue_free()
+	host.free()
 	await process_frame
 	if failures.is_empty():
 		print("RESULT | PASS | %d control checks" % checks)
@@ -141,6 +142,24 @@ func _test_focus_out(hud: Control) -> void:
 	_check(not is_instance_valid(hud.get("_pressed_portrait")), "perder el foco cancela el gesto de retrato")
 
 
+func _test_hud_cycles() -> void:
+	for cycle: int in range(3):
+		var host := Control.new()
+		host.size = Vector2(393, 844) if cycle % 2 == 0 else Vector2(844, 393)
+		root.add_child(host)
+		var hud: Control = RunHUD.new()
+		host.add_child(hud)
+		hud.configure(roster, units)
+		hud.set_manual_tree_control(true)
+		await process_frame
+		hud.size = Vector2(844, 393) if cycle % 2 == 0 else Vector2(393, 844)
+		hud.call("_layout_for_size")
+		await process_frame
+		var separator: Variant = hud.get("_portrait_separator")
+		_check(is_instance_valid(separator) and separator.get_parent() != null, "el separador del HUD sigue en el árbol en el ciclo %d" % (cycle + 1))
+		host.free()
+
+
 func _test_battle_geometry() -> void:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
@@ -182,7 +201,7 @@ func _test_battle_geometry() -> void:
 	var effects_before: int = battle.effects.size()
 	battle._update_basic_attacks(0.5)
 	_check(battle.effects.size() == effects_before, "fuera de alcance no se crea un ataque")
-	battle.queue_free()
+	battle.free()
 
 
 func _test_three_guardian_config() -> void:
@@ -207,7 +226,7 @@ func _test_three_guardian_config() -> void:
 	battle.setup(config)
 	_check(bool(battle.content_valid), "una plantilla de tres guardianes inicia la defensa: " + str(battle.content_errors))
 	_check(int(battle.guardian_capacity) == 3, "la capacidad de tres guardianes llega a Battle")
-	battle.queue_free()
+	battle.free()
 	app.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path + ".bak"))
