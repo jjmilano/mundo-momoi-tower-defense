@@ -32,3 +32,9 @@ Para repetir, ejecutá `tests/iteration_19_result_flow.gd` con Godot 4.7.2 y arg
 ## Límites
 
 La integración controla tres impactos para recorrer la señal, el guardado y el premio sin esperar una partida completa. No es una sesión jugada. Las capturas no prueban diversión, compatibilidad con un teléfono físico, export web ni una publicación.
+
+## Corrección de la prueba heredada de armería
+
+La suite `tests/iteration_16_flow_migration.tscn` conservaba dos expectativas de la armería anterior: buscaba el texto retirado **Piezas compatibles** y esperaba ver la comparación con el inspector todavía plegado. Se actualizó únicamente el test para seguir el flujo actual: cuadrícula con la pieza poseída, apertura de **Comparar**, detalle de comparación/afinidad y confirmación de venta. También comprueba que cancelar no altere saldo ni inventario y que confirmar venda una sola vez y persista el recibo. La migración y sus comprobaciones de recibos no se modificaron; no cambió runtime.
+
+Ejecución aislada de la escena: **69 checks en verde**, con `APPDATA` y `MOMOI_TEST_APPDATA` exclusivos para el proceso y comprobación de `user://` antes de instanciar MainApp. Log completo: [migration-updated.log](../evidence/iteracion-19/migration-updated.log).

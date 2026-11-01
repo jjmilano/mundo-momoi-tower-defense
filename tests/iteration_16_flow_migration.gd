@@ -6,6 +6,20 @@ const MainApp = preload("res://scripts/main.gd")
 const RefugeUI = preload("res://scripts/refuge_ui.gd")
 const ItemInventoryScript = preload("res://scripts/item_inventory.gd")
 
+class ArmoryFlowApp extends "res://scripts/main.gd":
+	var confirmed_sale_calls: int = 0
+	var last_sale: Dictionary = {}
+
+	func _ready() -> void:
+		pass
+
+	func _sell_item(instance_id: String) -> void:
+		confirmed_sale_calls += 1
+		last_sale = expedition.sell_item(instance_id, "armory-ui-confirmed-%d" % confirmed_sale_calls)
+
+	func show_hub(message: String = "") -> void:
+		hub_message = message
+
 var checks: int = 0
 var failures: Array[String] = []
 var fixture_dir: String = ""
@@ -54,13 +68,18 @@ func _remove_fixture_files() -> void:
 
 
 func _run() -> void:
+	if not _has_isolated_user_data():
+		_check(false, "APPDATA y user:// están aislados antes de cargar el flujo Main")
+		get_tree().quit(2)
+		return
+	_check(true, "APPDATA y user:// están aislados antes de cargar el flujo Main")
 	fixture_dir = "user://iteration_16_flow_migration_%d" % Time.get_ticks_usec()
 	var absolute_dir: String = ProjectSettings.globalize_path(fixture_dir)
 	_check(DirAccess.make_dir_recursive_absolute(absolute_dir) == OK, "crea un directorio de fixtures aislado")
 	_test_single_defender_config()
 	_test_profile_migration_and_rewards()
 	_test_two_run_equipment_persistence()
-	_test_armory_ui_build()
+	await _test_armory_ui_build()
 	_test_pending_reward_recovery()
 	_test_backup_recovery()
 	_test_future_save_protection()
@@ -101,7 +120,6 @@ func _test_single_defender_config() -> void:
 	_check(config.has("item_loadouts") and config.has("item_definitions") and config.has("affinity_modifiers"), "el snapshot inmutable de piezas y afinidades llega a Battle")
 	var refuge_source: String = FileAccess.get_file_as_string("res://scripts/refuge_ui.gd")
 	_check(refuge_source.contains("_action_button(\"Defender\"") and not refuge_source.contains("Entrenar") and not refuge_source.contains("Incursión"), "el refugio expone una sola acción de entrada")
-	_check(refuge_source.contains("Piezas compatibles") and refuge_source.contains("_confirm_sell_item") and not refuge_source.contains("Equilibrado") and not refuge_source.contains("Contundente"), "la armería usa piezas poseídas, comparación y venta confirmada sin presets visibles")
 	app.free()
 
 
@@ -211,7 +229,8 @@ func _test_armory_ui_build() -> void:
 	next["items"] = item_model.call("export_state")
 	var saved_loot: bool = bool(loot.get("accepted", false)) and store.call("_commit", next)
 	_check(saved_loot, "prepara una pieza no equipada para probar la armería")
-	var app: Variant = MainApp.new()
+	var app: Variant = ArmoryFlowApp.new()
+	add_child(app)
 	app.expedition = store
 	app.unit_info = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
 	app.inspected_hero = "archer"
@@ -219,18 +238,85 @@ func _test_armory_ui_build() -> void:
 	app.set_meta("refuge_item_slot_archer", "bond")
 	var ui: RefCounted = RefugeUI.new()
 	ui.set("_app", app)
+	var dialog_root: Control = Control.new()
+	add_child(dialog_root)
+	ui.set("_root", dialog_root)
 	var body: VBoxContainer = VBoxContainer.new()
 	add_child(body)
 	ui.set("_body", body)
 	ui.call("_build_armory_page")
-	_check(_tree_contains_text(body, "Vender · 3 luz") and _tree_contains_text(body, "Ahora:") and _tree_contains_text(body, "Al equipar:"), "la armería presenta comparación, afinidad y venta confirmada para una pieza poseída")
+	var grid: GridContainer = body.find_child("ArmoryGrid", true, false) as GridContainer
+	var compare_button: Button = _find_button(body, "Comparar")
+	_check(grid != null and grid.get_child_count() == 1 and compare_button != null, "la vista inicial muestra la cuadrícula con la pieza poseída y el inspector plegado")
+	_check(not _tree_contains_text(body, "Comparación") and _tree_contains_text(body, "Piezas · 1"), "la selección se resume sin desplegar el detalle")
+	if compare_button != null:
+		compare_button.pressed.emit()
+	_check(bool(app.get_meta("refuge_armory_inspector_expanded", false)), "el control Comparar abre el inspector")
+	_rebuild_armory(ui, body)
+	_check(_tree_contains_text(body, "Comparación") and _tree_contains_text(body, "Ahora:") and _tree_contains_text(body, "Con esta pieza:") and _tree_contains_text(body, "Al equipar:"), "el inspector muestra comparación actual, propuesta y afinidad")
+	var sell_button: Button = _find_button(body, "Vender · 3 luz")
+	_check(sell_button != null, "el inspector ofrece vender la pieza seleccionada")
 	_check(not _tree_contains_text(body, "Equilibrado") and not _tree_contains_text(body, "Ligero") and not _tree_contains_text(body, "Contundente"), "la vista real no presenta etiquetas de los presets retirados")
-	var sale: Dictionary = store.sell_item("reward:armory-ui-loot:0", "armory-ui-sale")
-	_check(bool(sale.get("accepted", false)) and int(sale.get("proceeds", 0)) == 3 and int(store.data.get("light", 0)) == ExpeditionStore.STARTING_LIGHT + 3, "vender integra la luz y retirar la pieza en una sola escritura")
+	var initial_light: int = int(store.data.get("light", 0))
+	if sell_button != null:
+		sell_button.pressed.emit()
+	var cancel_dialog: ConfirmationDialog = _find_confirmation_dialog(dialog_root)
+	_check(cancel_dialog != null and cancel_dialog.title == "Vender pieza" and cancel_dialog.dialog_text.contains("3 luz") and cancel_dialog.dialog_text.contains("no se puede deshacer"), "la venta abre una confirmación con monto y advertencia reales")
+	if cancel_dialog != null:
+		cancel_dialog.canceled.emit()
+		await get_tree().process_frame
+	_check(int(store.data.get("light", 0)) == initial_light and not store.item_instance("reward:armory-ui-loot:0").is_empty(), "cancelar conserva saldo e inventario")
+	if sell_button != null:
+		sell_button.pressed.emit()
+	var confirm_dialog: ConfirmationDialog = _find_confirmation_dialog(dialog_root)
+	_check(confirm_dialog != null, "se puede volver a abrir la confirmación tras cancelar")
+	if confirm_dialog != null:
+		confirm_dialog.confirmed.emit()
+	_check(app.confirmed_sale_calls == 1 and bool(app.last_sale.get("accepted", false)), "confirmar dispara una sola venta de inventario")
+	_check(int(store.data.get("light", 0)) == initial_light + 3 and store.item_instance("reward:armory-ui-loot:0").is_empty(), "la venta confirmada acredita luz y retira la instancia en una escritura")
 	var reloaded: Variant = ExpeditionStore.new(fixture_dir.path_join("armory-ui.json"))
-	_check(int(reloaded.data.get("light", 0)) == ExpeditionStore.STARTING_LIGHT + 3 and reloaded.item_instance("reward:armory-ui-loot:0").is_empty(), "la venta persiste en el guardado local")
+	_check(int(reloaded.data.get("light", 0)) == initial_light + 3 and reloaded.item_instance("reward:armory-ui-loot:0").is_empty(), "la venta confirmada persiste en el guardado local")
 	body.queue_free()
-	app.free()
+	dialog_root.queue_free()
+	app.queue_free()
+
+
+func _rebuild_armory(ui: RefCounted, body: VBoxContainer) -> void:
+	for child: Node in body.get_children():
+		body.remove_child(child)
+		child.free()
+	ui.call("_build_armory_page")
+
+
+func _find_button(node: Node, text_value: String) -> Button:
+	if node is Button and str(node.text) == text_value:
+		return node as Button
+	for child: Node in node.get_children():
+		var found: Button = _find_button(child, text_value)
+		if found != null:
+			return found
+	return null
+
+
+func _find_confirmation_dialog(node: Node) -> ConfirmationDialog:
+	for child: Node in node.get_children():
+		if child is ConfirmationDialog and not child.is_queued_for_deletion():
+			return child as ConfirmationDialog
+		var found: ConfirmationDialog = _find_confirmation_dialog(child)
+		if found != null:
+			return found
+	return null
+
+
+func _has_isolated_user_data() -> bool:
+	var expected_appdata: String = OS.get_environment("MOMOI_TEST_APPDATA")
+	var actual_appdata: String = OS.get_environment("APPDATA")
+	if expected_appdata.is_empty() or actual_appdata.is_empty() or not expected_appdata.is_absolute_path():
+		return false
+	var normalized_expected: String = expected_appdata.replace("\\", "/").simplify_path().to_lower().trim_suffix("/")
+	var normalized_actual: String = actual_appdata.replace("\\", "/").simplify_path().to_lower().trim_suffix("/")
+	var normalized_user_data: String = OS.get_user_data_dir().replace("\\", "/").simplify_path().to_lower()
+	return normalized_actual == normalized_expected and normalized_user_data.begins_with(normalized_expected + "/")
 
 
 func _tree_contains_text(node: Node, needle: String) -> bool:
