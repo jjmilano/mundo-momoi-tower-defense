@@ -617,7 +617,8 @@ Fecha: 01/11/2026. Fuente revisada: `docs/REVISION_COORDINACION_17.md` (`70193d4
 Reproducción (`tests/iteration_17_boss_lock.gd`): build legal de Paladín con familia Amparo 2/2
 (`amparo_weapon_sentinel` + `amparo_bond_all`), jefe con vida completa, apuntado fijo al jefe durante 20 s.
 Antes de la corrección: 8 avisos de jefe, **8 interrumpidos, 0 impactos, 0 golpes al árbol**; el jefe nunca
-completó una acción. Se confirma el bloqueo.
+completó una acción. La ablación controlada sin ventana reproduce el contrato anterior con más claridad:
+**16 avisos, 16 interrumpidos, 0 impactos, 0 golpes al árbol**. Se confirma el bloqueo.
 
 Corrección en `scripts/battle.gd` y `data/enemies.json`:
 - Una interrupción por ataque básico (`source == "amparo_basic"`) sigue cortando el ataque actual, pero
@@ -628,8 +629,8 @@ Corrección en `scripts/battle.gd` y `data/enemies.json`:
 - No se cambió el daño, el alcance ni la utilidad de una interrupción oportuna.
 
 Después de la corrección, en la misma ventana: 8 avisos, 4 interrumpidos, **3 impactos y 3 golpes al árbol**;
-el jefe completó ataques y siguió recibiendo interrupciones puntuales. Evidencia:
-`evidence/iteracion-17/r1/boss-lock.json` y el log del test (8 checks).
+el jefe completó ataques y siguió recibiendo interrupciones puntuales. La prueba incluye la comparación
+con/sin ventana (10 checks) y escribe `evidence/iteracion-17/r1/boss-lock.json` con ambos casos.
 
 ### R2 — limpieza de la suite de control
 
@@ -665,10 +666,12 @@ El tablero se corrigió para no presentar como completo lo que es auditoría o e
 
 ### Cierre de la tanda
 
-Regresión final: 18 suites y **533 comprobaciones en verde** (`evidence/iteracion-17/r1-r2/*.log`), incluida
-`iteration_17_boss_lock` (8) y `iteration_17_control` (28). El runtime cambió (R1/R2), así que se regenera
-export local y manifiesto con el HEAD de esta tanda: `exports/v17-opencode-20261101-r2` (Web/Windows,
-salida 0) y `evidence/iteracion-17/r1-r2/export-manifest.json` con HEAD `8280479`. Sin merge ni publicación.
+Regresión final: 18 suites y **535 comprobaciones en verde** (`evidence/iteracion-17/r1-r2-final/*.log`),
+incluida `iteration_17_boss_lock` (10) y `iteration_17_control` (28). El runtime cambió (R1/R2), así que se
+regenera export local y manifiesto con el HEAD de esta tanda: `exports/v17-opencode-20261101-r2`
+(Web/Windows, salida 0) y `evidence/iteracion-17/r1-r2/export-manifest.json` con HEAD `8280479`. La
+ampliación posterior del test de jefe (8→10 checks) no cambia runtime; el export sigue correspondiendo a
+`8280479`. Sin merge ni publicación.
 
 ## Plantilla de reporte por paquete
 

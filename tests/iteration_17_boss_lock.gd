@@ -1,7 +1,7 @@
 extends SceneTree
 ## R1 de la revisión 17: reproducir si una build legal con interrupción por
 ## ataque básico (familia Amparo 2/2) impide que el jefe complete ataques.
-## No es un playtest; es una simulación con apuntado fijo.
+## Incluye una ablación controlada sin ventana de respuesta para comparar.
 
 const Battle = preload("res://scripts/battle.gd")
 const ItemInventoryScript = preload("res://scripts/item_inventory.gd")
@@ -42,11 +42,34 @@ func _run() -> void:
 	_check(bool(inventory.equip("sentinel", "weapon", "reward:r1-amparo:0", "r1-eq-1").get("accepted", false)), "equipa el arma Amparo del Paladín")
 	_check(bool(inventory.equip("sentinel", "bond", "reward:r1-amparo:1", "r1-eq-2").get("accepted", false)), "equipa el vínculo Amparo del Paladín")
 	var snapshot: Dictionary = inventory.build_run_snapshot(ROSTER)
+	var with_window: Dictionary = _run_scenario(snapshot, false)
+	var without_window: Dictionary = _run_scenario(snapshot, true)
+	var report: Dictionary = {
+		"window_s": WINDOW_S,
+		"with_window": with_window,
+		"without_window": without_window
+	}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://evidence/iteracion-17/r1"))
+	var file: FileAccess = FileAccess.open("res://evidence/iteracion-17/r1/boss-lock.json", FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "\t"))
+		file.close()
+	print("BOSS_LOCK | " + JSON.stringify(report))
+	_check(bool(with_window.get("interrupt_enabled", false)), "el básico del Paladín puede interrumpir preparaciones")
+	_check(int(with_window.get("started", 0)) > 0, "el jefe inicia ataques durante la ventana")
+	_check(int(with_window.get("impacts", 0)) > 0, "con ventana, el jefe completa al menos un ataque")
+	_check(int(with_window.get("tree_hits", 0)) > 0, "con ventana, un ataque completado llega al árbol")
+	_check(int(without_window.get("impacts", 0)) == 0, "sin ventana de respuesta se reproduce el bloqueo (0 impactos)")
+	_check(int(without_window.get("interrupted", 0)) > 0, "la ablación confirma que los básicos cancelan sin ventana")
+	_finish()
+
+
+func _run_scenario(snapshot: Dictionary, force_no_window: bool) -> Dictionary:
 	var battle: Variant = Battle.new()
 	root.add_child(battle)
 	battle.set_process(false)
 	var config: Dictionary = {
-		"run_id": "r1-boss-lock",
+		"run_id": "r1-boss-lock-%s" % ("nowindow" if force_no_window else "window"),
 		"scenario_id": "iteration_16_horde",
 		"scenario_file": "res://data/scenarios/iteration_16_horde.json",
 		"manual_tree_control": true,
@@ -61,10 +84,8 @@ func _run() -> void:
 	config.merge(snapshot, true)
 	battle.setup(config)
 	if not bool(battle.content_valid):
-		battle.queue_free()
-		_check(false, "la build legal carga el combate")
-		_finish()
-		return
+		battle.free()
+		return {"error": battle.content_errors}
 	battle.start_battle()
 	battle.encounter_schedule.clear()
 	battle.run_spawn_queue.clear()
@@ -73,66 +94,44 @@ func _run() -> void:
 	battle.run_progression_enabled = false
 	battle.progression = null
 	var interrupt_enabled: bool = bool(battle._combat_effect_value(0, "basic", "interrupt_windup", false))
-	_check(interrupt_enabled, "el básico del Paladín puede interrumpir preparaciones")
 	battle._spawn_enemy(false, "boss", 0, -1)
 	var boss: Dictionary = battle.enemies[-1]
 	boss["distance"] = 40.0
 	boss["angle"] = 0.0
 	battle.set_controlled_guardian("r1:sentinel")
-	var started: int = 0
-	var interrupted: int = 0
-	var impacts: int = 0
-	var tree_hits: int = 0
-	var cancelled_phase: int = 0
-	var patterns: Dictionary = {}
 	var steps: int = int(WINDOW_S / STEP)
 	for step_index: int in range(steps):
 		if float(boss.get("hp", 0.0)) <= 0.0:
 			break
+		if force_no_window:
+			# Ablación: simula el contrato anterior sin ventana tras un básico.
+			boss["basic_interrupt_immunity"] = 0.0
 		battle.set_manual_aim(battle._enemy_position(boss), true)
 		battle.step(STEP)
-	started = _count(battle, "boss_telegraph")
+	var started: int = _count(battle, "boss_telegraph")
+	var interrupted: int = 0
+	var impacts: int = 0
 	for event: Dictionary in battle.combat_events:
-		if str(event.get("type", "")) != "threat_resolved":
-			continue
-		if str(event.get("action", "")) != "windup":
+		if str(event.get("type", "")) != "threat_resolved" or str(event.get("action", "")) != "windup":
 			continue
 		var outcome: String = str(event.get("outcome", ""))
 		if outcome == "interrupted":
 			interrupted += 1
 		elif outcome == "impact":
 			impacts += 1
-		if str(event.get("kind", "")) == "boss":
-			patterns[outcome] = int(patterns.get(outcome, 0)) + 1
-	tree_hits = _count(battle, "tree_hit")
-	cancelled_phase = _count(battle, "boss_action_cancelled")
 	var report: Dictionary = {
-		"window_s": WINDOW_S,
 		"interrupt_enabled": interrupt_enabled,
-		"boss_telegraphs": started,
+		"started": started,
 		"interrupted": interrupted,
 		"impacts": impacts,
-		"tree_hits": tree_hits,
-		"cancelled_phase": cancelled_phase,
+		"tree_hits": _count(battle, "tree_hit"),
 		"manual_attacks": int(battle.manual_basic_attacks),
 		"manual_hits": int(battle.manual_shots_hit),
 		"boss_hp": snappedf(float(boss.get("hp", 0.0)), 0.1),
-		"boss_stun": snappedf(float(boss.get("stun_time", 0.0)), 0.01),
-		"boss_recover": snappedf(float(boss.get("recover", 0.0)), 0.01),
-		"boss_action": str(boss.get("action", "")),
-		"patterns": patterns
+		"boss_action": str(boss.get("action", ""))
 	}
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://evidence/iteracion-17/r1"))
-	var file: FileAccess = FileAccess.open("res://evidence/iteracion-17/r1/boss-lock.json", FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify(report, "\t"))
-		file.close()
-	print("BOSS_LOCK | " + JSON.stringify(report))
-	_check(started > 0, "el jefe inicia ataques durante la ventana")
-	_check(impacts > 0, "el jefe completa al menos un ataque contra la build de interrupción")
-	_check(tree_hits > 0, "al menos un ataque completado llega al árbol")
-	battle.queue_free()
-	_finish()
+	battle.free()
+	return report
 
 
 func _count(battle: Variant, event_type: String) -> int:

@@ -3,25 +3,25 @@
 		{
 			"enemies": 25,
 			"max_alive": 24,
-			"max_ms": 3.04,
-			"mean_ms": 0.44,
-			"p95_ms": 2.16,
+			"max_ms": 2.57,
+			"mean_ms": 0.43,
+			"p95_ms": 2.25,
 			"scope": "headless simulation only"
 		},
 		{
 			"enemies": 40,
 			"max_alive": 39,
-			"max_ms": 6.48,
-			"mean_ms": 0.78,
-			"p95_ms": 4.89,
+			"max_ms": 9.03,
+			"mean_ms": 0.81,
+			"p95_ms": 4.87,
 			"scope": "headless simulation only"
 		},
 		{
 			"enemies": 60,
 			"max_alive": 59,
-			"max_ms": 14.35,
-			"mean_ms": 1.45,
-			"p95_ms": 10.47,
+			"max_ms": 14.71,
+			"mean_ms": 1.5,
+			"p95_ms": 10.53,
 			"scope": "headless simulation only"
 		}
 	],

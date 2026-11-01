@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | carga el cat├ílogo de mejoras
+PASS | el cat├ílogo conserva las mejoras de las tres rutas
+PASS | Vig├¡a, Tejedor y Palad├¡n tienen al menos tres mejoras
+PASS | las dos evoluciones existentes siguen declaradas
+PASS | la evoluci├│n del Vig├¡a conserva su receta de dos piezas
+PASS | el combate de prueba carga para las rutas
+PASS | Tiro afinado aumenta el da├▒o real del Vig├¡a
+PASS | ├ürea de conjuros aumenta el radio real del Tejedor
+PASS | Arco de guardia suma un objetivo al Palad├¡n
+PASS | Corte de ra├¡z multiplica el da├▒o del Palad├¡n
+PASS | configura una progresi├│n con la plantilla completa
+PASS | el cap├¡tulo puede pedir una carta tras completar la receta
+PASS | la evoluci├│n del Vig├¡a aparece como opci├│n elegible
+PASS | la evoluci├│n se puede elegir
+PASS | la evoluci├│n aplica su efecto al Vig├¡a
+PASS | el recibo registra la evoluci├│n por nombre
+PASS | la evoluci├│n emite su nombre para el aviso en combate
+PASS | una mejora en rango m├íximo no se vuelve a ofrecer
+PASS | un guardi├ín ausente no recibe cartas de otra clase
+PASS | dos cap├¡tulos pueden encolar dos decisiones
+PASS | las dos decisiones quedan en cola sin duplicarse
+PASS | la segunda decisi├│n conserva su propio ID tras elegir la primera
+PASS | una decisi├│n ya resuelta no se aplica dos veces
+PASS | la misma semilla produce la misma oferta sin depender del render
+PASS | las tres cartas caben a 320├ù568 sin desplazamiento
+PASS | el alcance redundante se oculta en la vista compacta
+RESULT | PASS | 26 build checks

@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el inventario acepta 100 piezas de fixture
+PASS | el inventario de 100 piezas se guarda
+PASS | la armer├¡a abre con el inventario grande
+PASS | la lista muestra al menos 50 piezas compatibles (100)
+PASS | la armer├¡a muestra la comparaci├│n contextual
+PASS | seleccionar una pieza muestra el inspector y la acci├│n de equipar
+PASS | la pieza seleccionada se equipa
+PASS | la pieza equipada queda marcada tras reconstruir la vista
+PASS | vender una pieza no equipada acredita luz
+PASS | la venta y el equipado persisten al recargar
+PASS | la capacidad mostrada viene del perfil, no de un tres fijo
+PASS | carga las definiciones para la demostraci├│n
+PASS | la demostraci├│n de archer usa alcance y forma reales
+PASS | la demostraci├│n de mage usa alcance y forma reales
+PASS | la demostraci├│n de sentinel usa alcance y forma reales
+RESULT | PASS | 15 armory checks

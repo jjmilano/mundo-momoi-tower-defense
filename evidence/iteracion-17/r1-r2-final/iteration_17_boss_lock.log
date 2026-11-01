@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | carga el cat├ílogo de equipo
+PASS | crea el set legal Amparo
+PASS | equipa el arma Amparo del Palad├¡n
+PASS | equipa el v├¡nculo Amparo del Palad├¡n
+BOSS_LOCK | {"window_s":20.0,"with_window":{"boss_action":"windup","boss_hp":8.0,"impacts":3,"interrupt_enabled":true,"interrupted":4,"manual_attacks":17,"manual_hits":17,"started":8,"tree_hits":3},"without_window":{"boss_action":"recover","boss_hp":0.0,"impacts":0,"interrupt_enabled":true,"interrupted":16,"manual_attacks":16,"manual_hits":16,"started":16,"tree_hits":0}}
+PASS | el b├ísico del Palad├¡n puede interrumpir preparaciones
+PASS | el jefe inicia ataques durante la ventana
+PASS | con ventana, el jefe completa al menos un ataque
+PASS | con ventana, un ataque completado llega al ├írbol
+PASS | sin ventana de respuesta se reproduce el bloqueo (0 impactos)
+PASS | la ablaci├│n confirma que los b├ísicos cancelan sin ventana
+RESULT | PASS | 10 boss-lock checks

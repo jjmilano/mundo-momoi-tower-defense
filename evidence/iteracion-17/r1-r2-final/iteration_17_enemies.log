@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el Corredor gana terreno m├ís r├ípido que el Brote
+PASS | ambos avanzan hacia el ├írbol
+PASS | el Demoledor anuncia su golpe
+PASS | el golpe anunciado da├▒a al ├írbol si no se corta
+PASS | interrumpir el Demoledor evita el impacto
+PASS | la interrupci├│n lo expone y queda registrada
+PASS | el Cham├ín anuncia una canalizaci├│n de curaci├│n
+PASS | la canalizaci├│n completada cura a un aliado
+PASS | interrumpir al Cham├ín cancela la curaci├│n
+PASS | el jefe empieza con Golpe de ra├¡z
+PASS | el segundo ataque del jefe es Pulso de copa
+PASS | cada patr├│n del jefe emite su aviso
+PASS | la resistencia del jefe reduce aturdimientos repetidos
+PASS | la resistencia del jefe queda registrada
+PASS | la resistencia del jefe expira tras el descanso
+PASS | matar al jefe durante el aviso cancela su impacto
+PASS | la muerte del jefe se registra
+PASS | el resultado congela tiempo y bajas
+RESULT | PASS | 18 enemy checks

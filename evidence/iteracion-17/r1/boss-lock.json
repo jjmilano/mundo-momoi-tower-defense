@@ -1,19 +1,25 @@
 {
-	"boss_action": "windup",
-	"boss_hp": 8.0,
-	"boss_recover": 0.0,
-	"boss_stun": 0.0,
-	"boss_telegraphs": 8,
-	"cancelled_phase": 0,
-	"impacts": 3,
-	"interrupt_enabled": true,
-	"interrupted": 4,
-	"manual_attacks": 17,
-	"manual_hits": 17,
-	"patterns": {
-		"impact": 3,
-		"interrupted": 4
+	"window_s": 20.0,
+	"with_window": {
+		"boss_action": "windup",
+		"boss_hp": 8.0,
+		"impacts": 3,
+		"interrupt_enabled": true,
+		"interrupted": 4,
+		"manual_attacks": 17,
+		"manual_hits": 17,
+		"started": 8,
+		"tree_hits": 3
 	},
-	"tree_hits": 3,
-	"window_s": 20.0
+	"without_window": {
+		"boss_action": "recover",
+		"boss_hp": 0.0,
+		"impacts": 0,
+		"interrupt_enabled": true,
+		"interrupted": 16,
+		"manual_attacks": 16,
+		"manual_hits": 16,
+		"started": 16,
+		"tree_hits": 0
+	}
 }
