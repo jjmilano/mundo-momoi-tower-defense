@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el escenario del claro valida con roles de director
+PASS | el escenario de oto├▒o valida con roles de director
+PASS | el claro combina enjambre, amenaza y frente
+PASS | ambos santuarios incluyen una tregua
+PASS | oto├▒o acumula m├ís frentes resistentes que el claro
+PASS | oto├▒o incluye Demoledores en sus frentes
+PASS | la tregua no declara enemigos
+PASS | el claro carga para la prueba de tregua
+PASS | el director encuentra la tregua en el calendario
+PASS | la tregua activa su ventana
+PASS | la tregua no deja entrar refuerzos
+PASS | reanudar no descarga toda la cola en un frame (7 en 1 s)
+PASS | un evento que no cabe se difiere entero
+PASS | el diferido queda registrado
+PASS | el evento diferido entra al liberar la cola
+PASS | un diferido que excede el l├¡mite se descarta y avanza
+PASS | el descarte queda registrado
+PASS | el registro de combate conserva los eventos del director
+PASS | el registro identifica enjambres
+RESULT | PASS | 19 director checks

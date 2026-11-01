@@ -531,6 +531,7 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 		"truce": encounter_toast = "LA HORDA SE REPLIEGA · %.0f s" % maxf(1.0, amount)
 		"boss_telegraph": encounter_toast = "JEFE · " + ("PULSO DE COPA" if amount >= 2.2 else "GOLPE DE RAÍZ")
 		"boss_phase": encounter_toast = "JEFE · FASE 2"
+		"resist": encounter_toast = "RESISTE · CONTROL REDUCIDO"
 		"boss_defeated": encounter_toast = "JEFE DERROTADO"
 		"loot": encounter_toast = "BOTÍN TEMPORAL · RECOGIDO"
 	if not encounter_toast.is_empty():

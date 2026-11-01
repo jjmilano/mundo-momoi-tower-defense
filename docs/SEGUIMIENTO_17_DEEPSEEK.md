@@ -13,7 +13,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G02 — calibración de clases y cobertura | verificado | pendiente | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
 | G03 — director de hordas con ritmo | verificado | pendiente | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
 | G04 — builds que transforman el combate | verificado | pendiente | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
-| G05 — enemigos y jefe con contrajuego | pendiente | — | — |
+| G05 — enemigos y jefe con contrajuego | verificado | pendiente | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
 | G06 — HUD orgánico y presentación | pendiente | — | — |
 | G07 — guardianes y armería visual | pendiente | — | — |
 | G08 — progreso y economía | pendiente | — | — |
@@ -297,6 +297,57 @@ contenido, no un bugfix; queda para Codex/Carlos. La vista compacta mantiene un 
 se introdujo confirmación en dos pasos.
 
 Siguiente paquete: G05 — enemigos y jefe con contrajuego.
+
+## G05 — reporte de cierre
+
+Paquete/corte: G05 — enemigos y jefe con contrajuego.
+
+HEAD inicial → final: `6d1ea5b` → commit de G05.
+
+Auditoría (sin añadir especies):
+
+| Enemigo | Amenaza | Aviso | Respuesta | Coste de ignorarlo | Recuperación |
+| --- | --- | --- | --- | --- | --- |
+| Brote | Presión básica, 8 de daño | 0,65 s | Área o foco | Daño sostenido al árbol | 1,5 s |
+| Corredor | Urgencia, 38 de velocidad | 0,45 s | Foco rápido o control | Llega antes y abre hueco | 1,0 s |
+| Demoledor | 38 de daño, 2,0 s de carga | Sí, con etiqueta | Interrumpir antes del impacto | Golpe grande al árbol | 2,6 s; expuesto 2,5 s ×1,25 |
+| Chamán | Cura 20 en radio 105 cada 6 s | 2,0 s de canalización | Interrumpir o matar | Alarga la pelea | 2,0 s |
+| Élite | 26 de daño, 1,8 s | Sí | Interrumpir | Golpe fuerte | 2,2 s; expuesto 3 s ×1,4 |
+| Jefes | Dos patrones y fase 2 al 50 % | Aviso por patrón | Leer zona, cambiar de guardián, interrumpir | Golpes de 43–62 | 2,0–2,7 s |
+
+Combinaciones ya presentes: Chamán protegido por brotes (claro `c2-03`) y élite con Chamán (otoño
+`c2-05`). No se crearon especies ni combinaciones adicionales; el plan permitía como máximo dos.
+
+Cambio y por qué mejora una decisión/lectura:
+- El cambio de fase del jefe cancela su acción pendiente (`boss_action_cancelled`) en vez de heredar un
+  golpe de la fase anterior. Regla explícita y registrada.
+- Resistencia de control del jefe: 35 % base, +20 % por interrupción, máximo 75 %, expira a los 5 s sin
+  control. Cada interrupción reduce el aturdimiento aplicado y deja recibo `boss_control_resisted`; el HUD
+  muestra «RESISTE · CONTROL REDUCIDO» y el estado expone `boss_control_resistance`/`boss_control_stacks`.
+  Evita cancelar al jefe para siempre sin volverlo inmune.
+- No se añadió daño residual tras el resultado: el jefe muerto durante el aviso no golpea, y `_finish`
+  congela tiempo y bajas.
+
+Archivos propios: `scripts/battle.gd`, `scripts/battle_view.gd`, `data/enemies.json`,
+`tests/iteration_17_enemies.gd`.
+
+Pruebas ejecutadas y salida: `iteration_17_enemies` 18/18 y regresión completa 14 suites con 479
+comprobaciones en verde (`evidence/iteracion-17/g05/*.log`). Comprobaciones clave: el Corredor gana terreno
+más rápido; el Demoledor golpea si no se corta y su interrupción lo expone; el Chamán cura si completa y no
+cura si se interrumpe; el jefe alterna sus dos patrones con aviso; la resistencia reduce aturdimientos
+repetidos y expira; matar al jefe durante el aviso no daña al árbol; el resultado congela tiempo y bajas.
+
+Evidencia visual: `evidence/iteracion-17/g05/capture-run-result.png` (victoria automática, 152,1 s,
+50 bajas, contenido `17.0-director`).
+
+Pendiente humano/dispositivo/audio: la lectura de avisos y la sensación de la resistencia del jefe
+necesitan una sesión humana; no se probó en teléfono.
+
+Riesgos o decisión necesaria: la resistencia del jefe es una mecánica nueva; si en pruebas humanas el jefe
+se siente esponja o demasiado castigable, ajustar los tres valores de `data/enemies.json`. No se añadieron
+inmunidades ni daño oculto.
+
+Siguiente paquete: G06 — HUD orgánico y presentación del santuario.
 
 ## Plantilla de reporte por paquete
 

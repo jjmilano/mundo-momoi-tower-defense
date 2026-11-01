@@ -1782,7 +1782,7 @@ func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1, wave_i
 	var kind: String = chosen_kind if enemy_defs.has(chosen_kind) else ("brute" if brute else "sprout")
 	var definition: Dictionary = enemy_defs[kind]
 	var entry_sector: int = entry if entry >= 0 and entry < 4 else rng.randi_range(0, 3)
-	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "encounter_event_id": encounter_event_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "attack_recovery": float(definition.get("recovery", 0.0)), "boss_phase": 1, "boss_attack_index": 0, "attack_pattern_id": "", "attack_pattern_name": "", "heal_timer": float(definition.get("heal_interval", 6.0)), "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
+	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "encounter_event_id": encounter_event_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "attack_recovery": float(definition.get("recovery", 0.0)), "boss_phase": 1, "boss_attack_index": 0, "control_stacks": 0, "control_resistance": 0.0, "control_reset_timer": 0.0, "attack_pattern_id": "", "attack_pattern_name": "", "heal_timer": float(definition.get("heal_interval", 6.0)), "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
 	if kind == encounter_boss_id:
 		boss_spawned = true
 		_record_event("boss_spawned", {"enemy_id": next_enemy_id, "kind": kind, "event_id": encounter_event_id, "chapter": wave_id})
@@ -2299,6 +2299,11 @@ func _healable_allies(healer: Dictionary) -> Array[Dictionary]:
 
 func _update_enemy(enemy: Dictionary, dt: float) -> void:
 	for key: String in ["hit", "slow_time", "rooted_time", "stun_time", "marked", "exposed_time"]: enemy[key] = maxf(0.0, float(enemy.get(key, 0.0)) - dt)
+	if float(enemy.get("control_reset_timer", 0.0)) > 0.0:
+		enemy["control_reset_timer"] = maxf(0.0, float(enemy["control_reset_timer"]) - dt)
+		if float(enemy["control_reset_timer"]) <= 0.0:
+			enemy["control_stacks"] = 0
+			enemy["control_resistance"] = 0.0
 	if str(enemy.get("kind", "")) == encounter_boss_id and int(enemy.get("boss_phase", 1)) == 1:
 		var boss_definition: Dictionary = enemy_defs.get(encounter_boss_id, {})
 		var phase_threshold: float = clampf(float(boss_definition.get("phase_two_health_ratio", 0.5)), 0.05, 0.95)
@@ -2306,6 +2311,13 @@ func _update_enemy(enemy: Dictionary, dt: float) -> void:
 			enemy["boss_phase"] = 2
 			enemy["speed"] = float(enemy.get("speed", 0.0)) * maxf(1.0, float(boss_definition.get("phase_two_speed_multiplier", 1.2)))
 			enemy["damage"] = float(enemy.get("damage", 0.0)) * maxf(1.0, float(boss_definition.get("phase_two_damage_multiplier", 1.15)))
+			# El cambio de fase cancela la acción pendiente: no se hereda un golpe de la fase anterior.
+			if bool(enemy.get("threat_active", false)) or str(enemy.get("action", "")) in ["windup", "heal"]:
+				_resolve_enemy_threat(enemy, "cancelled_phase")
+				enemy["action"] = "recover"
+				enemy["recover"] = 0.8
+				enemy["windup"] = 0.0
+				_record_event("boss_action_cancelled", {"enemy_id": int(enemy.get("id", -1)), "reason": "phase_change"})
 			_record_event("boss_phase_changed", {"enemy_id": int(enemy.get("id", -1)), "phase": 2, "hp_ratio": float(enemy.get("hp", 0.0)) / maxf(1.0, float(enemy.get("max_hp", 1.0)))})
 			feedback.emit("boss_phase", _enemy_position(enemy), 2.0, Color("d9b6e8"))
 	if float(enemy["slow_time"]) <= 0.0: enemy["slow_factor"] = 1.0
@@ -2797,7 +2809,22 @@ func _interrupt(enemy: Dictionary, duration: float, source: String = "control") 
 	enemy["action"] = "recover"
 	enemy["recover"] = 2.0 if confirmed else 0.7
 	enemy["windup"] = 0.0
-	enemy["stun_time"] = duration
+	var applied_duration: float = duration
+	if str(enemy.get("kind", "")) == encounter_boss_id:
+		# Resistencia progresiva y expirable: evita cancelar al jefe para siempre sin volverlo inmune.
+		var boss_definition: Dictionary = enemy_defs.get(encounter_boss_id, {})
+		var base_resistance: float = clampf(float(boss_definition.get("control_resistance", 0.35)), 0.0, 0.9)
+		var max_resistance: float = clampf(float(boss_definition.get("control_resistance_max", 0.75)), base_resistance, 0.95)
+		var step: float = maxf(0.0, float(boss_definition.get("control_resistance_step", 0.2)))
+		var stacks: int = int(enemy.get("control_stacks", 0))
+		var resistance: float = minf(max_resistance, base_resistance + step * float(stacks))
+		applied_duration = maxf(0.15, duration * (1.0 - resistance))
+		enemy["control_stacks"] = stacks + 1
+		enemy["control_resistance"] = resistance
+		enemy["control_reset_timer"] = maxf(1.0, float(boss_definition.get("control_resistance_reset_s", 5.0)))
+		_record_event("boss_control_resisted", {"enemy_id": int(enemy.get("id", -1)), "stacks": stacks + 1, "resistance": snappedf(resistance, 0.01), "duration_s": snappedf(applied_duration, 0.01)})
+		feedback.emit("resist", _enemy_position(enemy), resistance, Color("d9b6e8"))
+	enemy["stun_time"] = applied_duration
 	if confirmed:
 		interrupts_confirmed += 1
 		_record_event("interruption", {"enemy_id": int(enemy.get("id", -1)), "kind": str(enemy.get("kind", "unknown")), "source": source, "confirmed": true})
@@ -3453,6 +3480,8 @@ func get_status() -> Dictionary:
 		status["boss_hp_max"] = float(boss_state.get("max_hp", 0.0))
 		status["boss_hp_ratio"] = float(boss_state.get("hp", 0.0)) / maxf(1.0, float(boss_state.get("max_hp", 1.0))) if not boss_state.is_empty() else 0.0
 		status["boss_phase"] = int(boss_state.get("boss_phase", 0))
+		status["boss_control_resistance"] = float(boss_state.get("control_resistance", 0.0))
+		status["boss_control_stacks"] = int(boss_state.get("control_stacks", 0))
 		status["boss_defeated"] = boss_defeated
 		status["boss_kills"] = boss_kills
 		status["chapter_rewards"] = completed_encounter_rewards.duplicate()
