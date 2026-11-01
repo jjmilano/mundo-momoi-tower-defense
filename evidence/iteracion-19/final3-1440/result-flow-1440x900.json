@@ -1,0 +1,18 @@
+{
+	"checks": 41,
+	"failures": [],
+	"fixture": "synthetic_cases_optional_integrated_case_not_human_playtest",
+	"integrated_case": false,
+	"screenshots": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-defeat-build-collapsed.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-defeat-build-expanded.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-defeat-build-scroll-end.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-lethal-pattern.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-victory-zero-damage.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-1440/result-1440x900-legacy-without-summary.png"
+	],
+	"viewport": [
+		1440,
+		900
+	]
+}

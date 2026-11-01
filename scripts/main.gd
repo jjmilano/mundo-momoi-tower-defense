@@ -104,6 +104,7 @@ var last_status: Dictionary = {}
 var last_result: Dictionary = {}
 var last_result_saved: bool = false
 var last_reward_lines: Array[String] = []
+var last_reward_total: int = -1
 var audio: Variant = null
 var hub_world: Variant = null
 var muted: bool = false
@@ -1871,6 +1872,7 @@ func _on_result(result: Dictionary) -> void:
 	if run_id in processed_runs or screen != "battle":
 		return
 	processed_runs[run_id] = true
+	last_reward_total = -1
 	var sanctuary: Dictionary = _sanctuary_definition(active_sanctuary_id)
 	var scenario_id: String = str(sanctuary.get("scenario_id", "iteration_16_horde"))
 	var award_payload: Dictionary = result.duplicate(true)
@@ -1880,6 +1882,9 @@ func _on_result(result: Dictionary) -> void:
 	var reward_result: Dictionary = expedition.award_run_result(run_id, award_payload)
 	last_reward_lines.clear()
 	if bool(reward_result.get("accepted", false)):
+		var raw_reward_total: Variant = reward_result.get("light")
+		if _is_integer_number(raw_reward_total) and int(raw_reward_total) >= 0:
+			last_reward_total = int(raw_reward_total)
 		var item_reward: Dictionary = reward_result.get("item_reward", {})
 		var item_message: String = ""
 		if str(item_reward.get("kind", "")) == "item":
@@ -1957,13 +1962,11 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var holder: Control
-	if compact:
-		var scroll: ScrollContainer = ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		holder = scroll
-	else:
-		holder = CenterContainer.new()
+	var holder := ScrollContainer.new()
+	holder.name = "ResultScroll"
+	holder.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stage.add_child(holder)
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var safe: Vector4i = viewport_adapter.safe_insets() if is_instance_valid(viewport_adapter) and viewport_adapter.has_method("safe_insets") else Vector4i.ZERO
@@ -1971,54 +1974,263 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	holder.offset_top = float(12 + safe.y)
 	holder.offset_right = float(-12 - safe.z)
 	holder.offset_bottom = float(-12 - safe.w)
-	var card: VBoxContainer = _panel(holder, 0 if compact else 680)
-	card.get_parent().size_flags_vertical = Control.SIZE_FILL if compact else Control.SIZE_SHRINK_CENTER
+	var card: VBoxContainer
+	if compact:
+		card = _panel(holder, 0)
+	else:
+		var frame := CenterContainer.new()
+		frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		holder.add_child(frame)
+		card = _panel(frame, 680)
+	card.get_parent().size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	(card.get_parent() as PanelContainer).add_theme_stylebox_override("panel", _box(PANEL, BORDER, 14, 14 if compact else 22))
 	var won: bool = bool(result.get("won", false))
 	var sanctuary_title: String = str(_sanctuary_definition(str(result.get("sanctuary_id", active_sanctuary_id))).get("title", "Santuario"))
 	card.add_child(_label("DEFENSA COMPLETADA" if won else "EL ÁRBOL CAYÓ", 13, MINT if won else GOLD))
-	card.add_child(_paragraph(("El jefe cayó. %s resistió." % sanctuary_title) if won else ("El árbol cayó en %s; conserva lo que ganaste y prepara el próximo intento." % sanctuary_title), 23 if compact else 28, INK))
+	card.add_child(_paragraph(("%s resistió." % sanctuary_title) if won else sanctuary_title, 19 if compact else 28, INK))
 	var elapsed: int = int(result.get("elapsed", 0.0))
-	card.add_child(_paragraph("%d amenazas vencidas · %02d:%02d · árbol al %d%%" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60, roundi(float(result.get("core", 1.0)) * 100.0)], 17, MINT))
+	card.add_child(_paragraph("%d amenazas vencidas · %02d:%02d · árbol al %d%%" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60, roundi(float(result.get("core", 1.0)) * 100.0)], 14 if compact else 17, MINT))
+	_add_result_defense_summary(card, result)
 	var run_progression: Variant = result.get("run_progression", {})
-	if run_progression is Dictionary and not run_progression.is_empty():
-		var level: int = int(run_progression.get("run_level", 1))
-		var xp: int = int(run_progression.get("xp_total", 0))
-		card.add_child(_paragraph("Nivel %d · %d XP compartidos" % [level, xp], 16, GOLD))
-		var events: Variant = run_progression.get("upgrade_events", [])
-		var skipped: int = 0
-		var listed: int = 0
-		if events is Array:
-			for raw_event: Variant in events:
-				if not raw_event is Dictionary:
-					continue
-				var event: Dictionary = raw_event
-				if str(event.get("type", "")) == "choice_skipped":
-					skipped += 1
-					continue
-				var rank_after: int = int(event.get("rank_after", 0))
-				var rank_text: String = " · rango %d" % rank_after if rank_after > 0 else ""
-				card.add_child(_paragraph("%s · %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 14, INK))
-				listed += 1
-		if listed == 0:
-			card.add_child(_paragraph("No se eligieron mejoras en esta defensa.", 14, MUTED))
-		if skipped > 0:
-			card.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
-	card.add_child(_paragraph(reward_message, 16, GOLD))
+	var concise_reward: String = reward_message
+	if last_reward_total >= 0:
+		concise_reward = ("Victoria" if won else "Avance conservado") + " · +%d luz" % last_reward_total
+	card.add_child(_paragraph(concise_reward, 15 if compact else 16, GOLD))
+	if not recorded:
+		card.add_child(_paragraph("No se pudo guardar el registro completo de esta defensa.", 13, GOLD))
+	var defend_again: Button = _button("Defender otra vez", start_run, true)
+	card.add_child(defend_again)
+	card.add_child(_button("Volver al refugio", show_hub))
 	if not last_reward_lines.is_empty():
 		var breakdown: Label = _paragraph("\n".join(last_reward_lines), 13, MUTED)
+		breakdown.name = "ResultRewardBreakdown"
 		breakdown.visible = false
-		card.add_child(breakdown)
 		var toggle: Button = _button("Ver desglose", func() -> void: pass)
 		toggle.pressed.connect(_toggle_reward_breakdown.bind(breakdown, toggle))
 		card.add_child(toggle)
-	if not recorded:
-		card.add_child(_paragraph("No se pudo guardar el registro completo de esta defensa.", 13, GOLD))
-	card.add_child(_button("Defender otra vez", start_run, true))
-	card.add_child(_button("Volver al refugio", show_hub))
+		card.add_child(breakdown)
+	if run_progression is Dictionary and not run_progression.is_empty():
+		_add_result_build(card, run_progression)
 	_refresh_wallet()
 	set_notice("Resultado y registro de combate guardados." if recorded else "No se pudo guardar el registro completo; la recompensa se procesa por separado.")
 	notice_label.hide()
 	_reveal_screen()
+	defend_again.grab_focus()
+
+
+func _add_result_defense_summary(card: VBoxContainer, result: Dictionary) -> void:
+	var summary: Dictionary = _validated_defense_summary(result.get("defense_summary"))
+	if summary.is_empty():
+		return
+	var damage_section := VBoxContainer.new()
+	damage_section.add_theme_constant_override("separation", 3)
+	damage_section.add_child(_label("DAÑO AL ÁRBOL", 12, GOLD))
+	var total: float = float(summary["total"])
+	if total <= 0.0:
+		damage_section.add_child(_paragraph("El árbol no recibió daño.", 15, MINT))
+		card.add_child(damage_section)
+		return
+	var source: Dictionary = summary["top"]
+	var kind: String = str(source.get("kind", "")).strip_edges().to_lower()
+	var source_name: String = _result_source_name(source)
+	damage_section.add_child(_paragraph("Mayor daño recibido · %s — %s puntos" % [source_name, _format_result_damage(float(source.get("damage", 0.0)))], 15, INK))
+	var last_hit: Dictionary = summary.get("last", {})
+	var last_pattern: String = str(last_hit.get("attack_pattern_name", "")).strip_edges()
+	var distinct_last_source: bool = not last_hit.is_empty() and _result_source_identity(source) != _result_source_identity(last_hit)
+	var lethal_pattern: bool = not last_hit.is_empty() and bool(last_hit.get("lethal", false)) and not last_pattern.is_empty()
+	if distinct_last_source or lethal_pattern:
+		var last_name: String = _result_source_name(last_hit)
+		var elapsed: int = maxi(0, floori(float(last_hit.get("elapsed", 0.0))))
+		var last_line: String = "Último golpe · %s — %s puntos · %02d:%02d" % [last_name, _format_result_damage(float(last_hit.get("damage", 0.0))), elapsed / 60, elapsed % 60]
+		if lethal_pattern:
+			last_line += " · " + last_pattern
+		damage_section.add_child(_paragraph(last_line, 13, MUTED))
+	var suggestion: String = _result_damage_suggestion(kind)
+	if not suggestion.is_empty():
+		damage_section.add_child(_paragraph("Sugerencia: " + suggestion, 13, MINT))
+	card.add_child(damage_section)
+
+
+func _validated_defense_summary(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var data: Dictionary = raw
+	if not _is_integer_number(data.get("schema_version")) or int(data.get("schema_version", -1)) != 1:
+		return {}
+	if not data.has("last_tree_hit") or not data.get("last_tree_hit") is Dictionary:
+		return {}
+	var raw_total: Variant = data.get("total_core_damage")
+	if not _is_nonnegative_finite_number(raw_total):
+		return {}
+	var total: float = float(raw_total)
+	var raw_sources: Variant = data.get("damage_sources")
+	if not raw_sources is Array:
+		return {}
+	var sources: Array = raw_sources
+	var source_damage_sum: float = 0.0
+	var previous_damage: float = INF
+	var previous_kind: String = ""
+	for raw_source: Variant in sources:
+		if not raw_source is Dictionary:
+			return {}
+		var source: Dictionary = raw_source
+		if typeof(source.get("kind")) != TYPE_STRING or typeof(source.get("name")) != TYPE_STRING:
+			return {}
+		var kind: String = str(source.get("kind", "")).strip_edges()
+		var name: String = str(source.get("name", "")).strip_edges()
+		var source_damage: Variant = source.get("damage")
+		var raw_hits: Variant = source.get("hits")
+		if (kind.is_empty() and name.is_empty()) or not _is_nonnegative_finite_number(source_damage):
+			return {}
+		if not _is_integer_number(raw_hits) or int(raw_hits) < 1:
+			return {}
+		var damage: float = float(source_damage)
+		if damage > previous_damage:
+			return {}
+		if damage == previous_damage and not previous_kind.is_empty() and kind < previous_kind:
+			return {}
+		previous_damage = damage
+		previous_kind = kind
+		source_damage_sum += damage
+	if total > 0.0 and sources.is_empty():
+		return {}
+	if absf(source_damage_sum - total) > 0.01:
+		return {}
+	var raw_last_hit: Dictionary = data["last_tree_hit"]
+	var last_hit: Dictionary = _validated_last_tree_hit(raw_last_hit)
+	if total <= 0.0 and not raw_last_hit.is_empty() and last_hit.is_empty():
+		return {}
+	if total <= 0.0 and not last_hit.is_empty() and float(last_hit.get("damage", 0.0)) > 0.0:
+		return {}
+	return {
+		"total": total,
+		"top": sources[0] if total > 0.0 and not sources.is_empty() else {},
+		"last": last_hit
+	}
+
+
+func _validated_last_tree_hit(raw: Variant) -> Dictionary:
+	if not raw is Dictionary or raw.is_empty():
+		return {}
+	var hit: Dictionary = raw
+	if typeof(hit.get("kind")) != TYPE_STRING or typeof(hit.get("name")) != TYPE_STRING:
+		return {}
+	var kind: String = str(hit.get("kind", "")).strip_edges()
+	var name: String = str(hit.get("name", "")).strip_edges()
+	var damage: Variant = hit.get("damage")
+	var elapsed: Variant = hit.get("elapsed")
+	var pattern: Variant = hit.get("attack_pattern_name", "")
+	if (kind.is_empty() and name.is_empty()) or not _is_nonnegative_finite_number(damage) or not _is_nonnegative_finite_number(elapsed):
+		return {}
+	if not pattern is String or typeof(hit.get("lethal")) != TYPE_BOOL:
+		return {}
+	return hit
+
+
+func _is_nonnegative_finite_number(value: Variant) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var number: float = float(value)
+	return is_finite(number) and number >= 0.0
+
+
+func _is_integer_number(value: Variant) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var number: float = float(value)
+	return is_finite(number) and number == roundf(number)
+
+
+func _result_source_identity(source: Dictionary) -> String:
+	return str(source.get("kind", "")).strip_edges().to_lower() + "|" + _result_source_name(source).to_lower()
+
+
+func _result_source_name(source: Dictionary) -> String:
+	var name: String = str(source.get("name", "")).strip_edges()
+	if not name.is_empty():
+		return name
+	match str(source.get("kind", "")).strip_edges().to_lower():
+		"runner": return "Corredor"
+		"brute": return "Demoledor"
+		"elite": return "Élite"
+		"boss": return "Jefe"
+		"shaman": return "Chamán"
+	return "Amenaza"
+
+
+func _result_damage_suggestion(kind: String) -> String:
+	match kind:
+		"runner": return "prioriza las entradas rápidas."
+		"brute", "elite", "boss": return "responde a los avisos y usa protección o interrupción cuando puedas."
+		"shaman": return "interrumpe su canalización cuando se anuncie."
+	return ""
+
+
+func _format_result_damage(damage: float) -> String:
+	if damage == roundf(damage):
+		return str(roundi(damage))
+	var formatted: String = String.num(damage, 3)
+	while formatted.ends_with("0"):
+		formatted = formatted.trim_suffix("0")
+	if formatted.ends_with("."):
+		formatted = formatted.trim_suffix(".")
+	return formatted
+
+
+func _add_result_build(card: VBoxContainer, progression: Dictionary) -> void:
+	var details := VBoxContainer.new()
+	details.name = "ResultBuildDetails"
+	details.add_theme_constant_override("separation", 3)
+	details.visible = false
+	var fold_state: Dictionary = {"body": details, "button": null, "expanded": false, "open_text": "Ver build", "close_text": "Ocultar build"}
+	var toggle: Button = _button("Ver build", _toggle_result_fold.bind(fold_state))
+	fold_state["button"] = toggle
+	card.add_child(toggle)
+	card.add_child(details)
+	if _is_integer_number(progression.get("run_level")) and _is_integer_number(progression.get("xp_total")):
+		details.add_child(_paragraph("Nivel %d · %d XP" % [int(progression["run_level"]), int(progression["xp_total"])], 15, GOLD))
+	else:
+		details.add_child(_paragraph("Nivel y XP no registrados en este resultado.", 14, MUTED))
+	var raw_events: Variant = progression.get("upgrade_events", [])
+	if not raw_events is Array:
+		details.add_child(_paragraph("No se puede mostrar la lista de mejoras de este resultado.", 14, MUTED))
+		return
+	var skipped: int = 0
+	var listed: int = 0
+	for raw_event: Variant in raw_events:
+		if not raw_event is Dictionary:
+			continue
+		var event: Dictionary = raw_event
+		var event_type: String = str(event.get("type", ""))
+		if event_type == "choice_skipped":
+			skipped += 1
+			continue
+		if event_type not in ["upgrade_selected", "evolution_selected", "fallback_selected"]:
+			continue
+		var upgrade_name: String = str(event.get("name", "")).strip_edges()
+		if upgrade_name.is_empty():
+			upgrade_name = "Mejora"
+		var rank_text: String = ""
+		if _is_integer_number(event.get("rank_after")) and int(event.get("rank_after", 0)) > 0:
+			rank_text = " · rango %d" % int(event["rank_after"])
+		details.add_child(_paragraph("%s · %s%s" % [upgrade_name, _run_event_recipient_name(event), rank_text], 14, INK))
+		listed += 1
+	if listed == 0:
+		details.add_child(_paragraph("No se eligieron mejoras en esta defensa.", 14, MUTED))
+	if skipped > 0:
+		details.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
+
+
+func _toggle_result_fold(state: Dictionary) -> void:
+	if not state.get("body") is Control or not state.get("button") is Button:
+		return
+	var body: Control = state["body"]
+	var button: Button = state["button"]
+	var expanded: bool = not bool(state.get("expanded", false))
+	state["expanded"] = expanded
+	body.visible = expanded
+	button.text = str(state.get("close_text", "Ocultar")) if expanded else str(state.get("open_text", "Ver"))
 
 
 func _toggle_reward_breakdown(breakdown: Label, button: Button) -> void:

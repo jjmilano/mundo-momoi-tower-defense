@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+TEMP_PROFILE | C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/appdata-final3-393/Godot/app_userdata/Mundo Momoi — Defensa del árbol
+PASS | el fixture sintético sobrevive JSON.stringify/parse
+PASS | Main presenta la pantalla real de resultado
+PASS | el summary JSON muestra el daño total de la fuente principal
+PASS | el último golpe distinto aparece separado de la fuente principal
+PASS | el detalle visible del último golpe aporta el patrón anunciado
+PASS | la sugerencia deriva del tipo confirmado y se presenta como sugerencia
+PASS | nivel y XP se conservan después del round-trip JSON
+PASS | el resumen no atribuye causalidad de la derrota
+PASS | la UI no expone el identificador técnico del patrón
+PASS | la build larga queda plegada al abrir el resultado
+PASS | la build ofrece un control Ver build
+PASS | el panel completo queda dentro del viewport horizontal
+PASS | el panel móvil usa el ancho útil en lugar de estrechar el texto
+PASS | Defender otra vez conserva un objetivo táctil de al menos 44 px
+PASS | Volver al refugio conserva un objetivo táctil de al menos 44 px
+PASS | el foco inicial de teclado queda en Defender otra vez
+PASS | ambas acciones principales caben en la vista inicial sin scroll
+PASS | las acciones principales preceden el detalle de build
+PASS | se captura la derrota con build plegada
+PASS | Ver build despliega el detalle
+PASS | la build expandida conserva las doce mejoras sintéticas y sus rangos
+PASS | la pantalla mantiene scroll vertical sin desbordamiento horizontal
+PASS | se captura la build expandida
+PASS | se captura el final de la build larga con scroll
+PASS | se omite el último golpe redundante sin patrón distintivo
+PASS | un patrón letal identificado aporta aunque coincida la fuente principal
+PASS | se captura el último golpe letal con patrón distinto
+PASS | la victoria con total cero muestra el hecho comprobado
+PASS | el resultado con cero daño no inventa una fuente principal
+PASS | se captura la victoria sin daño al árbol
+PASS | el resultado antiguo conserva su encabezado
+PASS | sin payload antiguo no se afirma que el árbol no recibió daño
+PASS | se captura el resultado legacy sin summary
+PASS | summary ausente se omite sin reconstruir datos
+PASS | daño negativo se rechaza y no se convierte a cero
+PASS | una fuente con daño negativo también se rechaza
+PASS | NaN se rechaza sin producir afirmaciones
+PASS | total contradictorio con las fuentes se omite
+PASS | un último impacto contradice y oculta el total cero
+PASS | una versión fraccionaria no se acepta como schema 1
+PASS | fuentes casi iguales respetan el orden real por daño antes del tipo
+G19_RESULT_UI | {"checks":41,"failures":[],"fixture":"synthetic_cases_optional_integrated_case_not_human_playtest","integrated_case":false,"screenshots":["C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-defeat-build-collapsed.png","C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-defeat-build-expanded.png","C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-defeat-build-scroll-end.png","C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-lethal-pattern.png","C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-victory-zero-damage.png","C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/final3-393/result-393x844-legacy-without-summary.png"],"viewport":[393,844]}
+RESULT | PASS | 41 result UI checks at 393x844

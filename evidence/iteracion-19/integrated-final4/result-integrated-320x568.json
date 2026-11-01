@@ -1,0 +1,43 @@
+{
+	"fixture": "integrated_battle_to_main_temp_profile_not_human_playtest",
+	"inventory_gems": 3,
+	"inventory_items": 4,
+	"reward_lines": [
+		"Avance conservado: +1 luz",
+		"Pieza nueva: Báculo de Senda",
+		"Gemas: 3 × Gema de Filo",
+		"Saldo: 31 luz"
+	],
+	"reward_total_from_award_result": 1,
+	"run_id": "4212376-4126266953",
+	"screenshots": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integrated-final4/result-320x568-integrated-reward-collapsed.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integrated-final4/result-320x568-integrated-reward-breakdown.png"
+	],
+	"summary": {
+		"damage_sources": [
+			{
+				"damage": 70.0,
+				"hits": 2,
+				"kind": "runner",
+				"name": "Corredor"
+			},
+			{
+				"damage": 30.0,
+				"hits": 1,
+				"kind": "brute",
+				"name": "Demoledor"
+			}
+		],
+		"last_tree_hit": {
+			"attack_pattern_name": "Golpe anunciado",
+			"damage": 30.0,
+			"elapsed": 0.166666666666667,
+			"kind": "brute",
+			"lethal": true,
+			"name": "Demoledor"
+		},
+		"schema_version": 1,
+		"total_core_damage": 100.0
+	}
+}
