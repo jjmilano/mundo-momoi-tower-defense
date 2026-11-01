@@ -9,6 +9,7 @@ extends SceneTree
 ##     --capture --capture-hold --size=393x844 --tag=mobile-393x844
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
+const ItemInventoryScript = preload("res://scripts/item_inventory.gd")
 
 var viewport_size: Vector2i = Vector2i(393, 844)
 var tag: String = ""
@@ -39,6 +40,15 @@ func _run() -> void:
 		output_dir = ProjectSettings.globalize_path("res://" + output_dir)
 	DirAccess.make_dir_recursive_absolute(output_dir)
 
+	# Una captura con piezas masivas parte de un perfil de previsualización limpio
+	# para que el recuento sea reproducible entre ejecuciones.
+	var bulk_count: int = int(_option("armory-bulk", "0"))
+	if bulk_count > 0:
+		for preview_file: String in ["user://preview_expedition_profile.json", "user://preview_lab_profile.json"]:
+			for candidate: String in [preview_file, preview_file + ".bak"]:
+				if FileAccess.file_exists(candidate):
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
+
 	get_root().size = viewport_size
 	var render_viewport: SubViewport = SubViewport.new()
 	render_viewport.size = viewport_size
@@ -58,11 +68,37 @@ func _run() -> void:
 	report["requested_viewport"] = [viewport_size.x, viewport_size.y]
 	report["tag"] = tag
 	report["hub_page"] = str(app.get("hub_page"))
+	if bulk_count > 0 and is_instance_valid(app.get("expedition")):
+		var inventory: RefCounted = ItemInventoryScript.new(app.expedition.item_catalog, app.expedition.data.get("items", {}))
+		var bulk_items: Array = []
+		for index: int in range(bulk_count):
+			bulk_items.append({"definition_id": "senda_bond_all", "rank": 1, "affixes": []})
+		inventory.call("add_loot", "visual-bulk-%d" % Time.get_ticks_usec(), {"run_id": "visual-bulk", "items": bulk_items})
+		var next: Dictionary = app.expedition.data.duplicate(true)
+		next["items"] = inventory.call("export_state")
+		app.expedition.call("_commit", next)
+		app.set_meta("refuge_item_slot_archer", "bond")
+	var inspector_option: String = _option("armory-inspector", "")
+	if inspector_option == "expanded":
+		app.set_meta("refuge_armory_inspector_expanded", true)
+	var filter_option: String = _option("armory-filter", "")
+	if not filter_option.is_empty():
+		app.set_meta("refuge_armory_filter", filter_option)
+	var sort_option: String = _option("armory-sort", "")
+	if not sort_option.is_empty():
+		app.set_meta("refuge_armory_sort", sort_option)
 	var hub_page_option: String = _option("hub-page", "")
 	if not hub_page_option.is_empty():
 		app.call("_open_hub_page", hub_page_option)
 		await _frames(4)
 		report["hub_page"] = str(app.get("hub_page"))
+	if str(report.get("hub_page", "")) == "armory":
+		var grid: GridContainer = app.find_child("ArmoryGrid", true, false) as GridContainer
+		if grid != null:
+			report["armory_cards_total"] = grid.get_child_count()
+			report["armory_grid_columns"] = grid.columns
+			report["armory_visible_rows"] = _visible_armory_rows(app, grid)
+		report["armory_inspector_expanded"] = bool(app.get_meta("refuge_armory_inspector_expanded", false))
 	if _option("scroll", "") == "bottom":
 		var scroller: ScrollContainer = _first_scroll(app)
 		if scroller != null:
@@ -70,6 +106,9 @@ func _run() -> void:
 			await _frames(3)
 
 	await _capture(render_viewport, "hub")
+	if OS.get_cmdline_user_args().has("--hub-only"):
+		_finish_fixture()
+		return
 
 	# Plantilla opcional para reproducir la ocultación con 2/3 integrantes y otro orden.
 	var team_option: String = _option("team", "")
@@ -182,15 +221,7 @@ func _run() -> void:
 	await _capture(render_viewport, "hub-after-result")
 	report["screen_after_hub"] = str(app.get("screen"))
 
-	report["problems"] = problems
-	report["captures"] = _capture_paths
-	var report_path: String = output_dir.path_join("visual-%s.json" % tag)
-	var file: FileAccess = FileAccess.open(report_path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify(report, "\t"))
-		file.close()
-	print("VISUAL16 | " + JSON.stringify(report))
-	quit(0)
+	_finish_fixture()
 
 
 var _capture_paths: Array[String] = []
@@ -209,6 +240,40 @@ func _first_scroll(node: Node) -> ScrollContainer:
 		if found != null:
 			return found
 	return null
+
+
+func _visible_armory_rows(app: Node, grid: GridContainer) -> int:
+	var scroller: ScrollContainer = _first_scroll(app)
+	if scroller == null or grid.columns <= 0:
+		return 0
+	var scroll_rect: Rect2 = scroller.get_global_rect()
+	var visible_bottom: float = scroll_rect.end.y
+	for node: Node in app.find_children("*", "Button", true, false):
+		var button: Button = node as Button
+		if button != null and button.text == "Defender":
+			visible_bottom = minf(visible_bottom, button.get_global_rect().position.y)
+			break
+	var visible_rows: Dictionary = {}
+	for index: int in range(grid.get_child_count()):
+		var card: Control = grid.get_child(index) as Control
+		if card == null:
+			continue
+		var card_rect: Rect2 = card.get_global_rect()
+		if card_rect.position.y >= scroll_rect.position.y and card_rect.end.y <= visible_bottom:
+			visible_rows[index / grid.columns] = true
+	return visible_rows.size()
+
+
+func _finish_fixture() -> void:
+	report["problems"] = problems
+	report["captures"] = _capture_paths
+	var report_path: String = output_dir.path_join("visual-%s.json" % tag)
+	var file: FileAccess = FileAccess.open(report_path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "\t"))
+		file.close()
+	print("VISUAL16 | " + JSON.stringify(report))
+	quit(0)
 
 
 func _capture(render_viewport: SubViewport, label: String) -> void:

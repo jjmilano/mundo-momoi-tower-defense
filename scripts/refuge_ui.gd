@@ -127,6 +127,12 @@ func _build_top_bar(viewport: Vector2) -> void:
 	else:
 		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -210.0, 10.0, -86.0, 68.0)
 
+func _information_panel_width(viewport_x: float, page: String) -> float:
+	if page == "armory" and viewport_x >= 1100.0:
+		return minf(560.0, viewport_x * 0.45)
+	return minf(368.0, maxf(0.0, viewport_x - 32.0))
+
+
 func _build_information_panel(viewport: Vector2) -> void:
 	var outer: PanelContainer = PanelContainer.new()
 	outer.name = "RefugeInformationPanel"
@@ -136,10 +142,12 @@ func _build_information_panel(viewport: Vector2) -> void:
 	outer.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 12, 8))
 	_root.add_child(outer)
 	if _mobile_sheet:
-		var editing_loadout: bool = str(_read("hub_page", "tree")) in ["team", "armory"]
-		_place(outer, 0.0, 0.23 if editing_loadout else 0.58, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
+		var page: String = str(_read("hub_page", "tree"))
+		var editing_loadout: bool = page in ["team", "armory"]
+		var top_anchor: float = 0.20 if page == "armory" else (0.23 if editing_loadout else 0.58)
+		_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
 	else:
-		var panel_width: float = minf(368.0, maxf(0.0, viewport.x - 32.0))
+		var panel_width: float = _information_panel_width(viewport.x, str(_read("hub_page", "tree")))
 		_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
 
 	var paper: PanelContainer = PanelContainer.new()
@@ -676,7 +684,9 @@ func _addon_icon_tint(kind: String) -> Color:
 
 
 func _build_armory_page() -> void:
-	_page_heading("Equipo", "Elige una ranura, compara una pieza y prepara el siguiente intento.")
+	_body.add_theme_constant_override("separation", 5)
+	if not _mobile_sheet:
+		_page_heading("Equipo", "")
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	_build_armory_hero_select(hero_id)
 	var slot_id: String = _selected_item_slot(hero_id)
@@ -692,51 +702,78 @@ func _build_armory_page() -> void:
 		_body.add_child(_paragraph("No se pudo abrir el inventario de equipo.", 13, ERROR_INK))
 		return
 	var current_id: String = str(expedition.call("equipped_instance_id", hero_id, slot_id))
-	var owned_items: Array = expedition.call("available_items", hero_id, slot_id)
 	var equipped_locations: Dictionary = _equipped_item_locations(expedition)
+	var filter_mode: String = _armory_filter_mode()
+	var sort_mode: String = _armory_sort_mode()
+	_build_armory_controls(hero_id, slot_id, filter_mode, sort_mode)
+	var entries: Array[Dictionary] = _armory_entries(expedition, hero_id, slot_id, filter_mode, sort_mode)
 	var selected_key: String = "refuge_item_candidate_%s_%s" % [hero_id, slot_id]
 	var selected_id: String = str(_app.get_meta(selected_key, current_id))
 	var selected_owned: bool = false
-	for entry: Variant in owned_items:
-		if entry is Dictionary and str(entry.get("instance", {}).get("instance_id", "")) == selected_id:
+	for entry: Dictionary in entries:
+		if str(entry.get("instance", {}).get("instance_id", "")) == selected_id:
 			selected_owned = true
 			break
 	if not selected_owned:
-		selected_id = current_id
-		if selected_id.is_empty() and not owned_items.is_empty():
-			selected_id = str(owned_items[0].get("instance", {}).get("instance_id", ""))
+		selected_id = current_id if _armory_entry_exists(entries, current_id) else ""
+		if selected_id.is_empty():
+			for entry: Dictionary in entries:
+				if bool(entry.get("compatible", true)):
+					selected_id = str(entry.get("instance", {}).get("instance_id", ""))
+					break
+		if selected_id.is_empty() and not entries.is_empty():
+			selected_id = str(entries[0].get("instance", {}).get("instance_id", ""))
 		_app.set_meta(selected_key, selected_id)
 
-	_add_divider(_body)
-	_body.add_child(_label("Piezas compatibles · %s" % str(SLOT_NAMES[slot_id]).to_lower(), 15, INK))
-	if owned_items.is_empty():
-		_body.add_child(_paragraph("Todavía no tienes piezas compatibles en esta ranura.", 13, MUTED))
+	var inspector_expanded: bool = bool(_app.get_meta("refuge_armory_inspector_expanded", false))
+	var selection_header: HBoxContainer = HBoxContainer.new()
+	selection_header.add_theme_constant_override("separation", 6)
+	_body.add_child(selection_header)
+	var pieces_label: Label = _label("Piezas · %d" % entries.size(), 15, INK)
+	pieces_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_header.add_child(pieces_label)
+	var inspector_button: Button = _action_button("Ocultar" if inspector_expanded else "Comparar", _toggle_armory_inspector, "tab")
+	inspector_button.disabled = selected_id.is_empty()
+	selection_header.add_child(inspector_button)
+	if inspector_expanded and not selected_id.is_empty():
+		_build_armory_item_inspector(hero_id, slot_id, selected_id, current_id, expedition, equipped_locations)
+
+	if entries.is_empty():
+		_body.add_child(_paragraph("No hay piezas en este filtro. Cambia de ranura o de filtro.", 13, MUTED))
 	else:
-		for entry_value: Variant in owned_items:
-			if not entry_value is Dictionary:
-				continue
-			var entry: Dictionary = entry_value
-			var instance: Dictionary = entry.get("instance", {})
-			var definition: Dictionary = entry.get("definition", {})
-			var instance_id: String = str(instance.get("instance_id", ""))
-			var equipped: bool = instance_id == current_id
-			var picked: bool = instance_id == selected_id
-			var location: Dictionary = equipped_locations.get(instance_id, {})
-			var suffix: String = " · En uso" if equipped else ""
-			if not equipped and not location.is_empty():
-				var owner_id: String = str(location.get("hero_id", ""))
-				var owner_name: String = str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
-				var owner_slot: String = str(SLOT_NAMES.get(str(location.get("slot_id", "")), "ranura"))
-				suffix = " · En uso por %s · %s" % [owner_name, owner_slot.to_lower()]
-			var item_button: Button = _action_button("%s%s\n%s · %s · Rango %d" % [_visible_item_name(definition), suffix, _affinity_name(str(definition.get("affinity", ""))), _rarity_name(str(definition.get("rarity", ""))), int(instance.get("rank", 1))], _select_armory_item.bind(hero_id, slot_id, instance_id), "selected" if picked else "quiet")
-			item_button.custom_minimum_size.y = 64
-			item_button.tooltip_text = str(definition.get("description", ""))
-			_body.add_child(item_button)
+		_build_armory_grid(entries, hero_id, slot_id, selected_id, current_id, equipped_locations)
 
 	if selected_id.is_empty():
 		_add_divider(_body)
 		_build_gem_section(hero_id)
 		_restore_armory_scroll()
+		return
+	var selected_entry: Dictionary = expedition.call("item_instance", selected_id)
+	var selected_definition: Dictionary = expedition.call("item_definition", str(selected_entry.get("definition_id", "")))
+	var compatible_heroes: Array = selected_definition.get("compatible_heroes", [])
+	if hero_id not in compatible_heroes:
+		_restore_armory_scroll()
+		return
+	var comparison: Dictionary = expedition.call("compare_item", hero_id, slot_id, selected_id, _team())
+	if not bool(comparison.get("accepted", false)):
+		_restore_armory_scroll()
+		return
+	if not inspector_expanded:
+		_restore_armory_scroll()
+		return
+	_add_divider(_body)
+	_build_gem_section(hero_id)
+	_add_divider(_body)
+	_build_forge_section(expedition, selected_id, selected_entry, selected_definition)
+	_restore_armory_scroll()
+
+
+func _build_armory_item_inspector(hero_id: String, slot_id: String, selected_id: String, current_id: String, expedition: Variant, equipped_locations: Dictionary) -> void:
+	var selected_entry: Dictionary = expedition.call("item_instance", selected_id)
+	var selected_definition: Dictionary = expedition.call("item_definition", str(selected_entry.get("definition_id", "")))
+	var compatible_heroes: Array = selected_definition.get("compatible_heroes", [])
+	if hero_id not in compatible_heroes:
+		_build_incompatible_item_inspector(hero_id, selected_id, selected_entry, selected_definition, current_id, equipped_locations)
 		return
 	var comparison: Dictionary = expedition.call("compare_item", hero_id, slot_id, selected_id, _team())
 	if not bool(comparison.get("accepted", false)):
@@ -748,8 +785,6 @@ func _build_armory_page() -> void:
 		else:
 			_body.add_child(_paragraph("No se pudo comparar esta pieza.", 12, ERROR_INK))
 		return
-	var selected_entry: Dictionary = expedition.call("item_instance", selected_id)
-	var selected_definition: Dictionary = expedition.call("item_definition", str(selected_entry.get("definition_id", "")))
 	var current_entry: Dictionary = comparison.get("current", {}).get("definition", {})
 	var selected_effect: String = _item_effect_text(selected_definition.get("effect", {}))
 	var current_effect: String = _item_effect_text(current_entry.get("effect", {}))
@@ -776,7 +811,7 @@ func _build_armory_page() -> void:
 		remove_button.disabled = _is_read_only()
 		action_row.add_child(remove_button)
 	else:
-		var equip_button: Button = _action_button("Equipar", _invoke.bind("_equip_item", [hero_id, slot_id, selected_id]), "primary")
+		var equip_button: Button = _action_button("Equipar", _equip_armory_item.bind(hero_id, slot_id, selected_id), "primary")
 		equip_button.disabled = _is_read_only()
 		action_row.add_child(equip_button)
 	var is_sellable: bool = bool(selected_definition.get("sellable", true))
@@ -786,11 +821,248 @@ func _build_armory_page() -> void:
 		action_row.add_child(sell_button)
 	elif not is_sellable:
 		_body.add_child(_paragraph("Esta pieza se conserva y no se puede vender.", 11, MUTED))
+
+
+func _toggle_armory_inspector() -> void:
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_app.set_meta("refuge_armory_inspector_expanded", not bool(_app.get_meta("refuge_armory_inspector_expanded", false)))
+	_refresh_hub()
+
+
+func _equip_armory_item(hero_id: String, slot_id: String, instance_id: String) -> void:
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_invoke("_equip_item", [hero_id, slot_id, instance_id])
+
+
+func _armory_filter_mode() -> String:
+	var value: String = str(_app.get_meta("refuge_armory_filter", "hero"))
+	return value if value in ["hero", "squad"] else "hero"
+
+
+func _armory_sort_mode() -> String:
+	var value: String = str(_app.get_meta("refuge_armory_sort", "recent"))
+	return value if value in ["recent", "compatible"] else "recent"
+
+
+func _toggle_armory_filter() -> void:
+	_app.set_meta("refuge_armory_filter", "squad" if _armory_filter_mode() == "hero" else "hero")
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _toggle_armory_sort() -> void:
+	_app.set_meta("refuge_armory_sort", "compatible" if _armory_sort_mode() == "recent" else "recent")
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_refresh_hub()
+
+
+func _build_armory_controls(hero_id: String, slot_id: String, filter_mode: String, sort_mode: String) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	_body.add_child(row)
+	var filter_button: Button = _action_button("Compatibles" if filter_mode == "hero" else "Escuadrón", _toggle_armory_filter, "tab_active" if filter_mode == "squad" else "tab")
+	filter_button.custom_minimum_size.y = 46
+	filter_button.tooltip_text = "Piezas del guardián inspeccionado o de todo el escuadrón desplegado."
+	row.add_child(filter_button)
+	var sort_button: Button = _action_button("Reciente" if sort_mode == "recent" else "Compatible", _toggle_armory_sort, "tab")
+	sort_button.custom_minimum_size.y = 46
+	sort_button.tooltip_text = "Reciente usa el orden de adquisición del inventario; Compatible prioriza la clase y el rango."
+	row.add_child(sort_button)
+
+
+func _armory_entries(expedition: Variant, hero_id: String, slot_id: String, filter_mode: String, sort_mode: String) -> Array[Dictionary]:
+	var by_id: Dictionary = {}
+	for entry_value: Variant in expedition.call("available_items", hero_id, slot_id):
+		if not entry_value is Dictionary:
+			continue
+		var entry: Dictionary = entry_value
+		entry["compatible"] = true
+		by_id[str(entry.get("instance", {}).get("instance_id", ""))] = entry
+	if filter_mode == "squad":
+		for squad_hero: String in _armory_squad_heroes(hero_id):
+			for entry_value: Variant in expedition.call("available_items", squad_hero, slot_id):
+				if not entry_value is Dictionary:
+					continue
+				var entry: Dictionary = entry_value
+				var instance_id: String = str(entry.get("instance", {}).get("instance_id", ""))
+				if by_id.has(instance_id):
+					continue
+				entry["compatible"] = hero_id in entry.get("definition", {}).get("compatible_heroes", [])
+				by_id[instance_id] = entry
+		for squad_hero: String in _armory_squad_heroes(hero_id):
+			var equipped_id: String = str(expedition.call("equipped_instance_id", squad_hero, slot_id))
+			if equipped_id.is_empty() or by_id.has(equipped_id):
+				continue
+			var instance: Dictionary = expedition.call("item_instance", equipped_id)
+			if instance.is_empty():
+				continue
+			var definition: Dictionary = expedition.call("item_definition", str(instance.get("definition_id", "")))
+			by_id[equipped_id] = {"instance": instance, "definition": definition, "compatible": hero_id in definition.get("compatible_heroes", [])}
+	var entries: Array[Dictionary] = []
+	for value: Variant in by_id.values():
+		if value is Dictionary:
+			entries.append(value)
+	var inventory_index: Dictionary = {}
+	var inventory: Variant = _expedition_data().get("items", {}).get("inventory", [])
+	if inventory is Array:
+		for index: int in range(inventory.size()):
+			if inventory[index] is Dictionary:
+				inventory_index[str(inventory[index].get("instance_id", ""))] = index
+	if sort_mode == "recent":
+		entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var a_id: String = str(a.get("instance", {}).get("instance_id", ""))
+			var b_id: String = str(b.get("instance", {}).get("instance_id", ""))
+			var a_index: int = int(inventory_index.get(a_id, -1))
+			var b_index: int = int(inventory_index.get(b_id, -1))
+			if a_index != b_index:
+				return a_index > b_index
+			return a_id < b_id)
+	else:
+		entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var a_compatible: bool = bool(a.get("compatible", false))
+			var b_compatible: bool = bool(b.get("compatible", false))
+			if a_compatible != b_compatible:
+				return a_compatible
+			var a_rank: int = int(a.get("instance", {}).get("rank", 1))
+			var b_rank: int = int(b.get("instance", {}).get("rank", 1))
+			if a_rank != b_rank:
+				return a_rank > b_rank
+			var a_name: String = str(a.get("definition", {}).get("name", ""))
+			var b_name: String = str(b.get("definition", {}).get("name", ""))
+			var name_cmp: int = a_name.naturalnocasecmp_to(b_name)
+			if name_cmp != 0:
+				return name_cmp < 0
+			return str(a.get("instance", {}).get("instance_id", "")) < str(b.get("instance", {}).get("instance_id", "")))
+	return entries
+
+
+func _armory_squad_heroes(hero_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for member: Variant in _team():
+		var member_id: String = str(member)
+		if member_id in HEROES and member_id not in result:
+			result.append(member_id)
+	if result.is_empty() and hero_id in HEROES:
+		result.append(hero_id)
+	return result
+
+
+func _armory_entry_exists(entries: Array[Dictionary], instance_id: String) -> bool:
+	if instance_id.is_empty():
+		return false
+	for entry: Dictionary in entries:
+		if str(entry.get("instance", {}).get("instance_id", "")) == instance_id:
+			return true
+	return false
+
+
+func _armory_grid_columns() -> int:
+	var width: float = 393.0
+	if _app != null and _app.is_inside_tree():
+		width = _app.get_viewport_rect().size.x
+	var panel_width: float = (width - 16.0) if _mobile_sheet else _information_panel_width(width, "armory")
+	return _armory_columns_for_width(panel_width - 54.0)
+
+
+func _armory_columns_for_width(width: float) -> int:
+	if width < 300.0:
+		return 1
+	if width < 470.0:
+		return 2
+	return 3
+
+
+func _build_armory_grid(entries: Array[Dictionary], hero_id: String, slot_id: String, selected_id: String, current_id: String, equipped_locations: Dictionary) -> void:
+	var grid: GridContainer = GridContainer.new()
+	grid.name = "ArmoryGrid"
+	grid.columns = _armory_grid_columns()
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(grid)
+	for entry: Dictionary in entries:
+		grid.add_child(_make_armory_card(entry, hero_id, slot_id, selected_id, current_id, equipped_locations))
+
+
+func _make_armory_card(entry: Dictionary, hero_id: String, slot_id: String, selected_id: String, current_id: String, equipped_locations: Dictionary) -> Button:
+	var instance: Dictionary = entry.get("instance", {})
+	var definition: Dictionary = entry.get("definition", {})
+	var instance_id: String = str(instance.get("instance_id", ""))
+	var equipped: bool = instance_id == current_id
+	var location: Dictionary = equipped_locations.get(instance_id, {})
+	var suffix: String = ""
+	if equipped:
+		suffix = " · En uso"
+	elif not location.is_empty():
+		var owner_id: String = str(location.get("hero_id", ""))
+		suffix = " · " + str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
+	if not bool(entry.get("compatible", true)):
+		suffix += " · Otra clase"
+	var kind: String = "selected" if instance_id == selected_id else ("secondary" if equipped else "quiet")
+	var card: Button = _action_button("", _select_armory_item.bind(hero_id, slot_id, instance_id), kind)
+	card.name = "ArmoryItem_" + instance_id.validate_node_name()
+	card.custom_minimum_size = Vector2(0, 62)
+	card.clip_contents = true
+	card.tooltip_text = str(definition.get("description", ""))
+	var margin: MarginContainer = MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 7)
+	margin.add_theme_constant_override("margin_right", 7)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
+	card.add_child(margin)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 6)
+	margin.add_child(row)
+	var icon: Control = load("res://scripts/skill_icon.gd").new()
+	icon.set("kind", _armory_icon_kind(definition, slot_id))
+	icon.set("tint", MOSS_DARK if equipped else BRASS)
+	icon.custom_minimum_size = Vector2(26, 26)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_theme_constant_override("separation", 0)
+	row.add_child(stack)
+	var title: Label = _label(_visible_item_name(definition), 13, INK)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(title)
+	var meta: String = "R%d · %s%s" % [int(instance.get("rank", 1)), _affinity_name(str(definition.get("affinity", ""))), suffix]
+	var meta_label: Label = _label(meta, 10, MUTED)
+	meta_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	meta_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(meta_label)
+	return card
+
+
+func _armory_icon_kind(definition: Dictionary, slot_id: String) -> String:
+	match str(definition.get("affinity", "")):
+		"senda":
+			return "piercing"
+		"raiz":
+			return "roots"
+		"amparo":
+			return "ward"
+		_:
+			return "volley" if slot_id == "weapon" else "ward"
+
+
+func _build_incompatible_item_inspector(hero_id: String, selected_id: String, selected_entry: Dictionary, selected_definition: Dictionary, current_id: String, equipped_locations: Dictionary) -> void:
+	var hero_name: String = str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id)))
 	_add_divider(_body)
-	_build_gem_section(hero_id)
-	_add_divider(_body)
-	_build_forge_section(expedition, selected_id, selected_entry, selected_definition)
-	_restore_armory_scroll()
+	_body.add_child(_label("Pieza del escuadrón", 15, INK))
+	_body.add_child(_paragraph("%s no puede usar esta pieza. Cambia de guardián para compararla." % hero_name, 12, MUTED))
+	var location: Dictionary = equipped_locations.get(selected_id, {})
+	if not location.is_empty():
+		var owner_id: String = str(location.get("hero_id", ""))
+		var owner_name: String = str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
+		_body.add_child(_paragraph("Ahora la lleva %s." % owner_name, 11, MUTED))
+	if selected_id != current_id and bool(selected_definition.get("sellable", true)) and not _is_read_only():
+		_body.add_child(_action_button("Vender · %d luz" % (int(selected_definition.get("sell_value", 0)) * int(selected_entry.get("rank", 1))), _confirm_sell_item.bind(selected_id, selected_definition), "quiet"))
 
 
 func _build_gem_section(hero_id: String) -> void:
@@ -986,7 +1258,7 @@ func _build_armory_hero_select(hero_id: String) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_body.add_child(row)
-	var label: Label = _label("Preparar a", 14, MUTED)
+	var label: Label = _label("Guardián", 14, MUTED)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(label)
 	var selector: OptionButton = OptionButton.new()
@@ -1441,6 +1713,7 @@ func _confirm_sell_item(instance_id: String, definition: Dictionary) -> void:
 	dialog.dialog_text = "¿Vender %s por %d luz? La venta no se puede deshacer." % [_visible_item_name(definition), amount]
 	_root.add_child(dialog)
 	dialog.confirmed.connect(func() -> void:
+		_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
 		_invoke("_sell_item", [instance_id])
 		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
@@ -1466,6 +1739,7 @@ func _unequip_item(hero_id: String, slot_id: String, instance_id: String) -> voi
 	var expedition: Variant = _read("expedition")
 	if _is_read_only() or not is_instance_valid(expedition) or instance_id.is_empty():
 		return
+	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
 	var transaction_id: String = ""
 	if is_instance_valid(_app) and _app.has_method("_inventory_transaction_id"):
 		transaction_id = str(_app.call("_inventory_transaction_id", "unequip"))

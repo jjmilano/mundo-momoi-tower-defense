@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteración 16C · snapshot de equipo en combate ===
+PASS | carga el catálogo de objetos 16
+PASS | el inventario crea el set de prueba senda-kit
+PASS | equipa bond de archer
+PASS | equipa bond de mage
+PASS | equipa weapon de mage
+PASS | el snapshot activa Senda 2/4 con cuatro piezas del roster
+PASS | las dos conductas Senda llegan ya resueltas a Battle
+PASS | el RunConfig con snapshot Senda carga el piloto
+PASS | el arma propia suma daño básico al Vigía
+PASS | el vínculo propio amplía el rango del Vigía y el preview
+PASS | la afinidad agrega una penetración al proyectil
+PASS | un básico manual atraviesa y daña dos blancos alineados
+PASS | el proyectil perforante cuenta como un disparo, no como dos
+PASS | el tercer ataque genera una rama lateral junto a los tres proyectiles principales
+PASS | status expone afinidades y efectos por guardián sin el catálogo entero
+PASS | Battle conserva una copia congelada del snapshot recibido
+PASS | el inventario crea el set de prueba raiz-kit
+PASS | equipa weapon de archer
+PASS | equipa bond de archer
+PASS | equipa bond de mage
+PASS | el snapshot activa ambos umbrales de Raíz
+PASS | Raíz 2 aplica control breve al impacto básico
+PASS | Raíz 4 transmite la raíz a un enemigo próximo al morir
+PASS | la raíz propagada queda marcada para evitar cadenas
+PASS | el registro identifica el efecto de muerte de Raíz
+PASS | el inventario crea el set de prueba amparo-kit
+PASS | equipa bond de sentinel
+PASS | equipa weapon de archer
+PASS | equipa weapon de mage
+PASS | el snapshot activa Amparo 2/4 a partir de todos los guardianes desplegados
+PASS | el arma de Amparo extiende el ward del Paladín en 0,4 s
+PASS | el vínculo Amparo agrega 12 puntos a barreras del árbol
+PASS | Amparo 2 reserva la interrupción de básico al Paladín
+PASS | el básico del Paladín interrumpe una preparación activa
+PASS | la interrupción confirmada concede 18 de barrera más el vínculo de 12
+PASS | el estado publica el enfriamiento de la barrera de Amparo
+PASS | la migración convierte presets históricos a instancias
+PASS | Battle consume el preset migrado desde el objeto y no lo duplica con equipment legacy
+PASS | una carga legacy sin afinidad no activa sinergias nuevas
+RESULT | PASS | 39 checks

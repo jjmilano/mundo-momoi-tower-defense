@@ -1,0 +1,22 @@
+{
+	"armory_cards_total": 100,
+	"armory_grid_columns": 3,
+	"armory_visible_rows": 6,
+	"captured_sizes": {
+		"hub": [
+			1440,
+			900
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g07-luna/hub-1440x900.png"
+	],
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "armory",
+	"problems": [],
+	"requested_viewport": [
+		1440,
+		900
+	],
+	"tag": "1440x900"
+}
