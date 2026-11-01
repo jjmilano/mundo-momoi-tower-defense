@@ -46,6 +46,8 @@ Luna produjo dos capturas de la escena en 393×844, revisadas por coordinación:
 
 El export local de este corte se registra en `DISTRIBUCION.md` y en su manifiesto con HEAD y SHA-256. La demo pública sigue en la entrega anterior registrada; no se hizo merge ni publicación.
 
+Build generado: `exports/v18-paladin-20261101/{web,windows}`, ambos presets con salida 0. El manifiesto identifica fuente `e5c3ee5`, estado rastreado limpio y Godot 4.7.2. El ejecutable empaquetado arrancó en modo headless cinco frames con APPDATA temporal: salida 0 y stderr vacío. Es una comprobación de arranque, no de una partida completa en Windows.
+
 Pendiente: jugar la nueva combinación y valorar si crea una decisión útil, dificultad con los poderes corregidos, teléfono físico, audio escuchado y recorrido carta/resultado en navegador. La prueba web de esta ronda encontró canvas negro y aproximadamente 1 callback de animación por segundo en el entorno automatizado; no se confirmó la causa ni una avería del producto. No se alteró el juego para fabricar una prueba web aprobada.
 
 Decisión y límites de diseño: `ITERACION_18_DECISION.md`. Implementación y reproducción de Luna: `CIERRE_PALADIN_18.md`. El nombre de la evolución y sus parámetros son experimentales, no lore atribuido a Carlos.
