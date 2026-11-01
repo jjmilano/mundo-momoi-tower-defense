@@ -163,7 +163,7 @@ func _test_run_hud_signals_and_pause() -> void:
 	_check(is_instance_valid(hud), "main instancia el RunHUD para el flujo Defender")
 	_check(not is_instance_valid(main.get("pause_button")), "Defender no instala el botón de pausa legado")
 	_check(fake_battle.controlled_guardian == "ui_archer", "el guardián inicial del HUD sincroniza el control de combate")
-	_check(bool(hud.get("_manual_help_remaining") > 0.0), "el HUD activa la ayuda breve de apuntado al comenzar")
+	_check(float(hud.get("_hint_timer")) > 0.0 and bool(hud.get("_manual_enabled")), "el HUD activa la ayuda breve de apuntado al comenzar")
 
 	var mage_chip := hud.find_child("Guardian_ui_mage", true, false) as Control
 	if mage_chip != null:

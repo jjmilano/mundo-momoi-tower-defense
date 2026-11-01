@@ -32,7 +32,14 @@ var _unit_defs: Dictionary = {}
 var _status: Dictionary = {}
 var _selected_instance_id := ""
 var _safe_insets := Vector4i.ZERO
-var _manual_help_remaining := 5.0
+var _manual_enabled := false
+var _learned_aim := false
+var _learned_switch := false
+var _hint_stage := 0
+var _hint_timer := 0.0
+var _seen_selection_id := ""
+var _portrait_press_elapsed := 0.0
+var _portrait_long_press_shown := false
 
 var _top_bar: Control
 var _manual_hint_panel: PanelContainer
@@ -210,7 +217,26 @@ func update_state(status: Dictionary) -> void:
 	if not requested_selection.is_empty() and _contains_roster_id(requested_selection):
 		_selected_instance_id = requested_selection
 	_ensure_selection()
+	_update_learning(requested_selection)
 	_refresh_ui()
+
+
+func _update_learning(requested_selection: String) -> void:
+	if not _manual_enabled:
+		return
+	if _seen_selection_id.is_empty():
+		_seen_selection_id = _selected_instance_id
+	if not _learned_aim and bool(_status.get("manual_aim_valid", false)):
+		_learned_aim = true
+		if _hint_stage == 0:
+			_hint_stage = 1
+			_hint_timer = 4.5
+			_refresh_hint()
+	if _learned_aim and not _learned_switch and not requested_selection.is_empty() and not _seen_selection_id.is_empty() and requested_selection != _seen_selection_id:
+		_learned_switch = true
+		_hint_stage = 2
+		_hint_timer = 0.0
+		_refresh_hint()
 
 
 func set_safe_insets(insets: Vector4i) -> void:
@@ -220,10 +246,29 @@ func set_safe_insets(insets: Vector4i) -> void:
 
 
 func set_manual_tree_control(enabled: bool) -> void:
+	_manual_enabled = enabled
 	if enabled:
-		_manual_help_remaining = 5.0
+		_hint_stage = 0 if not _learned_aim else (1 if not _learned_switch else 2)
+		_hint_timer = 4.5 if _hint_stage < 2 else 0.0
+		_refresh_hint()
+	elif is_instance_valid(_manual_hint_panel):
+		_manual_hint_panel.hide()
 	if is_node_ready():
 		_layout_for_size()
+
+
+func _refresh_hint() -> void:
+	if not is_instance_valid(_manual_hint_panel) or not is_instance_valid(_manual_hint_label):
+		return
+	if not _manual_enabled or _hint_timer <= 0.0 or _hint_stage >= 2:
+		_manual_hint_panel.hide()
+		return
+	match _hint_stage:
+		0:
+			_manual_hint_label.text = "Toca o arrastra la arena para apuntar. El guardián activo dispara con su cadencia."
+		1:
+			_manual_hint_label.text = "Cambia de guardián con los retratos o Q/E. Cada uno conserva su recarga."
+	_manual_hint_panel.show()
 
 
 func get_selected_instance_id() -> String:
@@ -478,7 +523,7 @@ func _layout_for_size() -> void:
 		_manual_hint_panel.offset_right = hint_width * 0.5
 		_manual_hint_panel.offset_top = hint_top
 		_manual_hint_panel.offset_bottom = hint_top + 42.0
-		_manual_hint_panel.visible = _manual_help_remaining > 0.0
+		_refresh_hint()
 	if is_instance_valid(_roster_scroll):
 		_roster_scroll.custom_minimum_size = Vector2(192.0, 62.0 if vertical_phone or compact_landscape else 64.0)
 	var narrow_header := size.x < 380.0
@@ -824,6 +869,8 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, touch.position)
+			_portrait_press_elapsed = 0.0
+			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
@@ -840,6 +887,8 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, mouse.position)
+			_portrait_press_elapsed = 0.0
+			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
@@ -852,6 +901,8 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 
 func _finish_portrait_gesture(released_at: Vector2, instance_id: String) -> void:
 	if _portrait_press_id != instance_id:
+		return
+	if _portrait_long_press_shown:
 		return
 	var travel := released_at - _portrait_press_position
 	if travel.length() <= CLICK_DRAG_TOLERANCE:
@@ -911,10 +962,15 @@ func _finish_ability_press(control: Control, at: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	if _manual_help_remaining > 0.0:
-		_manual_help_remaining = maxf(0.0, _manual_help_remaining - delta)
-		if _manual_help_remaining <= 0.0 and is_instance_valid(_manual_hint_panel):
-			_manual_hint_panel.hide()
+	if _hint_timer > 0.0:
+		_hint_timer = maxf(0.0, _hint_timer - delta)
+		if _hint_timer <= 0.0:
+			_refresh_hint()
+	if is_instance_valid(_pressed_portrait) and not _portrait_long_press_shown:
+		_portrait_press_elapsed += delta
+		if _portrait_press_elapsed >= LONG_PRESS_SECONDS:
+			_portrait_long_press_shown = true
+			_show_guardian_info(_portrait_press_id)
 	if _pressed_ability != null and is_instance_valid(_pressed_ability) and not _ability_dragged:
 		_ability_press_elapsed += delta
 		if _ability_press_elapsed >= LONG_PRESS_SECONDS and not _long_press_shown:
@@ -1017,6 +1073,35 @@ func _show_ability_info(index: int) -> void:
 	_place_info_popup()
 
 
+func _show_guardian_info(instance_id: String) -> void:
+	var entry := _roster_entry(instance_id)
+	if entry.is_empty():
+		return
+	var definition := _unit_definition(_definition_id(entry))
+	var lines: Array[String] = []
+	var tag := str(definition.get("tag", ""))
+	if not tag.is_empty():
+		lines.append(tag.capitalize())
+	var description := str(definition.get("description", ""))
+	if not description.is_empty():
+		lines.append(description)
+	for ability: Dictionary in _abilities_for_entry(entry):
+		var remaining := maxf(0.0, float(ability.get("cooldown_remaining", 0.0)))
+		lines.append("%s: %s" % [str(ability.get("name", "Poder")), "lista" if remaining <= 0.01 else "%d s" % ceili(remaining)])
+	_info_title.text = _unit_name(entry)
+	_info_description.text = "\n".join(lines)
+	_info_popup.visible = true
+	_info_popup.custom_minimum_size = Vector2(minf(280.0, size.x - 24.0), 0.0)
+	_place_info_popup()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		# Perder el foco no debe dejar un gesto a medias que seleccione o dispare al volver.
+		_clear_portrait_press()
+		_clear_ability_press()
+
+
 func _place_info_popup() -> void:
 	if not is_instance_valid(_info_popup):
 		return
@@ -1041,10 +1126,14 @@ func _on_menu_pressed() -> void:
 
 
 func _abilities_for_selected() -> Array[Dictionary]:
+	return _abilities_for_entry(_selected_roster_entry())
+
+
+func _abilities_for_entry(entry: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var entry := _selected_roster_entry()
 	if entry.is_empty():
 		return result
+	var instance_id := _roster_id(entry)
 	var definition_id := _definition_id(entry)
 	var definition: Dictionary = _unit_definition(definition_id)
 	var skills: Array = definition.get("skills", [])
@@ -1058,7 +1147,7 @@ func _abilities_for_selected() -> Array[Dictionary]:
 		ability["ability_id"] = ability_id
 		ability["name"] = str(ability.get("name", "Poder %d" % (index + 1)))
 		ability["description"] = str(ability.get("description", "Descripción no disponible."))
-		var cooldown_state := _cooldown_record(ability_id, _selected_instance_id)
+		var cooldown_state := _cooldown_record(ability_id, instance_id)
 		var cooldown_total := maxf(0.01, float(cooldown_state.get("cooldown_max", ability.get("cooldown", 0.01))))
 		var cooldown := maxf(0.0, float(cooldown_state.get("cooldown_remaining", 0.0)))
 		ability["cooldown_total"] = cooldown_total
@@ -1226,6 +1315,8 @@ func _clear_portrait_press() -> void:
 	_pressed_portrait = null
 	_portrait_press_id = ""
 	_portrait_press_position = Vector2.ZERO
+	_portrait_press_elapsed = 0.0
+	_portrait_long_press_shown = false
 
 
 func _clear_ability_press() -> void:

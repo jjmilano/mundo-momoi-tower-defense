@@ -38,7 +38,7 @@ var selected_sanctuary_id: String = "glade"
 var active_sanctuary_id: String = "glade"
 var defense_mode: String = "tree"
 var deployment_mode: String = "defender"
-var runtime_profile_id: String = "plan16"
+var runtime_profile_id: String = "squad14"
 var guardian_capacity: int = 2
 var selected_roster: Array[Dictionary] = []
 var arena_camera: Control
@@ -590,6 +590,8 @@ func get_guardian_capacity() -> int:
 
 
 func get_eligible_guardian_count() -> int:
+	if profile == null:
+		return selected_roster.size()
 	var instances: Variant = profile.data.get("roster_instances", [])
 	return instances.size() if instances is Array else 0
 
@@ -742,7 +744,7 @@ func _toggle_unit(unit_id: String) -> void:
 func start_run() -> void:
 	_sync_sanctuary_selection()
 	deployment_mode = "defender"
-	runtime_profile_id = "plan16"
+	runtime_profile_id = "squad14"
 	defense_mode = "tree"
 	guardian_capacity = get_guardian_capacity()
 	if selected_team.size() < 2 or selected_team.size() > guardian_capacity:
@@ -852,6 +854,9 @@ func _battle_config_for_run() -> Dictionary:
 		"manual_tree_control": true,
 		"scenario_id": str(sanctuary.get("scenario_id", "iteration_16_horde")),
 		"scenario_file": _scenario_file(),
+		"runtime_profile_id": "squad14",
+		"guardian_capacity": maxi(2, selected_roster.size()),
+		"eligible_guardian_count": maxi(selected_roster.size(), get_eligible_guardian_count()),
 		"tree_progress_modifiers": run_item_snapshot.get("tree_progress_modifiers", {}),
 		"roster": selected_roster.duplicate(true)
 	}

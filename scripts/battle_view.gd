@@ -122,7 +122,7 @@ func set_encounter_terrain(encounter: String) -> void:
 		terrain_sprite.scale = Vector2.ONE * (1600.0 / terrain_texture.get_width())
 	queue_redraw()
 
-func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE) -> bool:
+func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE, outline: bool = false) -> bool:
 	if not painted_textures.has(key): return false
 	var texture: Texture2D = painted_textures[key]
 	var region: Rect2 = painted_regions[key]
@@ -135,7 +135,14 @@ func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: St
 		offset = Vector2(cue.get("direction", Vector2.RIGHT)) * sin(progress * PI) * 4.0
 	if not identity.is_empty():
 		draw_arc(feet + Vector2(0, 3), 19, 0, TAU, 24, Color("e5d6a7", 0.7), 1.5, true)
-	draw_texture_rect_region(texture, Rect2(feet + offset - Vector2(actor_size.x * 0.5, actor_size.y), actor_size), region, tint)
+	var destination: Rect2 = Rect2(feet + offset - Vector2(actor_size.x * 0.5, actor_size.y), actor_size)
+	if outline:
+		# Silueta oscura para separar al guardián activo de la copa del árbol sin
+		# mover su origen de ataque ni cambiar hitboxes.
+		var step: float = 1.7 * _ui_scale()
+		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			draw_texture_rect_region(texture, Rect2(destination.position + direction.normalized() * step, destination.size), region, Color(0.04, 0.09, 0.07, 0.9))
+	draw_texture_rect_region(texture, destination, region, tint)
 	return true
 
 func _build_shader_sprites() -> void:
@@ -818,8 +825,7 @@ func _draw_hero(slot: int) -> void:
 	var guardian: Dictionary = _guardian_for_slot(slot)
 	var identity: String = _guardian_identity(guardian, slot)
 	var base: Vector2 = _guardian_position(slot, guardian)
-	if bool(world.get("manual_tree_control")) and identity == str(world.get("controlled_guardian_instance_id")):
-		_draw_manual_selection_ring(base)
+	var active: bool = bool(world.get("manual_tree_control")) and identity == str(world.get("controlled_guardian_instance_id"))
 	var boosts: Array = world.get("hero_damage_boost_timers")
 	if slot < boosts.size() and float(boosts[slot]) > 0:
 		draw_arc(base, 25, 0, TAU, 24, Color("e8cf87"), 2, true)
@@ -837,7 +843,9 @@ func _draw_hero(slot: int) -> void:
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
-	if painted_art and _draw_painted_actor(key, p, 67.0, identity):
+	if painted_art and _draw_painted_actor(key, p, 67.0, identity, Color.WHITE, active):
+		if active:
+			_draw_manual_selection_ring(base)
 		_draw_guardian_state_overlay(guardian, base, identity)
 		return
 	draw_set_transform(p, 0, Vector2.ONE * 1.14)
@@ -880,6 +888,8 @@ func _draw_hero(slot: int) -> void:
 	draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_set_transform(Vector2.ZERO)
+	if active:
+		_draw_manual_selection_ring(base)
 	_draw_guardian_state_overlay(guardian, base, identity)
 
 func _draw_enemy(enemy: Dictionary) -> void:
@@ -1413,6 +1423,11 @@ func _draw_manual_control_overlay() -> void:
 	var active_tint: Color = tint if in_range else Color("e98576")
 	# Marcas de interfaz (no áreas de daño): conservan un tamaño legible al alejar la cámara.
 	var ui: float = _ui_scale()
+	# Origen real del disparo: se distingue del punto pedido y del borde de alcance.
+	var origin_ring: float = 9.0 * ui
+	draw_circle(attack_origin, origin_ring, Color(tint, 0.16), true, -1, true)
+	draw_arc(attack_origin, origin_ring, 0, TAU, 24, Color(tint, 0.92), 1.8 * ui, true)
+	_poly([attack_origin + Vector2(0, -4.5 * ui), attack_origin + Vector2(4.5 * ui, 0), attack_origin + Vector2(0, 4.5 * ui), attack_origin + Vector2(-4.5 * ui, 0)], Color(tint, 0.95))
 	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.10), 1.2 * ui, true)
 	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.62), 2.0 * ui, 10.0 * ui, 8.0 * ui)
 	if not in_range:

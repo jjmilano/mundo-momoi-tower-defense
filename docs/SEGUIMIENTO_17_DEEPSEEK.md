@@ -8,8 +8,8 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 
 | Paquete | Estado | Commit | Evidencia / nota |
 | --- | --- | --- | --- |
-| G00 — baseline, índice de pruebas y fixtures | verificado | pendiente | `tests/iteration_17_fixtures.gd` (32 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
-| G01 — apuntado y lectura del guardián activo | pendiente | — | — |
+| G00 — baseline, índice de pruebas y fixtures | verificado | `6159293` | `tests/iteration_17_fixtures.gd` (36 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
+| G01 — apuntado y lectura del guardián activo | verificado | pendiente | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
 | G02 — calibración de clases y cobertura | pendiente | — | — |
 | G03 — director de hordas con ritmo | pendiente | — | — |
 | G04 — builds que transforman el combate | pendiente | — | — |
@@ -73,10 +73,52 @@ escenario se construirá en la prueba de G04 con `RunProgression`.
 
 | ID | Reproducción | Gravedad | Estado / aceptación |
 | --- | --- | --- | --- |
-| I-01 | Guardián superior semioculto por la copa en vertical (observado en captura 393×844) | Media | Abierto; G01 debe separar solución visual de geometría |
+| I-01 | Guardián superior semioculto por la copa en vertical (observado en captura 393×844) | Media | Corregido en G01 con contorno, anillo y marca de origen; verificado en capturas |
 | I-02 | Carta de mejora a 320×568 exige scroll para la tercera opción | Baja | Abierto; G04/G06 revisan la vista compacta |
 | I-03 | Bandas verticales del fondo en teléfonos altos | Baja | Abierto; G06 |
 | I-04 | Recompensa muestra «+18 luz» y «la pieza repetida se convirtió en 3 luz» sin desglose | Baja | Abierto; G06 |
+| I-05 | Defender con tres guardianes no iniciaba: `_battle_config_for_run()` no enviaba perfil de runtime ni capacidad y Battle caía en `legacy-reference` (máx. 2) | Alta (P0) | Corregido en G01; regresión en `iteration_17_control` |
+
+## G01 — reporte de cierre
+
+Paquete/corte: G01 — apuntado y lectura del guardián activo.
+
+HEAD inicial → final: `6159293` → commit de G01.
+
+Problema reproducido: en vertical el guardián del puesto superior queda dentro de la copa; además, una
+plantilla de tres guardianes no iniciaba Defender porque la configuración no declaraba perfil de runtime ni
+capacidad y Battle aplicaba `legacy-reference` (máximo 2).
+
+Cambio y por qué mejora una decisión/lectura:
+- El guardián activo se dibuja con contorno oscuro, el anillo de selección pasa encima del sprite y el origen
+  real del disparo tiene anillo y rombo propios. No se movió ningún origen ni hitbox: la geometría medida
+  antes/después del cambio es idéntica.
+- La ayuda pasa de una pista fija de cinco segundos a dos pistas por acción aprendida (primer apuntado y
+  primer cambio) y no se repite al reabrir la defensa en la misma sesión.
+- Mantener pulsado un retrato abre una ficha breve con etiqueta, descripción y recarga de reserva; soltar
+  después no selecciona. Perder el foco cancela el gesto.
+- Se conserva el rechazo fuera de alcance y se muestra el alcance, el punto pedido y el motivo.
+
+Archivos propios: `scripts/battle_view.gd`, `scripts/run_hud.gd`, `scripts/main.gd`,
+`scripts/refuge_ui.gd`, `tests/iteration_17_control.gd`, `tests/iteration_16_hud_flow.gd` (una aserción
+actualizada al nuevo contador de ayuda), `tests/iteration_16_visual_fixture.gd` (opciones `--team` y
+`--controlled`).
+
+Pruebas ejecutadas y salida: 11 suites, 416 comprobaciones en verde
+(`evidence/iteracion-17/g01/*.log`), incluidas `iteration_17_control` (25) e `iteration_17_fixtures` (36).
+Capturas: `battle-g01-default.png`, `battle-g01-team3.png`, `battle-g01-team3-sentinel.png` y sus estados
+de refugio, pausa, carta y resultado.
+
+Evidencia visual/medición, condiciones y límites: `SubViewport` de 393×844 y 320×568 en esta PC; no es un
+teléfono físico. La prueba de foco es sintética. La pista de anticipación contra Corredor no se implementó:
+sigue como hipótesis que requiere observación humana.
+
+Pendiente humano/dispositivo/audio: ninguna sesión humana ni dispositivo.
+
+Riesgos o decisión necesaria: el contorno se suma al anillo; si en pruebas humanas resulta ruidoso, se puede
+reducir a sólo anillo. No se modificó el balance.
+
+Siguiente paquete: G02 — matriz de roles y cobertura.
 
 ## Plantilla de reporte por paquete
 

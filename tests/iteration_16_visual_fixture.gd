@@ -61,6 +61,17 @@ func _run() -> void:
 
 	await _capture(render_viewport, "hub")
 
+	# Plantilla opcional para reproducir la ocultación con 2/3 integrantes y otro orden.
+	var team_option: String = _option("team", "")
+	if not team_option.is_empty():
+		var requested: Array = []
+		for raw: String in team_option.split(","):
+			if raw in ["archer", "mage", "sentinel"]:
+				requested.append(raw)
+		if requested.size() >= 2:
+			app.selected_team = requested
+			report["requested_team"] = requested
+
 	app.start_run()
 	await _frames(6)
 	var battle: Variant = app.get("battle")
@@ -73,6 +84,15 @@ func _run() -> void:
 	report["scenario_id"] = str(battle.get("active_scenario_id"))
 	report["roster"] = (battle.get("roster_instances") as Array).duplicate(true)
 	report["controlled_guardian"] = str(battle.get("controlled_guardian_instance_id"))
+
+	# Guardián activo opcional, para comparar el mismo puesto con otra clase.
+	var controlled_option: String = _option("controlled", "")
+	if not controlled_option.is_empty():
+		for entry: Dictionary in (app.get("selected_roster") as Array):
+			if str(entry.get("definition_id", "")) == controlled_option:
+				app._on_run_guardian_selected(str(entry.get("roster_instance_id", "")))
+				report["controlled_guardian"] = str(battle.get("controlled_guardian_instance_id"))
+				break
 
 	# Enemigos en tres frentes para que el campo y los indicadores tengan contenido real.
 	_spawn_fixture_enemies(battle)

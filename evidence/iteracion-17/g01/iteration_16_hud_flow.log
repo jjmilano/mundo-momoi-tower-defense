@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteraci├│n 16 ┬╖ integraci├│n visual de HUD ===
+PASS | carga las definiciones reales de guardianes para el HUD
+PASS | main instancia el RunHUD para el flujo Defender
+PASS | Defender no instala el bot├│n de pausa legado
+PASS | el guardi├ín inicial del HUD sincroniza el control de combate
+PASS | el HUD activa la ayuda breve de apuntado al comenzar
+PASS | seleccionar un retrato actualiza main y Battle por ID estable
+PASS | el HUD muestra s├│lo los dos poderes del guardi├ín enfocado
+PASS | el toque de poder llega a Battle con instancia y habilidad correctas
+PASS | un poder en recarga no se vuelve a enviar a Battle
+PASS | Q/E cambia el h├⌐roe activo y mantiene sincronizado Battle
+PASS | el control separado de emergencia llega una vez a Battle
+PASS | la pausa mantiene un control t├íctil m├¡nimo de 48 px
+PASS | el ├║nico control visible de pausa abre el overlay y congela Battle
+PASS | el overlay permite reanudar la defensa
+PASS | la pausa re├║ne ayuda y abandono en el mismo men├║
+PASS | la pausa permite consultar la build
+PASS | la lista de mejoras se despliega sin reanudar combate
+PASS | la lista de mejoras se puede cerrar
+PASS | la opci├│n de sonido refleja el estado actualizado
+PASS | la opci├│n de movimiento reducido se aplica al combate
+PASS | reanudar oculta el panel y vuelve a habilitar Battle
+PASS | no se puede abrir la pausa mientras hay una mejora pendiente
+PASS | vertical usa la altura de HUD acordada
+PASS | vertical mantiene el grupo inferior dentro del viewport
+PASS | vertical respeta el ├írea inferior segura
+PASS | vertical mantiene el ├írea t├íctil de emergencia
+PASS | vertical mantiene cada poder en tama├▒o t├íctil
+PASS | vertical mantiene cada poder en tama├▒o t├íctil
+PASS | vertical incorpora el safe inset inferior
+PASS | vertical usa la altura de HUD acordada
+PASS | vertical mantiene el grupo inferior dentro del viewport
+PASS | vertical respeta el ├írea inferior segura
+PASS | vertical mantiene el ├írea t├íctil de emergencia
+PASS | vertical mantiene cada poder en tama├▒o t├íctil
+PASS | vertical mantiene cada poder en tama├▒o t├íctil
+PASS | vertical incorpora el safe inset inferior
+PASS | landscape usa la altura de HUD acordada
+PASS | landscape mantiene el grupo inferior dentro del viewport
+PASS | landscape respeta el ├írea inferior segura
+PASS | landscape mantiene el ├írea t├íctil de emergencia
+PASS | landscape mantiene cada poder en tama├▒o t├íctil
+PASS | landscape mantiene cada poder en tama├▒o t├íctil
+PASS | landscape incorpora el safe inset inferior
+PASS | desktop usa la altura de HUD acordada
+PASS | desktop mantiene el grupo inferior dentro del viewport
+PASS | desktop respeta el ├írea inferior segura
+PASS | desktop mantiene el ├írea t├íctil de emergencia
+PASS | desktop mantiene cada poder en tama├▒o t├íctil
+PASS | desktop mantiene cada poder en tama├▒o t├íctil
+PASS | desktop incorpora el safe inset inferior
+RESULT | PASS | 50 focused checks

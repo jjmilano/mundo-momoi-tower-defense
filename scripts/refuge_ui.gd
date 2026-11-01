@@ -65,7 +65,7 @@ func build(app: Control) -> void:
 	_app.hub_world = preview
 	map_stage.add_child(preview)
 	var preview_roster: Array = _app._roster_for_run() if _app.has_method("_roster_for_run") else []
-	preview.setup({"run_id": "refuge-preview", "team": _app.selected_team.duplicate(), "seed": 42, "talents": _app.talents.duplicate(), "equipment": _app.equipment.duplicate(), "defense_mode": "tree", "tree_addons": bool(_read("tree_addons", true)), "manual_tree_control": true, "scenario_id": "iteration_16_horde", "scenario_file": "res://data/scenarios/iteration_16_horde.json", "roster": preview_roster})
+	preview.setup({"run_id": "refuge-preview", "team": _app.selected_team.duplicate(), "seed": 42, "talents": _app.talents.duplicate(), "equipment": _app.equipment.duplicate(), "defense_mode": "tree", "tree_addons": bool(_read("tree_addons", true)), "manual_tree_control": true, "scenario_id": "iteration_16_horde", "scenario_file": "res://data/scenarios/iteration_16_horde.json", "runtime_profile_id": "squad14", "guardian_capacity": maxi(2, preview_roster.size()), "eligible_guardian_count": maxi(preview_roster.size(), _app.get_eligible_guardian_count() if _app.has_method("get_eligible_guardian_count") else preview_roster.size()), "roster": preview_roster})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
