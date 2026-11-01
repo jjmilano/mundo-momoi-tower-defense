@@ -6,10 +6,12 @@ Defensa de un árbol fijo en Godot 4 / GDScript: apuntado manual, cadencia autom
 
 El trabajo local sigue el [Plan maestro 16](docs/PLAN_MAESTRO_16_REEMPLAZO.md) y su [anexo de combate y progresión](docs/PLAN_16_COMBATE_PROGRESION.md). La implementación ya incluye un flujo Defender, HUD renovado y progresión persistente; el [estado de implementación](docs/ESTADO_IMPLEMENTACION_16.md) distingue lo probado y lo pendiente. La demo pública sigue en la versión anterior: no refleja automáticamente los cambios del repositorio.
 
+El [seguimiento 17](docs/SEGUIMIENTO_17_DEEPSEEK.md) registra la armería en cuadrícula, señales de ataque y correcciones del jefe. La [iteración 18](docs/ITERACION_18_DECISION.md) conecta Amparo con un barrido de rechazo y cubre la ruta de poderes del HUD; su [cierre técnico](docs/CIERRE_PALADIN_18.md) distingue implementación, pruebas y pendientes humanos.
+
 ## Jugar y compartir
 
 - [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL. Estado exacto en [Distribución](docs/DISTRIBUCION.md).
-- Código privado; abrir `project.godot` en Godot 4.7.2. La compilación local de trabajo se genera en `exports/v16/windows/MundoMomoi.exe`; no es una distribución final certificada.
+- Código privado; abrir `project.godot` en Godot 4.7.2 o usar `Jugar.cmd` para la fuente local. Las rutas y el manifiesto del último build están en [Distribución](docs/DISTRIBUCION.md); no es una distribución final certificada.
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
 ## Cómo jugar a la defensa activa

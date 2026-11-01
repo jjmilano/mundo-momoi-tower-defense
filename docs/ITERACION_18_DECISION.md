@@ -39,6 +39,14 @@ Receta elegible, no repetible y limitada a plantilla presente; activación por c
 
 La prueba automática puede demostrar esas reglas. No demuestra que la evolución sea emocionante, fácil de entender o equilibrada. La aceptación humana permanece separada.
 
+## Regresión de integración descubierta durante el trabajo
+
+La configuración que construye `Main._battle_config_for_run()` no declara `deployment_mode`, y Battle adopta por defecto `legacy_static`. Sin embargo, el HUD de Defender envía sus poderes a `Main._request_run_ability()` → `Battle.cast_instance_ability()`, cuya condición anterior exigía `assigned_posts`. Por esa combinación podía rechazarse la acción del jugador antes de llegar al casteo, incluso con objetivo válido y recarga disponible.
+
+La revisión inicial de configuración de tres guardianes sólo comprobaba que el run arrancara; los tests de poderes preparados directamente como `assigned_posts` no cubrían esta integración. No cambiar el modo del fixture para hacer pasar la prueba: la corrección debe admitir el contrato de Defender manual con progresión y mantener los rechazos de pausa, carta, final y modos heredados no compatibles.
+
+Se encargó primero una regresión que use configuración/snapshot reales de Main y la ruta del HUD. Las capturas de la evolución también deben usar esa API arreglada, sin invocar el método legacy para saltar el fallo. El cierre de implementación registrará la reproducción y su verificación.
+
 ## Prueba web de esta ronda
 
 Se sirvió el export integrado anterior por HTTP local en un puerto nuevo. El motor y el canvas cargaron; las capturas normales agotaron su tiempo de espera. La captura alternativa del compositor salió negra y una sonda de `requestAnimationFrame` observó 212 callbacks durante aproximadamente 212 s, aun informando pestaña visible y enfocada. No se confirmó la causa de la limitación ni un fallo del producto.

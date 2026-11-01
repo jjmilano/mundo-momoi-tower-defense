@@ -1,4 +1,11 @@
-## Trabajo local — iteración 16 (31/10/2026)
+## Trabajo local — iteración 18 (01/11/2026)
+
+- Código privado en `codex/combate-con-identidad-12`. [Estado actual y pruebas](ESTADO_IMPLEMENTACION_18.md): corrección de la ruta de poderes del HUD, evolución provisional del Paladín y geometría visual del barrido.
+- Build local de esta ronda: `exports/v18-paladin-20261101/web/index.html` y `exports/v18-paladin-20261101/windows/MundoMomoi.exe`. Consultar `evidence/iteracion-18/integration-20261101/export-manifest.json` para HEAD exacto, hashes y resultado de exportación. La fuente posterior al manifiesto puede incluir cambios sólo documentales.
+- Integración independiente: 301 comprobaciones en ocho suites. Capturas técnicas a 393×844; no se declara teléfono físico ni prueba humana de dificultad.
+- La comprobación web automatizada sigue limitada por captura negra y callbacks de animación cercanos a 1 Hz en ese entorno. Cartas/resultado web continúan pendientes. No se publicó ni se cambió el alojamiento.
+
+## Trabajo local anterior — iteración 16 (31/10/2026)
 
 - Código de trabajo en la rama privada `codex/combate-con-identidad-12`; consultar el commit más reciente en Git. [Estado y verificaciones](ESTADO_IMPLEMENTACION_16.md).
 - Se generan exportaciones locales en `exports/v16/web` y `exports/v16/windows`; son pruebas de trabajo y pueden quedar desactualizadas cuando cambia el código. La exportación no acredita una sesión completa ni el funcionamiento en un teléfono físico.

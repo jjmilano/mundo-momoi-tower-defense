@@ -48,3 +48,9 @@ José adopta King Dies Rich como referente mecánico principal. La nueva prueba 
 ## Plan16 vigente (30/10/2026)
 
 José solicita un plan exhaustivo de reemplazo del producto heredado, con defensa de centro fijo tipo King Dies Rich y HUD limpio. Guía activa: docs/PLAN_MAESTRO_16_REEMPLAZO.md y docs/PLAN_16_COMBATE_PROGRESION.md. Un solo camino Defender; retirar de la experiencia Anillo, alternancia de modos, Entrenar/Incursión duplicados, cardinales y datos técnicos. Migrar saves antes de podar runtime. El plan no es implementación; conservar documentación histórica y no afirmar que esas eliminaciones o el nuevo HUD ya fueron publicados.
+
+## Continuidad 17–18 (01/11/2026)
+
+La implementación local posterior está registrada en `docs/SEGUIMIENTO_17_DEEPSEEK.md`, con cierres de armería y presentación visual de Luna. Consultar esos cierres y Git antes de repetir trabajo o dar por verificada una aceptación humana. OpenCode se detuvo tras varios estancamientos; no reiniciarlo con escritores concurrentes ni repetir recuperaciones indefinidamente.
+
+El experimento 18 se describe en `docs/ITERACION_18_DECISION.md` y su cierre. Conecta el casteo exitoso de Amparo con un único barrido preparado del Paladín, conserva su alcance melee y no añade un botón. Es una hipótesis de gameplay de coordinación, no lore atribuido a Carlos. La configuración real de Defender debe formar parte de las pruebas de poderes: no sustituirla por un modo de fixture que oculte un rechazo de la API. Las pruebas que instancian Main y pueden guardar premios requieren un perfil temporal comprobado antes de cargar la escena.

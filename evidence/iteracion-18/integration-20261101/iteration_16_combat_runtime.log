@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteración 16 · runtime de combate ===
+PASS | carga explícita del encuentro 16 y contenido válido: []
+PASS | activa el escenario continuo propio de tres capítulos
+PASS | apunta al árbol desde el control manual
+PASS | el script de cámara manual compila dentro del runtime
+PASS | el encuentro no entra en una fase obligatoria de limpieza
+PASS | Vigía orienta hacia el frente 0 dentro del alcance
+PASS | el frente 0 respeta la dirección pedida
+PASS | Vigía orienta hacia el frente 1 dentro del alcance
+PASS | el frente 1 respeta la dirección pedida
+PASS | Vigía orienta hacia el frente 2 dentro del alcance
+PASS | el frente 2 respeta la dirección pedida
+PASS | Vigía orienta hacia el frente 3 dentro del alcance
+PASS | el frente 3 respeta la dirección pedida
+PASS | se puede seleccionar al Paladín por ID estable
+PASS | Paladín alcanza en 360° la proximidad del árbol, frente 0
+PASS | Paladín alcanza en 360° la proximidad del árbol, frente 1
+PASS | Paladín alcanza en 360° la proximidad del árbol, frente 2
+PASS | Paladín alcanza en 360° la proximidad del árbol, frente 3
+PASS | el capítulo puede emitir una carta XP con ID estable
+PASS | un mismo ID de capítulo no duplica la carta XP
+PASS | la carta conserva su ID de capítulo y tres ofertas
+PASS | el santuario otoñal carga su encuentro: []
+PASS | la defensa usa el escenario otoñal seleccionado
+PASS | los recursos del bosque y del jefe están importados
+PASS | la mejora permanente aumenta la vida efectiva del árbol
+PASS | la gema equipada aumenta el daño básico del guardián
+PASS | la mejora permanente aumenta el multiplicador de daño
+PASS | la mejora permanente reduce la recarga efectiva
+PASS | el estado reutiliza un objetivo vivo
+PASS | el estado descarta el objetivo si muere antes de actualizar la caché
+PASS | el básico dirigido daña al enemigo que cruza la trayectoria
+PASS | un ataque manual incrementa el conteo una sola vez
+PASS | apuntar fuera de trayectoria no habilita selección automática de objetivo
+PASS | impacto y fallo producen señales distintas para audio y efectos
+PASS | el preview marca el punto pedido fuera del alcance
+PASS | fuera de alcance no se gasta ni crea un ataque
+PASS | la zona de impacto del Tejedor refleja el radio real
+PASS | el capítulo siguiente inicia al minuto sin exigir limpiar el anterior
+PASS | una amenaza viva permanece entre capítulos
+PASS | el botín de capítulo se aplica automáticamente como efecto temporal
+PASS | el drop temporal no pausa ni abre limpieza
+PASS | el registro conserva escenario y eventos de runtime
+PASS | la derrota por vida del árbol produce resultado de derrota
+PASS | la derrota mantiene el ID del encuentro para reward idempotente
+PASS | la victoria sólo se concede cuando cae el jefe
+PASS | el resultado registra muerte y baja del jefe
+PASS | la victoria completa el último capítulo y registra su ID estable
+PASS | el resultado devuelve el run_id idempotente
+PASS | llegar a 180 s con el jefe vivo no concede la victoria
+PASS | el estado comunica el límite de alcance para la retícula
+PASS | el render de la retícula y del jefe sigue activo en runtime
+RESULT | PASS | 51 checks

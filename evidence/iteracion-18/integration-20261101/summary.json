@@ -1,0 +1,50 @@
+[
+  {
+    "suite": "iteration_18_paladin_rebuff",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 101 paladin rebuff checks\r"
+  },
+  {
+    "suite": "iteration_18_paladin_defender_route",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 18 Defender ability route checks\r"
+  },
+  {
+    "suite": "iteration_16_combat_runtime",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 51 checks\r"
+  },
+  {
+    "suite": "iteration_16_equipment_combat",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 39 checks\r"
+  },
+  {
+    "suite": "iteration_16_hud_flow",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 50 focused checks\r"
+  },
+  {
+    "suite": "iteration_17_builds",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 26 build checks\r"
+  },
+  {
+    "suite": "iteration_17_boss_lock",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 10 boss-lock checks\r"
+  },
+  {
+    "suite": "iteration_17_choice_cue",
+    "exit": 0,
+    "script_error": false,
+    "result": "RESULT | PASS | 6 choice-cue checks\r"
+  }
+]
