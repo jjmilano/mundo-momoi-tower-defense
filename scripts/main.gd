@@ -64,7 +64,7 @@ var run_pause_build_button: Button
 var run_pause_menu_scroll: ScrollContainer
 var run_pause_menu_panel: PanelContainer
 var run_hud_selected_instance_id: String = ""
-var run_choice_visible: bool = false
+var run_choice_announced_id: String = ""
 var run_item_snapshot: Dictionary = {}
 var run_upgrade_events: Array[Dictionary] = []
 var run_upgrade_event_keys: Dictionary = {}
@@ -791,7 +791,7 @@ func start_run() -> void:
 	run_upgrade_events.clear()
 	run_upgrade_event_keys.clear()
 	run_progression_summary.clear()
-	run_choice_visible = false
+	run_choice_announced_id = ""
 	var seed_option: Dictionary = _command_line_seed_option()
 	var capture_mode: bool = "--capture" in OS.get_cmdline_user_args()
 	run_seed = int(seed_option.get("value", 42)) if bool(seed_option.get("provided", false)) or capture_mode else randi()
@@ -1664,11 +1664,17 @@ func _update_run_progression_ui(status: Dictionary) -> void:
 		var choice: Variant = progression.get("current_choice", status.get("current_choice", {}))
 		if not choice is Dictionary:
 			choice = {}
-		var has_choice: bool = not (choice as Dictionary).is_empty()
+		var choice_id: String = str((choice as Dictionary).get("choice_id", ""))
+		var has_choice: bool = not (choice as Dictionary).is_empty() and not choice_id.is_empty()
 		run_choice_panel.call("update_choice", choice, {"roster_instances": selected_roster, "unit_defs": unit_info})
-		if has_choice and not run_choice_visible and is_instance_valid(audio):
-			audio.play_cue("choice")
-		run_choice_visible = has_choice
+		# Un ticket nuevo puede materializarse sin cerrar el panel (subidas consecutivas):
+		# la cue se ata al choice_id, no a la visibilidad, y suena una vez por ticket.
+		if has_choice and choice_id != run_choice_announced_id:
+			if is_instance_valid(audio):
+				audio.play_cue("choice")
+			run_choice_announced_id = choice_id
+		elif not has_choice:
+			run_choice_announced_id = ""
 
 func _on_status(status: Dictionary) -> void:
 	if screen != "battle":

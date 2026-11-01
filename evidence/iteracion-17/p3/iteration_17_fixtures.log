@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | escribe el perfil inicial v3
+PASS | escribe la expedici├│n inicial v3
+PASS | el perfil inicial abre sin protecci├│n
+PASS | la expedici├│n inicial abre sin protecci├│n
+PASS | el perfil inicial trae dos guardianes
+PASS | la expedici├│n inicial conserva el saldo base
+PASS | a├▒ade la pieza duplicada 1
+PASS | a├▒ade la pieza duplicada 2
+PASS | escribe la expedici├│n con piezas duplicadas
+PASS | la expedici├│n con duplicados abre sin protecci├│n
+PASS | conserva las dos piezas id├⌐nticas en el inventario
+PASS | el fixture de duplicados conserva su saldo
+PASS | escribe la expedici├│n avanzada
+PASS | la expedici├│n avanzada abre
+PASS | compra dos nodos del ├írbol en el fixture
+PASS | la expedici├│n avanzada vuelve a abrir
+PASS | los rangos comprados persisten
+PASS | el saldo avanzado descuenta los dos nodos
+PASS | escribe un perfil schema 1
+PASS | escribe una expedici├│n schema 1
+PASS | duplica el perfil schema 1 para migrarlo
+PASS | duplica la expedici├│n schema 1 para migrarla
+PASS | el perfil schema 1 queda pendiente de migraci├│n
+PASS | el perfil schema 1 se guarda en schema 3
+PASS | la migraci├│n conserva el archivo schema 1
+PASS | la expedici├│n schema 1 queda pendiente de migraci├│n
+PASS | la expedici├│n schema 1 se guarda en schema 3
+PASS | la expedici├│n conserva el archivo schema 1
+PASS | el fixture schema 1 original no se sobrescribe
+PASS | la expedici├│n schema 1 original no se sobrescribe
+PASS | escribe un perfil de versi├│n futura
+PASS | escribe una expedici├│n de versi├│n futura
+PASS | el perfil futuro queda en solo lectura
+PASS | la expedici├│n futura queda en solo lectura
+PASS | el perfil futuro no se reescribe
+PASS | la expedici├│n futura no se reescribe
+RESULT | PASS | 36 fixture checks

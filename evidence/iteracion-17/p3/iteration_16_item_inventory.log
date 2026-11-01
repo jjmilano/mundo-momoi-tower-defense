@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el cat├ílogo JSON se puede leer
+PASS | el cat├ílogo define 12 piezas y tres afinidades
+PASS | el m├│dulo acepta el cat├ílogo validado
+PASS | un usuario nuevo recibe una arma starter por guardi├ín
+PASS | los starters quedan equipados en el h├⌐roe compatible
+PASS | los tres slots de v├¡nculo existen y parten vac├¡os
+PASS | export_state devuelve una copia profunda
+PASS | un estado vac├¡o expl├¡cito no agrega starters durante una migraci├│n
+PASS | un bot├¡n genera instancias distintas, incluso con definiciones repetidas
+PASS | reclamar la misma recompensa dos veces es idempotente
+PASS | un reward_id no se puede reutilizar con otro contenido
+PASS | un reclamo sin piezas registra recibo sin inventar objetos
+PASS | equipar valida compatibilidad de guardi├ín
+PASS | equipar valida slots compatibles y acepta tres transacciones
+PASS | reintentar una transacci├│n de equipamiento devuelve su recibo
+PASS | el ID de transacci├│n no se reutiliza para otra operaci├│n
+PASS | el snapshot entrega s├│lo los tres contratos de combate acordados
+PASS | los loadouts se indexan por roster_instance_id
+PASS | la afinidad cuenta las cuatro piezas de ambos guardianes desplegados
+PASS | los umbrales 2/4 entregan sus efectos resueltos
+PASS | el snapshot no cuenta equipo de un guardi├ín fuera del roster desplegado
+PASS | cada slot del snapshot contiene instancia y definici├│n inmutables
+PASS | compare presenta el equipo actual y la pieza propuesta
+PASS | compare no escribe ni muta el estado
+PASS | no se vende el v├¡nculo equipado
+PASS | vender devuelve el cambio de luz sin modificar el saldo
+PASS | reintentar venta no vuelve a borrar ni acreditar la instancia
+PASS | import_state adopta un estado ├¡ntegro de forma at├│mica
+PASS | reimportar la misma foto no duplica ni altera datos
+PASS | la migraci├│n v0 agrega recibos vac├¡os y conserva las piezas
+PASS | repetir la migraci├│n no altera ni duplica instancias
+PASS | un inventario corrupto se rechaza sin reemplazar el estado anterior
+PASS | una versi├│n futura se rechaza intacta
+PASS | fusionar un estado ya incorporado es idempotente
+PASS | una fusi├│n con ID conflictivo no muta el inventario
+PASS | la migraci├│n convierte las alternativas pose├¡das por cada guardi├ín
+PASS | la migraci├│n conserva exactamente el preset equipado por h├⌐roe
+PASS | la conversi├│n no modifica el perfil de origen
+PASS | el objeto swift preserva los dos multiplicadores hist├│ricos
+PASS | la migraci├│n legacy repetida devuelve el recibo sin duplicar
+PASS | un perfil legacy inv├ílido no deja piezas parciales
+PASS | una pieza legacy equipada conserva su estado
+PASS | las alternativas legacy no se pueden vender aunque se retiren
+PASS | el snapshot de combate incluye la definici├│n legacy equipada
+RESULT | PASS | 44 focused checks

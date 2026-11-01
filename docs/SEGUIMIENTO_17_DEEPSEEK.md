@@ -664,14 +664,24 @@ El tablero se corrigió para no presentar como completo lo que es auditoría o e
 - G10: medición y inventario; **sin poda de legado**.
 - G11: build local y revisión web parcial; **carta/resultado web y muestra humana pendientes**.
 
+### P3 — cue de apertura por ticket
+
+Reproducción (`tests/iteration_17_choice_cue.gd`): dos `choice_id` distintos en cola. Antes de la
+corrección, el segundo ticket no emitía cue porque `_update_run_progression_ui` ataba el aviso a
+`run_choice_visible` (false→true) y el panel seguía visible al materializarse el siguiente. Resultado previo:
+3/6 comprobaciones.
+
+Corrección en `scripts/main.gd`: el aviso se ata a `run_choice_announced_id`; suena cuando el `choice_id`
+vigente cambia, una sola vez por ticket, y se limpia cuando no hay elección. Repetir el mismo estado no
+duplica la cue. Resultado: 6/6 comprobaciones; primera carta, segundo ticket, repetición y cierre/reapertura.
+
 ### Cierre de la tanda
 
-Regresión final: 18 suites y **535 comprobaciones en verde** (`evidence/iteracion-17/r1-r2-final/*.log`),
-incluida `iteration_17_boss_lock` (10) y `iteration_17_control` (28). El runtime cambió (R1/R2), así que se
-regenera export local y manifiesto con el HEAD de esta tanda: `exports/v17-opencode-20261101-r2`
-(Web/Windows, salida 0) y `evidence/iteracion-17/r1-r2/export-manifest.json` con HEAD `8280479`. La
-ampliación posterior del test de jefe (8→10 checks) no cambia runtime; el export sigue correspondiendo a
-`8280479`. Sin merge ni publicación.
+Regresión final: 19 suites y **541 comprobaciones en verde** (`evidence/iteracion-17/p3/*.log`), incluidas
+`iteration_17_boss_lock` (10), `iteration_17_control` (28) y `iteration_17_choice_cue` (6). El runtime cambió
+en R1/R2 y en P3, así que el export vigente es `exports/v17-opencode-20261101-p3` (Web/Windows, salida 0) con
+manifiesto en `evidence/iteracion-17/p3/export-manifest.json`; el HEAD exacto queda registrado allí. El
+export anterior `...-r2` (HEAD `8280479`) se conserva como antecedente. Sin merge ni publicación.
 
 ## Plantilla de reporte por paquete
 
