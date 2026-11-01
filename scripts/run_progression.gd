@@ -1,5 +1,5 @@
 extends RefCounted
-## Progreso temporal de una incursión. No aplica daño, curación ni efectos al combate.
+## Progreso temporal de una defensa. No aplica daño, curación ni efectos al combate.
 
 const DATA_PATH: String = "res://data/run_upgrades.json"
 const FALLBACK_HEAL: String = "fallback_heal_tree"

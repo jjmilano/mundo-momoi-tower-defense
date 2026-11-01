@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | crea un directorio de fixtures aislado
+PASS | prepara un guardado v├ílido para el diario da├▒ado
+PASS | simula un diario de recompensa ilegible
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _recover_pending_reward (res://scripts/expedition_store.gd:373)
+       [1] load_profile (res://scripts/expedition_store.gd:281)
+       [2] _init (res://scripts/expedition_store.gd:43)
+       [3] _test_damaged_pending_journal (res://tests/iteration_16_save_safety.gd:81)
+       [4] _run (res://tests/iteration_16_save_safety.gd:58)
+PASS | un diario da├▒ado no bloquea el guardado principal
+PASS | el diario ilegible se conserva apartado en lugar de borrarse
+PASS | el diario ilegible deja de bloquear el siguiente premio
+PASS | una recompensa posterior se registra tras apartar el diario ilegible
+PASS | prepara un guardado v├ílido para el diario incompleto
+PASS | simula un diario sin resultado utilizable
+PASS | un diario incompleto no bloquea el guardado principal
+PASS | el diario incompleto se aparta y la recompensa sigue su curso
+PASS | prepara un guardado v├ílido junto a un temporal viejo
+PASS | simula un temporal de escritura interrumpida
+PASS | el temporal viejo no sustituye al guardado v├ílido
+PASS | el temporal viejo no deja el guardado en solo lectura
+PASS | prepara un guardado para comprobar el respaldo
+PASS | el primer premio crea el respaldo del guardado anterior
+PASS | el respaldo conserva el saldo previo, no el nuevo
+PASS | el respaldo avanza una versi├│n por guardado
+PASS | prepara un guardado para identificadores inseguros
+PASS | rechaza el identificador de partida inseguro '../escape'
+PASS | rechaza el identificador de partida inseguro 'con espacio'
+PASS | rechaza el identificador de partida inseguro 'a/b'
+PASS | rechaza el identificador de partida inseguro ''
+PASS | rechaza el identificador de partida inseguro '..'
+PASS | un identificador inseguro no altera el progreso
+PASS | prepara un guardado con saldo negativo
+PASS | un saldo negativo se trata como guardado ilegible
+PASS | el guardado ilegible permanece intacto
+RESULT | PASS | 29 safety checks

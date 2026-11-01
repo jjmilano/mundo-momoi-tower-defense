@@ -1,6 +1,6 @@
 class_name RunHUD
 extends Control
-## HUD desacoplado para una incursión. Seleccionar un retrato solo cambia foco;
+## HUD desacoplado para una defensa. Seleccionar un retrato solo cambia foco;
 ## los poderes se solicitan desde sus propios controles o con 1/2.
 
 signal guardian_selected(instance_id: String)
@@ -10,6 +10,7 @@ signal pause_requested
 signal menu_requested
 
 const MAX_VISIBLE_ROSTER := 6
+const EMERGENCY_MAX_CHARGES := 2
 const LONG_PRESS_SECONDS := 0.48
 const CLICK_DRAG_TOLERANCE := 13.0
 
@@ -137,6 +138,8 @@ class AbilitySurface extends Control:
 
 
 class LeafEmergencyButton extends Button:
+	var cooldown_ratio := 0.0
+
 	func _ready() -> void:
 		custom_minimum_size = Vector2(48.0, 48.0)
 		text = ""
@@ -165,6 +168,9 @@ class LeafEmergencyButton extends Button:
 		draw_circle(center + Vector2(-8, -4), 4.0, Color("b7ca82"))
 		draw_circle(center + Vector2(8, -8), 4.0, Color("c7d68d"))
 		draw_circle(center + Vector2(0, -10), 4.0, Color("d5dc99"))
+		# El arco distingue la recarga del árbol de la de un poder del guardián.
+		if cooldown_ratio > 0.0:
+			draw_arc(center, minf(size.x, size.y) * 0.5 - 2.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(cooldown_ratio, 0.0, 1.0), 40, Color("d7a957"), 2.6, true)
 
 
 func _ready() -> void:
@@ -230,6 +236,18 @@ func _build_ui() -> void:
 	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	add_child(_top_bar)
+
+	# El campo pintado puede quedar detrás del HUD: un degradado corto mantiene
+	# legibles la vida del árbol, el tiempo y la experiencia sin tapar la arena.
+	var top_shade := TextureRect.new()
+	top_shade.name = "TopShade"
+	top_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_shade.texture = _top_shade_texture()
+	top_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	top_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	top_shade.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_shade.offset_bottom = 124.0
+	_top_bar.add_child(top_shade)
 
 	_manual_hint_panel = PanelContainer.new()
 	_manual_hint_panel.name = "ManualAimHint"
@@ -488,7 +506,7 @@ func _set_mobile_landscape_layout(enabled: bool) -> void:
 			_bottom_row.remove_child(_portrait_separator)
 		_power_group.custom_minimum_size.x = 122.0
 		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
-		_emergency_label.hide()
+		_emergency_label.show()
 		_ability_heading.hide()
 		_ability_hint.hide()
 	else:
@@ -588,12 +606,23 @@ func _refresh_ui() -> void:
 		_xp_bar.visible = false
 	_xp_label.add_theme_font_size_override("font_size", 9 if narrow_header else 10)
 	var emergency_ready := _emergency_ready()
-	_emergency_button.disabled = not emergency_ready or not _combat_input_enabled()
-	_emergency_button.modulate = Color.WHITE if emergency_ready else Color(0.75, 0.72, 0.64, 0.78)
 	var emergency_cooldown := maxf(0.0, float(_status.get("tree_emergency_cooldown", _status.get("emergency_cooldown", 0.0))))
 	var emergency_charges := int(_status.get("tree_emergency_charges", 1))
-	_emergency_label.text = "LISTA" if emergency_ready else ("%ds" % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else ("AGOTADA" if emergency_charges <= 0 else "CARGA"))
+	var emergency_charge_total := maxi(1, int(_status.get("tree_emergency_max_charges", EMERGENCY_MAX_CHARGES)))
+	var emergency_cooldown_total := maxf(0.01, float(_status.get("tree_cooldown_max", 45.0)))
+	_emergency_button.disabled = not emergency_ready or not _combat_input_enabled()
+	_emergency_button.modulate = Color.WHITE if emergency_ready else Color(0.75, 0.72, 0.64, 0.78)
+	if _emergency_button is LeafEmergencyButton:
+		var leaf: LeafEmergencyButton = _emergency_button as LeafEmergencyButton
+		leaf.cooldown_ratio = clampf(emergency_cooldown / emergency_cooldown_total, 0.0, 1.0)
+		leaf.queue_redraw()
+	# "ÁRBOL" identifica la emergencia del árbol; detrás va su estado real.
+	if emergency_cooldown > 0.01:
+		_emergency_label.text = "ÁRBOL %ds" % ceili(emergency_cooldown)
+	else:
+		_emergency_label.text = "ÁRBOL %d/%d" % [maxi(0, emergency_charges), emergency_charge_total]
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
+	_emergency_button.tooltip_text = "Alivio del árbol: empuja y aturde alrededor del tronco.\n" + ("Listo para usar." if emergency_ready else ("Recargando: %d s." % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "Sin cargas disponibles."))
 	_pause_button.text = ">" if bool(_status.get("paused", false)) else "II"
 	var choice_pending := bool(_status.get("awaiting_choice", false))
 	_pause_button.disabled = choice_pending
@@ -1220,6 +1249,19 @@ func _circle_mask_material() -> ShaderMaterial:
 	_portrait_mask = ShaderMaterial.new()
 	_portrait_mask.shader = shader
 	return _portrait_mask
+
+
+func _top_shade_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.03, 0.06, 0.05, 0.74))
+	gradient.set_color(1, Color(0.03, 0.06, 0.05, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 8
+	texture.height = 96
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	return texture
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:

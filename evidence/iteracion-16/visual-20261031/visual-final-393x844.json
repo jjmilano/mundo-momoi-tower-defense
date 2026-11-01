@@ -1,0 +1,76 @@
+{
+	"aim_preview": {
+		"attack_kind": "melee",
+		"distance": 196.8,
+		"in_range": false,
+		"range": 105.0,
+		"splash_radius": 0.0
+	},
+	"captured_sizes": {
+		"battle": [
+			393,
+			844
+		],
+		"choice": [
+			393,
+			844
+		],
+		"hub": [
+			393,
+			844
+		],
+		"hub-after-result": [
+			393,
+			844
+		],
+		"pause": [
+			393,
+			844
+		],
+		"result": [
+			393,
+			844
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/hub-final-393x844.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/battle-final-393x844.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/pause-final-393x844.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/choice-final-393x844.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/result-final-393x844.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-16/visual-20261031/hub-after-result-final-393x844.png"
+	],
+	"choice_opened": true,
+	"choice_panel_visible": true,
+	"controlled_guardian": "legacy:sentinel",
+	"firing_after_choice": false,
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "tree",
+	"pause_visible": true,
+	"problems": [],
+	"requested_viewport": [
+		393,
+		844
+	],
+	"result_saved": true,
+	"roster": [
+		{
+			"combat_entity_id": 1,
+			"definition_id": "sentinel",
+			"post_id": "north",
+			"roster_instance_id": "legacy:sentinel",
+			"signature_ability_id": "ability:sentinel:ward"
+		},
+		{
+			"combat_entity_id": 2,
+			"definition_id": "archer",
+			"post_id": "east",
+			"roster_instance_id": "legacy:archer",
+			"signature_ability_id": "ability:archer:volley"
+		}
+	],
+	"scenario_id": "iteration_16_horde",
+	"screen_after_hub": "hub",
+	"screen_after_result": "result",
+	"tag": "final-393x844"
+}

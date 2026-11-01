@@ -15,6 +15,7 @@ const HEROES: Array[String] = ["archer", "mage", "sentinel"]
 const SANCTUARY_IDS: Array[String] = ["glade", "autumn"]
 const DEFAULT_SANCTUARY_ID: String = "glade"
 const COLLECTION_MILESTONES := {"3": 5, "6": 10, "9": 15, "12": 20}
+const RUN_ID_MAX_LENGTH: int = 96
 
 var save_path: String
 var data: Dictionary = {}
@@ -299,9 +300,17 @@ func _write_pending_reward(run_id: String, result: Dictionary) -> bool:
 			var existing: Variant = JSON.parse_string(existing_file.get_as_text())
 			existing_file.close()
 			if existing is Dictionary and str(existing.get("run_id", "")) == run_id:
-				return existing.get("result", {}) == result
-		last_error = "Hay otra recompensa pendiente; no se reemplazó."
-		return false
+				if existing.get("result", {}) == result:
+					return true
+				last_error = "La recompensa pendiente de esta partida no coincide con el resultado actual; se conservó la primera copia."
+				return false
+			if not _pending_payload_usable(existing):
+				# Un diario dañado no puede bloquear todas las recompensas futuras.
+				if not _quarantine_pending_reward("dañada"):
+					return false
+			else:
+				last_error = "Hay otra recompensa pendiente; no se reemplazó."
+				return false
 	var temporary_path: String = pending_path + ".tmp"
 	var file: FileAccess = FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
@@ -317,6 +326,25 @@ func _write_pending_reward(run_id: String, result: Dictionary) -> bool:
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(pending_path)) != OK:
 		last_error = "No se pudo registrar la recompensa pendiente."
 		return false
+	return true
+
+func _pending_payload_usable(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var pending: Dictionary = value
+	if str(pending.get("run_id", "")).is_empty():
+		return false
+	return pending.get("result", null) is Dictionary
+
+func _quarantine_pending_reward(reason: String) -> bool:
+	var pending_path: String = _pending_reward_path()
+	if not FileAccess.file_exists(pending_path):
+		return true
+	var quarantine_path: String = pending_path + ".corrupt-" + str(Time.get_ticks_usec())
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(pending_path), ProjectSettings.globalize_path(quarantine_path)) != OK:
+		last_error = "No se pudo apartar una recompensa pendiente %s; se conservó sin aplicar." % reason
+		return false
+	last_error = "Se apartó una recompensa pendiente %s; el archivo quedó conservado sin aplicarse." % reason
 	return true
 
 func _clear_pending_reward(expected_run_id: String = "") -> void:
@@ -344,8 +372,10 @@ func _recover_pending_reward() -> bool:
 		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
-	if not parsed is Dictionary or not parsed.get("result", {}) is Dictionary:
-		last_error = "La recompensa pendiente está dañada; no se descartó."
+	if not _pending_payload_usable(parsed):
+		# Se conserva el archivo apartado: no se puede aplicar, pero tampoco debe
+		# impedir que las siguientes partidas guarden su recompensa.
+		_quarantine_pending_reward("dañada")
 		return false
 	var run_id: String = str(parsed.get("run_id", ""))
 	var response: Dictionary = award_run_result(run_id, parsed.get("result", {}))
@@ -1003,8 +1033,22 @@ func _run_item_reward(run_id: String, result: Dictionary, model: RefCounted) -> 
 		"already_claimed": bool(loot_result.get("already_claimed", false))
 	}
 
+func _valid_run_id(run_id: String) -> bool:
+	if run_id.is_empty() or run_id.length() > RUN_ID_MAX_LENGTH:
+		return false
+	for index: int in range(run_id.length()):
+		var code: int = run_id.unicode_at(index)
+		var is_digit: bool = code >= 48 and code <= 57
+		var is_upper: bool = code >= 65 and code <= 90
+		var is_lower: bool = code >= 97 and code <= 122
+		var is_separator: bool = code == 95 or code == 45 or code == 46
+		if not (is_digit or is_upper or is_lower or is_separator):
+			return false
+	# Un identificador no puede empezar por punto: "." y ".." no son partidas.
+	return run_id.unicode_at(0) != 46
+
 func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
-	if run_id.strip_edges().is_empty() or run_id.validate_filename() != run_id:
+	if not _valid_run_id(run_id):
 		last_error = "La partida no tiene un identificador válido."
 		return {"accepted": false, "already_claimed": false}
 	if read_only:

@@ -816,7 +816,7 @@ func _build_gem_section(hero_id: String) -> void:
 		_app.set_meta(selected_key, "")
 		selected_id = ""
 	if selected_id.is_empty() and gems.is_empty():
-		_body.add_child(_paragraph("Aún no tienes gemas. El primer resultado de incursión entrega tres gemas de Filo para probar el engaste y la fusión.", 12, MUTED))
+		_body.add_child(_paragraph("Aún no tienes gemas. El primer resultado de defensa entrega tres gemas de Filo para probar el engaste y la fusión.", 12, MUTED))
 	elif selected_available:
 		var preview: Dictionary = expedition.call("preview_gem_socket", hero_id, selected_id)
 		if bool(preview.get("accepted", false)):

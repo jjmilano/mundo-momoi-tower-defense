@@ -208,7 +208,9 @@ func _ready() -> void:
 		startup_message = str(get_meta("expedition_migration_error"))
 	show_hub(startup_message)
 	get_viewport().size_changed.connect(_queue_layout_refresh)
-	if capture:
+	if capture and not ("--capture-hold" in OS.get_cmdline_user_args()):
+		# `--capture-hold` conserva los perfiles de captura pero deja el recorrido en manos
+		# de un fixture externo, que decide qué estados fotografiar.
 		_capture_previews()
 
 func _detect_layout() -> void:
@@ -305,7 +307,7 @@ func _build_shell() -> void:
 	var logo: Label = _label("Mundo Momoi", 22 if compact else 26)
 	logo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(logo)
-	balance_label = _label("LABORATORIO DE COMBATE", 11, GOLD)
+	balance_label = _label("DEFENSA DEL ÁRBOL", 11, GOLD)
 	header.add_child(balance_label)
 	sound_button = _compact_button("Sonido: no" if muted else "Sonido: sí", _toggle_sound)
 	header.add_child(sound_button)
@@ -667,7 +669,7 @@ func _set_talent(index: int, unit_id: String) -> void:
 	talents[unit_id] = str(TALENT_OPTIONS[unit_id][index][0])
 	var hero_talents: Array = unit_info[unit_id].get("talents", [])
 	var talent_name: String = str(hero_talents[index].get("name", TALENT_OPTIONS[unit_id][index][1])) if index < hero_talents.size() else str(TALENT_OPTIONS[unit_id][index][1])
-	show_hub("Talento elegido: %s. Compara su efecto en la próxima incursión." % talent_name)
+	show_hub("Talento elegido: %s. Compara su efecto en la próxima defensa." % talent_name)
 
 func _toggle_sound() -> void:
 	muted = not muted
@@ -1958,7 +1960,7 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 				card.add_child(_paragraph("%s · %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 14, INK))
 				listed += 1
 		if listed == 0:
-			card.add_child(_paragraph("No se eligieron mejoras en esta incursión.", 14, MUTED))
+			card.add_child(_paragraph("No se eligieron mejoras en esta defensa.", 14, MUTED))
 		if skipped > 0:
 			card.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
@@ -2039,6 +2041,40 @@ func _input(event: InputEvent) -> void:
 		_: return
 	get_viewport().set_input_as_handled()
 
+func _capture_aim_at_threat() -> void:
+	# Política automática sólo para la captura técnica: elige un guardián que
+	# alcance la amenaza más cercana al árbol. No representa a una persona.
+	if not is_instance_valid(battle) or not bool(battle.get("manual_tree_control")):
+		return
+	if not is_instance_valid(run_hud) or selected_roster.is_empty():
+		return
+	var best_instance: String = ""
+	var best_point: Vector2 = Vector2.ZERO
+	var best_distance: float = INF
+	for entry: Dictionary in selected_roster:
+		var instance_id: String = str(entry.get("roster_instance_id", ""))
+		if not battle.set_controlled_guardian(instance_id):
+			continue
+		for enemy: Dictionary in battle.enemies:
+			if float(enemy.get("hp", 0.0)) <= 0.0:
+				continue
+			var point: Vector2 = battle._enemy_position(enemy)
+			var distance: float = battle.CENTER.distance_to(point)
+			if distance >= best_distance:
+				continue
+			battle.set_manual_aim(point, false)
+			if bool(battle.get_manual_aim_preview().get("in_range", false)):
+				best_instance = instance_id
+				best_point = point
+				best_distance = distance
+	if best_instance.is_empty():
+		return
+	if best_instance != run_hud_selected_instance_id:
+		run_hud_selected_instance_id = best_instance
+		_sync_run_controlled_guardian()
+	battle.set_manual_aim(best_point, true)
+
+
 func _capture_previews() -> void:
 	var folder: String = ProjectSettings.globalize_path("res://artifacts")
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -2065,9 +2101,21 @@ func _capture_previews() -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("battle.png"))
-	for step: int in range(15000):
+	for step: int in range(20000):
 		if screen != "battle":
 			break
+		if bool(battle.get("awaiting_choice")):
+			# La captura no tiene jugador: omite la carta para llegar al resultado
+			# en vez de congelar la simulación en la primera subida de nivel.
+			var choice_status: Dictionary = battle.get_status()
+			var choice_payload: Variant = choice_status.get("current_choice", {})
+			var choice_id: String = str(choice_payload.get("choice_id", "")) if choice_payload is Dictionary else ""
+			if not choice_id.is_empty():
+				battle.skip_run_choice(choice_id)
+			else:
+				battle._sync_progression_pause()
+			continue
+		_capture_aim_at_threat()
 		if step % 30 == 0:
 			for slot: int in range(selected_team.size() * 2):
 				var counts: Array[int] = [0, 0, 0, 0]

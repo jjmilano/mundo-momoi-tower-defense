@@ -351,6 +351,15 @@ func _draw_dashed_line(start_point: Vector2, end_point: Vector2, color: Color, w
 		draw_line(start_point + direction * cursor, start_point + direction * stop, color, width, true)
 		cursor = stop + gap_length
 
+func _ui_scale() -> float:
+	# La cámara aleja el campo en pantallas estrechas. Las señales de interfaz que
+	# viven dentro del mundo se compensan para no quedar por debajo de la lectura.
+	var world_scale: float = absf(world.scale.x) if world != null else 1.0
+	return clampf(1.0 / maxf(0.01, world_scale), 1.0, 3.0)
+
+func _readable_font_size(base: float, minimum_on_screen: float = 11.0) -> int:
+	return maxi(1, roundi(maxf(base, minimum_on_screen * _ui_scale())))
+
 func _draw_signature_target_cues() -> void:
 	for raw_id: Variant in signature_target_cues.keys():
 		var target_id: int = int(raw_id)
@@ -641,7 +650,7 @@ func _draw() -> void:
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
-		var font_size: int = 18 if str(item.text) in ["¡COMBO!", "CORTADO"] else 16
+		var font_size: int = _readable_font_size(18.0 if str(item.text) in ["¡COMBO!", "CORTADO"] else 16.0, 11.0)
 		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("17281f"))
 		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(item.color, minf(1, item.life * 3)))
 
@@ -970,9 +979,11 @@ func _draw_enemy_cues(enemy: Dictionary, p: Vector2) -> void:
 		draw_arc(p + Vector2(0, 4), 26, -PI / 2, -PI / 2 + TAU * remaining, 36, Color("f0d689"), 3, true)
 
 func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
-	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -17), Vector2(width + 10, 22)), Color(0.10, 0.17, 0.15, 0.88))
-	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
+	var font_size: int = _readable_font_size(17.0, 11.0)
+	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var height: float = float(font_size) + 5.0
+	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -height + 5), Vector2(width + 10, height)), Color(0.10, 0.17, 0.15, 0.88))
+	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
 
 func _draw_brute_weapon(enemy: Dictionary, p: Vector2) -> void:
 	var progress: float = clampf(1 - float(enemy.get("windup", 0)) / maxf(0.01, float(enemy.get("action_duration", 2))), 0, 1)
@@ -1063,9 +1074,11 @@ func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			var definitions: Variant = world.get("enemy_defs")
 			var boss_definition: Dictionary = definitions.get(str(enemy.get("kind", "")), {}) if definitions is Dictionary else {}
 			var boss_name: String = str(boss_definition.get("name", "Guardián de la Raíz"))
-			draw_string(ThemeDB.fallback_font, p + Vector2(-44, y - 18), boss_name, HORIZONTAL_ALIGNMENT_LEFT, 90, 13, Color("f0e2c1"))
+			var name_size: int = _readable_font_size(13.0, 11.0)
+			var hp_size: int = _readable_font_size(12.0, 10.0)
+			draw_string(ThemeDB.fallback_font, p + Vector2(-44, y - 18), boss_name, HORIZONTAL_ALIGNMENT_LEFT, 90, name_size, Color("f0e2c1"))
 			var hp_text: String = "%d / %d" % [roundi(maxf(0.0, float(enemy.hp))), roundi(float(enemy.max_hp))]
-			draw_string(ThemeDB.fallback_font, p + Vector2(-27, y + 18), hp_text, HORIZONTAL_ALIGNMENT_LEFT, 70, 12, Color("e4d7c7"))
+			draw_string(ThemeDB.fallback_font, p + Vector2(-27, y + 18), hp_text, HORIZONTAL_ALIGNMENT_LEFT, 70, hp_size, Color("e4d7c7"))
 
 func _draw_effects() -> void:
 	for effect: Dictionary in world.effects:
@@ -1398,10 +1411,12 @@ func _draw_manual_control_overlay() -> void:
 	var in_range: bool = bool(preview.get("in_range", false))
 	var tint: Color = Color(str(definition.get("color", "f0dfaa")))
 	var active_tint: Color = tint if in_range else Color("e98576")
-	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.10), 1.2, true)
-	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.62), 2.0, 10.0, 8.0)
+	# Marcas de interfaz (no áreas de daño): conservan un tamaño legible al alejar la cámara.
+	var ui: float = _ui_scale()
+	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.10), 1.2 * ui, true)
+	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.62), 2.0 * ui, 10.0 * ui, 8.0 * ui)
 	if not in_range:
-		draw_dashed_line(endpoint, requested, Color("e98576", 0.72), 2.0, 7.0, 6.0)
+		draw_dashed_line(endpoint, requested, Color("e98576", 0.72), 2.0 * ui, 7.0 * ui, 6.0 * ui)
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		var base_angle: float = direction.angle()
 		var melee_splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
@@ -1411,31 +1426,55 @@ func _draw_manual_control_overlay() -> void:
 			var angle: float = base_angle - half_angle + (half_angle * 2.0) * float(index) / 24.0
 			wedge.append(attack_origin + Vector2.from_angle(angle) * attack_range)
 		draw_colored_polygon(wedge, Color(tint, 0.10 if in_range else 0.04))
-		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.72), 2, true)
+		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.72), 2 * ui, true)
 	elif unit_id == "mage":
 		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", definition.get("splash", 0.0))))
 		if splash_radius > 0.0:
 			draw_circle(endpoint, splash_radius, Color(tint, 0.12 if in_range else 0.05), true, -1, true)
-			draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.92), 2.4, true)
-			draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2, true)
+			draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.92), 2.4 * ui, true)
+			draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2 * ui, true)
 	else:
-		var impact_width: float = 9.0 if unit_id == "archer" else 14.0
-		draw_line(endpoint - direction.orthogonal() * impact_width, endpoint + direction.orthogonal() * impact_width, active_tint, 3.0, true)
+		var impact_width: float = (9.0 if unit_id == "archer" else 14.0) * ui
+		draw_line(endpoint - direction.orthogonal() * impact_width, endpoint + direction.orthogonal() * impact_width, active_tint, 3.0 * ui, true)
 		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
 		if splash_radius > 0.0:
 			draw_circle(endpoint, splash_radius, Color(tint, 0.09 if in_range else 0.04), true, -1, true)
-			draw_arc(endpoint, splash_radius, 0.0, TAU, 32, Color(tint, 0.76), 1.8, true)
+			draw_arc(endpoint, splash_radius, 0.0, TAU, 32, Color(tint, 0.76), 1.8 * ui, true)
 	# Punto pedido siempre visible; si está fuera de alcance queda separado del impacto posible.
 	var reticle_color: Color = Color("fff3d0") if in_range else Color("ff9e88")
-	draw_circle(requested, 9.0, Color(reticle_color, 0.12), true, -1, true)
-	draw_arc(requested, 10.0, 0, TAU, 32, reticle_color, 2.0, true)
-	draw_line(requested - Vector2(15, 0), requested - Vector2(7, 0), reticle_color, 2.0, true)
-	draw_line(requested + Vector2(7, 0), requested + Vector2(15, 0), reticle_color, 2.0, true)
-	draw_line(requested - Vector2(0, 15), requested - Vector2(0, 7), reticle_color, 2.0, true)
-	draw_line(requested + Vector2(0, 7), requested + Vector2(0, 15), reticle_color, 2.0, true)
+	var reticle_radius: float = 9.0 * ui
+	var reticle_gap: float = 7.0 * ui
+	var reticle_tip: float = 15.0 * ui
+	draw_circle(requested, reticle_radius, Color(reticle_color, 0.12), true, -1, true)
+	draw_arc(requested, 10.0 * ui, 0, TAU, 32, reticle_color, 2.0 * ui, true)
+	draw_line(requested - Vector2(reticle_tip, 0), requested - Vector2(reticle_gap, 0), reticle_color, 2.0 * ui, true)
+	draw_line(requested + Vector2(reticle_gap, 0), requested + Vector2(reticle_tip, 0), reticle_color, 2.0 * ui, true)
+	draw_line(requested - Vector2(0, reticle_tip), requested - Vector2(0, reticle_gap), reticle_color, 2.0 * ui, true)
+	draw_line(requested + Vector2(0, reticle_gap), requested + Vector2(0, reticle_tip), reticle_color, 2.0 * ui, true)
 	if not in_range:
-		draw_arc(endpoint, 7.0, 0, TAU, 24, Color("f2c376"), 2.0, true)
-		draw_string(ThemeDB.fallback_font, requested + Vector2(12, -10), "FUERA DE ALCANCE", HORIZONTAL_ALIGNMENT_LEFT, 180, 13, Color("ffd0aa"))
+		draw_arc(endpoint, 7.0 * ui, 0, TAU, 24, Color("f2c376"), 2.0 * ui, true)
+		_draw_aim_warning(requested, ui)
+
+func _draw_aim_warning(requested: Vector2, ui: float) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var font_size: int = _readable_font_size(13.0, 12.0)
+	var text: String = "FUERA DE ALCANCE"
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var padding: float = 4.0 * ui
+	var offset_x: float = 14.0 * ui
+	# El aviso no debe salirse del borde cuando se apunta cerca de un extremo.
+	var screen_scale: float = absf(world.scale.x) if world != null else 1.0
+	var screen_point: Vector2 = get_global_transform() * requested
+	var box_screen_width: float = (text_size.x + padding * 2.0) * screen_scale
+	var flip: bool = screen_point.x + offset_x * screen_scale + box_screen_width > get_viewport_rect().size.x
+	var baseline: Vector2 = requested + Vector2(-(text_size.x + offset_x) if flip else offset_x, -10.0 * ui)
+	var box := Rect2(
+		baseline + Vector2(-padding, -float(font.get_ascent(font_size)) - padding),
+		Vector2(text_size.x + padding * 2.0, float(font_size) + padding * 2.0)
+	)
+	draw_rect(box, Color(0.10, 0.08, 0.06, 0.82), true)
+	draw_rect(box, Color("c98a6d", 0.55), false, maxf(1.0, ui))
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("ffd0aa"))
 
 func _draw_target_preview() -> void:
 	if hover_skill_index < 0 or preview_mode:

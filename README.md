@@ -76,6 +76,7 @@ El arte temporal conserva Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans 
 
 ## Historial y documentación
 
+- [Corte 31/10/2026 — seguridad del guardado y lectura del apuntado](docs/CORTE_20261031_OPENCODE.md): correcciones verificadas por código, capturas en cuatro tamaños y pendientes humanos.
 - [Iteración 12 — señales y respuestas de combate](docs/ITERACION_12.md): código, comparación diagnóstica, capturas y límites.
 - [Iteración 11 — guardianes, botín y progresión](docs/ITERACION_11.md): registro histórico; la publicación posterior está aclarada al final; [preguntas abiertas para Carlos](docs/PREGUNTAS_CARLOS_11.md).
 - [Iteración 10 — guardia, movimiento y presentación](docs/ITERACION_10_GUARDIA.md): versión publicada, con balance automatizado y límites de evidencia.

@@ -38,3 +38,15 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 - Verificar el recorrido visible de colección y resultado, y ajustar los elementos heredados que sigan visibles.
 - Actualizar exportaciones web y Windows tras el último cambio, validar la versión distribuida, registrar commit y sincronizar documentación en Drive. Ninguna publicación queda acreditada por la exportación local.
 - Las capturas de referencia de Carlos inspiran el diseño; el arte propio y el lore final siguen en desarrollo. El contenido publicado del juego de referencia no se considera una especificación completa.
+
+## Corte OpenCode — 31/10/2026
+
+Detalle completo, evidencias y límites en [CORTE_20261031_OPENCODE.md](CORTE_20261031_OPENCODE.md).
+
+- Se corrigió un bloqueo permanente de recompensas: un diario `*.pending_reward.json` dañado se conserva apartado (`.corrupt-*`) en lugar de impedir todos los premios siguientes. Los identificadores de partida se validan con un patrón acotado.
+- El aviso de apuntado, la retícula, «GOLPE»/«CURA» y los números de daño conservan un tamaño legible cuando la cámara aleja el campo; las áreas de daño siguen en unidades del mundo. El aviso se coloca dentro de la pantalla.
+- La emergencia del árbol se identifica como «ÁRBOL n/2» o «ÁRBOL 45s», con arco de recarga propio, también en horizontal. El HUD superior tiene un degradado de contraste sobre el mapa.
+- `--capture` vuelve a completar una partida hasta el resultado: resuelve las cartas pendientes y apunta con una política automática declarada como tal. Se añadió `--capture-hold` para fixtures externos.
+- Copia: «LABORATORIO DE COMBATE» → «DEFENSA DEL ÁRBOL»; «incursión» → «defensa» en los textos visibles.
+- Verificación de este corte: 355 comprobaciones en 9 suites (incluye la nueva `tests/iteration_16_save_safety.gd`, 29 casos) y capturas de refugio, combate, pausa, carta y resultado en 320×568, 393×844, 844×393 y 1440×900. Una partida automática con semilla 42 ganó el claro en 152,8 s con 51 bajas y 97 % de vida del árbol; no es un playtest.
+- Sigue pendiente: sesión humana, teléfono físico, audio, exportaciones locales (sin plantillas instaladas), rendimiento real y balance de otoño. En la simulación, el Paladín controlado pierde con densidad alta en otoño (16 % de vida en la base); no se cambiaron cifras.
