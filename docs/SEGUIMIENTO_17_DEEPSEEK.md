@@ -667,7 +667,8 @@ El tablero se corrigió para no presentar como completo lo que es auditoría o e
 
 Regresión final: 18 suites y **533 comprobaciones en verde** (`evidence/iteracion-17/r1-r2/*.log`), incluida
 `iteration_17_boss_lock` (8) y `iteration_17_control` (28). El runtime cambió (R1/R2), así que se regenera
-export local y manifiesto con el HEAD de esta tanda. Sin merge ni publicación.
+export local y manifiesto con el HEAD de esta tanda: `exports/v17-opencode-20261101-r2` (Web/Windows,
+salida 0) y `evidence/iteracion-17/r1-r2/export-manifest.json` con HEAD `8280479`. Sin merge ni publicación.
 
 ## Plantilla de reporte por paquete
 
