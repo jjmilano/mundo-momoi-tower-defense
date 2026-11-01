@@ -9,17 +9,17 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | Paquete | Estado | Commit | Evidencia / nota |
 | --- | --- | --- | --- |
 | G00 — baseline, índice de pruebas y fixtures | verificado | `6159293` | `tests/iteration_17_fixtures.gd` (36 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
-| G01 — apuntado y lectura del guardián activo | verificado | pendiente | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
-| G02 — calibración de clases y cobertura | verificado | pendiente | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
-| G03 — director de hordas con ritmo | verificado | pendiente | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
-| G04 — builds que transforman el combate | verificado | pendiente | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
-| G05 — enemigos y jefe con contrajuego | verificado | pendiente | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
-| G06 — HUD orgánico y presentación | verificado | pendiente | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
-| G07 — guardianes y armería visual | verificado | pendiente | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
-| G08 — progreso y economía | verificado | pendiente | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
-| G09 — expresividad audiovisual | verificado (rutas) | pendiente | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
-| G10 — rendimiento, arquitectura y legado | verificado (medición) | pendiente | Frame time real 18/25/40/60 a dos resoluciones; inventario de legado sin poda |
-| G11 — entrega local y validación | verificado (técnico) / pendiente (humano) | pendiente | Export v17, manifiesto, revisión web y protocolo humano; muestra de personas pendiente |
+| G01 — apuntado y lectura del guardián activo | verificado | `2b561af` | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
+| G02 — calibración de clases y cobertura | verificado | `d6c91f9` | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
+| G03 — director de hordas con ritmo | verificado | `a4b7fa4` | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
+| G04 — builds que transforman el combate | verificado | `6d1ea5b` | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
+| G05 — enemigos y jefe con contrajuego | verificado | `7c72821` | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
+| G06 — HUD orgánico y presentación | verificado | `350c927` | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
+| G07 — guardianes y armería visual | verificado | `8459590` | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
+| G08 — progreso y economía | verificado | `14d4cec` | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
+| G09 — expresividad audiovisual | verificado (rutas) | `919711b` | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
+| G10 — rendimiento, arquitectura y legado | verificado (medición) | `de5f921` | Frame time real 18/25/40/60 a dos resoluciones; inventario de legado sin poda |
+| G11 — entrega local y validación | verificado (técnico) / pendiente (humano) | `c787bd2` | Export v17, manifiesto, revisión web y protocolo humano; muestra de personas pendiente |
 
 ## G00 — baseline reproducible
 
