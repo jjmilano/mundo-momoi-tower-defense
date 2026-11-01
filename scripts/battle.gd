@@ -216,6 +216,8 @@ var run_barrier_hp: float = 0.0
 var run_barrier_remaining: float = 0.0
 var basic_attack_counts: Array[int] = []
 var addon_attack_counts: Array[int] = []
+var paladin_ward_rebuff_remaining: Array[float] = []
+var paladin_ward_rebuff_announce_remaining: Array[float] = []
 
 func _ready() -> void:
 	visual = load("res://scripts/battle_view.gd").new()
@@ -736,12 +738,16 @@ func setup(config: Dictionary) -> void:
 	cooldown_bindings.clear()
 	guardian_motion.clear()
 	basic_attack_counts.clear()
+	paladin_ward_rebuff_remaining.clear()
+	paladin_ward_rebuff_announce_remaining.clear()
 	skill_uses.clear()
 	ability_use_counts.clear()
 	var movement_enabled: bool = deployment_mode == "assigned_posts" and not manual_tree_control
 	for slot: int in range(team.size()):
 		attack_timers.append(0.2)
 		basic_attack_counts.append(0)
+		paladin_ward_rebuff_remaining.append(0.0)
+		paladin_ward_rebuff_announce_remaining.append(0.0)
 		var roster_entry: Dictionary = roster_instances[slot]
 		var post_id: String = str(roster_entry.get("post_id", DEFAULT_GUARDIAN_POSTS[posmod(slot * 2, 4)]))
 		defender_sectors.append(_formation_sector(post_id))
@@ -1000,6 +1006,7 @@ func abort_battle() -> Dictionary:
 	running = false
 	paused = false
 	finished = true
+	_clear_paladin_ward_rebuff_state()
 	_record_event("result", {"outcome": "abandoned", "won": false})
 	_emit_status()
 	return get_combat_record({"outcome": "abandoned", "won": false})
@@ -1259,6 +1266,46 @@ func _basic_attack_range(slot: int) -> float:
 func _basic_melee_half_angle(slot: int, base_angle: float = MANUAL_MELEE_HALF_ANGLE) -> float:
 	return minf(PI * 0.48, base_angle + atan2(_basic_splash_radius(slot), _basic_attack_range(slot)))
 
+func _paladin_ward_rebuff_effect(slot: int) -> Dictionary:
+	if not run_progression_enabled or slot < 0 or slot >= team.size() or team[slot] != "sentinel": return {}
+	var effect: Variant = _progression_modifiers_for_slot(slot).get("sentinel_ward_rebuff", {})
+	return effect if effect is Dictionary else {}
+
+func _update_paladin_ward_rebuff_timers(dt: float) -> void:
+	for slot: int in range(paladin_ward_rebuff_remaining.size()):
+		paladin_ward_rebuff_remaining[slot] = maxf(0.0, paladin_ward_rebuff_remaining[slot] - dt)
+		paladin_ward_rebuff_announce_remaining[slot] = maxf(0.0, paladin_ward_rebuff_announce_remaining[slot] - dt)
+		if paladin_ward_rebuff_remaining[slot] <= 0.0:
+			paladin_ward_rebuff_announce_remaining[slot] = 0.0
+
+func _clear_paladin_ward_rebuff_state() -> void:
+	for slot: int in range(paladin_ward_rebuff_remaining.size()):
+		paladin_ward_rebuff_remaining[slot] = 0.0
+		paladin_ward_rebuff_announce_remaining[slot] = 0.0
+
+func _arm_paladin_ward_rebuff(slot: int) -> void:
+	var effect: Dictionary = _paladin_ward_rebuff_effect(slot)
+	if effect.is_empty() or slot >= paladin_ward_rebuff_remaining.size(): return
+	if paladin_ward_rebuff_remaining[slot] > 0.0: return # No second charge or timer refresh.
+	var duration: float = maxf(0.1, float(effect.get("charge_duration_s", 4.0)))
+	paladin_ward_rebuff_remaining[slot] = duration
+	paladin_ward_rebuff_announce_remaining[slot] = minf(duration, maxf(0.1, float(effect.get("announce_duration_s", 0.9))))
+	var roster_id: String = str(roster_instances[slot].get("roster_instance_id", ""))
+	_record_event("paladin_ward_rebuff_armed", {"roster_instance_id": roster_id, "duration_s": duration})
+
+func _consume_paladin_ward_rebuff(slot: int) -> Dictionary:
+	if slot < 0 or slot >= paladin_ward_rebuff_remaining.size() or paladin_ward_rebuff_remaining[slot] <= 0.0: return {}
+	var effect: Dictionary = _paladin_ward_rebuff_effect(slot)
+	if effect.is_empty():
+		paladin_ward_rebuff_remaining[slot] = 0.0
+		paladin_ward_rebuff_announce_remaining[slot] = 0.0
+		return {}
+	paladin_ward_rebuff_remaining[slot] = 0.0
+	paladin_ward_rebuff_announce_remaining[slot] = 0.0
+	var roster_id: String = str(roster_instances[slot].get("roster_instance_id", ""))
+	_record_event("paladin_ward_rebuff_consumed", {"roster_instance_id": roster_id})
+	return effect.duplicate(true)
+
 func _basic_splash_radius(slot: int) -> float:
 	if slot < 0 or slot >= team.size(): return 0.0
 	var base_splash: float = float(unit_defs.get(team[slot], {}).get("splash", 0.0))
@@ -1361,6 +1408,7 @@ func step(dt: float) -> void:
 	tree_cooldown = tree_emergency_cooldown
 	for index: int in range(hero_damage_boost_timers.size()):
 		hero_damage_boost_timers[index] = maxf(0.0, hero_damage_boost_timers[index] - dt)
+	_update_paladin_ward_rebuff_timers(dt)
 	_advance_waves(dt)
 	_update_guardian_timers(dt)
 	_update_mobile_defenders(dt)
@@ -1836,6 +1884,10 @@ func get_manual_aim_preview(slot: int = -1) -> Dictionary:
 	var effective: Vector2 = origin + direction * minf(distance, attack_range)
 	var attack_kind: String = str(definition.get("attack_kind", "ranged"))
 	var splash: float = _basic_splash_radius(slot)
+	var melee_half_angle: float = _basic_melee_half_angle(slot)
+	if attack_kind == "melee" and slot < paladin_ward_rebuff_remaining.size() and paladin_ward_rebuff_remaining[slot] > 0.0:
+		var rebuff_effect: Dictionary = _paladin_ward_rebuff_effect(slot)
+		melee_half_angle = minf(PI * 0.48, melee_half_angle + clampf(float(rebuff_effect.get("sweep_half_angle_bonus_rad", 0.0)), 0.0, 0.35))
 	return {
 		"slot": slot,
 		"origin": origin,
@@ -1848,6 +1900,7 @@ func get_manual_aim_preview(slot: int = -1) -> Dictionary:
 		"valid": manual_aim_valid,
 		"attack_kind": attack_kind,
 		"splash_radius": splash,
+		"melee_half_angle": melee_half_angle,
 		"unit_id": team[slot]
 	}
 
@@ -2508,7 +2561,8 @@ func _manual_attack(slot: int) -> void:
 	manual_basic_attacks += 1
 	basic_attack_counts[slot] += 1
 	if str(definition.get("attack_kind", "ranged")) == "melee":
-		_manual_melee_attack(slot, origin, direction, definition)
+		var ward_rebuff: Dictionary = _consume_paladin_ward_rebuff(slot)
+		_manual_melee_attack(slot, origin, direction, definition, ward_rebuff)
 		var melee_damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
 		_maybe_fire_affinity_branch(slot, origin, direction, _basic_attack_range(slot), melee_damage, Color(str(definition.get("color", "e7b76d"))), true, {})
 		return
@@ -2558,9 +2612,10 @@ func _maybe_fire_affinity_branch(slot: int, origin: Vector2, direction: Vector2,
 	effects.append({"from": origin, "to": secondary_position, "life": duration, "duration": duration, "kind": "arrow", "color": tint, "splash": 0.0, "target_id": int(secondary.get("id", -1)), "damage": damage * ratio, "source_slot": slot, "secondary_projectile": true, "basic_attack": true})
 	_record_event("affinity_branch_shot", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "target_id": int(secondary.get("id", -1)), "damage_ratio": ratio, "secondary_projectile": true, "manual": false})
 
-func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, definition: Dictionary) -> void:
+func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, definition: Dictionary, ward_rebuff: Dictionary = {}) -> void:
 	var reach: float = _basic_attack_range(slot)
-	var half_angle: float = _basic_melee_half_angle(slot)
+	var angle_bonus: float = clampf(float(ward_rebuff.get("sweep_half_angle_bonus_rad", 0.0)), 0.0, 0.35)
+	var half_angle: float = minf(PI * 0.48, _basic_melee_half_angle(slot) + angle_bonus)
 	var candidates: Array[Dictionary] = []
 	for enemy: Dictionary in enemies:
 		if float(enemy.get("hp", 0.0)) <= 0.0: continue
@@ -2575,18 +2630,35 @@ func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, defini
 	var hit_count: int = 0
 	var tint: Color = Color(str(definition.get("color", "e7b76d")))
 	var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	var pushed_enemy_ids: Array[int] = []
+	var push_distance: float = maxf(0.0, float(ward_rebuff.get("push_distance", 0.0)))
 	for enemy: Dictionary in candidates:
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
 		_apply_basic_hit_effects(enemy, slot)
 		_deal_damage(enemy, damage * marked_multiplier, tint, slot)
+		if not ward_rebuff.is_empty() and push_distance > 0.0 and float(enemy.get("hp", 0.0)) > 0.0 and _is_common_enemy(enemy):
+			_push_enemy_outward(enemy, push_distance)
+			pushed_enemy_ids.append(int(enemy.get("id", -1)))
 		hit_count += 1
 		if hit_count >= max_targets: break
-	effects.append({"from": origin, "to": origin + direction * reach, "life": 0.22, "duration": 0.22, "kind": "slash", "color": tint})
+	var slash_tint: Color = tint.lightened(0.2) if not ward_rebuff.is_empty() else tint
+	effects.append({"from": origin, "to": origin + direction * reach, "life": 0.22, "duration": 0.22, "kind": "slash", "color": slash_tint, "half_angle": half_angle, "ward_rebuff": not ward_rebuff.is_empty()})
 	manual_shots_hit += 1 if hit_count > 0 else 0
 	manual_shots_missed += 1 if hit_count == 0 else 0
 	if hit_count == 0 and not enemies.is_empty(): feedback.emit("miss", origin + direction * reach, 0.0, tint)
-	_record_event("manual_melee_resolved", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "direction": direction, "hit_count": hit_count, "range": reach})
+	_record_event("manual_melee_resolved", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "direction": direction, "hit_count": hit_count, "range": reach, "half_angle": half_angle, "ward_rebuff": not ward_rebuff.is_empty(), "pushed_enemy_ids": pushed_enemy_ids})
 	feedback.emit("shot", origin, float(slot), tint)
+
+func _is_boss_enemy(enemy: Dictionary) -> bool:
+	var kind: String = str(enemy.get("kind", ""))
+	var definition: Dictionary = enemy_defs.get(kind, {})
+	return kind == encounter_boss_id or definition.has("attacks")
+
+func _is_common_enemy(enemy: Dictionary) -> bool:
+	return not _is_boss_enemy(enemy) and str(enemy.get("kind", "")) != "elite"
+
+func _push_enemy_outward(enemy: Dictionary, distance_delta: float) -> void:
+	enemy["distance"] = minf(325.0, float(enemy.get("distance", 0.0)) + maxf(0.0, distance_delta))
 
 func _auto_attack(slot: int) -> void:
 	var definition: Dictionary = unit_defs[team[slot]]
@@ -3162,7 +3234,8 @@ func cast_signature(roster_instance_id: String) -> bool:
 	return false
 
 func cast_instance_ability(roster_instance_id: String, ability_id: String) -> bool:
-	if not run_progression_enabled or deployment_mode != "assigned_posts" or not running or paused or awaiting_choice or finished:
+	var defender_manual_progression: bool = deployment_mode == "legacy_static" and manual_tree_control and run_progression_enabled
+	if not run_progression_enabled or (deployment_mode != "assigned_posts" and not defender_manual_progression) or not running or paused or awaiting_choice or finished:
 		return false
 	for slot: int in range(roster_instances.size()):
 		if str(roster_instances[slot].get("roster_instance_id", "")) != roster_instance_id: continue
@@ -3291,6 +3364,7 @@ func _cast_bound_ability(index: int) -> bool:
 	elif kind == "ward":
 		var ability_duration: float = float(_ability_effect_value(slot, ability_id, "duration", float(skill["duration"])))
 		shields[target_sector] = ability_duration + (2.0 if talent == 0 else 0.0)
+		if team[slot] == "sentinel": _arm_paladin_ward_rebuff(slot)
 		if not perfect_ward_target.is_empty():
 			var perfect_enemy_id: int = int(perfect_ward_target["id"])
 			var prevented_damage: float = float(perfect_ward_target.get("damage", 0.0))
@@ -3326,7 +3400,7 @@ func _cast_bound_ability(index: int) -> bool:
 				_interrupt(enemy, piercing_duration, "piercing")
 			if kind == "volley" and talent == 1: enemy["marked"] = 6.0
 			if kind == "burst" and talent == 1:
-				enemy["distance"] = minf(325.0, float(enemy["distance"]) + 24.0)
+				_push_enemy_outward(enemy, 24.0)
 				_interrupt(enemy, 0.25, "burst")
 			effects.append({"from": _slot_position(slot), "to": _enemy_position(enemy), "life": 0.35, "duration": 0.35, "kind": "skill", "color": tint, "splash": 28.0})
 		_remove_dead()
@@ -3372,7 +3446,13 @@ func get_guardian_states() -> Array[Dictionary]:
 		var attack_timer: float = maxf(0.0, float(attack_timers[slot])) if slot < attack_timers.size() else 0.0
 		var attack_interval: float = _basic_attack_interval(slot)
 		var current_state: String = _guardian_state(slot)
-		states.append({"slot": slot, "roster_instance_id": str(entry.get("roster_instance_id", "legacy:%s" % team[slot])), "combat_entity_id": int(entry.get("combat_entity_id", slot + 1)), "definition_id": team[slot], "unit": team[slot], "controlled": str(entry.get("roster_instance_id", "")) == controlled_guardian_instance_id, "post_id": str(entry.get("post_id", "")), "sector": defender_sectors[slot], "state": current_state, "state_elapsed": float(guardian_motion[slot].get("state_elapsed", 0.0)) if slot < guardian_motion.size() else 0.0, "position": _slot_position(slot), "anchor": _home_position(slot), "target_id": target_id, "target_threat": target_threat, "signature_ability_id": signature_id, "signature_cooldown": signature_cooldown, "signature_cooldown_max": signature_max, "signature_ready": running and not paused and not awaiting_choice and signature_cooldown <= 0.0 and signature_target_valid and not _guardian_is_retreating(slot), "attack_timer": attack_timer, "attack_interval": attack_interval, "attack_phase": "READY" if attack_timer <= 0.0 else "COOLDOWN", "guard": guard_hp, "guard_max": _paladin_guard_max(slot) if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_timer": retreat_remaining, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids})
+		var rebuff_effect: Dictionary = _paladin_ward_rebuff_effect(slot)
+		var rebuff_duration: float = float(rebuff_effect.get("charge_duration_s", 4.0)) if not rebuff_effect.is_empty() else 0.0
+		var rebuff_remaining: float = paladin_ward_rebuff_remaining[slot] if slot < paladin_ward_rebuff_remaining.size() else 0.0
+		var rebuff_announce: float = paladin_ward_rebuff_announce_remaining[slot] if slot < paladin_ward_rebuff_announce_remaining.size() else 0.0
+		var guardian_state: Dictionary = {"slot": slot, "roster_instance_id": str(entry.get("roster_instance_id", "legacy:%s" % team[slot])), "combat_entity_id": int(entry.get("combat_entity_id", slot + 1)), "definition_id": team[slot], "unit": team[slot], "controlled": str(entry.get("roster_instance_id", "")) == controlled_guardian_instance_id, "post_id": str(entry.get("post_id", "")), "sector": defender_sectors[slot], "state": current_state, "state_elapsed": float(guardian_motion[slot].get("state_elapsed", 0.0)) if slot < guardian_motion.size() else 0.0, "position": _slot_position(slot), "anchor": _home_position(slot), "target_id": target_id, "target_threat": target_threat, "signature_ability_id": signature_id, "signature_cooldown": signature_cooldown, "signature_cooldown_max": signature_max, "signature_ready": running and not paused and not awaiting_choice and signature_cooldown <= 0.0 and signature_target_valid and not _guardian_is_retreating(slot), "attack_timer": attack_timer, "attack_interval": attack_interval, "attack_phase": "READY" if attack_timer <= 0.0 else "COOLDOWN", "guard": guard_hp, "guard_max": _paladin_guard_max(slot) if is_paladin else 0.0, "retreating": retreat_remaining > 0.0, "retreat_timer": retreat_remaining, "retreat_remaining": retreat_remaining, "blocked_enemies": blocked_ids.size(), "blocked_enemy_ids": blocked_ids}
+		guardian_state.merge({"ward_rebuff_remaining_s": rebuff_remaining, "ward_rebuff_duration_s": rebuff_duration, "ward_rebuff_announce_remaining_s": rebuff_announce}, true)
+		states.append(guardian_state)
 	return states
 
 func _priority_threat_status() -> Dictionary:
@@ -3584,6 +3664,7 @@ func _finish(won: bool) -> void:
 			if not bool(progression.skip_choice(pending_id).get("accepted", false)): break
 		awaiting_choice = false
 		run_spawn_queue.clear()
+	_clear_paladin_ward_rebuff_state()
 	finished = true
 	running = false
 	for enemy: Dictionary in enemies:

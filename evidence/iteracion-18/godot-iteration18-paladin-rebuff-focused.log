@@ -1,0 +1,104 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | configura la progresión con Paladín
+PASS | la receta incompleta no ofrece Amparo de rechazo
+PASS | cleave 2 + ward cooldown 1 hace elegible la evolución
+PASS | la evolución se selecciona en el ticket
+PASS | la progresión entrega la carga temporal al Paladín
+PASS | la evolución no se filtra a otra instancia
+PASS | la evolución elegida no vuelve a ofrecerse
+PASS | un Paladín ausente no recibe ni muestra su evolución
+PASS | el barrido visible queda dentro del cono real en t=0.00
+PASS | el trazo del barrido conserva extremos ordenados en t=0.00
+PASS | el barrido visible queda dentro del cono real en t=0.10
+PASS | el trazo del barrido conserva extremos ordenados en t=0.10
+PASS | el barrido visible queda dentro del cono real en t=0.25
+PASS | el trazo del barrido conserva extremos ordenados en t=0.25
+PASS | el barrido visible queda dentro del cono real en t=0.50
+PASS | el trazo del barrido conserva extremos ordenados en t=0.50
+PASS | el barrido visible queda dentro del cono real en t=0.75
+PASS | el trazo del barrido conserva extremos ordenados en t=0.75
+PASS | el barrido visible queda dentro del cono real en t=0.90
+PASS | el trazo del barrido conserva extremos ordenados en t=0.90
+PASS | el barrido visible queda dentro del cono real en t=1.00
+PASS | el trazo del barrido conserva extremos ordenados en t=1.00
+PASS | el barrido termina en los extremos del arco real
+PASS | el runtime de prueba carga el encuentro
+PASS | el runtime prepara la evolución por su receta
+PASS | el runtime selecciona Amparo de rechazo
+PASS | el runtime controla el Paladín por ID de instancia
+PASS | Amparo sin sector válido no se considera casteado
+PASS | un casteo fallido no arma la carga
+PASS | Amparo exitoso arma el rechazo
+PASS | la carga dura cuatro segundos de simulación
+PASS | el estado del Paladín anuncia brevemente la carga
+PASS | el visor recibe el anillo y la etiqueta de preparación
+PASS | un segundo Amparo válido puede resolverse durante la carga
+PASS | el segundo casteo no acumula ni refresca la carga
+PASS | un intento fuera de alcance no consume una carga válida
+PASS | fuera de alcance no registra un básico
+PASS | el siguiente básico válido puede fallar por trayectoria
+PASS | un básico válido consume la carga aunque no alcance blancos
+PASS | el básico fallido no selecciona un objetivo alternativo
+PASS | Amparo vuelve a armar tras consumir la carga
+PASS | la pausa congela la carga
+PASS | la recompensa abre la pausa de carta
+PASS | la carta también congela la carga
+PASS | el temporizador continúa con tiempo de simulación
+PASS | la carga expira y deja de estar preparada
+PASS | el estado visual se apaga al expirar
+PASS | el runtime de prueba carga el encuentro
+PASS | el runtime prepara la evolución por su receta
+PASS | el runtime selecciona Amparo de rechazo
+PASS | el runtime controla el Paladín por ID de instancia
+PASS | el ensayo de combate usa un casteo real exitoso
+PASS | el preview conserva el alcance melee de 105
+PASS | el preview preparado muestra el cono reforzado
+PASS | la receta no aumenta el daño básico
+PASS | el básico real crea el barrido reforzado
+PASS | el barrido conserva el ángulo reforzado tras consumir la carga
+PASS | el barrido consume la carga
+PASS | la evolución no cambia el alcance del combate
+PASS | el daño real del combate sigue igual
+PASS | el básico respeta el cap actual de cinco objetivos
+PASS | el jefe recibe sólo el daño básico una vez
+PASS | la evolución no desplaza al jefe
+PASS | la evolución no añade interrupción al jefe
+PASS | el blanco fuera del arco no recibe daño de rebote
+PASS | el blanco fuera del cono reforzado conserva la vida
+PASS | el blanco fuera del alcance no recibe daño
+PASS | cada enemigo común recibe sólo un daño básico
+PASS | el empuje común añade 18 unidades radiales
+PASS | cada enemigo común recibe sólo un daño básico
+PASS | el empuje común añade 18 unidades radiales
+PASS | cada enemigo común recibe sólo un daño básico
+PASS | el empuje común añade 18 unidades radiales
+PASS | cada enemigo común recibe sólo un daño básico
+PASS | el empuje común añade 18 unidades radiales
+PASS | el jefe comparte el cap con los blancos comunes dentro del arco
+PASS | sólo los comunes que sobreviven al golpe reciben empuje
+PASS | el recibo no registra empuje adicional a otros blancos
+PASS | el cue animado usa el ángulo real almacenado del golpe
+PASS | el modificador permanece ligado al Paladín
+PASS | el barrido visual conserva origen y alcance reales del golpe
+PASS | el runtime de prueba carga el encuentro
+PASS | el runtime prepara la evolución por su receta
+PASS | el runtime selecciona Amparo de rechazo
+PASS | el runtime controla el Paladín por ID de instancia
+PASS | Amparo puede cargarse ante un golpe común en contacto
+PASS | el rechazo desplaza radialmente al común durante su preparación
+PASS | el empuje no concede aturdimiento ni añade una interrupción
+PASS | el contacto perdido usa la resolución existente de golpe fallido
+PASS | un golpe desplazado no daña anillo ni árbol desde fuera de contacto
+PASS | el enemigo conserva la recuperación normal sin stun ni exposición
+PASS | el runtime de prueba carga el encuentro
+PASS | un Paladín sin evolución conserva su arco base
+PASS | un básico sin carga no activa rechazo ni añade daño
+PASS | el runtime de prueba carga el encuentro
+PASS | el runtime prepara la evolución por su receta
+PASS | el runtime selecciona Amparo de rechazo
+PASS | el runtime controla el Paladín por ID de instancia
+PASS | el fixture puede crear estado temporal para probar cierre
+PASS | el final de la defensa limpia cualquier carga pendiente
+PASS | el resultado no deja el anillo preparado visible
+RESULT | PASS | 101 paladin rebuff checks

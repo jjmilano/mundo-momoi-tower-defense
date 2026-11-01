@@ -1,0 +1,14 @@
+{
+	"ability_input_route": "Main._request_run_ability",
+	"charge_consumed": true,
+	"failures": [],
+	"ready_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-18/paladin-rebuff-ready-393x844.png",
+	"slash_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-18/paladin-rebuff-sweep-393x844.png",
+	"slash_half_angle": 0.77,
+	"slash_reach": 105.0,
+	"viewport": [
+		393,
+		844
+	],
+	"ward_cast_succeeded": true
+}

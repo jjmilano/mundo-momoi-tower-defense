@@ -145,6 +145,15 @@
       "requires": {"mage_roots_duration": 2, "mage_slow_damage": 1},
       "effect_text": "Al morir un enemigo enraizado, ralentiza 2 s a un enemigo en 60 px. No se propaga en cadena.",
       "effect": {"duration_s": 2.0, "radius": 60.0, "max_targets": 1, "recursive": false}
+    },
+    {
+      "id": "evolution_sentinel_ward_rebuff",
+      "name": "Amparo de rechazo",
+      "definition_id": "sentinel",
+      "source": "level_up_or_reward",
+      "requires": {"sentinel_cleave": 2, "sentinel_ward_cooldown": 1},
+      "effect_text": "Al lanzar Amparo, el próximo básico durante 4 s abre un arco más ancho y aparta a enemigos comunes.",
+      "effect": {"charge_duration_s": 4.0, "announce_duration_s": 0.9, "sweep_half_angle_bonus_rad": 0.15, "push_distance": 18.0}
     }
   ],
   "fallbacks": [

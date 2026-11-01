@@ -227,6 +227,10 @@ func get_modifiers(instance_id: String) -> Dictionary:
 	if _unlocked_evolutions.has(roots_evolution_key):
 		var roots_definition: Dictionary = _evolution_defs.get("evolution_roots_death_slow", {})
 		result["roots_death_slow"] = roots_definition.get("effect", {}).duplicate(true)
+	var ward_rebuff_key: String = _rank_key("evolution_sentinel_ward_rebuff", instance_id)
+	if _unlocked_evolutions.has(ward_rebuff_key):
+		var ward_rebuff_definition: Dictionary = _evolution_defs.get("evolution_sentinel_ward_rebuff", {})
+		result["sentinel_ward_rebuff"] = ward_rebuff_definition.get("effect", {}).duplicate(true)
 	return result
 
 

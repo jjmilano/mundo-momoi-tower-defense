@@ -1,0 +1,133 @@
+WorkerThreadPool: 16 threads, 4 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tests/iteration_18_paladin_defender_route.gd remapped: res://tests/iteration_18_paladin_defender_route.gd
+Completed load for: 'res://tests/iteration_18_paladin_defender_route.gd' remapped 'res://tests/iteration_18_paladin_defender_route.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+MbedTLS: Some X509 certificates could not be parsed (1 certificates skipped).
+Loaded system CA certificates
+TEMP_PROFILE | C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/tmp/godot18-route-adeccac473584a7fba0ace0d825474c1/Godot/app_userdata/Mundo Momoi — Defensa del árbol
+Loading resource: res://scenes/main.tscn remapped: res://scenes/main.tscn
+Loading resource: res://scripts/main.gd remapped: res://scripts/main.gd
+Completed load for: 'res://scripts/main.gd' remapped 'res://scripts/main.gd' at thread -1
+Completed load for: 'res://scenes/main.tscn' remapped 'res://scenes/main.tscn' at thread -1
+Loading resource: res://scripts/expedition_store.gd remapped: res://scripts/expedition_store.gd
+Completed load for: 'res://scripts/expedition_store.gd' remapped 'res://scripts/expedition_store.gd' at thread -1
+Loading resource: res://scripts/game_audio.gd remapped: res://scripts/game_audio.gd
+Completed load for: 'res://scripts/game_audio.gd' remapped 'res://scripts/game_audio.gd' at thread -1
+Loading resource: res://scripts/viewport_adapter.gd remapped: res://scripts/viewport_adapter.gd
+Completed load for: 'res://scripts/viewport_adapter.gd' remapped 'res://scripts/viewport_adapter.gd' at thread -1
+Loading resource: res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf remapped: res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf
+Loading resource: res://.godot/imported/AtkinsonHyperlegible-Regular.ttf-9c5a687c2f9bc6e67a16e34d3a2493a3.fontdata remapped: res://.godot/imported/AtkinsonHyperlegible-Regular.ttf-9c5a687c2f9bc6e67a16e34d3a2493a3.fontdata
+Completed load for: 'res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf' remapped 'res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf' at thread -1
+Loading resource: res://scripts/refuge_ui.gd remapped: res://scripts/refuge_ui.gd
+Completed load for: 'res://scripts/refuge_ui.gd' remapped 'res://scripts/refuge_ui.gd' at thread -1
+Loading resource: res://scripts/battle_view.gd remapped: res://scripts/battle_view.gd
+Completed load for: 'res://scripts/battle_view.gd' remapped 'res://scripts/battle_view.gd' at thread -1
+Loading resource: res://assets/maps/clearwood-08.png remapped: res://assets/maps/clearwood-08.png
+Loading resource: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex remapped: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex
+Completed load for: 'res://assets/maps/clearwood-08.png' remapped 'res://assets/maps/clearwood-08.png' at thread -1
+Loading resource: res://assets/maps/heart-oak-08.png remapped: res://assets/maps/heart-oak-08.png
+Loading resource: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex remapped: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex
+Completed load for: 'res://assets/maps/heart-oak-08.png' remapped 'res://assets/maps/heart-oak-08.png' at thread -1
+Loading resource: res://assets/iteration14/terrain/santuario-cuatro-accesos.png remapped: res://assets/iteration14/terrain/santuario-cuatro-accesos.png
+Loading resource: res://.godot/imported/santuario-cuatro-accesos.png-641afdd0e6476c5e5eec232f948106b2.ctex remapped: res://.godot/imported/santuario-cuatro-accesos.png-641afdd0e6476c5e5eec232f948106b2.ctex
+Completed load for: 'res://assets/iteration14/terrain/santuario-cuatro-accesos.png' remapped 'res://assets/iteration14/terrain/santuario-cuatro-accesos.png' at thread -1
+Loading resource: res://assets/iteration14/props/arbol-sagrado-ambar.png remapped: res://assets/iteration14/props/arbol-sagrado-ambar.png
+Loading resource: res://.godot/imported/arbol-sagrado-ambar.png-d8f29c7d513d61608e4c8b76fd40dbd7.ctex remapped: res://.godot/imported/arbol-sagrado-ambar.png-d8f29c7d513d61608e4c8b76fd40dbd7.ctex
+Completed load for: 'res://assets/iteration14/props/arbol-sagrado-ambar.png' remapped 'res://assets/iteration14/props/arbol-sagrado-ambar.png' at thread -1
+Loading resource: res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png remapped: res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png
+Loading resource: res://.godot/imported/recinto-rombo-cuatro-accesos-v3.png-b918a928dc19f31ea1e6ec34e92a5f11.ctex remapped: res://.godot/imported/recinto-rombo-cuatro-accesos-v3.png-b918a928dc19f31ea1e6ec34e92a5f11.ctex
+Completed load for: 'res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png' remapped 'res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/paladin-combate.png remapped: res://assets/iteration14/heroes/paladin-combate.png
+Loading resource: res://.godot/imported/paladin-combate.png-8734526e246ee21b26b0caa0ec90dcab.ctex remapped: res://.godot/imported/paladin-combate.png-8734526e246ee21b26b0caa0ec90dcab.ctex
+Completed load for: 'res://assets/iteration14/heroes/paladin-combate.png' remapped 'res://assets/iteration14/heroes/paladin-combate.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/vigia.png remapped: res://assets/iteration14/heroes/vigia.png
+Loading resource: res://.godot/imported/vigia.png-ebaaa8f9231f6f7b9f7227e376924fd4.ctex remapped: res://.godot/imported/vigia.png-ebaaa8f9231f6f7b9f7227e376924fd4.ctex
+Completed load for: 'res://assets/iteration14/heroes/vigia.png' remapped 'res://assets/iteration14/heroes/vigia.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/tejedor.png remapped: res://assets/iteration14/heroes/tejedor.png
+Loading resource: res://.godot/imported/tejedor.png-b0cdb9411b6376de88c1b745dc0d0b0b.ctex remapped: res://.godot/imported/tejedor.png-b0cdb9411b6376de88c1b745dc0d0b0b.ctex
+Completed load for: 'res://assets/iteration14/heroes/tejedor.png' remapped 'res://assets/iteration14/heroes/tejedor.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/sprout.png remapped: res://assets/iteration14/enemies/sprout.png
+Loading resource: res://.godot/imported/sprout.png-e2fb8566c0157f1c8bc5d7c7ea31ccc8.ctex remapped: res://.godot/imported/sprout.png-e2fb8566c0157f1c8bc5d7c7ea31ccc8.ctex
+Completed load for: 'res://assets/iteration14/enemies/sprout.png' remapped 'res://assets/iteration14/enemies/sprout.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/runner.png remapped: res://assets/iteration14/enemies/runner.png
+Loading resource: res://.godot/imported/runner.png-2e73b2a6aa7e550de07edc67acdd7201.ctex remapped: res://.godot/imported/runner.png-2e73b2a6aa7e550de07edc67acdd7201.ctex
+Completed load for: 'res://assets/iteration14/enemies/runner.png' remapped 'res://assets/iteration14/enemies/runner.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/brute.png remapped: res://assets/iteration14/enemies/brute.png
+Loading resource: res://.godot/imported/brute.png-9ba89d608021a51f51be2a0cee4c3d71.ctex remapped: res://.godot/imported/brute.png-9ba89d608021a51f51be2a0cee4c3d71.ctex
+Completed load for: 'res://assets/iteration14/enemies/brute.png' remapped 'res://assets/iteration14/enemies/brute.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/shaman.png remapped: res://assets/iteration14/enemies/shaman.png
+Loading resource: res://.godot/imported/shaman.png-da34f4a709d832e43e19903ef1457fc0.ctex remapped: res://.godot/imported/shaman.png-da34f4a709d832e43e19903ef1457fc0.ctex
+Completed load for: 'res://assets/iteration14/enemies/shaman.png' remapped 'res://assets/iteration14/enemies/shaman.png' at thread -1
+Loading resource: res://assets/iteration16/enemies/ciervo-ceniza.png remapped: res://assets/iteration16/enemies/ciervo-ceniza.png
+Loading resource: res://.godot/imported/ciervo-ceniza.png-4c859e2178c6682fb556fd8103b649b1.ctex remapped: res://.godot/imported/ciervo-ceniza.png-4c859e2178c6682fb556fd8103b649b1.ctex
+Completed load for: 'res://assets/iteration16/enemies/ciervo-ceniza.png' remapped 'res://assets/iteration16/enemies/ciervo-ceniza.png' at thread -1
+Loading resource: res://assets/shaders/forest_light.gdshader remapped: res://assets/shaders/forest_light.gdshader
+Completed load for: 'res://assets/shaders/forest_light.gdshader' remapped 'res://assets/shaders/forest_light.gdshader' at thread -1
+Loading resource: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png remapped: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png
+Loading resource: res://.godot/imported/tilemap.png-9394a83e13225d54d01ac96bc37ff770.ctex remapped: res://.godot/imported/tilemap.png-9394a83e13225d54d01ac96bc37ff770.ctex
+Completed load for: 'res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png' remapped 'res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png' at thread -1
+Loading resource: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png remapped: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png
+Loading resource: res://.godot/imported/tilemap.png-87bd92f01644331039aea04f43806b14.ctex remapped: res://.godot/imported/tilemap.png-87bd92f01644331039aea04f43806b14.ctex
+Completed load for: 'res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png' remapped 'res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png' at thread -1
+Loading resource: res://scripts/arena_camera.gd remapped: res://scripts/arena_camera.gd
+Completed load for: 'res://scripts/arena_camera.gd' remapped 'res://scripts/arena_camera.gd' at thread -1
+Loading resource: res://assets/maps/clearwood-08.png remapped: res://assets/maps/clearwood-08.png
+Loading resource: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex remapped: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex
+Completed load for: 'res://assets/maps/clearwood-08.png' remapped 'res://assets/maps/clearwood-08.png' at thread -1
+Loading resource: res://assets/maps/heart-oak-08.png remapped: res://assets/maps/heart-oak-08.png
+Loading resource: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex remapped: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex
+Completed load for: 'res://assets/maps/heart-oak-08.png' remapped 'res://assets/maps/heart-oak-08.png' at thread -1
+Loading resource: res://scripts/run_hud.gd remapped: res://scripts/run_hud.gd
+Completed load for: 'res://scripts/run_hud.gd' remapped 'res://scripts/run_hud.gd' at thread -1
+Loading resource: res://scripts/hero_portrait.gd remapped: res://scripts/hero_portrait.gd
+Completed load for: 'res://scripts/hero_portrait.gd' remapped 'res://scripts/hero_portrait.gd' at thread -1
+Loading resource: res://assets/iteration14/portraits/archer.png remapped: res://assets/iteration14/portraits/archer.png
+Loading resource: res://.godot/imported/archer.png-c0de5b9aed677a9363e751ceb389f64e.ctex remapped: res://.godot/imported/archer.png-c0de5b9aed677a9363e751ceb389f64e.ctex
+Completed load for: 'res://assets/iteration14/portraits/archer.png' remapped 'res://assets/iteration14/portraits/archer.png' at thread -1
+Loading resource: res://assets/iteration14/portraits/mage.png remapped: res://assets/iteration14/portraits/mage.png
+Loading resource: res://.godot/imported/mage.png-eb3ab936fe9e116733decbd939af1f05.ctex remapped: res://.godot/imported/mage.png-eb3ab936fe9e116733decbd939af1f05.ctex
+Completed load for: 'res://assets/iteration14/portraits/mage.png' remapped 'res://assets/iteration14/portraits/mage.png' at thread -1
+Loading resource: res://assets/iteration14/portraits/sentinel.png remapped: res://assets/iteration14/portraits/sentinel.png
+Loading resource: res://.godot/imported/sentinel.png-60770d1d6a44f61cf9f607f58ca3127c.ctex remapped: res://.godot/imported/sentinel.png-60770d1d6a44f61cf9f607f58ca3127c.ctex
+Completed load for: 'res://assets/iteration14/portraits/sentinel.png' remapped 'res://assets/iteration14/portraits/sentinel.png' at thread -1
+Loading resource: res://scripts/upgrade_choice_panel.gd remapped: res://scripts/upgrade_choice_panel.gd
+Completed load for: 'res://scripts/upgrade_choice_panel.gd' remapped 'res://scripts/upgrade_choice_panel.gd' at thread -1
+Loading resource: res://assets/fonts/PixelifySans.ttf remapped: res://assets/fonts/PixelifySans.ttf
+Loading resource: res://.godot/imported/PixelifySans.ttf-4613dc276f227b5d31d032a4586e3281.fontdata remapped: res://.godot/imported/PixelifySans.ttf-4613dc276f227b5d31d032a4586e3281.fontdata
+Completed load for: 'res://assets/fonts/PixelifySans.ttf' remapped 'res://assets/fonts/PixelifySans.ttf' at thread -1
+PASS | el Battle creado por Main carga su configuración
+PASS | Main usa un snapshot no vacío del ExpeditionStore real
+PASS | Main fusiona al Battle los modificadores del snapshot real
+PASS | la configuración de Main conserva las instancias elegidas
+PASS | se reproduce Defender manual con modo interno legacy_static
+PASS | el runtime de Main ofrece la evolución por la receta
+PASS | Main/Battle activa la evolución elegida
+PASS | el HUD y Battle comparten el ID estable de Amparo
+PASS | el fixture establece un objetivo válido para Amparo
+PASS | Main._request_run_ability activa una carga desde el input Defender
+PASS | el casteo entra al recibo real de combate
+PASS | la ruta HUD entrega el estado listo al visor
+PASS | Main no castea desde la ruta Defender mientras está pausada
+PASS | el recibo abre la pausa real de carta
+PASS | Main no castea durante una carta de progresión
+PASS | Main no castea después de terminar la defensa
+Loading resource: res://assets/maps/clearwood-08.png remapped: res://assets/maps/clearwood-08.png
+Loading resource: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex remapped: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex
+Completed load for: 'res://assets/maps/clearwood-08.png' remapped 'res://assets/maps/clearwood-08.png' at thread -1
+Loading resource: res://assets/maps/heart-oak-08.png remapped: res://assets/maps/heart-oak-08.png
+Loading resource: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex remapped: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex
+Completed load for: 'res://assets/maps/heart-oak-08.png' remapped 'res://assets/maps/heart-oak-08.png' at thread -1
+PASS | se prepara el control de compatibilidad legacy antiguo
+PASS | el modo legacy sin apuntado manual sigue rechazado
+RESULT | PASS | 18 Defender ability route checks
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

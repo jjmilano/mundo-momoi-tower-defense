@@ -286,6 +286,15 @@ func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, i
 	var tint: Color = _guardian_state_color(state)
 	var icon: Vector2 = position_now + Vector2(0, -48)
 	var direction: Vector2 = hero_motion_direction.get(identity, Vector2.UP)
+	var rebuff_remaining: float = float(guardian.get("ward_rebuff_remaining_s", 0.0))
+	if rebuff_remaining > 0.0:
+		var rebuff_duration: float = maxf(0.1, float(guardian.get("ward_rebuff_duration_s", 4.0)))
+		var rebuff_progress: float = clampf(rebuff_remaining / rebuff_duration, 0.0, 1.0)
+		var rebuff_center: Vector2 = position_now + Vector2(0, -12)
+		draw_arc(rebuff_center, 29.0, 0.0, TAU, 28, Color("f3d68c", 0.28), 1.4, true)
+		draw_arc(rebuff_center, 29.0, -PI * 0.5, -PI * 0.5 + TAU * rebuff_progress, 28, Color("ffe7a1", 0.92), 2.1, true)
+		if float(guardian.get("ward_rebuff_announce_remaining_s", 0.0)) > 0.0:
+			_intent_caption("RECHAZO LISTO", position_now + Vector2(0, -61), Color("ffe7a1"))
 	match state:
 		"ACQUIRE":
 			draw_arc(icon, 8, -PI * 0.75, PI * 0.75, 12, tint, 2, true)
@@ -582,14 +591,19 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 		return
 	var identity: String = _guardian_identity(guardian, slot)
 	var target: Vector2 = origin + Vector2.RIGHT
+	var effect_half_angle: float = -1.0
 	for effect: Dictionary in world.effects:
 		var effect_origin: Vector2 = effect.get("from", origin)
 		if effect_origin.distance_to(origin) <= 2.0:
 			target = effect.get("to", target)
+			if effect.has("half_angle"):
+				effect_half_angle = float(effect.get("half_angle", -1.0))
 			break
 	var melee_half_angle: float = MANUAL_MELEE_HALF_ANGLE
 	if world.has_method("_basic_melee_half_angle"):
 		melee_half_angle = float(world.call("_basic_melee_half_angle", slot))
+	if effect_half_angle >= 0.0:
+		melee_half_angle = effect_half_angle
 	guardian_attack_cues[identity] = {
 		"life": ATTACK_CUE_DURATION,
 		"duration": ATTACK_CUE_DURATION,
@@ -1281,6 +1295,15 @@ func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			var hp_text: String = "%d / %d" % [roundi(maxf(0.0, float(enemy.hp))), roundi(float(enemy.max_hp))]
 			draw_string(ThemeDB.fallback_font, p + Vector2(-27, y + 18), hp_text, HORIZONTAL_ALIGNMENT_LEFT, 70, hp_size, Color("e4d7c7"))
 
+static func _slash_sweep_angles(angle: float, half_angle: float, progress: float) -> Vector2:
+	var half: float = maxf(0.0, half_angle)
+	var t: float = clampf(progress, 0.0, 1.0)
+	var span: float = lerpf(minf(0.16, half * 2.0), half * 2.0, smoothstep(0.0, 1.0, t))
+	var center_min: float = angle - half + span * 0.5
+	var center_max: float = angle + half - span * 0.5
+	var center: float = lerpf(center_min, center_max, smoothstep(0.0, 1.0, t))
+	return Vector2(maxf(angle - half, center - span * 0.5), minf(angle + half, center + span * 0.5))
+
 func _draw_effects() -> void:
 	for effect: Dictionary in world.effects:
 		var duration: float = float(effect.get("duration", 0.18 if float(effect.life) <= 0.18 else 0.4))
@@ -1294,26 +1317,29 @@ func _draw_effects() -> void:
 		var direction := (target - start).normalized()
 		var family: String = _effect_unit(effect)
 		if str(effect.get("kind", "")) == "slash":
-			var cue: Dictionary = _attack_cue_at_origin(start)
 			var angle: float = direction.angle()
-			var half_angle: float = clampf(float(cue.get("half_angle", MANUAL_MELEE_HALF_ANGLE)), 0.28, 1.05)
-			var reach: float = minf(90.0, float(cue.get("reach", start.distance_to(target))))
+			var cue: Dictionary = _attack_cue_at_origin(start)
+			var half_angle: float = clampf(float(effect.get("half_angle", cue.get("half_angle", MANUAL_MELEE_HALF_ANGLE))), 0.0, PI * 0.48)
+			var reach: float = start.distance_to(target)
 			var sweep_progress: float = 0.5 if reduced_motion else smoothstep(0.0, 1.0, progress)
-			var sweep_span: float = lerpf(0.16, half_angle * 2.0, sweep_progress)
-			var sweep_center: float = lerpf(angle - half_angle, angle + half_angle, sweep_progress)
-			var sweep_start: float = sweep_center - sweep_span * 0.5
-			var sweep_end: float = sweep_center + sweep_span * 0.5
+			var sweep_angles: Vector2 = _slash_sweep_angles(angle, half_angle, sweep_progress)
+			var sweep_start: float = sweep_angles.x
+			var sweep_end: float = sweep_angles.y
 			var opacity: float = 0.38 if reduced_motion else maxf(0.0, 1.0 - progress * 0.72)
-			var origin: Vector2 = start + Vector2(0, -12)
-			var radius: float = maxf(20.0, reach * (0.7 + progress * 0.3))
+			var origin: Vector2 = start
+			var radius: float = reach * (0.7 + progress * 0.3)
 			var full_wedge := PackedVector2Array([origin])
 			for segment: int in range(13):
 				var a: float = lerpf(angle - half_angle, angle + half_angle, float(segment) / 12.0)
-				full_wedge.append(origin + Vector2.from_angle(a) * radius)
+				full_wedge.append(origin + Vector2.from_angle(a) * reach)
 			draw_colored_polygon(full_wedge, Color(tint, opacity * 0.1))
-			draw_arc(origin, radius, angle - half_angle, angle + half_angle, 24, Color(tint, opacity * 0.34), 1.55 * _ui_scale(), true)
+			draw_arc(origin, reach, angle - half_angle, angle + half_angle, 24, Color(tint, opacity * 0.34), 1.55 * _ui_scale(), true)
 			draw_arc(origin, radius, sweep_start, sweep_end, 20, Color(tint, opacity), 3.4 * _ui_scale(), true)
 			draw_arc(origin, radius * 0.86, sweep_start + 0.05, sweep_end - 0.05, 18, Color("fff1c7", opacity * 0.72), 1.35 * _ui_scale(), true)
+			if bool(effect.get("ward_rebuff", false)):
+				for boundary_angle: float in [angle - half_angle, angle + half_angle]:
+					var edge: Vector2 = origin + Vector2.from_angle(boundary_angle) * reach
+					draw_line(origin + Vector2.from_angle(boundary_angle) * reach * 0.84, edge, Color("fff1c7", opacity * 0.85), 2.0 * _ui_scale(), true)
 			continue
 		# Sector powers resolve instantly; show their impact at the target immediately.
 		# Only normal attacks travel and apply damage on arrival.
@@ -1710,7 +1736,8 @@ func _draw_manual_control_overlay() -> void:
 	if str(definition.get("attack_kind", "ranged")) == "melee":
 		var base_angle: float = direction.angle()
 		var melee_splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
-		var half_angle: float = minf(PI * 0.48, MANUAL_MELEE_HALF_ANGLE + atan2(melee_splash_radius, attack_range))
+		var fallback_half_angle: float = minf(PI * 0.48, MANUAL_MELEE_HALF_ANGLE + atan2(melee_splash_radius, attack_range))
+		var half_angle: float = clampf(float(preview.get("melee_half_angle", fallback_half_angle)), 0.0, PI * 0.48)
 		var wedge := PackedVector2Array([attack_origin])
 		for index: int in range(25):
 			var angle: float = base_angle - half_angle + (half_angle * 2.0) * float(index) / 24.0
