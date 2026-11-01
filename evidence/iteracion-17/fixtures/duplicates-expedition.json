@@ -1,0 +1,118 @@
+{
+	"attempts": 0,
+	"collection": {
+		"discovered_item_ids": [
+			"senda_weapon_archer",
+			"raiz_weapon_mage",
+			"amparo_weapon_sentinel"
+		]
+	},
+	"completed_runs": [],
+	"items": {
+		"claimed_rewards": {
+			"fixture:duplicate:0": "{\"items\":[{\"affixes\":[],\"definition_id\":\"senda_weapon_mage\",\"rank\":1}],\"run_id\":\"fixture-duplicate-0\"}",
+			"fixture:duplicate:1": "{\"items\":[{\"affixes\":[],\"definition_id\":\"senda_weapon_mage\",\"rank\":1}],\"run_id\":\"fixture-duplicate-1\"}"
+		},
+		"equipment": {
+			"archer": {
+				"bond": "",
+				"weapon": "starter:archer:weapon"
+			},
+			"mage": {
+				"bond": "",
+				"weapon": "starter:mage:weapon"
+			},
+			"sentinel": {
+				"bond": "",
+				"weapon": "starter:sentinel:weapon"
+			}
+		},
+		"inventory": [
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "senda_weapon_archer",
+				"instance_id": "starter:archer:weapon",
+				"rank": 1,
+				"version": 1
+			},
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "raiz_weapon_mage",
+				"instance_id": "starter:mage:weapon",
+				"rank": 1,
+				"version": 1
+			},
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "amparo_weapon_sentinel",
+				"instance_id": "starter:sentinel:weapon",
+				"rank": 1,
+				"version": 1
+			},
+			{
+				"acquired_run_id": "fixture-duplicate-0",
+				"affixes": [],
+				"definition_id": "senda_weapon_mage",
+				"instance_id": "reward:fixture:duplicate:0:0",
+				"rank": 1,
+				"version": 1
+			},
+			{
+				"acquired_run_id": "fixture-duplicate-1",
+				"affixes": [],
+				"definition_id": "senda_weapon_mage",
+				"instance_id": "reward:fixture:duplicate:1:0",
+				"rank": 1,
+				"version": 1
+			}
+		],
+		"transactions": {
+			"reward:fixture:duplicate:0": {
+				"fingerprint": "{\"items\":[{\"affixes\":[],\"definition_id\":\"senda_weapon_mage\",\"rank\":1}],\"run_id\":\"fixture-duplicate-0\"}",
+				"kind": "add_loot",
+				"result": {
+					"accepted": true,
+					"already_claimed": false,
+					"changed": true,
+					"instance_ids": [
+						"reward:fixture:duplicate:0:0"
+					],
+					"reason": ""
+				}
+			},
+			"reward:fixture:duplicate:1": {
+				"fingerprint": "{\"items\":[{\"affixes\":[],\"definition_id\":\"senda_weapon_mage\",\"rank\":1}],\"run_id\":\"fixture-duplicate-1\"}",
+				"kind": "add_loot",
+				"result": {
+					"accepted": true,
+					"already_claimed": false,
+					"changed": true,
+					"instance_ids": [
+						"reward:fixture:duplicate:1:0"
+					],
+					"reason": ""
+				}
+			}
+		},
+		"version": 1
+	},
+	"legacy_progress": [],
+	"light": 40,
+	"migration_sources": [],
+	"sanctuary_progress": {
+		"completed_ids": [],
+		"selected_id": "glade",
+		"unlocked_ids": [
+			"glade"
+		]
+	},
+	"tree_progress": {
+		"ranks": {},
+		"receipts": {}
+	},
+	"version": 3,
+	"victories": 0
+}

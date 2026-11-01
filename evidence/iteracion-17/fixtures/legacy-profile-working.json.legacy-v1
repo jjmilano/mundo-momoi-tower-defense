@@ -1,0 +1,49 @@
+{
+	"active_roster": [
+		{
+			"definition_id": "archer",
+			"post_id": "north",
+			"roster_instance_id": "legacy:archer",
+			"signature_ability_id": "ability:archer:volley"
+		},
+		{
+			"definition_id": "mage",
+			"post_id": "south",
+			"roster_instance_id": "legacy:mage",
+			"signature_ability_id": "ability:mage:roots"
+		}
+	],
+	"attempts": 1,
+	"completed_runs": [
+		"legacy-run"
+	],
+	"formation": {
+		"archer": 0,
+		"mage": 2,
+		"sentinel": 1
+	},
+	"light": 18,
+	"roster_instances": [
+		{
+			"definition_id": "archer",
+			"roster_instance_id": "legacy:archer",
+			"signature_ability_id": "ability:archer:volley"
+		},
+		{
+			"definition_id": "mage",
+			"roster_instance_id": "legacy:mage",
+			"signature_ability_id": "ability:mage:roots"
+		}
+	],
+	"team": [
+		"archer",
+		"mage"
+	],
+	"unlocked": [
+		"archer",
+		"mage"
+	],
+	"upgrades": 0,
+	"version": 1,
+	"victories": 0
+}

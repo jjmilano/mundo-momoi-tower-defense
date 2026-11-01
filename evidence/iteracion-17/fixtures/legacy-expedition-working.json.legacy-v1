@@ -1,0 +1,17 @@
+{
+	"attempts": 1,
+	"completed_runs": [
+		"legacy-run"
+	],
+	"equipment": {
+		"archer": "balanced",
+		"mage": "balanced",
+		"sentinel": "balanced"
+	},
+	"light": 18,
+	"owned": [
+		"balanced"
+	],
+	"version": 1,
+	"victories": 0
+}

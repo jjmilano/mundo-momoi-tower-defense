@@ -1,0 +1,84 @@
+{
+	"attempts": 6.0,
+	"collection": {
+		"discovered_item_ids": [
+			"senda_weapon_archer",
+			"raiz_weapon_mage",
+			"amparo_weapon_sentinel"
+		]
+	},
+	"completed_runs": [],
+	"items": {
+		"claimed_rewards": {},
+		"equipment": {
+			"archer": {
+				"bond": "",
+				"weapon": "starter:archer:weapon"
+			},
+			"mage": {
+				"bond": "",
+				"weapon": "starter:mage:weapon"
+			},
+			"sentinel": {
+				"bond": "",
+				"weapon": "starter:sentinel:weapon"
+			}
+		},
+		"inventory": [
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "senda_weapon_archer",
+				"instance_id": "starter:archer:weapon",
+				"rank": 1.0,
+				"version": 1.0
+			},
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "raiz_weapon_mage",
+				"instance_id": "starter:mage:weapon",
+				"rank": 1.0,
+				"version": 1.0
+			},
+			{
+				"acquired_run_id": "starter",
+				"affixes": [],
+				"definition_id": "amparo_weapon_sentinel",
+				"instance_id": "starter:sentinel:weapon",
+				"rank": 1.0,
+				"version": 1.0
+			}
+		],
+		"transactions": {},
+		"version": 1.0
+	},
+	"legacy_progress": [],
+	"light": 490,
+	"migration_sources": [],
+	"sanctuary_progress": {
+		"completed_ids": [],
+		"selected_id": "glade",
+		"unlocked_ids": [
+			"glade"
+		]
+	},
+	"tree_progress": {
+		"ranks": {
+			"precision": 1,
+			"vitalidad": 1
+		},
+		"receipts": {
+			"fixture:tree:precision:1": {
+				"branch_id": "precision",
+				"rank": 1
+			},
+			"fixture:tree:vitalidad:1": {
+				"branch_id": "vitalidad",
+				"rank": 1
+			}
+		}
+	},
+	"version": 3.0,
+	"victories": 3.0
+}

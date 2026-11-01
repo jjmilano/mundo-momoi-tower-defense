@@ -1,0 +1,53 @@
+{
+	"fixtures": {
+		"advanced": {
+			"expected": {
+				"light": 490,
+				"ranks": {
+					"precision": 1,
+					"vitalidad": 1
+				}
+			},
+			"expedition": "advanced-expedition.json"
+		},
+		"duplicates": {
+			"expected": {
+				"copies": 2,
+				"definition_id": "senda_weapon_mage",
+				"light": 40
+			},
+			"expedition": "duplicates-expedition.json"
+		},
+		"future": {
+			"expected": {
+				"read_only": true,
+				"version": 7
+			},
+			"expedition": "future-expedition.json",
+			"profile": "future-profile.json"
+		},
+		"initial": {
+			"expected": {
+				"light": 30,
+				"roster": 2
+			},
+			"expedition": "initial-expedition.json",
+			"profile": "initial-profile.json"
+		},
+		"legacy": {
+			"expected": {
+				"archives": [
+					".legacy-v1"
+				],
+				"migrated_from": 1,
+				"working_copies": [
+					"legacy-profile-working.json",
+					"legacy-expedition-working.json"
+				]
+			},
+			"expedition": "legacy-expedition.json",
+			"profile": "legacy-profile.json"
+		}
+	},
+	"generated_by": "tests/iteration_17_fixtures.gd"
+}
