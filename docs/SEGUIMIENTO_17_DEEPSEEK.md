@@ -683,8 +683,6 @@ en R1/R2 y en P3, así que el export vigente es `exports/v17-opencode-20261101-p
 manifiesto en `evidence/iteracion-17/p3/export-manifest.json` (HEAD `dea07e0`); el export anterior `...-r2`
 (HEAD `8280479`) se conserva como antecedente. Sin merge ni publicación.
 
-## Plantilla de reporte por paquete
-
 ## Integración posterior de coordinación y Luna — 01/11/2026
 
 La continuación de DeepSeek se quedó sin actividad observable tres veces; se detuvo su ejecución sin descartar el diff y se entregó la continuación a dos Luna max con propiedad separada de archivos. No se ha confirmado la causa ni agotamiento de cuota. Registro: `COORDINACION_CONTINUIDAD_20261101.md`.
@@ -694,7 +692,11 @@ La continuación de DeepSeek se quedó sin actividad observable tres veces; se d
 - Integración independiente sobre ambos commits: armería 39, combate 51, HUD 50 y control 28; **168 comprobaciones**, cuatro suites con salida 0 y sin avisos en sus logs. Evidencia nueva: `evidence/iteracion-17/integration-20261101-0624/`. No es otra ejecución completa de las 19 suites ni un playtest.
 - Quedan abiertas las validaciones humanas, teléfono físico, escucha de audio y carta/resultado en navegador; tampoco se declara validado el gusto visual final. La evolución del Paladín y la poda de legado no se incorporaron en estos cortes.
 
-El siguiente paso técnico de esta integración es regenerar el export local con manifiesto del HEAD preciso; la publicación sigue fuera de este alcance.
+Export integrado generado: `exports/v17-integrated-20261101/{web,windows}`, ambos presets con salida 0. El manifiesto `evidence/iteracion-17/integration-20261101-0624/export-manifest.json` identifica fuente `c78f392`, estado rastreado limpio y SHA-256 por archivo. El ejecutable exportado se arrancó en modo headless durante cinco frames con APPDATA aislado: salida 0 y stderr vacío. Eso comprueba arranque empaquetado, no una partida ni una revisión gráfica del export.
+
+La fuente se verificó por código/capturas según los límites anteriores. El nuevo paquete Web no se recorrió interactivamente; la publicación sigue fuera de este alcance. La monitorización autónoma de escritores puede cerrarse al quedar ambos agentes terminados; la siguiente aceptación requiere jugar y revisar el build, sin inflar nuevamente el alcance para prolongar el trabajo.
+
+## Plantilla de reporte por paquete
 
 ```text
 Paquete/corte:
