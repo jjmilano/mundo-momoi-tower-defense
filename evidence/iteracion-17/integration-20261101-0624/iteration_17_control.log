@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | carga las definiciones reales de guardianes
+PASS | la primera pista pide apuntar
+PASS | el primer apuntado aprende y pasa a la pista de cambio
+PASS | la pista de cambio se muestra una vez
+PASS | el primer cambio aprende y cierra la ayuda
+PASS | la ayuda se oculta tras aprender ambas acciones
+PASS | reabrir la defensa no repite el tutorial aprendido
+PASS | el retrato del guardián de reserva existe
+PASS | la pulsación del retrato queda registrada
+PASS | mantener pulsado abre la ficha breve
+PASS | la pulsación larga no cambia de guardián
+PASS | soltar tras la pulsación larga tampoco selecciona
+PASS | un toque corto sí cambia de guardián
+PASS | hay un gesto de retrato en curso
+PASS | perder el foco cancela el gesto de retrato
+PASS | el separador del HUD sigue en el árbol en el ciclo 1
+PASS | el separador del HUD sigue en el árbol en el ciclo 2
+PASS | el separador del HUD sigue en el árbol en el ciclo 3
+PASS | el escenario de combate carga para la prueba de geometría
+PASS | cambiar de guardián no mueve el origen de ataque
+PASS | cambiar de guardián conserva la recarga de reserva
+PASS | apuntar dentro de alcance arma el disparo
+PASS | la pausa desarma el disparo
+PASS | reanudar no rearma el disparo sin input nuevo
+PASS | apuntar lejos queda fuera de alcance
+PASS | fuera de alcance no se crea un ataque
+PASS | una plantilla de tres guardianes inicia la defensa: []
+PASS | la capacidad de tres guardianes llega a Battle
+RESULT | PASS | 28 control checks

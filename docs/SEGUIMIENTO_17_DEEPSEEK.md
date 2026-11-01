@@ -685,6 +685,17 @@ manifiesto en `evidence/iteracion-17/p3/export-manifest.json` (HEAD `dea07e0`); 
 
 ## Plantilla de reporte por paquete
 
+## Integración posterior de coordinación y Luna — 01/11/2026
+
+La continuación de DeepSeek se quedó sin actividad observable tres veces; se detuvo su ejecución sin descartar el diff y se entregó la continuación a dos Luna max con propiedad separada de archivos. No se ha confirmado la causa ni agotamiento de cuota. Registro: `COORDINACION_CONTINUIDAD_20261101.md`.
+
+- G07 ahora incorpora cuadrícula, filtro, orden y comparación contextual antes del catálogo: commit `363c7fa`, cierre `CIERRE_G07_LUNA.md`. La captura revisada por coordinación en 320×568 muestra dos filas completas; el fixture informa dos columnas a 393×844 y tres a 1440×900. Las operaciones y el backend transaccional se conservan. Esto reemplaza la limitación anterior «lista vertical, no cuadrícula»; no valida teléfono físico ni secuencia humana de toques.
+- G09 incorpora señales visuales diferenciadas de lanzamiento, viaje/impacto y recuperación, con geometría leída del combate, pausa y movimiento reducido: commit `fcd6b3a`, cierre `CIERRE_G09_LUNA.md`. El fixture propio tiene siete casos. No cambió la simulación ni los shaders: se conservaron los existentes porque añadir un postproceso no mejora por sí mismo la lectura. Coordinación revisó una captura del impacto del Paladín en vertical.
+- Integración independiente sobre ambos commits: armería 39, combate 51, HUD 50 y control 28; **168 comprobaciones**, cuatro suites con salida 0 y sin avisos en sus logs. Evidencia nueva: `evidence/iteracion-17/integration-20261101-0624/`. No es otra ejecución completa de las 19 suites ni un playtest.
+- Quedan abiertas las validaciones humanas, teléfono físico, escucha de audio y carta/resultado en navegador; tampoco se declara validado el gusto visual final. La evolución del Paladín y la poda de legado no se incorporaron en estos cortes.
+
+El siguiente paso técnico de esta integración es regenerar el export local con manifiesto del HEAD preciso; la publicación sigue fuera de este alcance.
+
 ```text
 Paquete/corte:
 HEAD inicial → final:
