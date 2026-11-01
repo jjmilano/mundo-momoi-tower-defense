@@ -16,7 +16,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G05 — enemigos y jefe con contrajuego | verificado | pendiente | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
 | G06 — HUD orgánico y presentación | verificado | pendiente | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
 | G07 — guardianes y armería visual | verificado | pendiente | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
-| G08 — progreso y economía | pendiente | — | — |
+| G08 — progreso y economía | verificado | pendiente | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
 | G09 — expresividad audiovisual | pendiente | — | — |
 | G10 — rendimiento, arquitectura y legado | pendiente | — | — |
 | G11 — entrega local y validación | pendiente | — | — |
@@ -431,6 +431,44 @@ como mejora posterior si una sesión humana lo pide. No se añadieron fixtures d
 existen tres definiciones; inventar personajes sería contenido falso.
 
 Siguiente paquete: G08 — progreso y economía.
+
+## G08 — reporte de cierre
+
+Paquete/corte: G08 — progreso que invita a repetir sin tapar mal combate.
+
+HEAD inicial → final: `8459590` → commit de G08.
+
+Problema reproducido o hipótesis: no había una matriz de ingresos/gastos que separara luz permanente,
+duplicados y compras, ni una comprobación de que morir temprano no fuera la mejor fuente de recursos.
+
+Auditoría (`tests/iteration_17_economy.gd`, `evidence/iteracion-17/g08/economy.json`):
+- Perfil inicial: 30 de luz. Secuencia de 10 defensas: 5 victorias, 3 derrotas con 1/2/3 capítulos y 2
+  derrotas tempranas sin capítulos.
+- Luz base: 5×15 + 2 + 4 + 6 + 1 + 1 = 89. Duplicados convertidos: 6. Piezas nuevas: 7, duplicadas: 3.
+- Compras: vitalidad 5, precisión 5, renuevo 6 (16). Saldo final: 109, nunca negativo.
+- Diez derrotas tempranas producen 10 de luz base (más duplicados), muy por debajo de cinco victorias (75).
+- Reclamar el mismo `run_id` no duplica luz; el abandono no llama a la concesión.
+
+Cambio y por qué mejora una decisión/lectura:
+- La página Árbol muestra una sola línea de próximo objetivo: abrir otoño, comprar la mejora permanente
+  asequible o reunir luz. No añade alertas, obligaciones diarias, anuncios ni tienda real.
+- No se movieron recursos en la vista: las compras siguen pasando por `purchase_tree_upgrade` con recibo.
+
+Archivos propios: `scripts/refuge_ui.gd`, `tests/iteration_17_economy.gd`.
+
+Pruebas ejecutadas y salida: `iteration_17_economy` 21/21. La regresión de persistencia sigue cubierta por
+`iteration_16_save_safety` (29) y `iteration_16_flow_migration` (61).
+
+Evidencia visual: `hub-g08-objective.png` (línea «Próximo objetivo: Raíces vitales (5 luz)»).
+
+Pendiente humano/dispositivo/audio: saber si la economía invita a repetir requiere personas; esta matriz
+sólo describe escenarios de diseño.
+
+Riesgos o decisión necesaria: la luz de derrota (2 por capítulo) puede seguir haciendo rentable alargar una
+derrota; no se cambió sin datos humanos. La siguiente mejora permanente se sugiere por orden de rama, no por
+impacto percibido.
+
+Siguiente paquete: G09 — expresividad audiovisual.
 
 ## Plantilla de reporte por paquete
 

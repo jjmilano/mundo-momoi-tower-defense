@@ -195,6 +195,9 @@ func _build_tree_page() -> void:
 	_page_heading("Árbol", "El centro del claro está listo. Prepara el equipo y sal a defender.")
 	var wins: int = int(_expedition_data().get("victories", 0))
 	_body.add_child(_paragraph("%d defensa%s ganada%s." % [wins, "" if wins == 1 else "s", "" if wins == 1 else "s"], 14, MUTED))
+	var objective: String = _next_objective_text()
+	if not objective.is_empty():
+		_body.add_child(_paragraph(objective, 12, MOSS_DARK))
 	_build_sanctuary_selector()
 	_add_divider(_body)
 	_build_tree_upgrades()
@@ -205,6 +208,21 @@ func _build_tree_page() -> void:
 	_body.add_child(_action_button("Revisar equipo", _open_page.bind("armory"), "quiet"))
 	_add_divider(_body)
 	_build_addon_slots()
+
+
+func _next_objective_text() -> String:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		return ""
+	var sanctuary: Dictionary = expedition.call("get_sanctuary_state") if expedition.has_method("get_sanctuary_state") else {}
+	var unlocked: Variant = sanctuary.get("unlocked_ids", ["glade"])
+	if not unlocked is Array or "autumn" not in unlocked:
+		return "Próximo objetivo: vence al Guardián de la Raíz para abrir el bosque otoñal."
+	for branch_id: String in ["vitalidad", "precision", "renuevo"]:
+		var offer: Dictionary = expedition.call("preview_tree_upgrade", branch_id)
+		if bool(offer.get("ok", false)) and bool(offer.get("affordable", false)):
+			return "Próximo objetivo: %s (%d luz) en Raíces del árbol." % [str(offer.get("name", "mejora permanente")), int(offer.get("cost", 0))]
+	return "Próximo objetivo: reúne luz para la siguiente mejora permanente."
 
 
 func _build_tree_upgrades() -> void:

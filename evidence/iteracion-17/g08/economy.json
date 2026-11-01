@@ -1,0 +1,144 @@
+{
+	"base_light": 89,
+	"defeats": 3,
+	"duplicate_light": 6,
+	"early_defeats": 2,
+	"final_light": 109,
+	"items_received": 7,
+	"purchases": [
+		{
+			"accepted": true,
+			"branch": "vitalidad",
+			"cost": 5
+		},
+		{
+			"accepted": true,
+			"branch": "precision",
+			"cost": 5
+		},
+		{
+			"accepted": true,
+			"branch": "renuevo",
+			"cost": 6
+		}
+	],
+	"ranks": {
+		"precision": 1,
+		"renuevo": 1,
+		"vitalidad": 1
+	},
+	"rows": [
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 15,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Báculo de Senda",
+			"light": 15,
+			"run_id": "win-0",
+			"total_light": 45
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 15,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Arco de Amparo",
+			"light": 15,
+			"run_id": "win-1",
+			"total_light": 60
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 15,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Arco de Raíz",
+			"light": 15,
+			"run_id": "win-2",
+			"total_light": 75
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 15,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Báculo de Amparo",
+			"light": 15,
+			"run_id": "win-3",
+			"total_light": 90
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 15,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Vínculo de Raíz",
+			"light": 15,
+			"run_id": "win-4",
+			"total_light": 105
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 2,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Vínculo de Amparo",
+			"light": 2,
+			"run_id": "loss-0",
+			"total_light": 107
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 4,
+			"duplicate_light": 0,
+			"item_kind": "item",
+			"item_name": "Vínculo de Senda",
+			"light": 4,
+			"run_id": "loss-1",
+			"total_light": 111
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 6,
+			"duplicate_light": 2,
+			"item_kind": "duplicate",
+			"item_name": "Arco de Amparo",
+			"light": 8,
+			"run_id": "loss-2",
+			"total_light": 119
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 1,
+			"duplicate_light": 2,
+			"item_kind": "duplicate",
+			"item_name": "Arco de Amparo",
+			"light": 3,
+			"run_id": "early-0",
+			"total_light": 122
+		},
+		{
+			"accepted": true,
+			"already_claimed": false,
+			"base_light": 1,
+			"duplicate_light": 2,
+			"item_kind": "duplicate",
+			"item_name": "Arco de Amparo",
+			"light": 3,
+			"run_id": "early-1",
+			"total_light": 125
+		}
+	],
+	"starting_light": 30,
+	"victories": 5
+}
