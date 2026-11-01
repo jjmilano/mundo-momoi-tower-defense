@@ -680,8 +680,8 @@ duplica la cue. Resultado: 6/6 comprobaciones; primera carta, segundo ticket, re
 Regresión final: 19 suites y **541 comprobaciones en verde** (`evidence/iteracion-17/p3/*.log`), incluidas
 `iteration_17_boss_lock` (10), `iteration_17_control` (28) y `iteration_17_choice_cue` (6). El runtime cambió
 en R1/R2 y en P3, así que el export vigente es `exports/v17-opencode-20261101-p3` (Web/Windows, salida 0) con
-manifiesto en `evidence/iteracion-17/p3/export-manifest.json`; el HEAD exacto queda registrado allí. El
-export anterior `...-r2` (HEAD `8280479`) se conserva como antecedente. Sin merge ni publicación.
+manifiesto en `evidence/iteracion-17/p3/export-manifest.json` (HEAD `dea07e0`); el export anterior `...-r2`
+(HEAD `8280479`) se conserva como antecedente. Sin merge ni publicación.
 
 ## Plantilla de reporte por paquete
 

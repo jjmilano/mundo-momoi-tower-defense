@@ -1,0 +1,65 @@
+{
+  "head": "dea07e0d85cb5faaaca981b825f94a6c3fb0ed3d",
+  "branch": "codex/combate-con-identidad-12",
+  "dirty_tracked": false,
+  "dirty_files": [],
+  "untracked_count": 283,
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "exported_at": "2026-11-01T02:02:19-03:00",
+  "presets": [
+    "Web",
+    "Windows Desktop"
+  ],
+  "files": [
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.apple-touch-icon.png",
+      "bytes": 11944,
+      "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.html",
+      "bytes": 5968,
+      "sha256": "a47bfe0a94742d4dd9fb5739e339a4bc0d4fd71828a1b901bd61d2122347e525"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.icon.png",
+      "bytes": 5700,
+      "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.js",
+      "bytes": 279815,
+      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.pck",
+      "bytes": 29191116,
+      "sha256": "872347d98d30460ff4c0a1a1868a4c46b61ac27b418590e81dbb283fa8c9ce8e"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/web/index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "path": "exports/v17-opencode-20261101-p3/windows/MundoMomoi.exe",
+      "bytes": 138459608,
+      "sha256": "645bc8ffad49abd62378f9b7be99572d0da68c984d6f4e359f3a9fd5ee3b8dde"
+    }
+  ]
+}
