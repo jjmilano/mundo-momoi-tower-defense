@@ -19,7 +19,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G08 — progreso y economía | verificado | pendiente | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
 | G09 — expresividad audiovisual | verificado (rutas) | pendiente | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
 | G10 — rendimiento, arquitectura y legado | verificado (medición) | pendiente | Frame time real 18/25/40/60 a dos resoluciones; inventario de legado sin poda |
-| G11 — entrega local y validación | pendiente | — | — |
+| G11 — entrega local y validación | verificado (técnico) / pendiente (humano) | pendiente | Export v17, manifiesto, revisión web y protocolo humano; muestra de personas pendiente |
 
 ## G00 — baseline reproducible
 
@@ -562,6 +562,50 @@ anunciar 60. La poda de `assigned_posts`/`legacy_static` requiere un commit prop
 y fixtures actualizados.
 
 Siguiente paquete: G11 — entrega local y validación con personas.
+
+## G11 — reporte de cierre
+
+Paquete/corte: G11 — entrega local y validación con personas.
+
+HEAD inicial → final: `de5f921` → commit de G11.
+
+Regresión final: 17 suites, **522 comprobaciones en verde** (`evidence/iteracion-17/g11/*.log`), incluida
+la histórica de flujo/migración (61). La sonda de estrés sigue midiendo 25/40/60 en headless y el frame time
+real está en `evidence/iteracion-17/g10/frame-time.json`.
+
+Export local: `exports/v17-opencode-20261101/{web,windows}` con Godot 4.7.2 y plantillas oficiales, salida 0
+y registros sin errores. Manifiesto en `evidence/iteracion-17/g11/export-manifest.json`: HEAD `de5f921`,
+rama privada, Godot `4.7.2.stable.official.ed1daf0bf`, fecha, presets y SHA-256 de cada archivo. El
+manifiesto marca `dirty_tracked` por una actualización de evidencia (`stress.json`), no por código; el build
+corresponde al código de `de5f921`.
+
+Revisión del paquete web servido por HTTP local (Chrome, 1707×908, sin excepciones de consola):
+- Arranque del refugio y línea de próximo objetivo.
+- Inicio de defensa, apuntado con ratón y retícula visible.
+- Pausa con espacio.
+- Abandono confirmado y regreso al refugio.
+- Compra de `Raíces vitales` y persistencia tras recargar (30 → 25 luz, 1/3).
+- Carta y resultado **no se alcanzaron en navegador** por el limitado avance de la pestaña; ambos están
+  verificados en la ejecución de escritorio (`iteration_16_visual_fixture`, capturas g06/g04).
+
+Protocolo humano (10–15 min, sin explicación extensa):
+1. Primera partida sin ayuda: observar si en 30 s entiende dónde apuntar y quién dispara.
+2. Antes del minuto 2, comprobar si identifica una prioridad y cambia de guardián por una diferencia real.
+3. Tras la primera carta, preguntar qué mejora eligió y qué cambió en su ataque.
+4. Repetir con otra ruta de build (Vigía/Tejedor/Paladín) y preguntar qué probaría distinto.
+5. Al perder, preguntar qué dañó al árbol y qué haría diferente; no sugerir la respuesta.
+6. Registrar sin datos personales: comprensión de apuntado/cambio, primera elección, errores fuera de
+   alcance, cambios motivados, lectura de amenaza y deseo de repetir.
+
+Objetivo provisional: 4/5 personas nuevas completan apuntado + cambio + carta sin ayuda. **No hay muestra
+todavía**; no se inventa ni se sustituye por bots. El build local queda listo para probar.
+
+Pendiente: sesión humana, teléfono físico, audio real, carta/resultado en navegador y muestra de 4/5.
+
+Apéndice para Drive (Codex sincroniza): «Corte 17: control y lectura del guardián activo, tres rutas de
+build, director con tregua y diferido, contrajuego de jefe, HUD con desglose de recompensa, armería con 100
+piezas y economía auditada. 522 comprobaciones en 17 suites; build local v17 con manifiesto. Pendiente:
+sesión humana, teléfono, audio y carta/resultado en navegador. Sin publicación.»
 
 ## Plantilla de reporte por paquete
 
