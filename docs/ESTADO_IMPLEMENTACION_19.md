@@ -40,6 +40,14 @@ Los cierres reproducibles son `CIERRE_DANIO_19.md` y `CIERRE_RESULTADO_19.md`. E
 
 También se verificó la negativa del fixture sin marcador: salida esperada 2 antes de cargar Main, aun usando APPDATA temporal como segunda protección. Su error intencional de seguridad está separado de los logs de suites aprobadas.
 
+## Build local
+
+Web y Windows se exportaron con Godot 4.7.2 y salida 0 desde `054dd1533e31941bf1bf0107a8cd1500761c98a4`, con archivos rastreados limpios. El manifiesto incluye SHA-256 y tamaño de trece archivos en `exports/v19-resultados-20261101`. Los cambios documentales posteriores no modifican ese código jugable.
+
+El ejecutable Windows empaquetado arrancó cinco frames en modo headless con APPDATA temporal: salida 0 y stderr vacío. Es una prueba de arranque, no una partida completa del paquete ni una comprobación gráfica en Windows.
+
+El primer intento de export con APPDATA aislado no encontró las plantillas de Godot instaladas en el perfil habitual. Se conserva ese log fallido por separado. El export se repitió desde el editor con las plantillas ya instaladas; no inicia Main ni cambia el perfil del juego. Todas las ejecuciones de Main y del paquete siguieron usando perfiles temporales.
+
 ## Límites y próximo aprendizaje
 
 Este corte mejora información y navegación; no demuestra que la dificultad ni la diversión sean adecuadas. Falta jugar con personas para comprobar si el resumen ayuda a elegir un cambio útil para el siguiente intento, además de probar la evolución del Paladín y los poderes corregidos en 18.

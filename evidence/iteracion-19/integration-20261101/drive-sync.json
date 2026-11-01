@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-11-01T14:54:57.9344096-03:00",
+  "folder_id": "1m9X9wwPEXruZw6ud9dfLN_yY-vpLBbBF",
+  "method": "new files; metadata readback verified id, size and parent; existing Carlos originals preserved",
+  "files": [
+    {
+      "local_path": "docs/ESTADO_IMPLEMENTACION_19.md",
+      "file_id": "1Y40sNJCtuWVmdF1l6nhh5v36eEZQVF4k",
+      "url": "https://drive.google.com/file/d/1Y40sNJCtuWVmdF1l6nhh5v36eEZQVF4k/view?usp=drivesdk",
+      "verified_bytes": 6359,
+      "sha256": "ebe11198db7a8d63e216d134b03c515e3a56972eee993ecbdb4f20d88c147e6a"
+    },
+    {
+      "local_path": "docs/ITERACION_19_DECISION.md",
+      "file_id": "1h_n04QLFbOV1_ZDRhXZuPGANd9kQVKOq",
+      "url": "https://drive.google.com/file/d/1h_n04QLFbOV1_ZDRhXZuPGANd9kQVKOq/view?usp=drivesdk",
+      "verified_bytes": 4439,
+      "sha256": "d8554c2bae84f591a170fb1277f12dd51145650dedd68bfd914752685fb1322d"
+    }
+  ]
+}

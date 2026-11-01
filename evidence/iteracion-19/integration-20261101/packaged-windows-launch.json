@@ -1,0 +1,13 @@
+{
+  "exit_code": 0,
+  "executable": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v19-resultados-20261101\\windows\\MundoMomoi.exe",
+  "sha256": "838133831516bced465242090a196ee00bce138d7bd67a60341eff5ad04bd99c",
+  "args": [
+    "--headless",
+    "--quit-after",
+    "5"
+  ],
+  "appdata": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-19\\integration-20261101\\appdata-packaged-launch",
+  "stderr_empty": true,
+  "meaning": "Boot-only smoke test, not a full played run"
+}
