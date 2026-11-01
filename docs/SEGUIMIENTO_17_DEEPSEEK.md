@@ -17,7 +17,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G06 — HUD orgánico y presentación | verificado | pendiente | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
 | G07 — guardianes y armería visual | verificado | pendiente | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
 | G08 — progreso y economía | verificado | pendiente | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
-| G09 — expresividad audiovisual | pendiente | — | — |
+| G09 — expresividad audiovisual | verificado (rutas) | pendiente | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
 | G10 — rendimiento, arquitectura y legado | pendiente | — | — |
 | G11 — entrega local y validación | pendiente | — | — |
 
@@ -469,6 +469,49 @@ derrota; no se cambió sin datos humanos. La siguiente mejora permanente se sugi
 impacto percibido.
 
 Siguiente paquete: G09 — expresividad audiovisual.
+
+## G09 — reporte de cierre
+
+Paquete/corte: G09 — expresividad audiovisual sin ocultar la pelea.
+
+HEAD inicial → final: `14d4cec` → commit de G09.
+
+Problema reproducido o hipótesis: las señales visuales de ataque existían (anticipación, viaje, impacto,
+recuperación, destello, sacudida), pero el audio no distinguía elección, evolución ni jefe, y no había una
+prueba de rutas/límites.
+
+Cambio y por qué mejora una decisión/lectura:
+- Audio sintetizado en memoria: se añadieron `choice`, `evolution` y `boss`; el feedback enruta
+  `boss_warning`/`boss_telegraph`/`boss_phase` a `boss`, `boss_defeated` a `win` y `evolution` a
+  `evolution`. La carta reproduce `choice` al abrirse.
+- Se conservan 8 voces, los topes de repetición por tipo y el silencio total al mutear. `played_count`
+  permite probar rutas sin depender de escucha.
+- No se añadieron shaders ni animaciones nuevas: se reutilizan anticipación/lunge, destello de impacto,
+  respiración idle y los shaders `forest_light`/`heart_oak`. «Movimiento: mínimo» sigue siendo la versión
+  reducida.
+
+Archivos propios: `scripts/game_audio.gd`, `scripts/main.gd`, `tests/iteration_17_audio.gd`.
+
+Pruebas ejecutadas y salida: `iteration_17_audio` 7/7 y regresión completa 17 suites con 522 comprobaciones
+en verde (`evidence/iteracion-17/g09/*.log`). Comprobaciones: cues requeridos, 8 voces, fallo y disparo
+limitados, silencio, enrutado de evolución/jefe/árbol/fallo y aviso de evolución con nombre.
+
+Inventario de activos y encargo a Carlos:
+- Kenney Tiny Town / Tiny Dungeon (CC0) y Pixelify Sans (OFL) siguen acreditados en `assets/vendor`.
+- Terreno, props, retratos y enemigos pintados del proyecto son provisionales; no se atribuyen a Carlos.
+- Audio: sintetizado en memoria, sin archivos ni licencias externas.
+- Encargo propuesto a Carlos, por orden: árbol por capas (copa/tronco/raíces con pivote en la base),
+  tres retratos/siluetas, una familia enemiga con siluetas distinguibles, dos animaciones de ataque
+  (anticipación/golpe), impacto/idle y un set de iconos. Formato: PNG con alfa, 2×, pivote a los pies,
+  atlas y resolución a acordar con el runtime ya medido.
+
+Pendiente humano/dispositivo/audio: **escucha real pendiente**. No se puede afirmar mezcla, volumen ni
+utilidad perceptiva desde headless. La lectura de anticipación/impacto necesita una sesión humana.
+
+Riesgos o decisión necesaria: el audio sigue siendo sintético y provisional; si una escucha real detecta
+saturación, ajustar `PLAYER_VOLUME_DB` o los topes antes de añadir más capas.
+
+Siguiente paquete: G10 — rendimiento, arquitectura y retirada del legado.
 
 ## Plantilla de reporte por paquete
 

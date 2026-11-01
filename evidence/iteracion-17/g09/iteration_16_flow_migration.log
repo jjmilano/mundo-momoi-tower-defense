@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | crea un directorio de fixtures aislado
+PASS | el flujo Defender usa el escenario 16
+PASS | la ruta fija del encuentro se transmite a Battle
+PASS | el combate usa apuntado manual y ├írbol como objetivo ├║nico
+PASS | la configuraci├│n conserva IDs de partida y semilla
+PASS | el equipo preparado llega completo a Battle
+PASS | el snapshot inmutable de piezas y afinidades llega a Battle
+PASS | el refugio expone una sola acci├│n de entrada
+PASS | la armer├¡a usa piezas pose├¡das, comparaci├│n y venta confirmada sin presets visibles
+PASS | escribe fixture lab v2 con saldo e historial
+PASS | escribe fixture de expedici├│n v1 con equipo y saldo
+PASS | actualiza expedici├│n v1 sin borrar el archivo anterior
+PASS | conserva una copia identificable de la expedici├│n v1
+PASS | la migraci├│n transforma las dos alternativas pose├¡das para cada guardi├ín
+PASS | la migraci├│n conserva el arma exacta que llevaba cada guardi├ín
+PASS | adapta el perfil v2 al esquema vigente en memoria
+PASS | el perfil nuevo no conserva billetera ni selectores retirados
+PASS | importa una vez el progreso del perfil antiguo
+PASS | guarda el perfil nuevo despu├⌐s de confirmar la importaci├│n
+PASS | conserva una copia identificable del perfil v2
+PASS | consolida ambos saldos en una sola billetera
+PASS | conserva intentos y victorias de ambos historiales
+PASS | un segundo arranque no duplica la importaci├│n
+PASS | una derrota conserva recompensa proporcional al avance
+PASS | un resultado repetido no duplica luz ni intentos
+PASS | la victoria registra la recompensa completa
+PASS | una victoria concede una pieza persistente adem├ís de luz
+PASS | la primera partida guarda bot├¡n como instancia de inventario
+PASS | la pieza ganada se puede equipar al guardi├ín compatible
+PASS | la segunda partida captura la pieza equipada despu├⌐s de recargar el guardado
+PASS | la segunda configuraci├│n conserva los efectos y afinidades resueltos
+PASS | una derrota tambi├⌐n registra bot├¡n idempotente
+PASS | reprocesar el segundo resultado no duplica pieza ni recompensa
+PASS | el historial persiste los dos resultados
+PASS | el inventario y el loadout siguen intactos tras ambos resultados
+PASS | prepara una pieza no equipada para probar la armer├¡a
+PASS | la armer├¡a presenta comparaci├│n, afinidad y venta confirmada para una pieza pose├¡da
+PASS | la vista real no presenta etiquetas de los presets retirados
+PASS | vender integra la luz y retirar la pieza en una sola escritura
+PASS | la venta persiste en el guardado local
+PASS | prepara un guardado v├ílido previo a una recompensa
+PASS | registra el diario antes de simular una interrupci├│n
+PASS | el siguiente inicio recupera la recompensa una sola vez
+PASS | el diario recuperado se limpia tras confirmar el guardado
+PASS | prepara otra recompensa pendiente
+PASS | un resultado duplicado no borra el diario de otra partida
+PASS | un reintento distinto no altera el recibo pendiente de esa partida
+PASS | la partida pendiente distinta tambi├⌐n se recupera sin duplicar la anterior
+PASS | prepara un principal da├▒ado y un respaldo v2 v├ílido
+PASS | el perfil migra desde el respaldo sin usar el principal corrupto
+PASS | la actualizaci├│n conserva el respaldo legible antes de guardar el nuevo esquema
+PASS | el perfil recuperado se escribe en schema 3 sin selector heredado
+PASS | escribe perfil de versi├│n futura
+PASS | agrega respaldo antiguo para probar precedencia
+PASS | el perfil futuro no se sustituye por un respaldo anterior
+PASS | el perfil futuro permanece byte por byte intacto
+PASS | escribe expedici├│n de versi├│n futura
+PASS | agrega respaldo antiguo de expedici├│n
+PASS | la expedici├│n futura no cae al respaldo antiguo
+PASS | la recompensa no modifica un guardado futuro protegido
+PASS | un fallo de escritura conserva el estado anterior en memoria
+RESULT | PASS | 61 focused checks

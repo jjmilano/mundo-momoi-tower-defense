@@ -10,6 +10,7 @@ var _sounds: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _last_limited_play: Dictionary = {}
+var played_count: int = 0
 
 
 func _ready() -> void:
@@ -59,6 +60,7 @@ func play_cue(kind: String) -> void:
 	player.stop()
 	player.stream = _sounds[kind]
 	player.play()
+	played_count += 1
 
 
 func _build_all_sounds() -> void:
@@ -148,6 +150,19 @@ func _build_all_sounds() -> void:
 		"wall_hit": _build_sound([
 			_note(0.0, 0.09, 100.0, 65.0, 0.22, 0.055, [1.0, 0.4, 0.21]),
 			_note(0.0, 0.025, 580.0, 180.0, 0.08, 0.018, [1.0, 0.2]),
+		]),
+		"choice": _build_sound([
+			_note(0.0, 0.12, 660.0, 660.0, 0.10, 0.10, [1.0, 0.2]),
+			_note(0.10, 0.16, 990.0, 990.0, 0.09, 0.14, [1.0, 0.18]),
+		]),
+		"evolution": _build_sound([
+			_note(0.0, 0.16, 523.25, 523.25, 0.11, 0.14, [1.0, 0.2]),
+			_note(0.12, 0.18, 783.99, 783.99, 0.11, 0.16, [1.0, 0.18]),
+			_note(0.24, 0.26, 1046.5, 1046.5, 0.12, 0.22, [1.0, 0.16]),
+		]),
+		"boss": _build_sound([
+			_note(0.0, 0.22, 110.0, 82.0, 0.18, 0.12, [1.0, 0.35, 0.2]),
+			_note(0.14, 0.26, 146.83, 110.0, 0.14, 0.16, [1.0, 0.25]),
 		]),
 	}
 

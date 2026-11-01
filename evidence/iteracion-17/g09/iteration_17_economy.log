@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | abre un perfil de econom├¡a aislado
+PASS | la victoria 1 concede 15 de luz base
+PASS | la victoria 2 concede 15 de luz base
+PASS | la victoria 3 concede 15 de luz base
+PASS | la victoria 4 concede 15 de luz base
+PASS | la victoria 5 concede 15 de luz base
+PASS | la derrota con 1 cap├¡tulos concede 2 de luz
+PASS | la derrota con 2 cap├¡tulos concede 4 de luz
+PASS | la derrota con 3 cap├¡tulos concede 6 de luz
+PASS | la derrota temprana conserva el m├¡nimo de 1 de luz
+PASS | la derrota temprana conserva el m├¡nimo de 1 de luz
+PASS | las diez defensas se registran una sola vez
+PASS | el saldo coincide con la suma de recibos y duplicados
+PASS | el historial conserva diez run_id
+PASS | las victorias e intentos se separan del saldo
+PASS | cada resultado entrega una pieza o su conversi├│n
+PASS | diez derrotas tempranas no superan a cinco victorias
+PASS | reclamar el mismo run_id no duplica luz
+PASS | las compras descuentan exactamente su coste
+PASS | el saldo nunca queda negativo
+PASS | las compras dejan rangos visibles en el ├írbol
+RESULT | PASS | 21 economy checks
