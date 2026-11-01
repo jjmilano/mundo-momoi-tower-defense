@@ -18,7 +18,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G07 — guardianes y armería visual | verificado | pendiente | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
 | G08 — progreso y economía | verificado | pendiente | Auditoría de 10 defensas, compras exactas y próximo objetivo; 21 checks |
 | G09 — expresividad audiovisual | verificado (rutas) | pendiente | Cues de elección/evolución/jefe, límite de voces y enrutado; escucha real pendiente |
-| G10 — rendimiento, arquitectura y legado | pendiente | — | — |
+| G10 — rendimiento, arquitectura y legado | verificado (medición) | pendiente | Frame time real 18/25/40/60 a dos resoluciones; inventario de legado sin poda |
 | G11 — entrega local y validación | pendiente | — | — |
 
 ## G00 — baseline reproducible
@@ -512,6 +512,56 @@ Riesgos o decisión necesaria: el audio sigue siendo sintético y provisional; s
 saturación, ajustar `PLAYER_VOLUME_DB` o los topes antes de añadir más capas.
 
 Siguiente paquete: G10 — rendimiento, arquitectura y retirada del legado.
+
+## G10 — reporte de cierre
+
+Paquete/corte: G10 — rendimiento, arquitectura y retirada del legado.
+
+HEAD inicial → final: `919711b` → commit de G10.
+
+Medición real con render (`tests/iteration_17_frame_time.gd`, `evidence/iteracion-17/g10/frame-time.json`):
+Windows, AMD Ryzen 7 5800H, NVIDIA RTX 3070 Laptop, Godot 4.7.2, vsync desactivado, `SubViewport` con
+Battle y BattleView, 240 frames tras 60 de calentamiento, apuntado y poderes activos.
+
+| Resolución | Enemigos | p50 ms | p95 ms | Máximo ms | Draw calls |
+| --- | --- | --- | --- | --- | --- |
+| 1440×900 | 18 | 4,09 | 8,18 | 11,87 | 255 |
+| 1440×900 | 25 | 4,80 | 8,90 | 13,62 | 280 |
+| 1440×900 | 40 | 5,46 | 10,48 | 21,00 | 321 |
+| 1440×900 | 60 | 7,64 | 16,70 | 34,94 | 394 |
+| 393×844 | 18 | 4,53 | 8,55 | 14,27 | 255 |
+| 393×844 | 25 | 4,56 | 9,14 | 14,29 | 258 |
+| 393×844 | 40 | 5,50 | 10,29 | 20,75 | 321 |
+| 393×844 | 60 | 7,73 | 17,08 | 36,16 | 394 |
+
+El escenario de producción declara 18 vivos (cola 12); a esa densidad el p95 queda en 8,2–8,6 ms. El
+presupuesto experimental de 16,7 ms se cumple hasta 40; a 60 queda en el límite y aparecen picos de ~35 ms.
+No se promete nada para navegador ni teléfono: esta medición es de esta PC con ventana y render.
+
+No se aplicó ninguna optimización nueva: no hay un cuello medido por encima del presupuesto en la densidad
+de producción. La caché de objetivos de la iteración 16 se conserva; no se añadieron pooling ni partición
+espacial por costumbre.
+
+Inventario de legado (`rg` sobre `scripts/*.gd`):
+- `assigned_posts`: 34 referencias (23 en `battle.gd`, 10 en `main.gd`, 1 en `profile_store.gd`). Defender
+  no la usa, pero el fixture visual y parte de la migración/validación sí; no se retira sin prueba de
+  dependencias.
+- `legacy_static`: 7; `training_`: 5 (migración schema 1/2). Se conservan para no romper saves antiguos.
+- `Entrenar`, `Incirsi` y `Anillo`: 0 en scripts; ya no están en la experiencia normal.
+- `ring_bars`: usado sólo por el HUD heredado; `sector_buttons`: declarado y limpiado, sin uso. No se podó
+  porque no hay problema jugable abierto que lo exija y el plan pide no borrar por costumbre.
+
+Arquitectura: no se extrajo ningún subsistema; `battle.gd` sigue siendo la autoridad y la API de escena no
+cambió. No se diseñó un motor genérico.
+
+Pendiente humano/dispositivo/audio: rendimiento en navegador y teléfono, y tirones de creación de UI no
+aislados; esta prueba no los cubre.
+
+Riesgos o decisión necesaria: si el juego sube de 18 vivos en producción, repetir la medición antes de
+anunciar 60. La poda de `assigned_posts`/`legacy_static` requiere un commit propio con pruebas de migración
+y fixtures actualizados.
+
+Siguiente paquete: G11 — entrega local y validación con personas.
 
 ## Plantilla de reporte por paquete
 

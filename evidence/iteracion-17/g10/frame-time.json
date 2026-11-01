@@ -1,0 +1,108 @@
+{
+	"machine": {
+		"godot": "4.7.2-stable (official)",
+		"os": "Windows",
+		"processor": "AMD Ryzen 7 5800H with Radeon Graphics",
+		"video_adapter": "NVIDIA GeForce RTX 3070 Laptop GPU",
+		"vsync": "disabled"
+	},
+	"rows": [
+		{
+			"alive_end": 15,
+			"draw_calls_max": 255,
+			"enemies": 18,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 11.87,
+			"wall_p50_ms": 4.09,
+			"wall_p95_ms": 8.18
+		},
+		{
+			"alive_end": 22,
+			"draw_calls_max": 280,
+			"enemies": 25,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 13.62,
+			"wall_p50_ms": 4.8,
+			"wall_p95_ms": 8.9
+		},
+		{
+			"alive_end": 39,
+			"draw_calls_max": 321,
+			"enemies": 40,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 21.0,
+			"wall_p50_ms": 5.46,
+			"wall_p95_ms": 10.48
+		},
+		{
+			"alive_end": 58,
+			"draw_calls_max": 394,
+			"enemies": 60,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 34.94,
+			"wall_p50_ms": 7.64,
+			"wall_p95_ms": 16.7
+		},
+		{
+			"alive_end": 15,
+			"draw_calls_max": 255,
+			"enemies": 18,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 14.27,
+			"wall_p50_ms": 4.53,
+			"wall_p95_ms": 8.55
+		},
+		{
+			"alive_end": 24,
+			"draw_calls_max": 258,
+			"enemies": 25,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 14.29,
+			"wall_p50_ms": 4.56,
+			"wall_p95_ms": 9.14
+		},
+		{
+			"alive_end": 39,
+			"draw_calls_max": 321,
+			"enemies": 40,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 20.75,
+			"wall_p50_ms": 5.5,
+			"wall_p95_ms": 10.29
+		},
+		{
+			"alive_end": 58,
+			"draw_calls_max": 394,
+			"enemies": 60,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 36.16,
+			"wall_p50_ms": 7.73,
+			"wall_p95_ms": 17.08
+		}
+	],
+	"scope": "rendered window + battle view on this PC; not browser or phone"
+}
