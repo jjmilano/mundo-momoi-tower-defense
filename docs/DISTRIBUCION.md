@@ -1,4 +1,11 @@
-## Trabajo local — iteración 18 (01/11/2026)
+## Trabajo local — iteración 19 (01/11/2026)
+
+- Código privado en `codex/combate-con-identidad-12`. [Estado actual](ESTADO_IMPLEMENTACION_19.md): resumen de daño efectivo, último golpe, premio breve y build plegable; sin cambio de balance.
+- Build de este corte: `exports/v19-resultados-20261101/web/index.html` y `exports/v19-resultados-20261101/windows/MundoMomoi.exe`. El manifiesto en `evidence/iteracion-19/integration-20261101/export-manifest.json` identifica HEAD fuente, hashes y salida de cada exportación; la fuente posterior puede incluir sólo evidencia/documentación de entrega.
+- Integración independiente: 382 comprobaciones aprobadas en nueve suites. El fallo previo de dos aserciones heredadas de armería se conserva y se distingue de la pasada corregida. Capturas técnicas a 320×568, 393×844 y 1440×900; sin certificación de teléfono físico ni playtest humano.
+- La demo pública conserva la entrega 15. No se cambió alojamiento ni se hizo merge, release o publicación.
+
+## Trabajo local anterior — iteración 18 (01/11/2026)
 
 - Código privado en `codex/combate-con-identidad-12`. [Estado actual y pruebas](ESTADO_IMPLEMENTACION_18.md): corrección de la ruta de poderes del HUD, evolución provisional del Paladín y geometría visual del barrido.
 - Build local de esta ronda: `exports/v18-paladin-20261101/web/index.html` y `exports/v18-paladin-20261101/windows/MundoMomoi.exe`. Consultar `evidence/iteracion-18/integration-20261101/export-manifest.json` para HEAD exacto, hashes y resultado de exportación. La fuente posterior al manifiesto puede incluir cambios sólo documentales.

@@ -1,0 +1,20 @@
+{
+	"checks": 61,
+	"failures": [],
+	"fixture": "synthetic_cases_optional_integrated_case_not_human_playtest",
+	"integrated_case": true,
+	"screenshots": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-defeat-build-collapsed.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-defeat-build-expanded.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-defeat-build-scroll-end.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-lethal-pattern.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-victory-zero-damage.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-legacy-without-summary.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-integrated-reward-collapsed.png",
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/result-320/result-320x568-integrated-reward-breakdown.png"
+	],
+	"viewport": [
+		320,
+		568
+	]
+}

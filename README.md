@@ -8,6 +8,8 @@ El trabajo local sigue el [Plan maestro 16](docs/PLAN_MAESTRO_16_REEMPLAZO.md) y
 
 El [seguimiento 17](docs/SEGUIMIENTO_17_DEEPSEEK.md) registra la armería en cuadrícula, señales de ataque y correcciones del jefe. La [iteración 18](docs/ITERACION_18_DECISION.md) conecta Amparo con un barrido de rechazo y cubre la ruta de poderes del HUD; su [cierre técnico](docs/CIERRE_PALADIN_18.md) distingue implementación, pruebas y pendientes humanos.
 
+La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño efectivo por amenaza, último golpe, premio breve y acciones visibles antes de los detalles plegables de build y recompensa. No modifica el balance ni publica automáticamente la demo.
+
 ## Jugar y compartir
 
 - [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL. Estado exacto en [Distribución](docs/DISTRIBUCION.md).

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TEMP_PROFILE | C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-19/integration-20261101/appdata-paladin-route/Godot/app_userdata/Mundo Momoi — Defensa del árbol
+PASS | el Battle creado por Main carga su configuración
+PASS | Main usa un snapshot no vacío del ExpeditionStore real
+PASS | Main fusiona al Battle los modificadores del snapshot real
+PASS | la configuración de Main conserva las instancias elegidas
+PASS | se reproduce Defender manual con modo interno legacy_static
+PASS | el runtime de Main ofrece la evolución por la receta
+PASS | Main/Battle activa la evolución elegida
+PASS | el HUD y Battle comparten el ID estable de Amparo
+PASS | el fixture establece un objetivo válido para Amparo
+PASS | Main._request_run_ability activa una carga desde el input Defender
+PASS | el casteo entra al recibo real de combate
+PASS | la ruta HUD entrega el estado listo al visor
+PASS | Main no castea desde la ruta Defender mientras está pausada
+PASS | el recibo abre la pausa real de carta
+PASS | Main no castea durante una carta de progresión
+PASS | Main no castea después de terminar la defensa
+PASS | se prepara el control de compatibilidad legacy antiguo
+PASS | el modo legacy sin apuntado manual sigue rechazado
+RESULT | PASS | 18 Defender ability route checks

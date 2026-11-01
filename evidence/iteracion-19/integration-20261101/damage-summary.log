@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el script de Battle compila
+PASS | Battle.new carga la configuración real sin instanciar Main
+PASS | el daño al muro no entra al resumen del núcleo
+PASS | el fixture confirma que el golpe sí consumió vida del muro
+PASS | el golpe bloqueado reduce la guardia del Paladín
+PASS | el golpe absorbido por guardia no se atribuye al árbol
+PASS | un golpe que pierde contacto no suma daño
+PASS | el evento registra cero daño al núcleo tras absorber la barrera completa
+PASS | tree_hit conserva kind y nombre resuelto para trazabilidad
+PASS | muro, guardia, miss y barrera total dejan el ledger vacío
+PASS | sin daño real no existe último golpe del árbol
+PASS | el resumen acumula daño real de tres tipos enemigos
+PASS | ordena por daño descendente
+PASS | desempata por kind en orden estable
+PASS | el desempate conserva ambas fuentes con daño igual
+PASS | cada fuente incluye nombre y cantidad real de golpes
+PASS | un snapshot de lectura no comparte diccionarios con el ledger
+PASS | la cura real restaura núcleo sin restar daño acumulado
+PASS | la mitigación de Amparo suma sólo los dos puntos que llegaron al núcleo
+PASS | el overkill cuenta sólo los dos HP restantes del árbol
+PASS | el último golpe conserva el tipo, nombre y daño efectivo
+PASS | el último impacto registra tiempo, patrón y carácter letal
+PASS | el último golpe no se presenta como fuente principal
+PASS | el total del resumen coincide con core_damage aunque el árbol fue curado
+PASS | un impacto posterior con cero HP no agrega daño solicitado
+PASS | un impacto sin daño no reemplaza el último golpe efectivo letal
+PASS | _finish emite un único resultado
+PASS | el resultado incluye defense_summary v1
+PASS | el payload final conserva el total y coincide con core_damage
+PASS | el cierre resuelve los nombres aunque los enemigos ya no estén vivos en la escena
+PASS | defense_summary respeta las cuatro claves del contrato
+PASS | cada fuente contiene sólo las cuatro claves acordadas
+PASS | el último golpe contiene sólo las seis claves acordadas
+PASS | el contrato conserva los tipos de dato requeridos
+PASS | una llamada duplicada a _finish no vuelve a emitir ni a acumular
+PASS | mutar el resultado emitido no altera el ledger
+PASS | setup reinicia el ledger para una defensa nueva
+PASS | setup también limpia el último impacto
+PASS | el resultado emitido permanece congelado tras reconfigurar Battle
+PASS | la segunda defensa agrega desde cero
+PASS | una definición sin nombre usa el fallback Enemigo
+PASS | abortar conserva el resultado de combate abandonado
+PASS | abortar no emite un premio ni cierra un resultado recompensable
+PASS | abortar no emite battle_finished
+RESULT | PASS | 44 damage summary checks

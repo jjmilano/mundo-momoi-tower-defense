@@ -1,0 +1,7 @@
+{
+  "expected_exit": 2,
+  "actual_exit": 2,
+  "passed": true,
+  "main_loaded": false,
+  "explanation": "Fixture rejects missing MOMOI_TEST_APPDATA before loading Main; APPDATA still isolated as second protection."
+}

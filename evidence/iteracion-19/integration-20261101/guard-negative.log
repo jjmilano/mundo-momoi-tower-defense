@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: SEGURIDAD: se rechaza el fixture sin MOMOI_TEST_APPDATA absoluto; no se cargó Main.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _require_temp_profile (res://tests/iteration_19_result_flow.gd:459)
+       [1] _run (res://tests/iteration_19_result_flow.gd:18)

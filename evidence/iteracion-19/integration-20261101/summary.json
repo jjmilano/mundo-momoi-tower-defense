@@ -1,0 +1,63 @@
+[
+  {
+    "suite": "damage-summary",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 44 damage summary checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "result-flow",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 61 result UI checks at 320x568\r",
+    "script_errors": false
+  },
+  {
+    "suite": "combat",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 51 checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "hud",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 50 focused checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "migration",
+    "exit_code": 1,
+    "result": "RESULT | FAIL | 2/61 checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "inventory",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 44 focused checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "choice-cue",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 6 choice-cue checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "paladin-route",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 18 Defender ability route checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "armory",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 39 armory-grid checks\r",
+    "script_errors": false
+  },
+  {
+    "suite": "migration-rerun",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 69 focused checks\r",
+    "script_errors": false,
+    "supersedes": "migration"
+  }
+]

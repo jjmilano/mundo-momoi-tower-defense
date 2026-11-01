@@ -698,6 +698,10 @@ La fuente se verificó por código/capturas según los límites anteriores. El n
 
 ## Plantilla de reporte por paquete
 
+### Continuidad posterior 18–19
+
+El corte 18 resolvió la ruta real de poderes de Defender y añadió la evolución experimental del Paladín; el 19 añadió resumen de daño efectivo y resultado con detalles plegables. Consultar `ESTADO_IMPLEMENTACION_18.md` y `ESTADO_IMPLEMENTACION_19.md`, además de sus manifiestos locales, antes de tratar los límites anteriores como estado actual. Esto no convierte las pruebas automatizadas en playtest ni resuelve teléfono físico, escucha o recorrido web pendiente.
+
 ```text
 Paquete/corte:
 HEAD inicial → final:

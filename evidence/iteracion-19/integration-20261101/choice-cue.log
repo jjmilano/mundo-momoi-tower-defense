@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | la primera carta emite una cue de apertura
+PASS | repetir el estado de la misma carta no repite la cue
+PASS | el segundo ticket en cola emite su propia cue al materializarse
+PASS | repetir el segundo ticket no duplica la cue
+PASS | cerrar y abrir otro ticket vuelve a emitir la cue
+PASS | el panel muestra el choice_id vigente
+RESULT | PASS | 6 choice-cue checks

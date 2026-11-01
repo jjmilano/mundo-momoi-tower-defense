@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el catálogo JSON se puede leer
+PASS | el catálogo define 12 piezas y tres afinidades
+PASS | el módulo acepta el catálogo validado
+PASS | un usuario nuevo recibe una arma starter por guardián
+PASS | los starters quedan equipados en el héroe compatible
+PASS | los tres slots de vínculo existen y parten vacíos
+PASS | export_state devuelve una copia profunda
+PASS | un estado vacío explícito no agrega starters durante una migración
+PASS | un botín genera instancias distintas, incluso con definiciones repetidas
+PASS | reclamar la misma recompensa dos veces es idempotente
+PASS | un reward_id no se puede reutilizar con otro contenido
+PASS | un reclamo sin piezas registra recibo sin inventar objetos
+PASS | equipar valida compatibilidad de guardián
+PASS | equipar valida slots compatibles y acepta tres transacciones
+PASS | reintentar una transacción de equipamiento devuelve su recibo
+PASS | el ID de transacción no se reutiliza para otra operación
+PASS | el snapshot entrega sólo los tres contratos de combate acordados
+PASS | los loadouts se indexan por roster_instance_id
+PASS | la afinidad cuenta las cuatro piezas de ambos guardianes desplegados
+PASS | los umbrales 2/4 entregan sus efectos resueltos
+PASS | el snapshot no cuenta equipo de un guardián fuera del roster desplegado
+PASS | cada slot del snapshot contiene instancia y definición inmutables
+PASS | compare presenta el equipo actual y la pieza propuesta
+PASS | compare no escribe ni muta el estado
+PASS | no se vende el vínculo equipado
+PASS | vender devuelve el cambio de luz sin modificar el saldo
+PASS | reintentar venta no vuelve a borrar ni acreditar la instancia
+PASS | import_state adopta un estado íntegro de forma atómica
+PASS | reimportar la misma foto no duplica ni altera datos
+PASS | la migración v0 agrega recibos vacíos y conserva las piezas
+PASS | repetir la migración no altera ni duplica instancias
+PASS | un inventario corrupto se rechaza sin reemplazar el estado anterior
+PASS | una versión futura se rechaza intacta
+PASS | fusionar un estado ya incorporado es idempotente
+PASS | una fusión con ID conflictivo no muta el inventario
+PASS | la migración convierte las alternativas poseídas por cada guardián
+PASS | la migración conserva exactamente el preset equipado por héroe
+PASS | la conversión no modifica el perfil de origen
+PASS | el objeto swift preserva los dos multiplicadores históricos
+PASS | la migración legacy repetida devuelve el recibo sin duplicar
+PASS | un perfil legacy inválido no deja piezas parciales
+PASS | una pieza legacy equipada conserva su estado
+PASS | las alternativas legacy no se pueden vender aunque se retiren
+PASS | el snapshot de combate incluye la definición legacy equipada
+RESULT | PASS | 44 focused checks
