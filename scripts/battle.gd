@@ -8,6 +8,7 @@ signal threat_resolved(enemy_id: int, outcome: String)
 signal guardian_state_changed(roster_instance_id: String, from_state: String, to_state: String)
 signal guardian_target_changed(roster_instance_id: String, target_id: int)
 signal signature_cast(roster_instance_id: String, ability_id: String, target_ids: Array)
+signal evolution_unlocked(evolution_name: String)
 signal intermission_started(next_wave: int) # Retained for older callers; ritual has no intermission.
 
 const CENTER: Vector2 = Vector2(450, 350)
@@ -3145,6 +3146,9 @@ func choose_run_upgrade(choice_id: String, option_id: String) -> Dictionary:
 	_apply_run_choice_event(event)
 	_record_event("run_choice_selected", event)
 	feedback.emit("upgrade", CENTER, 1.0, Color("e6c36b"))
+	if str(event.get("type", "")) == "evolution_selected":
+		evolution_unlocked.emit(str(event.get("name", "Evolución")))
+		feedback.emit("evolution", CENTER, 1.0, Color("e6c36b"))
 	_sync_progression_pause()
 	_refresh_skill_targets(0.0, true)
 	_resolve_run_intermission()

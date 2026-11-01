@@ -160,7 +160,12 @@ func _apply_layout() -> void:
 			var card := raw as Button
 			if card == null:
 				continue
-			card.custom_minimum_size = Vector2(0, 144 if size.y < 700.0 else 168) if _vertical_layout else Vector2(230, 234)
+			var compact_vertical: bool = _vertical_layout and size.y < 700.0
+			card.custom_minimum_size = Vector2(0, 128 if compact_vertical else (168 if _vertical_layout else 234)) if _vertical_layout else Vector2(230, 234)
+			var reach_label := card.find_child("ChoiceReach", true, false) as Control
+			if reach_label != null:
+				# En pantallas cortas el alcance «solo este guardián» es redundante y fuerza scroll.
+				reach_label.visible = not compact_vertical
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -282,6 +287,7 @@ func _make_choice_card(option: Dictionary) -> Button:
 		rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		details.add_child(rank_label)
 	var reach := _label("ALCANCE · " + _range_text(option), 12 if _vertical_layout else 14, MUTED)
+	reach.name = "ChoiceReach"
 	reach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(reach)

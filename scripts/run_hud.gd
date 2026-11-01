@@ -37,6 +37,8 @@ var _learned_aim := false
 var _learned_switch := false
 var _hint_stage := 0
 var _hint_timer := 0.0
+var _banner_text := ""
+var _banner_timer := 0.0
 var _seen_selection_id := ""
 var _portrait_press_elapsed := 0.0
 var _portrait_long_press_shown := false
@@ -260,6 +262,10 @@ func set_manual_tree_control(enabled: bool) -> void:
 func _refresh_hint() -> void:
 	if not is_instance_valid(_manual_hint_panel) or not is_instance_valid(_manual_hint_label):
 		return
+	if _banner_timer > 0.0 and not _banner_text.is_empty():
+		_manual_hint_label.text = _banner_text
+		_manual_hint_panel.show()
+		return
 	if not _manual_enabled or _hint_timer <= 0.0 or _hint_stage >= 2:
 		_manual_hint_panel.hide()
 		return
@@ -269,6 +275,14 @@ func _refresh_hint() -> void:
 		1:
 			_manual_hint_label.text = "Cambia de guardián con los retratos o Q/E. Cada uno conserva su recarga."
 	_manual_hint_panel.show()
+
+
+func show_banner(text: String, seconds: float = 2.2) -> void:
+	if not is_instance_valid(_manual_hint_panel) or text.is_empty():
+		return
+	_banner_text = text
+	_banner_timer = maxf(0.5, seconds)
+	_refresh_hint()
 
 
 func get_selected_instance_id() -> String:
@@ -962,6 +976,10 @@ func _finish_ability_press(control: Control, at: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	if _banner_timer > 0.0:
+		_banner_timer = maxf(0.0, _banner_timer - delta)
+		if _banner_timer <= 0.0:
+			_refresh_hint()
 	if _hint_timer > 0.0:
 		_hint_timer = maxf(0.0, _hint_timer - delta)
 		if _hint_timer <= 0.0:

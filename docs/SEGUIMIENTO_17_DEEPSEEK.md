@@ -12,7 +12,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G01 — apuntado y lectura del guardián activo | verificado | pendiente | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
 | G02 — calibración de clases y cobertura | verificado | pendiente | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
 | G03 — director de hordas con ritmo | verificado | pendiente | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
-| G04 — builds que transforman el combate | pendiente | — | — |
+| G04 — builds que transforman el combate | verificado | pendiente | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
 | G05 — enemigos y jefe con contrajuego | pendiente | — | — |
 | G06 — HUD orgánico y presentación | pendiente | — | — |
 | G07 — guardianes y armería visual | pendiente | — | — |
@@ -249,6 +249,54 @@ respiro, se puede añadir una pausa de daño enemigo explícita. El diferido de 
 producción; los eventos descartados quedan en el registro para revisarlos.
 
 Siguiente paquete: G04 — builds que transforman el combate.
+
+## G04 — reporte de cierre
+
+Paquete/corte: G04 — builds que transforman el combate.
+
+HEAD inicial → final: `a4b7fa4` → commit de G04.
+
+Problema reproducido o hipótesis: el catálogo ya tenía tres familias, pero no había evidencia de que cada
+ruta llegara al ataque real, de que las recetas se ofrecieran en el ticket correcto ni de que la vista de
+carta fuera utilizable en el tamaño más pequeño.
+
+Inventario: 12 mejoras (3 Vigía, 3 Tejedor, 3 Paladín, 2 de brotes, 1 de escuadrón), 2 evoluciones
+(`Descarga triple`, `Raíces expansivas`) y 3 alternativas de árbol. No se añadieron cartas.
+
+Rutas comprobadas:
+- Vigía: `Tiro afinado` → `Rama bifurcada` ×2 + `Pulso de descarga` → `Descarga triple` (3 proyectiles).
+- Tejedor: `Área de conjuros` / `Raíces persistentes` ×2 + `Corte de savia` → `Raíces expansivas`.
+- Paladín: `Arco de guardia` ×2 + `Corte de raíz` / `Amparo presto`; no tiene evolución.
+
+Cambio y por qué mejora una decisión/lectura:
+- La carta conserva icono, título, destinatario, efecto y rango; en pantallas cortas oculta la línea
+  «ALCANCE · Solo este guardián» (redundante) y baja la altura mínima para que las tres opciones y
+  «Omitir mejora» quepan sin desplazamiento a 320×568.
+- Al elegir una evolución se emite `evolution_unlocked(name)`; el HUD muestra un aviso breve
+  «Evolución · <nombre>» reutilizando la banda de ayuda, sin abrir un panel ni tapar la amenaza.
+- No se añadieron reroll, bloqueo de cartas ni compra en combate.
+
+Archivos propios: `scripts/upgrade_choice_panel.gd`, `scripts/run_hud.gd`, `scripts/main.gd`,
+`scripts/battle.gd`, `tests/iteration_17_builds.gd`.
+
+Pruebas ejecutadas y salida: `iteration_17_builds` 26/26 y regresión completa 13 suites con 461
+comprobaciones en verde (`evidence/iteracion-17/g04/*.log`). Comprobaciones clave:
+`Tiro afinado` multiplica el daño real del Vigía; `Área de conjuros` el radio real del Tejedor;
+`Arco de guardia` suma un objetivo; la evolución aparece tras la receta, se aplica y emite su nombre;
+una mejora en rango máximo no se vuelve a ofrecer; un guardián ausente no recibe cartas de otra clase; dos
+tickets conservan IDs distintos y no se aplican dos veces; la misma semilla produce la misma oferta.
+
+Evidencia visual: `choice-g04-final-320.png` y `choice-g04-final-393.png`
+(`evidence/iteracion-16/visual-20261031/`), con las tres cartas y el botón de omitir visibles.
+
+Pendiente humano/dispositivo/audio: la percepción de las rutas y del aviso de evolución necesita una
+sesión humana; no se grabó una partida con dos rutas distintas.
+
+Riesgos o decisión necesaria: el Paladín no tiene evolución. Añadir una es una decisión de diseño y
+contenido, no un bugfix; queda para Codex/Carlos. La vista compacta mantiene un solo toque para elegir; no
+se introdujo confirmación en dos pasos.
+
+Siguiente paquete: G05 — enemigos y jefe con contrajuego.
 
 ## Plantilla de reporte por paquete
 

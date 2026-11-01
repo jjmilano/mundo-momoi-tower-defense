@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteraci├│n 16 ┬╖ runtime de combate ===
+PASS | carga expl├¡cita del encuentro 16 y contenido v├ílido: []
+PASS | activa el escenario continuo propio de tres cap├¡tulos
+PASS | apunta al ├írbol desde el control manual
+PASS | el script de c├ímara manual compila dentro del runtime
+PASS | el encuentro no entra en una fase obligatoria de limpieza
+PASS | Vig├¡a orienta hacia el frente 0 dentro del alcance
+PASS | el frente 0 respeta la direcci├│n pedida
+PASS | Vig├¡a orienta hacia el frente 1 dentro del alcance
+PASS | el frente 1 respeta la direcci├│n pedida
+PASS | Vig├¡a orienta hacia el frente 2 dentro del alcance
+PASS | el frente 2 respeta la direcci├│n pedida
+PASS | Vig├¡a orienta hacia el frente 3 dentro del alcance
+PASS | el frente 3 respeta la direcci├│n pedida
+PASS | se puede seleccionar al Palad├¡n por ID estable
+PASS | Palad├¡n alcanza en 360┬░ la proximidad del ├írbol, frente 0
+PASS | Palad├¡n alcanza en 360┬░ la proximidad del ├írbol, frente 1
+PASS | Palad├¡n alcanza en 360┬░ la proximidad del ├írbol, frente 2
+PASS | Palad├¡n alcanza en 360┬░ la proximidad del ├írbol, frente 3
+PASS | el cap├¡tulo puede emitir una carta XP con ID estable
+PASS | un mismo ID de cap├¡tulo no duplica la carta XP
+PASS | la carta conserva su ID de cap├¡tulo y tres ofertas
+PASS | el santuario oto├▒al carga su encuentro: []
+PASS | la defensa usa el escenario oto├▒al seleccionado
+PASS | los recursos del bosque y del jefe est├ín importados
+PASS | la mejora permanente aumenta la vida efectiva del ├írbol
+PASS | la gema equipada aumenta el da├▒o b├ísico del guardi├ín
+PASS | la mejora permanente aumenta el multiplicador de da├▒o
+PASS | la mejora permanente reduce la recarga efectiva
+PASS | el estado reutiliza un objetivo vivo
+PASS | el estado descarta el objetivo si muere antes de actualizar la cach├⌐
+PASS | el b├ísico dirigido da├▒a al enemigo que cruza la trayectoria
+PASS | un ataque manual incrementa el conteo una sola vez
+PASS | apuntar fuera de trayectoria no habilita selecci├│n autom├ítica de objetivo
+PASS | impacto y fallo producen se├▒ales distintas para audio y efectos
+PASS | el preview marca el punto pedido fuera del alcance
+PASS | fuera de alcance no se gasta ni crea un ataque
+PASS | la zona de impacto del Tejedor refleja el radio real
+PASS | el cap├¡tulo siguiente inicia al minuto sin exigir limpiar el anterior
+PASS | una amenaza viva permanece entre cap├¡tulos
+PASS | el bot├¡n de cap├¡tulo se aplica autom├íticamente como efecto temporal
+PASS | el drop temporal no pausa ni abre limpieza
+PASS | el registro conserva escenario y eventos de runtime
+PASS | la derrota por vida del ├írbol produce resultado de derrota
+PASS | la derrota mantiene el ID del encuentro para reward idempotente
+PASS | la victoria s├│lo se concede cuando cae el jefe
+PASS | el resultado registra muerte y baja del jefe
+PASS | la victoria completa el ├║ltimo cap├¡tulo y registra su ID estable
+PASS | el resultado devuelve el run_id idempotente
+PASS | llegar a 180 s con el jefe vivo no concede la victoria
+PASS | el estado comunica el l├¡mite de alcance para la ret├¡cula
+PASS | el render de la ret├¡cula y del jefe sigue activo en runtime
+RESULT | PASS | 51 checks

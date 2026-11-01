@@ -698,6 +698,11 @@ func _toggle_motion() -> void:
 			world.set_reduced_motion(reduced_motion)
 	content.modulate = Color.WHITE
 
+func _on_evolution_unlocked(evolution_name: String) -> void:
+	if is_instance_valid(run_hud) and run_hud.has_method("show_banner"):
+		run_hud.call("show_banner", "Evolución · " + evolution_name, 2.2)
+
+
 func _on_game_feedback(kind: String, _point: Vector2, amount: float, _tint: Color) -> void:
 	var cue: String = kind
 	if kind == "skill":
@@ -825,6 +830,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		battle.connect("status_changed", _on_status)
 		battle.connect("battle_finished", _on_result)
 		battle.connect("feedback", _on_game_feedback)
+		battle.connect("evolution_unlocked", _on_evolution_unlocked)
 		battle.setup(_battle_config_for_run())
 		if not battle.content_valid:
 			show_hub("No se pudo iniciar la defensa: " + "; ".join(battle.content_errors))
