@@ -10,7 +10,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | --- | --- | --- | --- |
 | G00 — baseline, índice de pruebas y fixtures | verificado | `6159293` | `tests/iteration_17_fixtures.gd` (36 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
 | G01 — apuntado y lectura del guardián activo | verificado | pendiente | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
-| G02 — calibración de clases y cobertura | pendiente | — | — |
+| G02 — calibración de clases y cobertura | verificado | pendiente | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
 | G03 — director de hordas con ritmo | pendiente | — | — |
 | G04 — builds que transforman el combate | pendiente | — | — |
 | G05 — enemigos y jefe con contrajuego | pendiente | — | — |
@@ -119,6 +119,78 @@ Riesgos o decisión necesaria: el contorno se suma al anillo; si en pruebas huma
 reducir a sólo anillo. No se modificó el balance.
 
 Siguiente paquete: G02 — matriz de roles y cobertura.
+
+## G02 — reporte de cierre
+
+Paquete/corte: G02 — calibración real de clases y cobertura.
+
+HEAD inicial → final: `2b561af` → commit de G02.
+
+Problema reproducido o hipótesis: el informe anterior comparaba roles con políticas distintas y no aislaba
+la clase activa. Hipótesis: cada patrón debe tener al menos una situación donde conviene elegirlo, y la
+plantilla inicial (Vigía + Tejedor) debe poder ganar con una política explícita sin metaprogresión.
+
+Cambio y por qué mejora una decisión/lectura: no se cambió ninguna cifra. Se añadió evidencia que confirma
+la ventaja de cada patrón y la viabilidad de la plantilla inicial. La matriz congela plantilla, posición,
+equipo, semilla y ventana de 6 s; sólo cambia la clase activa. Los escenarios completos usan cinco semillas
+fijas y cuatro políticas (sin input, apuntado inmediato, apuntado cada segundo y cambio al guardián que
+alcanza). Las políticas eligen la primera mejora y usan poderes y emergencia, como una partida normal.
+
+Resultados de la matriz (30 casos, `evidence/iteracion-17/g02/role-matrix.json`):
+
+| Caso | Vigía | Tejedor | Paladín |
+| --- | --- | --- | --- |
+| `single_far` (200) | 46 de daño, baja en 2,25 s | 46, baja en 3,10 s | 30, deja 16 de vida; 296 pasos fuera de alcance |
+| `group3_far` | 111, deja 27 | 138, limpia | 122, deja 16; 276 pasos fuera |
+| `group5_far` | 122, deja 108 | **230, limpia** | 122, deja 108 |
+| `group3_close` (85) | 111, deja 27 | 138, limpia | **138, limpia en 1,4 s** |
+| `group5_close` | 111, deja 119 | 230, limpia en 3,0 s | **230, limpia en 1,4 s** |
+| `tank_far` | **133 de daño** | 80 | 0; fuera de alcance |
+| `runner_far` | baja en 1,45 s | baja en 2,30 s; 40 pasos fuera | baja en 4,20 s; 251 pasos fuera |
+| `shaman_far` | baja en 3,20 s | baja en 4,50 s; 18 pasos fuera | 0; 360 pasos fuera |
+
+Cada clase tiene una ventaja verificable: Vigía en blanco único/lejano y tanque; Tejedor en grupos
+separados y a distancia; Paladín en grupos cercanos y en el menor tiempo de baja a corta distancia. La
+debilidad de alcance del Paladín se conserva; no se le dio alcance global.
+
+Escenarios completos (80 partidas, `evidence/iteracion-17/g02/full-scenarios.json`):
+
+| Escenario | Plantilla | Política | Victorias | Vida media del árbol |
+| --- | --- | --- | --- | --- |
+| claro | Vigía+Tejedor (inicial) | sin input | 0/5 | 0 |
+| claro | Vigía+Tejedor | apuntado inmediato | 5/5 | 0,86 |
+| claro | Vigía+Tejedor | apuntado cada 1 s | 5/5 | 0,84 |
+| claro | Vigía+Tejedor | cambio alcanzable | 5/5 | 0,90 |
+| otoño | Vigía+Tejedor | apuntado inmediato | 5/5 | 0,96 |
+| claro | tres guardianes | apuntado inmediato | 5/5 | 0,99 |
+| otoño | tres guardianes | apuntado inmediato | 5/5 | 0,94 |
+
+La plantilla inicial gana en las cinco semillas con una política explícita y pierde siempre sin input; no
+hace falta comprar progreso permanente. La variación por semilla es pequeña en esta muestra y no demuestra
+dificultad para personas.
+
+Orden de escalado documentado: (1) estadística base de `data/units.json`; (2) valor resuelto por piezas,
+gemas y afinidades en `_combat_effect_value`; (3) multiplicador de ataque = equipo × buff temporal (1,2) ×
+árbol (`basic_damage_multiplier`, acotado 1,0–2,0) × cartas de Vigía/Paladín; (4) `_deal_damage` aplica
+expuesto (×1,25 por defecto en Demoledor/jefe), lento del Tejedor y marcado (×1,25); (5) cadencia con suelo
+de 0,3 s; recarga del árbol acotada 0,5–1,0 y la de Amparo 0,65–1,0. Los multiplicadores no anulan la
+debilidad de alcance porque no modifican `range`.
+
+Pruebas ejecutadas y salida: `iteration_17_role_matrix.gd` (30 casos) y
+`iteration_17_full_scenarios.gd` (80 partidas) con salida 0; regresión de G01 y G00 en verde
+(`evidence/iteracion-17/g01/*.log`).
+
+Evidencia visual/medición, condiciones y límites: simulación headless, semilla fija y políticas
+automáticas; no mide reacción humana, lectura ni diversión. El caso `both_sides` no aísla del todo el lado
+porque la política persigue al enemigo más cercano; se conserva como indicador, no como prueba de alcance.
+
+Pendiente humano/dispositivo/audio: playtest humano y teléfono.
+
+Riesgos o decisión necesaria: el Paladín pasa cientos de pasos fuera de alcance en frentes lejanos. G03 debe
+revisar la composición y los tiempos del encuentro (especialmente otoño) antes de plantear un aumento de
+alcance; no se tocó su radio.
+
+Siguiente paquete: G03 — director de hordas con ritmo.
 
 ## Plantilla de reporte por paquete
 
