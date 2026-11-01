@@ -1,0 +1,22 @@
+{
+  "result": {
+    "raf": {
+      "started": 268985.10000002384,
+      "frames": 212
+    },
+    "now": 480980.90000003576,
+    "focus": true,
+    "visibility": "visible",
+    "url": "http://127.0.0.1:8879/index.html",
+    "canvas": {
+      "w": 1280,
+      "h": 800
+    }
+  },
+  "notes": [
+    "Default Page.captureScreenshot timed out twice.",
+    "fromSurface=false produced a black compositor capture.",
+    "No card or result interaction was validated.",
+    "This is an automation environment limitation; no product failure cause is confirmed."
+  ]
+}
