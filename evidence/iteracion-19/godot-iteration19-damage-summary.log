@@ -1,0 +1,113 @@
+WorkerThreadPool: 16 threads, 4 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tests/iteration_19_damage_summary.gd remapped: res://tests/iteration_19_damage_summary.gd
+Completed load for: 'res://tests/iteration_19_damage_summary.gd' remapped 'res://tests/iteration_19_damage_summary.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+MbedTLS: Some X509 certificates could not be parsed (1 certificates skipped).
+Loaded system CA certificates
+Loading resource: res://scripts/battle.gd remapped: res://scripts/battle.gd
+Completed load for: 'res://scripts/battle.gd' remapped 'res://scripts/battle.gd' at thread -1
+PASS | el script de Battle compila
+Loading resource: res://scripts/battle_view.gd remapped: res://scripts/battle_view.gd
+Completed load for: 'res://scripts/battle_view.gd' remapped 'res://scripts/battle_view.gd' at thread -1
+Loading resource: res://assets/maps/clearwood-08.png remapped: res://assets/maps/clearwood-08.png
+Loading resource: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex remapped: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex
+Completed load for: 'res://assets/maps/clearwood-08.png' remapped 'res://assets/maps/clearwood-08.png' at thread -1
+Loading resource: res://assets/maps/heart-oak-08.png remapped: res://assets/maps/heart-oak-08.png
+Loading resource: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex remapped: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex
+Completed load for: 'res://assets/maps/heart-oak-08.png' remapped 'res://assets/maps/heart-oak-08.png' at thread -1
+Loading resource: res://assets/iteration14/terrain/santuario-cuatro-accesos.png remapped: res://assets/iteration14/terrain/santuario-cuatro-accesos.png
+Loading resource: res://.godot/imported/santuario-cuatro-accesos.png-641afdd0e6476c5e5eec232f948106b2.ctex remapped: res://.godot/imported/santuario-cuatro-accesos.png-641afdd0e6476c5e5eec232f948106b2.ctex
+Completed load for: 'res://assets/iteration14/terrain/santuario-cuatro-accesos.png' remapped 'res://assets/iteration14/terrain/santuario-cuatro-accesos.png' at thread -1
+Loading resource: res://assets/iteration14/props/arbol-sagrado-ambar.png remapped: res://assets/iteration14/props/arbol-sagrado-ambar.png
+Loading resource: res://.godot/imported/arbol-sagrado-ambar.png-d8f29c7d513d61608e4c8b76fd40dbd7.ctex remapped: res://.godot/imported/arbol-sagrado-ambar.png-d8f29c7d513d61608e4c8b76fd40dbd7.ctex
+Completed load for: 'res://assets/iteration14/props/arbol-sagrado-ambar.png' remapped 'res://assets/iteration14/props/arbol-sagrado-ambar.png' at thread -1
+Loading resource: res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png remapped: res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png
+Loading resource: res://.godot/imported/recinto-rombo-cuatro-accesos-v3.png-b918a928dc19f31ea1e6ec34e92a5f11.ctex remapped: res://.godot/imported/recinto-rombo-cuatro-accesos-v3.png-b918a928dc19f31ea1e6ec34e92a5f11.ctex
+Completed load for: 'res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png' remapped 'res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/paladin-combate.png remapped: res://assets/iteration14/heroes/paladin-combate.png
+Loading resource: res://.godot/imported/paladin-combate.png-8734526e246ee21b26b0caa0ec90dcab.ctex remapped: res://.godot/imported/paladin-combate.png-8734526e246ee21b26b0caa0ec90dcab.ctex
+Completed load for: 'res://assets/iteration14/heroes/paladin-combate.png' remapped 'res://assets/iteration14/heroes/paladin-combate.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/vigia.png remapped: res://assets/iteration14/heroes/vigia.png
+Loading resource: res://.godot/imported/vigia.png-ebaaa8f9231f6f7b9f7227e376924fd4.ctex remapped: res://.godot/imported/vigia.png-ebaaa8f9231f6f7b9f7227e376924fd4.ctex
+Completed load for: 'res://assets/iteration14/heroes/vigia.png' remapped 'res://assets/iteration14/heroes/vigia.png' at thread -1
+Loading resource: res://assets/iteration14/heroes/tejedor.png remapped: res://assets/iteration14/heroes/tejedor.png
+Loading resource: res://.godot/imported/tejedor.png-b0cdb9411b6376de88c1b745dc0d0b0b.ctex remapped: res://.godot/imported/tejedor.png-b0cdb9411b6376de88c1b745dc0d0b0b.ctex
+Completed load for: 'res://assets/iteration14/heroes/tejedor.png' remapped 'res://assets/iteration14/heroes/tejedor.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/sprout.png remapped: res://assets/iteration14/enemies/sprout.png
+Loading resource: res://.godot/imported/sprout.png-e2fb8566c0157f1c8bc5d7c7ea31ccc8.ctex remapped: res://.godot/imported/sprout.png-e2fb8566c0157f1c8bc5d7c7ea31ccc8.ctex
+Completed load for: 'res://assets/iteration14/enemies/sprout.png' remapped 'res://assets/iteration14/enemies/sprout.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/runner.png remapped: res://assets/iteration14/enemies/runner.png
+Loading resource: res://.godot/imported/runner.png-2e73b2a6aa7e550de07edc67acdd7201.ctex remapped: res://.godot/imported/runner.png-2e73b2a6aa7e550de07edc67acdd7201.ctex
+Completed load for: 'res://assets/iteration14/enemies/runner.png' remapped 'res://assets/iteration14/enemies/runner.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/brute.png remapped: res://assets/iteration14/enemies/brute.png
+Loading resource: res://.godot/imported/brute.png-9ba89d608021a51f51be2a0cee4c3d71.ctex remapped: res://.godot/imported/brute.png-9ba89d608021a51f51be2a0cee4c3d71.ctex
+Completed load for: 'res://assets/iteration14/enemies/brute.png' remapped 'res://assets/iteration14/enemies/brute.png' at thread -1
+Loading resource: res://assets/iteration14/enemies/shaman.png remapped: res://assets/iteration14/enemies/shaman.png
+Loading resource: res://.godot/imported/shaman.png-da34f4a709d832e43e19903ef1457fc0.ctex remapped: res://.godot/imported/shaman.png-da34f4a709d832e43e19903ef1457fc0.ctex
+Completed load for: 'res://assets/iteration14/enemies/shaman.png' remapped 'res://assets/iteration14/enemies/shaman.png' at thread -1
+Loading resource: res://assets/iteration16/enemies/ciervo-ceniza.png remapped: res://assets/iteration16/enemies/ciervo-ceniza.png
+Loading resource: res://.godot/imported/ciervo-ceniza.png-4c859e2178c6682fb556fd8103b649b1.ctex remapped: res://.godot/imported/ciervo-ceniza.png-4c859e2178c6682fb556fd8103b649b1.ctex
+Completed load for: 'res://assets/iteration16/enemies/ciervo-ceniza.png' remapped 'res://assets/iteration16/enemies/ciervo-ceniza.png' at thread -1
+Loading resource: res://assets/shaders/forest_light.gdshader remapped: res://assets/shaders/forest_light.gdshader
+Completed load for: 'res://assets/shaders/forest_light.gdshader' remapped 'res://assets/shaders/forest_light.gdshader' at thread -1
+Loading resource: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png remapped: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png
+Loading resource: res://.godot/imported/tilemap.png-9394a83e13225d54d01ac96bc37ff770.ctex remapped: res://.godot/imported/tilemap.png-9394a83e13225d54d01ac96bc37ff770.ctex
+Completed load for: 'res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png' remapped 'res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png' at thread -1
+Loading resource: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png remapped: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png
+Loading resource: res://.godot/imported/tilemap.png-87bd92f01644331039aea04f43806b14.ctex remapped: res://.godot/imported/tilemap.png-87bd92f01644331039aea04f43806b14.ctex
+Completed load for: 'res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png' remapped 'res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png' at thread -1
+PASS | Battle.new carga la configuración real sin instanciar Main
+PASS | el daño al muro no entra al resumen del núcleo
+PASS | el fixture confirma que el golpe sí consumió vida del muro
+PASS | el golpe bloqueado reduce la guardia del Paladín
+PASS | el golpe absorbido por guardia no se atribuye al árbol
+PASS | un golpe que pierde contacto no suma daño
+PASS | el evento registra cero daño al núcleo tras absorber la barrera completa
+PASS | tree_hit conserva kind y nombre resuelto para trazabilidad
+PASS | muro, guardia, miss y barrera total dejan el ledger vacío
+PASS | sin daño real no existe último golpe del árbol
+PASS | el resumen acumula daño real de tres tipos enemigos
+PASS | ordena por daño descendente
+PASS | desempata por kind en orden estable
+PASS | el desempate conserva ambas fuentes con daño igual
+PASS | cada fuente incluye nombre y cantidad real de golpes
+PASS | un snapshot de lectura no comparte diccionarios con el ledger
+PASS | la cura real restaura núcleo sin restar daño acumulado
+PASS | la mitigación de Amparo suma sólo los dos puntos que llegaron al núcleo
+PASS | el overkill cuenta sólo los dos HP restantes del árbol
+PASS | el último golpe conserva el tipo, nombre y daño efectivo
+PASS | el último impacto registra tiempo, patrón y carácter letal
+PASS | el último golpe no se presenta como fuente principal
+PASS | el total del resumen coincide con core_damage aunque el árbol fue curado
+PASS | un impacto posterior con cero HP no agrega daño solicitado
+PASS | un impacto sin daño no reemplaza el último golpe efectivo letal
+PASS | _finish emite un único resultado
+PASS | el resultado incluye defense_summary v1
+PASS | el payload final conserva el total y coincide con core_damage
+PASS | el cierre resuelve los nombres aunque los enemigos ya no estén vivos en la escena
+PASS | defense_summary respeta las cuatro claves del contrato
+PASS | cada fuente contiene sólo las cuatro claves acordadas
+PASS | el último golpe contiene sólo las seis claves acordadas
+PASS | el contrato conserva los tipos de dato requeridos
+PASS | una llamada duplicada a _finish no vuelve a emitir ni a acumular
+PASS | mutar el resultado emitido no altera el ledger
+PASS | setup reinicia el ledger para una defensa nueva
+PASS | setup también limpia el último impacto
+PASS | el resultado emitido permanece congelado tras reconfigurar Battle
+PASS | la segunda defensa agrega desde cero
+PASS | una definición sin nombre usa el fallback Enemigo
+PASS | abortar conserva el resultado de combate abandonado
+PASS | abortar no emite un premio ni cierra un resultado recompensable
+PASS | abortar no emite battle_finished
+RESULT | PASS | 44 damage summary checks
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

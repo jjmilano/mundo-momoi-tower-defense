@@ -168,6 +168,8 @@ var enemy_healing_effective: float = 0.0
 var damage_useful: float = 0.0
 var perfect_blocks: int = 0
 var core_damage: float = 0.0
+var _defense_damage_sources: Dictionary = {}
+var _last_tree_hit: Dictionary = {}
 var skill_uses: Array[int] = [0, 0, 0, 0]
 var ability_use_counts: Dictionary = {}
 var simulation_tick: int = 0
@@ -631,6 +633,8 @@ func _configure_roster(config: Dictionary) -> bool:
 	return true
 
 func setup(config: Dictionary) -> void:
+	_defense_damage_sources.clear()
+	_last_tree_hit.clear()
 	run_progression_enabled = false
 	progression = null
 	item_loadouts.clear()
@@ -2459,6 +2463,13 @@ func _resolve_enemy_threat(enemy: Dictionary, outcome: String) -> void:
 	threat_resolved.emit(enemy_id, outcome)
 	_record_event("threat_resolved", {"enemy_id": enemy_id, "kind": str(enemy.get("kind", "unknown")), "action": str(enemy.get("threat_kind", "")), "outcome": outcome})
 
+func _enemy_display_name(kind: String) -> String:
+	var definition: Variant = enemy_defs.get(kind, {})
+	if definition is Dictionary:
+		var name: String = str(definition.get("name", "")).strip_edges()
+		if not name.is_empty(): return name
+	return "Enemigo"
+
 func _enemy_impact(enemy: Dictionary) -> void:
 	var side: int = int(enemy["sector"])
 	var blocked_by: int = int(enemy.get("blocked_by", -1))
@@ -2503,7 +2514,23 @@ func _enemy_impact(enemy: Dictionary) -> void:
 		var actual: float = before - core
 		damage_by_sector[side] += actual
 		core_damage += actual
-		_record_event("tree_hit" if defense_mode == "tree" else "core_hit", {"enemy_id": int(enemy["id"]), "sector": side, "damage": snappedf(actual, 0.001), "barrier_absorbed": snappedf(barrier_absorbed, 0.001), "attack_pattern_id": str(enemy.get("attack_pattern_id", "")), "attack_pattern_name": str(enemy.get("attack_pattern_name", ""))})
+		var enemy_kind: String = str(enemy.get("kind", "unknown"))
+		var enemy_name: String = _enemy_display_name(enemy_kind)
+		if actual > 0.0:
+			var source: Dictionary = _defense_damage_sources.get(enemy_kind, {})
+			if source.is_empty(): source = {"kind": enemy_kind, "name": enemy_name, "damage": 0.0, "hits": 0}
+			source["damage"] = float(source.get("damage", 0.0)) + actual
+			source["hits"] = int(source.get("hits", 0)) + 1
+			_defense_damage_sources[enemy_kind] = source
+			_last_tree_hit = {
+				"kind": enemy_kind,
+				"name": enemy_name,
+				"damage": actual,
+				"elapsed": elapsed,
+				"attack_pattern_name": str(enemy.get("attack_pattern_name", "")),
+				"lethal": before > 0.0 and core <= 0.0
+			}
+		_record_event("tree_hit" if defense_mode == "tree" else "core_hit", {"enemy_id": int(enemy["id"]), "kind": enemy_kind, "name": enemy_name, "sector": side, "damage": snappedf(actual, 0.001), "barrier_absorbed": snappedf(barrier_absorbed, 0.001), "attack_pattern_id": str(enemy.get("attack_pattern_id", "")), "attack_pattern_name": str(enemy.get("attack_pattern_name", ""))})
 	feedback.emit("wall_hit", _enemy_position(enemy), damage, Color("d09b6d"))
 
 func _equipment_modifier(slot: int, modifier: String) -> float:
@@ -3651,6 +3678,24 @@ func _get_ability_cooldowns() -> Dictionary:
 
 func _emit_status() -> void: status_changed.emit(get_status())
 
+func _defense_summary_snapshot() -> Dictionary:
+	var damage_sources: Array[Dictionary] = []
+	for raw_kind: Variant in _defense_damage_sources.keys():
+		var source: Variant = _defense_damage_sources[raw_kind]
+		if source is Dictionary: damage_sources.append(source.duplicate(true))
+	damage_sources.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var damage_a: float = float(a.get("damage", 0.0))
+		var damage_b: float = float(b.get("damage", 0.0))
+		if damage_a != damage_b: return damage_a > damage_b
+		return str(a.get("kind", "")) < str(b.get("kind", ""))
+	)
+	return {
+		"schema_version": 1,
+		"total_core_damage": core_damage,
+		"damage_sources": damage_sources,
+		"last_tree_hit": _last_tree_hit.duplicate(true)
+	}
+
 func _finish(won: bool) -> void:
 	if finished: return
 	manual_firing = false
@@ -3677,6 +3722,7 @@ func _finish(won: bool) -> void:
 		for completed_wave_id: int in completed_wave_ids:
 			if completed_wave_id <= 2: drops_earned += 1
 	var result: Dictionary = {"won": won, "outcome": "victory" if won else "defeat", "run_id": combat_run_id, "seed": combat_seed, "scenario_id": diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else "campaign", "content_version": content_version, "kills": kills, "elapsed": elapsed, "waves": wave, "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "drops_earned": drops_earned, "loot_applied": loot_applied, "loot_skipped": loot_skipped, "pending_loot": pending_loot.duplicate(true), "tree_emergency_uses": tree_emergency_uses, "reward": 0, "abilities_used": abilities_used, "skill_kills": skill_kills, "core": core / core_max, "defense_mode": defense_mode, "mobile_defenders": mobile_defenders, "tree_addons": tree_addons, "addon_loadout": addon_loadout.duplicate(), "blessings": [], "damage_by_sector": damage_by_sector.duplicate(), "talents": talents.duplicate(), "equipment": equipment.duplicate(), "damage_useful": damage_useful, "damage_prevented": damage_prevented, "healing_real": healing_real, "healing_effective": healing_effective, "enemy_healing_effective": enemy_healing_effective, "core_damage": core_damage, "skill_uses": skill_uses.duplicate(), "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "run_progression_enabled": run_progression_enabled}
+	result["defense_summary"] = _defense_summary_snapshot()
 	result["item_loadouts"] = item_loadouts.duplicate(true)
 	result["affinity_modifiers"] = affinity_modifiers.duplicate(true)
 	result["equipment_effects"] = _equipment_effects_status()
