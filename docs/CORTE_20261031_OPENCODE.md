@@ -50,7 +50,7 @@ ni publicación.
 ### 1.3 El aviso de apuntado y la retícula se encogían con la cámara
 
 - **Síntoma observado en captura real (393×844):** «FUERA DE ALCANCE» se dibujaba a ~5,7 px de alto y la
-  retícula a ~4 px; en un teléfono no se leía dónde caería el ataque ni por qué no disparaba.
+  retícula a ~4 px; en una pantalla estrecha no se leía dónde caería el ataque ni por qué no disparaba.
 - **Causa:** las señales de interfaz dibujadas dentro del mundo (`battle_view.gd`) se escalaban con el zoom
   de la cámara (`min(ancho/900, alto/760)`), que en vertical es ≈0,44.
 - **Corrección (`scripts/battle_view.gd`):**
@@ -147,6 +147,17 @@ corrupto; son parte del caso, no fallos de la suite.
 - `battle-final-393x844-inrange.png`: apuntado dentro de alcance (97,1 de 105).
 - `capture-run-{hub,battle,result}-1440x900.png`: partida completa automática con victoria.
 
+**Exportaciones locales** (Godot 4.7.2, plantillas oficiales):
+
+- `exports/v16-opencode-20261031/web/index.html` (Web, 39,5 MB wasm + 29,2 MB pck) y
+  `exports/v16-opencode-20261031/windows/MundoMomoi.exe` (138,4 MB), ambos con salida 0 y registros sin
+  errores (`evidence/iteracion-16/corte-20261031-export-{web,windows}.log`).
+- Sesión de navegador sobre el paquete web servido por HTTP local, capturas
+  `web-export-{hub,battle,battle-aimed,pause,abandon-dialog,hub-after-abandon,hub-purchase-2,hub-persisted,choice}.png`:
+  el refugio abrió con 30 luz, la defensa inició, el apuntado dibujó retícula y disparó, espacio abrió la
+  pausa, «Abandonar defensa» pidió confirmación y volvió al refugio sin recompensa; una compra del árbol
+  dejó el saldo en 25 y siguió en 25 tras recargar la página. Sin excepciones de consola.
+
 El repositorio conserva el informe JSON de cada tamaño y los estados clave; el conjunto completo de capturas
 (cinco estados por tamaño, antes/después) queda en la copia local de `evidence/iteracion-16/visual-20261031/`.
 
@@ -188,9 +199,13 @@ que aísle cartas, equipo y posición.
    de 4/5 personas nuevas. Nada de este corte sustituye esa evidencia.
 2. **Teléfono físico**: no se probó. Las capturas son de un `SubViewport` en esta PC.
 3. **Audio**: no se escuchó la mezcla; sólo se verificó que la señal de fallo existe.
-4. **Exportaciones**: no se regeneraron. No hay plantillas de exportación instaladas
-   (`%APPDATA%\Godot\export_templates` vacío); descargar el paquete oficial ronda 1 GB y no se hizo sin
-   confirmación. `exports/v16` sigue sin vincularse a este corte.
+4. **Exportaciones**: se generaron localmente en `exports/v16-opencode-20261031/{web,windows}` con Godot
+   4.7.2 y plantillas oficiales (salida 0, sin errores en los registros). El paquete web se sirvió por HTTP
+   local y se revisó en Chrome: arranque del refugio, inicio de defensa, apuntado con ratón, pausa con
+   espacio, abandono confirmado, compra de una mejora del árbol y persistencia del saldo tras recargar.
+   No se probaron carta ni resultado dentro del navegador (la pestaña en segundo plano limita el avance del
+   juego web); esos estados sí se revisaron en la ejecución de escritorio. No se publicó ni se sustituyó la
+   demo. Los ZIP de entrega no se regeneraron.
 5. **Rendimiento real** en navegador y móvil; la medición es headless.
 6. **Balance de otoño/Paladín** (§4) y visibilidad del guardián tras la copa (§5).
 7. **Drive**: esta sesión no tiene conexión autorizada. El apéndice de §7 queda listo para copiar.
@@ -211,7 +226,10 @@ que aísle cartas, equipo y posición.
 > Observado: una partida automática completa (semilla 42) gana el claro en 152,8 s con 51 bajas y 97 % de
 > vida del árbol. Es una política automática, no una persona.
 >
-> Pendiente: sesión humana, teléfono real, audio, exportaciones locales y equilibrio de otoño (el Paladín
+> Exportaciones locales Web y Windows con salida 0 y revisión del paquete web en Chrome: arranque, apuntado,
+> pausa, abandono y compra del árbol persistente tras recargar. Sin publicación ni cambio de alojamiento.
+>
+> Pendiente: sesión humana, teléfono real, audio y equilibrio de otoño (el Paladín
 > pierde con densidad alta en la simulación). No se declara diversión, equilibrio ni compatibilidad.
 
 ## 8. Git

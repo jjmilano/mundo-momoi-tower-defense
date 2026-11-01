@@ -2,6 +2,7 @@
 
 - Código de trabajo en la rama privada `codex/combate-con-identidad-12`; consultar el commit más reciente en Git. [Estado y verificaciones](ESTADO_IMPLEMENTACION_16.md).
 - Se generan exportaciones locales en `exports/v16/web` y `exports/v16/windows`; son pruebas de trabajo y pueden quedar desactualizadas cuando cambia el código. La exportación no acredita una sesión completa ni el funcionamiento en un teléfono físico.
+- Corte OpenCode 31/10/2026: exportaciones locales nuevas en `exports/v16-opencode-20261031/web` y `.../windows` (Godot 4.7.2, salida 0, registros sin errores) y revisión del paquete web servido por HTTP local: arranque, apuntado, pausa con espacio, abandono confirmado, compra del árbol y persistencia tras recargar. Sin publicación ni cambio de alojamiento. [Detalle](CORTE_20261031_OPENCODE.md).
 - El paquete web fraccionado se probó localmente, pero no se publicó como iteración 16. Por indicación de José, la elección del alojamiento no debe frenar el desarrollo; la distribución definitiva se revisa más adelante.
 
 ## Última entrega pública registrada — Defensa activa 15 (30/10/2026)
