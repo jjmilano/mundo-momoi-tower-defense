@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | los tres cat├ílogos JSON se pueden leer
+PASS | Forge16 acepta los datos de gemas y recetas
+PASS | un save P06 conserva su forma sin campos de gemas
+PASS | validar un save P06 no lo reescribe ni agrega campos al modelo
+PASS | importar y exportar el save P06 conserva su contenido exacto
+PASS | la lectura de ranuras faltantes usa vac├¡os sin migrar el archivo
+PASS | el primer resultado puede acreditar tres gemas sin sumar otra moneda
+PASS | repetir el recibo estable en otro resultado no duplica gemas
+PASS | cerrar y reabrir conserva el estado extendido y los recibos P07
+PASS | el claim protege la recompensa incluso con otro transaction_id
+PASS | el mismo reward_id no admite otro contenido
+PASS | las tres gemas iniciales permiten verificar la fusi├│n 3:1
+PASS | el fixture de inventario y gemas importa de forma at├│mica
+PASS | la fusi├│n rechaza dos materiales
+PASS | la fusi├│n exige tres IDs distintos
+PASS | la fusi├│n rechaza familias distintas
+PASS | la fusi├│n rechaza rangos mezclados
+PASS | la vista previa muestra materiales, costo cero y resultado de rango II
+PASS | la vista previa es determinista y no altera el estado ni la copia de origen
+PASS | la transacci├│n consume las mismas tres piezas y crea el resultado previsto
+PASS | la fusi├│n 3:1 elimina s├│lo materiales y no altera el equipo
+PASS | reintentar la fusi├│n conserva el recibo y no repite el gasto
+PASS | el mismo transaction_id no acepta materiales diferentes
+PASS | el fixture de inventario y gemas importa de forma at├│mica
+PASS | el rango m├íximo III no puede fusionarse
+PASS | el fixture de inventario y gemas importa de forma at├│mica
+PASS | el tercer guardi├ín tiene un engaste inicial disponible
+PASS | la vista previa del engaste no cambia el estado
+PASS | el engaste persiste el ID de gema en el slot del guardi├ín
+PASS | una gema engastada nunca se acepta como material de fusi├│n
+PASS | cambiar gema muestra cu├íl se retira del slot
+PASS | reemplazar un engaste conserva las gemas en el inventario
+PASS | el snapshot expone definici├│n y efecto del engaste al guardi├ín
+PASS | la gema de control produce la duraci├│n que el resolver de combate puede aplicar
+PASS | retirar una gema la conserva en el inventario
+PASS | reintentar retiro devuelve su recibo sin perder la gema
+PASS | el engaste valida IDs de guardianes
+PASS | la mejora anticipa el costo y se├▒ala saldo insuficiente
+PASS | la vista previa de mejora no modifica equipo ni saldo
+PASS | saldo insuficiente rechaza mejora sin registrar una transacci├│n parcial
+PASS | mejorar consume luz declarada y sube un nivel separado del rango
+PASS | la instancia persistida coincide con el preview y suma un punto de da├▒o
+PASS | el snapshot de combate aplica +1 en una copia sin alterar cat├ílogo ni inventario
+PASS | reintentar una mejora no consume recursos ni suma otro nivel
+PASS | reutilizar un recibo para otra pieza se rechaza
+PASS | la mejora progresa de forma determinista hasta +3
+PASS | la forja no supera +3
+PASS | los objetos legados no entran a la forja
+PASS | reforjar muestra dos alternativas y el costo antes de confirmar
+PASS | la vista previa de refuerzo no altera la instancia equipada
+PASS | reforjar aplica el costo visible
+PASS | el resultado confirmado coincide campo a campo con el preview
+PASS | reforjar conserva pieza, rango y los otros atributos secundarios
+PASS | reintentar refuerzo no cambia dos veces el atributo
+PASS | la pieza sin atributo secundario no se destruye ni recibe un resultado oculto
+PASS | refuerzo sin saldo se rechaza sin mutaci├│n parcial
+PASS | no se acepta un resultado de reforja que no estaba entre las opciones
+PASS | un rechazo al importar el candidato cancela la transacci├│n
+PASS | un fallo de commit conserva el estado previo completo
+PASS | ItemInventory preserva claves P07 como extensi├│n aditiva
+PASS | Forge16 detecta IDs de gemas duplicados sin corregir silenciosamente el guardado
+RESULT | PASS | 61 focused checks

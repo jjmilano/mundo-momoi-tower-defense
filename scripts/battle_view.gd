@@ -649,8 +649,7 @@ func _draw() -> void:
 	_draw_effects()
 	_draw_guardian_target_cues()
 	_draw_signature_target_cues()
-	_draw_manual_control_overlay()
-	_draw_target_preview()
+	# Prioridad de lectura: decoración y números por debajo de la retícula y el área efectiva.
 	for mote: Dictionary in xp_motes:
 		var progress: float = clampf(1.0 - float(mote["life"]) / 0.65, 0.0, 1.0)
 		var origin: Vector2 = mote["from"]
@@ -663,6 +662,8 @@ func _draw() -> void:
 		var font_size: int = _readable_font_size(18.0 if str(item.text) in ["¡COMBO!", "CORTADO"] else 16.0, 11.0)
 		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("17281f"))
 		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(item.color, minf(1, item.life * 3)))
+	_draw_manual_control_overlay()
+	_draw_target_preview()
 
 func _draw_sector() -> void:
 	var names := ["N", "E", "S", "O"]

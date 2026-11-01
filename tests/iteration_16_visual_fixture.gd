@@ -154,6 +154,17 @@ func _run() -> void:
 	await _capture(render_viewport, "result")
 	report["screen_after_result"] = str(app.get("screen"))
 	report["result_saved"] = bool(app.get("last_result_saved"))
+	report["reward_lines"] = (app.get("last_reward_lines") as Array).duplicate()
+	var breakdown_button: Button = null
+	for node: Node in app.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.text == "Ver desglose":
+			breakdown_button = button
+	if breakdown_button != null:
+		breakdown_button.emit_signal("pressed")
+		await _frames(2)
+		report["breakdown_button_text"] = breakdown_button.text
+		await _capture(render_viewport, "result-breakdown")
 
 	# Regreso al refugio.
 	app.show_hub()

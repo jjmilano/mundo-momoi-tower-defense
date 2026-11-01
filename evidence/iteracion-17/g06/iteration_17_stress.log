@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STRESS17 | [{"enemies":25,"max_alive":24,"max_ms":2.51,"mean_ms":0.42,"p95_ms":2.15,"scope":"headless simulation only"},{"enemies":40,"max_alive":39,"max_ms":5.91,"mean_ms":0.78,"p95_ms":4.95,"scope":"headless simulation only"},{"enemies":60,"max_alive":59,"max_ms":15.75,"mean_ms":1.49,"p95_ms":10.48,"scope":"headless simulation only"}]

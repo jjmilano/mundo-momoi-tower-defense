@@ -102,6 +102,7 @@ var pause_button: Button
 var last_status: Dictionary = {}
 var last_result: Dictionary = {}
 var last_result_saved: bool = false
+var last_reward_lines: Array[String] = []
 var audio: Variant = null
 var hub_world: Variant = null
 var muted: bool = false
@@ -1859,14 +1860,24 @@ func _on_result(result: Dictionary) -> void:
 	award_payload["sanctuary_id"] = active_sanctuary_id
 	award_payload["scenario_id"] = scenario_id
 	var reward_result: Dictionary = expedition.award_run_result(run_id, award_payload)
+	last_reward_lines.clear()
 	if bool(reward_result.get("accepted", false)):
 		var item_reward: Dictionary = reward_result.get("item_reward", {})
 		var item_message: String = ""
 		if str(item_reward.get("kind", "")) == "item":
 			item_message = " · Pieza nueva: %s." % str(item_reward.get("name", "Equipo"))
+			last_reward_lines.append("Pieza nueva: " + str(item_reward.get("name", "Equipo")))
 		elif str(item_reward.get("kind", "")) == "duplicate":
 			item_message = " · La pieza repetida se convirtió en %d luz." % int(item_reward.get("duplicate_light", 0))
+			last_reward_lines.append("Pieza repetida convertida: +%d luz" % int(item_reward.get("duplicate_light", 0)))
 		var gem_message: String = _gem_reward_message(reward_result.get("gem_reward", {}))
+		var base_light: int = int(reward_result.get("base_light", reward_result.get("light", 0)))
+		last_reward_lines.insert(0, ("Victoria" if bool(result.get("won", false)) else "Avance conservado") + ": +%d luz" % base_light)
+		if not gem_message.is_empty():
+			last_reward_lines.append("Gemas: " + gem_message.trim_prefix(" · "))
+		if not str(reward_result.get("newly_unlocked_sanctuary_id", "")).is_empty():
+			last_reward_lines.append("Santuario desbloqueado: " + str(_sanctuary_definition(str(reward_result.get("newly_unlocked_sanctuary_id", ""))).get("title", "Otoño")))
+		last_reward_lines.append("Saldo: %d luz" % int(reward_result.get("total_light", expedition.data.get("light", 0))))
 		reward_message = "%s · +%d luz · saldo %d%s%s" % ["Victoria" if bool(result.get("won", false)) else "Avance conservado", int(reward_result.get("light", 0)), int(reward_result.get("total_light", expedition.data.get("light", 0))), item_message, gem_message]
 	elif bool(reward_result.get("already_claimed", false)):
 		reward_message = "La recompensa de esta partida ya estaba registrada." + _gem_reward_message(reward_result.get("gem_reward", {}))
@@ -1975,6 +1986,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 		if skipped > 0:
 			card.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
+	if not last_reward_lines.is_empty():
+		var breakdown: Label = _paragraph("\n".join(last_reward_lines), 13, MUTED)
+		breakdown.visible = false
+		card.add_child(breakdown)
+		var toggle: Button = _button("Ver desglose", func() -> void: pass)
+		toggle.pressed.connect(_toggle_reward_breakdown.bind(breakdown, toggle))
+		card.add_child(toggle)
 	if not recorded:
 		card.add_child(_paragraph("No se pudo guardar el registro completo de esta defensa.", 13, GOLD))
 	card.add_child(_button("Defender otra vez", start_run, true))
@@ -1983,6 +2001,11 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	set_notice("Resultado y registro de combate guardados." if recorded else "No se pudo guardar el registro completo; la recompensa se procesa por separado.")
 	notice_label.hide()
 	_reveal_screen()
+
+
+func _toggle_reward_breakdown(breakdown: Label, button: Button) -> void:
+	breakdown.visible = not breakdown.visible
+	button.text = "Ocultar desglose" if breakdown.visible else "Ver desglose"
 
 
 func _run_event_recipient_name(event: Dictionary) -> String:

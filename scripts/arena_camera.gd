@@ -139,6 +139,7 @@ func _draw() -> void:
 	# El combate manual ya representa cada enemigo y su frente dentro del campo.
 	# Los marcadores cardinales de fuera de cuadro se reservan al modo heredado.
 	if _manual_tree_control_enabled():
+		_draw_arena_frame()
 		return
 	var counts: Array[int] = [0, 0, 0, 0]
 	var vertical: bool = size.x < 700 and size.y > size.x
@@ -163,3 +164,18 @@ func _draw() -> void:
 		var tip: Vector2 = position_at_edge + direction * 28
 		draw_colored_polygon(PackedVector2Array([tip, tip - direction * 7 + direction.orthogonal() * 5, tip - direction * 7 - direction.orthogonal() * 5]), Color("e5bb73"))
 		draw_string(ThemeDB.fallback_font, position_at_edge + Vector2(-5, 6), str(counts[side]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("fff0cb"))
+
+
+func _draw_arena_frame() -> void:
+	# Bandas superior e inferior: un borde sombreado las funde con el mapa sin
+	# estirar el terreno ni recortar los frentes laterales.
+	var band: float = minf(size.y * 0.24, 150.0)
+	if band <= 1.0:
+		return
+	var steps: int = 10
+	var slice: float = band / float(steps) + 1.0
+	for index: int in range(steps):
+		var t: float = float(index) / float(steps)
+		var alpha: float = 0.42 * (1.0 - t)
+		draw_rect(Rect2(0.0, t * band, size.x, slice), Color(0.05, 0.10, 0.08, alpha))
+		draw_rect(Rect2(0.0, size.y - (t + 1.0 / float(steps)) * band, size.x, slice), Color(0.05, 0.10, 0.08, alpha))

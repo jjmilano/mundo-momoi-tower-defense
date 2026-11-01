@@ -14,7 +14,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G03 — director de hordas con ritmo | verificado | pendiente | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
 | G04 — builds que transforman el combate | verificado | pendiente | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
 | G05 — enemigos y jefe con contrajuego | verificado | pendiente | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
-| G06 — HUD orgánico y presentación | pendiente | — | — |
+| G06 — HUD orgánico y presentación | verificado | pendiente | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
 | G07 — guardianes y armería visual | pendiente | — | — |
 | G08 — progreso y economía | pendiente | — | — |
 | G09 — expresividad audiovisual | pendiente | — | — |
@@ -348,6 +348,51 @@ se siente esponja o demasiado castigable, ajustar los tres valores de `data/enem
 inmunidades ni daño oculto.
 
 Siguiente paquete: G06 — HUD orgánico y presentación del santuario.
+
+## G06 — reporte de cierre
+
+Paquete/corte: G06 — HUD orgánico y presentación del santuario.
+
+HEAD inicial → final: `7c72821` → commit de G06.
+
+Problema reproducido o hipótesis: las bandas verticales del encuadre se leían como un hueco; los números
+flotantes podían tapar la retícula; la recompensa no separaba total y conversión.
+
+Cambio y por qué mejora una decisión/lectura:
+- El encuadre manual dibuja un borde sombreado arriba y abajo (`arena_camera._draw_arena_frame`) que funde
+  las bandas con el mapa sin estirar el terreno ni recortar los frentes laterales.
+- Prioridad de dibujo: efectos → señales de objetivo → motas/partículas/números → retícula y área efectiva.
+  La retícula y el área de impacto quedan por encima de los números y la decoración.
+- Resultado: total de luz y botón «Ver desglose» que despliega las líneas (victoria/avance, pieza o
+  duplicado convertido, gemas, santuario desbloqueado y saldo). El botón cambia a «Ocultar desglose».
+- La acción principal del resultado sigue siendo «Defender otra vez»; «Volver al refugio» queda secundaria.
+  El estado de registro incompleto mantiene su aviso y la recompensa pendiente se reintenta por el diario.
+
+Proyección mundo→pantalla documentada: mundo de 900×760 alrededor de `CENTER (450,350)`; zoom =
+`min(ancho/900, alto/760)`; el terreno mide 1600×1066 y los frentes laterales entran a ±315 del centro más
+el radio del enemigo. En modo manual la cámara no permite arrastre; en pantallas altas aparecen bandas que
+ahora se enmarcan con el borde sombreado. No se estiran sprites ni se recortan frentes.
+
+Archivos propios: `scripts/arena_camera.gd`, `scripts/battle_view.gd`, `scripts/main.gd`,
+`tests/iteration_16_visual_fixture.gd` (informe de recompensa y captura del desglose).
+
+Pruebas ejecutadas y salida: regresión completa 14 suites con 479 comprobaciones en verde
+(`evidence/iteracion-17/g06/*.log`). El fixture visual informa `reward_lines` no vacío y
+`breakdown_button_text = "Ocultar desglose"` tras pulsar el botón; capturas en 320×568, 393×844, 844×393 y
+1440×900 (`battle-g06-final-*.png`, `result-g06-final-*.png`, `result-breakdown-g06-final-393x844.png`).
+Las áreas táctiles de 44 px siguen cubiertas por `iteration_16_hud_flow`.
+
+Evidencia visual/medición, condiciones y límites: `SubViewport` en esta PC; no es un teléfono físico. La
+calidad reducida se apoya en «Movimiento: mínimo»; no se añadió un selector de calidad separado.
+
+Pendiente humano/dispositivo/audio: revisión visual humana de la arena poblada y del desglose; teléfono
+real.
+
+Riesgos o decisión necesaria: el borde sombreado es sutil; si en una pantalla real no basta, se puede
+ampliar la banda o añadir decoración segura, pero sin recortar frentes. El desglose añade una fila al
+resultado; en 320×568 el resultado ya usa scroll.
+
+Siguiente paquete: G07 — guardianes y armería con interacción visual.
 
 ## Plantilla de reporte por paquete
 
