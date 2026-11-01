@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scenario_id": "iteration_16_autumn",
-  "content_version": "16.1-horde-pilot",
+  "content_version": "17.0-director",
   "rules_version": "16.0.1",
   "run_progression": true,
   "continuous_encounter": true,
@@ -24,7 +24,9 @@
           "sector": 1,
           "enemies": [
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 1
         },
         {
           "id": "autumn-c1-02",
@@ -32,7 +34,9 @@
           "sector": 1,
           "enemies": [
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 1
         },
         {
           "id": "autumn-c1-03",
@@ -43,7 +47,9 @@
             "sprout",
             "sprout",
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 2
         },
         {
           "id": "autumn-c1-04",
@@ -53,8 +59,13 @@
             "sprout",
             "runner",
             "sprout",
-            "runner"
-          ]
+            "runner",
+            "brute"
+          ],
+          "role": "front",
+          "pressure": 2,
+          "priority": "brute",
+          "response_s": 3
         },
         {
           "id": "autumn-c1-05",
@@ -65,7 +76,9 @@
             "sprout",
             "sprout",
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 2
         },
         {
           "id": "autumn-c1-06",
@@ -77,7 +90,11 @@
             "runner",
             "runner"
           ],
-          "warning_s": 2
+          "warning_s": 2,
+          "role": "threat",
+          "pressure": 2,
+          "priority": "runner",
+          "response_s": 2
         }
       ]
     },
@@ -96,7 +113,9 @@
             "runner",
             "sprout",
             "runner"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 2
         },
         {
           "id": "autumn-c2-02",
@@ -107,7 +126,11 @@
             "runner",
             "runner",
             "runner"
-          ]
+          ],
+          "role": "threat",
+          "pressure": 2,
+          "priority": "runner",
+          "response_s": 2
         },
         {
           "id": "autumn-c2-03",
@@ -118,7 +141,11 @@
             "sprout",
             "sprout"
           ],
-          "warning_s": 3
+          "warning_s": 3,
+          "role": "threat",
+          "pressure": 2,
+          "priority": "shaman",
+          "response_s": 3
         },
         {
           "id": "autumn-c2-04",
@@ -130,17 +157,36 @@
             "runner",
             "sprout",
             "runner",
-            "runner"
-          ]
+            "runner",
+            "brute"
+          ],
+          "role": "front",
+          "pressure": 3,
+          "priority": "brute",
+          "response_s": 4
+        },
+        {
+          "id": "autumn-c2-truce",
+          "at": 38,
+          "sector": 0,
+          "enemies": [],
+          "role": "truce",
+          "pressure": 0,
+          "duration_s": 4
         },
         {
           "id": "autumn-c2-05",
           "at": 44,
           "sector": 3,
           "enemies": [
-            "elite"
+            "elite",
+            "shaman"
           ],
-          "warning_s": 4
+          "warning_s": 4,
+          "role": "front",
+          "pressure": 3,
+          "priority": "elite",
+          "response_s": 4
         },
         {
           "id": "autumn-c2-06",
@@ -152,7 +198,9 @@
             "sprout",
             "runner"
           ],
-          "warning_s": 2
+          "warning_s": 2,
+          "role": "swarm",
+          "pressure": 2
         }
       ]
     },
@@ -171,7 +219,9 @@
             "runner",
             "runner",
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 2
         },
         {
           "id": "autumn-c3-02",
@@ -180,7 +230,11 @@
           "enemies": [
             "boss_autumn"
           ],
-          "warning_s": 6
+          "warning_s": 6,
+          "role": "front",
+          "pressure": 3,
+          "priority": "boss_autumn",
+          "response_s": 6
         },
         {
           "id": "autumn-c3-03",
@@ -191,7 +245,11 @@
             "runner",
             "runner"
           ],
-          "warning_s": 3
+          "warning_s": 3,
+          "role": "threat",
+          "pressure": 2,
+          "priority": "shaman",
+          "response_s": 3
         },
         {
           "id": "autumn-c3-04",
@@ -202,7 +260,11 @@
             "runner",
             "runner",
             "runner"
-          ]
+          ],
+          "role": "threat",
+          "pressure": 2,
+          "priority": "runner",
+          "response_s": 2
         },
         {
           "id": "autumn-c3-05",
@@ -215,7 +277,9 @@
             "sprout",
             "runner",
             "sprout"
-          ]
+          ],
+          "role": "swarm",
+          "pressure": 3
         }
       ]
     }

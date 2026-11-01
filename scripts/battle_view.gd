@@ -527,6 +527,8 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	match kind:
 		"boss_warning": encounter_toast = "JEFE · %.0f s" % maxf(1.0, amount)
 		"elite_warning": encounter_toast = "ÉLITE · %.0f s" % maxf(1.0, amount)
+		"threat_warning": encounter_toast = "AMENAZA · %.0f s" % maxf(1.0, amount)
+		"truce": encounter_toast = "LA HORDA SE REPLIEGA · %.0f s" % maxf(1.0, amount)
 		"boss_telegraph": encounter_toast = "JEFE · " + ("PULSO DE COPA" if amount >= 2.2 else "GOLPE DE RAÍZ")
 		"boss_phase": encounter_toast = "JEFE · FASE 2"
 		"boss_defeated": encounter_toast = "JEFE DERROTADO"

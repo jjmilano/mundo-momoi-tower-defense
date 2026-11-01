@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "scenario_id": "iteration_17_stress",
+  "content_version": "17.0-stress-fixture",
+  "rules_version": "16.0.1",
+  "run_progression": true,
+  "continuous_encounter": true,
+  "duration_s": 39,
+  "phase_duration": 13,
+  "core_health": 100000,
+  "live_enemy_cap": 60,
+  "spawn_queue_limit": 60,
+  "boss_id": "boss",
+  "boss_chapter": 3,
+  "waves": [
+    {
+      "chapter_id": "stress_a",
+      "name": "Presión 25",
+      "events": [
+        {
+          "id": "stress-25",
+          "at": 0,
+          "sector": 0,
+          "role": "swarm",
+          "pressure": 3,
+          "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout"]
+        }
+      ]
+    },
+    {
+      "chapter_id": "stress_b",
+      "name": "Presión 40",
+      "events": [
+        {
+          "id": "stress-40",
+          "at": 0,
+          "sector": 1,
+          "role": "swarm",
+          "pressure": 3,
+          "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout"]
+        }
+      ]
+    },
+    {
+      "chapter_id": "stress_c",
+      "name": "Presión 60",
+      "events": [
+        {
+          "id": "stress-60",
+          "at": 0,
+          "sector": 2,
+          "role": "swarm",
+          "pressure": 3,
+          "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout"]
+        },
+        {
+          "id": "stress-boss",
+          "at": 6,
+          "sector": 3,
+          "role": "front",
+          "pressure": 3,
+          "priority": "boss",
+          "warning_s": 2,
+          "enemies": ["boss"]
+        }
+      ]
+    }
+  ]
+}

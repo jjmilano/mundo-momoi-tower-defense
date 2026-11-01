@@ -204,6 +204,13 @@ var run_wave_elapsed: float = 0.0
 var run_wave_cleared: bool = false
 var run_live_enemy_cap: int = 60
 var run_spawn_queue: Array[Dictionary] = []
+var run_truce_remaining: float = 0.0
+var run_spawn_cooldown: float = 0.0
+var run_spawn_interval: float = 0.12
+var run_deferred_events: Dictionary = {}
+var run_deferred_total: int = 0
+var run_discarded_total: int = 0
+var run_max_defer_s: float = 8.0
 var run_barrier_hp: float = 0.0
 var run_barrier_remaining: float = 0.0
 var basic_attack_counts: Array[int] = []
@@ -449,7 +456,13 @@ func _validate_content() -> Array[String]:
 				encounter_event_ids[encounter_event_id] = true
 			if not _is_integer_value(sector_value) or int(sector_value) < 0 or int(sector_value) > 3:
 				errors.append("Fase %d, encuentro %d: sector inválido." % [phase_index + 1, event_index + 1])
-			if not kinds is Array or kinds.is_empty():
+			var event_role: String = str(event.get("role", "swarm"))
+			if event_role not in ["swarm", "front", "threat", "truce"]:
+				errors.append("Fase %d, encuentro %d: rol de director inválido." % [phase_index + 1, event_index + 1])
+			if event_role == "truce":
+				if float(event.get("duration_s", 0.0)) <= 0.0:
+					errors.append("Fase %d, encuentro %d: la tregua no declara duración." % [phase_index + 1, event_index + 1])
+			elif not kinds is Array or kinds.is_empty():
 				errors.append("Fase %d, encuentro %d: falta una lista de enemigos." % [phase_index + 1, event_index + 1])
 			elif kinds is Array:
 				for kind: Variant in kinds:
@@ -821,6 +834,11 @@ func setup(config: Dictionary) -> void:
 	run_wave_elapsed = 0.0
 	run_wave_cleared = false
 	run_spawn_queue.clear()
+	run_truce_remaining = 0.0
+	run_spawn_cooldown = 0.0
+	run_deferred_events.clear()
+	run_deferred_total = 0
+	run_discarded_total = 0
 	boss_spawned = false
 	boss_defeated = false
 	boss_kills = 0
@@ -1332,6 +1350,8 @@ func step(dt: float) -> void:
 		run_wave_elapsed += dt
 		run_barrier_remaining = maxf(0.0, run_barrier_remaining - dt)
 		if run_barrier_remaining <= 0.0: run_barrier_hp = 0.0
+	run_truce_remaining = maxf(0.0, run_truce_remaining - dt)
+	run_spawn_cooldown = maxf(0.0, run_spawn_cooldown - dt)
 	affinity_barrier_cooldown_remaining = maxf(0.0, affinity_barrier_cooldown_remaining - dt)
 	wave_banner_timer = maxf(0.0, wave_banner_timer - dt)
 	for index: int in range(4): shields[index] = maxf(0.0, shields[index] - dt)
@@ -1442,7 +1462,34 @@ func _advance_continuous_encounter() -> void:
 			_emit_encounter_warning(event, event_time)
 		if run_wave_elapsed + 0.0001 < event_time:
 			break
+		var role: String = str(event.get("role", "swarm"))
+		if role == "truce":
+			var truce_duration: float = maxf(1.0, float(event.get("duration_s", 4.0)))
+			run_truce_remaining = maxf(run_truce_remaining, truce_duration)
+			_record_event("director_truce", {"event_id": event_id, "duration_s": truce_duration, "chapter": run_wave_index})
+			feedback.emit("truce", CENTER, truce_duration, Color("cfe0b5"))
+			encounter_cursor += 1
+			continue
 		var kinds: Array = event.get("enemies", [])
+		var boss_member: bool = encounter_boss_id in kinds
+		var available: int = spawn_queue_limit - run_spawn_queue.size()
+		if not boss_member and kinds.size() > available:
+			# No se parte un evento para llenar huecos: se difiere entero y se conserva su composición.
+			var first_deferred: float = float(run_deferred_events.get(event_id, run_wave_elapsed))
+			run_deferred_events[event_id] = first_deferred
+			if run_wave_elapsed - first_deferred > run_max_defer_s:
+				run_discarded_total += 1
+				_record_event("director_discarded", {"event_id": event_id, "role": role, "deferred_s": snappedf(run_wave_elapsed - first_deferred, 0.1), "chapter": run_wave_index})
+				encounter_cursor += 1
+				run_deferred_events.erase(event_id)
+				continue
+			if not bool(event.get("_deferred_logged", false)):
+				event["_deferred_logged"] = true
+				run_deferred_total += 1
+				_record_event("director_deferred", {"event_id": event_id, "role": role, "queued": run_spawn_queue.size(), "limit": spawn_queue_limit, "chapter": run_wave_index})
+			break
+		run_deferred_events.erase(event_id)
+		_record_event("director_event", {"event_id": event_id, "role": role, "pressure": int(event.get("pressure", 1)), "priority": str(event.get("priority", "")), "response_s": float(event.get("response_s", 0.0)), "chapter": run_wave_index, "at_s": snappedf(run_wave_elapsed, 0.1), "enemies": kinds.duplicate()})
 		for member: int in range(kinds.size()):
 			var enemy_kind: String = str(kinds[member])
 			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
@@ -1483,10 +1530,13 @@ func _emit_encounter_warning(event: Dictionary, event_time: float) -> void:
 	elif "elite" in kinds:
 		warning_kind = "elite_warning"
 		tint = Color("efbd79")
+	elif "shaman" in kinds or "brute" in kinds:
+		warning_kind = "threat_warning"
+		tint = Color("e7a26f")
 	var side: int = clampi(int(event.get("sector", 0)), 0, 3)
 	var position: Vector2 = CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * 285.0
 	feedback.emit(warning_kind, position, maxf(0.0, event_time - run_wave_elapsed), tint)
-	_record_event("encounter_warning", {"event_id": event_id, "enemy_kinds": kinds.duplicate(), "at_s": event_time, "warning_s": float(event.get("warning_s", 0.0))})
+	_record_event("encounter_warning", {"event_id": event_id, "enemy_kinds": kinds.duplicate(), "role": str(event.get("role", "swarm")), "priority": str(event.get("priority", "")), "at_s": event_time, "warning_s": float(event.get("warning_s", 0.0))})
 
 
 func _complete_continuous_chapter(chapter_index: int) -> void:
@@ -1531,11 +1581,16 @@ func _apply_temporary_chapter_loot(chapter_index: int, chapter_id: String, loot_
 		pending_loot.erase(pending_loot.back())
 
 func _drain_run_spawn_queue() -> void:
-	while not run_spawn_queue.is_empty() and enemies.size() < run_live_enemy_cap:
+	if run_truce_remaining > 0.0:
+		return
+	var spawned_now: int = 0
+	while not run_spawn_queue.is_empty() and enemies.size() < run_live_enemy_cap and spawned_now < 2 and run_spawn_cooldown <= 0.0:
 		var entry: Dictionary = run_spawn_queue.pop_front()
 		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), int(entry.get("wave_id", run_wave_index)), str(entry.get("event_id", "")))
 		enemies[-1]["angle"] = int(entry.get("sector", 0)) * PI / 2.0 - PI / 2.0 + float(entry.get("angle_offset", 0.0))
 		spawned += 1
+		spawned_now += 1
+		run_spawn_cooldown = run_spawn_interval
 
 func _update_completed_waves() -> void:
 	if run_progression_enabled:

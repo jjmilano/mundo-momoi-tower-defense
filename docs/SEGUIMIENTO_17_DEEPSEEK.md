@@ -11,7 +11,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G00 — baseline, índice de pruebas y fixtures | verificado | `6159293` | `tests/iteration_17_fixtures.gd` (36 checks) y `evidence/iteracion-17/fixtures/manifest.json` |
 | G01 — apuntado y lectura del guardián activo | verificado | pendiente | `tests/iteration_17_control.gd` (25 checks) y capturas `g01-*`; incluye corrección P0 de plantilla de tres guardianes |
 | G02 — calibración de clases y cobertura | verificado | pendiente | Matriz de 30 microcasos y 80 escenarios completos; sin cambio de cifras porque la aceptación se cumple |
-| G03 — director de hordas con ritmo | pendiente | — | — |
+| G03 — director de hordas con ritmo | verificado | pendiente | Roles, tregua, diferido acotado, avisos y estrés 25/40/60; 19 checks y escenarios antes/después |
 | G04 — builds que transforman el combate | pendiente | — | — |
 | G05 — enemigos y jefe con contrajuego | pendiente | — | — |
 | G06 — HUD orgánico y presentación | pendiente | — | — |
@@ -191,6 +191,64 @@ revisar la composición y los tiempos del encuentro (especialmente otoño) antes
 alcance; no se tocó su radio.
 
 Siguiente paquete: G03 — director de hordas con ritmo.
+
+## G03 — reporte de cierre
+
+Paquete/corte: G03 — director de hordas con ritmo.
+
+HEAD inicial → final: `d6c91f9` → commit de G03.
+
+Problema reproducido o hipótesis: el calendario existente encadenaba eventos por tiempo sin declarar rol ni
+presión, descartaba entradas al llenar la cola y podía vaciar la cola en un frame tras una pausa. Otoño y el
+claro se diferenciaban sobre todo por sector y jefe.
+
+Cambio y por qué mejora una decisión/lectura:
+- Cada evento declara `role` (`swarm`, `front`, `threat`, `truce`), `pressure`, `priority` y `response_s`.
+  El registro de combate guarda `director_event`, `director_truce`, `director_deferred` y
+  `director_discarded` para poder leer frentes y picos.
+- Tregua de 4 s a mitad del cruce en ambos santuarios: deja de entrar refuerzos, muestra «LA HORDA SE
+  REPLIEGA» y no exige abrir un menú.
+- Un evento que no cabe entero en la cola se difiere completo (no se parte su composición) hasta 8 s; si
+  excede el límite se descarta y queda registrado. El jefe conserva prioridad y desplaza un común.
+- La cola se drena como máximo a 1 enemigo cada ~0,15 s, así que reanudar no descarga todo en un frame.
+- Avisos `threat_warning` para Chamán y Demoledor; se suman a los de jefe y élite.
+- Otoño incorpora Demoledores en dos frentes y un Chamán junto al élite; el claro mantiene enjambres y el
+  élite. La prioridad cambia por composición, no por multiplicar vida.
+
+Archivos propios: `scripts/battle.gd`, `scripts/battle_view.gd`,
+`data/scenarios/iteration_16_horde.json`, `data/scenarios/iteration_16_autumn.json`,
+`tests/iteration_17_director.gd`, `tests/iteration_17_stress.gd`,
+`tests/data/scenarios/iteration_17_stress.json`.
+
+Pruebas ejecutadas y salida: `iteration_17_director` 19/19; regresión completa 12 suites y 435
+comprobaciones en verde (`evidence/iteracion-17/g03/*.log`). El escenario de estrés local valida y mide
+(`evidence/iteracion-17/g03/stress.json`):
+
+| Enemigos | Media ms | p95 ms | Máximo ms | Vivos al final |
+| --- | --- | --- | --- | --- |
+| 25 | 0,46 | 2,19 | 5,31 | 24 |
+| 40 | 0,81 | 4,99 | 7,64 | 39 |
+| 60 | 1,46 | 10,52 | 15,13 | 59 |
+
+Es simulación headless en esta PC; no son FPS de navegador ni de teléfono.
+
+Escenarios completos antes/después (`evidence/iteracion-17/g02/full-scenarios-{before,after}-g03.json`):
+la plantilla inicial sigue ganando 5/5 con política explícita y perdiendo 5/5 sin input. Claro: 0,86 de
+vida media con apuntado inmediato (igual); otoño: 0,94 (antes 0,96). Tres guardianes: claro 0,99, otoño
+0,95. La tregua y el escalonamiento no rompen la viabilidad; el cambio de otoño es pequeño y no demuestra
+dificultad para personas.
+
+Evidencia visual: `evidence/iteracion-17/g03/capture-run-result.png` (victoria automática con el director
+nuevo, 152,1 s, 50 bajas, contenido `17.0-director`).
+
+Pendiente humano/dispositivo/audio: ninguna sesión humana; la lectura de la tregua y de los avisos necesita
+observación real.
+
+Riesgos o decisión necesaria: la tregua sólo corta refuerzos; si en pruebas humanas no se percibe como
+respiro, se puede añadir una pausa de daño enemigo explícita. El diferido de 8 s es una política de
+producción; los eventos descartados quedan en el registro para revisarlos.
+
+Siguiente paquete: G04 — builds que transforman el combate.
 
 ## Plantilla de reporte por paquete
 

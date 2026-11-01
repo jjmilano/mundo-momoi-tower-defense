@@ -1,0 +1,1252 @@
+{
+	"rows": [
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.78,
+			"elapsed": 156.4,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 151.9,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 150.8,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 151.9,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.78,
+			"elapsed": 156.4,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.75,
+			"elapsed": 158.5,
+			"finished": true,
+			"kills": 49,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.87,
+			"elapsed": 154.0,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.87,
+			"elapsed": 151.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.88,
+			"elapsed": 153.1,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.75,
+			"elapsed": 158.5,
+			"finished": true,
+			"kills": 49,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 151.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 152.2,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.91,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 14,
+			"policy": "idle",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.99,
+			"elapsed": 160.9,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 151.9,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 159.1,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 158.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 151.9,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "nearest",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.96,
+			"elapsed": 163.1,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.96,
+			"elapsed": 159.5,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.96,
+			"elapsed": 161.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.96,
+			"elapsed": 161.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.97,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 160.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 158.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 158.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 51.8,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": false
+		},
+		{
+			"core": 0.9,
+			"elapsed": 149.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 146.1,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 141.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 144.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 149.0,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.86,
+			"elapsed": 151.2,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 10,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 146.9,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 9,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 143.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 9,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.95,
+			"elapsed": 145.2,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 9,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.86,
+			"elapsed": 151.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 10,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 150.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 5,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 146.5,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 142.9,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 5,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 145.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 150.0,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.92,
+			"elapsed": 149.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 144.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 149.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 150.2,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 9,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 144.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.8,
+			"elapsed": 153.4,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 11,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.81,
+			"elapsed": 148.0,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 10,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.8,
+			"elapsed": 153.4,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 11,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.85,
+			"elapsed": 151.2,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 9,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.94,
+			"elapsed": 145.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 9,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 150.9,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 7,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 145.4,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 150.9,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 7,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 150.0,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 7,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 145.4,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		}
+	],
+	"seeds": [
+		42,
+		7319,
+		20261020,
+		7,
+		99
+	],
+	"step": 0.05
+}

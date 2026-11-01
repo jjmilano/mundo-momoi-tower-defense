@@ -1,0 +1,4 @@
+# Archivos que regenera tests/iteration_17_fixtures.gd en cada ejecución.
+*.bak
+*-working.json
+*-working.json.*

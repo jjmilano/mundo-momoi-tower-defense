@@ -2,7 +2,7 @@
 	"rows": [
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -17,7 +17,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -32,7 +32,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -47,7 +47,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -62,7 +62,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -77,10 +77,10 @@
 		},
 		{
 			"core": 0.78,
-			"elapsed": 158.3,
+			"elapsed": 156.4,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
+			"kills": 45,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 42,
@@ -125,7 +125,7 @@
 			"elapsed": 151.9,
 			"finished": true,
 			"kills": 45,
-			"maximum_alive": 7,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 7,
@@ -137,10 +137,10 @@
 		},
 		{
 			"core": 0.78,
-			"elapsed": 158.3,
+			"elapsed": 156.4,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
+			"kills": 45,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 99,
@@ -151,11 +151,11 @@
 			"won": true
 		},
 		{
-			"core": 0.76,
-			"elapsed": 158.6,
+			"core": 0.75,
+			"elapsed": 158.5,
 			"finished": true,
 			"kills": 49,
-			"maximum_alive": 8,
+			"maximum_alive": 7,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_horde",
 			"seed": 42,
@@ -166,8 +166,8 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 154.1,
+			"core": 0.87,
+			"elapsed": 154.0,
 			"finished": true,
 			"kills": 45,
 			"maximum_alive": 7,
@@ -181,8 +181,8 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 151.4,
+			"core": 0.87,
+			"elapsed": 151.3,
 			"finished": true,
 			"kills": 45,
 			"maximum_alive": 7,
@@ -196,11 +196,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 153.2,
+			"core": 0.88,
+			"elapsed": 153.1,
 			"finished": true,
 			"kills": 45,
-			"maximum_alive": 8,
+			"maximum_alive": 7,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_horde",
 			"seed": 7,
@@ -211,11 +211,11 @@
 			"won": true
 		},
 		{
-			"core": 0.76,
-			"elapsed": 158.6,
+			"core": 0.75,
+			"elapsed": 158.5,
 			"finished": true,
 			"kills": 49,
-			"maximum_alive": 8,
+			"maximum_alive": 7,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_horde",
 			"seed": 99,
@@ -226,7 +226,7 @@
 			"won": true
 		},
 		{
-			"core": 0.9,
+			"core": 0.91,
 			"elapsed": 152.3,
 			"finished": true,
 			"kills": 45,
@@ -241,7 +241,7 @@
 			"won": true
 		},
 		{
-			"core": 0.9,
+			"core": 0.91,
 			"elapsed": 152.3,
 			"finished": true,
 			"kills": 45,
@@ -256,8 +256,8 @@
 			"won": true
 		},
 		{
-			"core": 0.9,
-			"elapsed": 150.4,
+			"core": 0.91,
+			"elapsed": 151.3,
 			"finished": true,
 			"kills": 45,
 			"maximum_alive": 6,
@@ -286,7 +286,7 @@
 			"won": true
 		},
 		{
-			"core": 0.9,
+			"core": 0.91,
 			"elapsed": 152.3,
 			"finished": true,
 			"kills": 45,
@@ -302,7 +302,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 54.2,
+			"elapsed": 54.4,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -318,7 +318,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 54.2,
+			"elapsed": 54.4,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -334,7 +334,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 54.2,
+			"elapsed": 54.4,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -350,7 +350,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 54.2,
+			"elapsed": 54.4,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -366,7 +366,7 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 54.2,
+			"elapsed": 54.4,
 			"finished": true,
 			"kills": 0,
 			"maximum_alive": 14,
@@ -382,10 +382,10 @@
 		},
 		{
 			"core": 0.99,
-			"elapsed": 161.8,
+			"elapsed": 160.9,
 			"finished": true,
 			"kills": 50,
-			"maximum_alive": 7,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 42,
@@ -414,10 +414,10 @@
 		},
 		{
 			"core": 0.99,
-			"elapsed": 160.0,
+			"elapsed": 159.1,
 			"finished": true,
 			"kills": 50,
-			"maximum_alive": 7,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 20261020,
@@ -449,7 +449,7 @@
 			"elapsed": 151.9,
 			"finished": true,
 			"kills": 45,
-			"maximum_alive": 7,
+			"maximum_alive": 6,
 			"policy": "nearest",
 			"scenario": "iteration_16_horde",
 			"seed": 99,
@@ -461,11 +461,11 @@
 			"won": true
 		},
 		{
-			"core": 0.97,
+			"core": 0.96,
 			"elapsed": 163.1,
 			"finished": true,
 			"kills": 50,
-			"maximum_alive": 8,
+			"maximum_alive": 7,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_horde",
 			"seed": 42,
@@ -477,7 +477,7 @@
 			"won": true
 		},
 		{
-			"core": 0.98,
+			"core": 0.96,
 			"elapsed": 159.5,
 			"finished": true,
 			"kills": 50,
@@ -493,62 +493,14 @@
 			"won": true
 		},
 		{
-			"core": 0.97,
+			"core": 0.96,
 			"elapsed": 161.3,
 			"finished": true,
 			"kills": 50,
-			"maximum_alive": 8,
+			"maximum_alive": 7,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_horde",
 			"seed": 20261020,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.97,
-			"elapsed": 161.3,
-			"finished": true,
-			"kills": 50,
-			"maximum_alive": 8,
-			"policy": "delayed_1s",
-			"scenario": "iteration_16_horde",
-			"seed": 7,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.98,
-			"elapsed": 152.3,
-			"finished": true,
-			"kills": 45,
-			"maximum_alive": 8,
-			"policy": "delayed_1s",
-			"scenario": "iteration_16_horde",
-			"seed": 99,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.94,
-			"elapsed": 160.8,
-			"finished": true,
-			"kills": 50,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_horde",
-			"seed": 42,
 			"team": [
 				"archer",
 				"mage",
@@ -558,9 +510,57 @@
 		},
 		{
 			"core": 0.96,
-			"elapsed": 162.7,
+			"elapsed": 161.3,
 			"finished": true,
 			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.97,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
+			"maximum_alive": 7,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_horde",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.99,
+			"elapsed": 160.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_horde",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 152.3,
+			"finished": true,
+			"kills": 45,
 			"maximum_alive": 6,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_horde",
@@ -573,8 +573,8 @@
 			"won": true
 		},
 		{
-			"core": 0.94,
-			"elapsed": 159.1,
+			"core": 0.99,
+			"elapsed": 158.6,
 			"finished": true,
 			"kills": 50,
 			"maximum_alive": 6,
@@ -589,11 +589,11 @@
 			"won": true
 		},
 		{
-			"core": 0.94,
-			"elapsed": 167.4,
+			"core": 0.99,
+			"elapsed": 158.6,
 			"finished": true,
 			"kills": 50,
-			"maximum_alive": 7,
+			"maximum_alive": 6,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_horde",
 			"seed": 7,
@@ -605,8 +605,8 @@
 			"won": true
 		},
 		{
-			"core": 0.99,
-			"elapsed": 152.7,
+			"core": 1.0,
+			"elapsed": 152.3,
 			"finished": true,
 			"kills": 45,
 			"maximum_alive": 6,
@@ -622,10 +622,10 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
-			"maximum_alive": 14,
+			"maximum_alive": 15,
 			"policy": "idle",
 			"scenario": "iteration_16_autumn",
 			"seed": 42,
@@ -637,10 +637,10 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
-			"maximum_alive": 14,
+			"maximum_alive": 15,
 			"policy": "idle",
 			"scenario": "iteration_16_autumn",
 			"seed": 7319,
@@ -652,10 +652,10 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
-			"maximum_alive": 14,
+			"maximum_alive": 15,
 			"policy": "idle",
 			"scenario": "iteration_16_autumn",
 			"seed": 20261020,
@@ -667,10 +667,10 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
-			"maximum_alive": 14,
+			"maximum_alive": 15,
 			"policy": "idle",
 			"scenario": "iteration_16_autumn",
 			"seed": 7,
@@ -682,10 +682,10 @@
 		},
 		{
 			"core": 0.0,
-			"elapsed": 51.7,
+			"elapsed": 51.8,
 			"finished": true,
 			"kills": 0,
-			"maximum_alive": 14,
+			"maximum_alive": 15,
 			"policy": "idle",
 			"scenario": "iteration_16_autumn",
 			"seed": 99,
@@ -696,11 +696,11 @@
 			"won": false
 		},
 		{
-			"core": 0.91,
-			"elapsed": 149.5,
+			"core": 0.9,
+			"elapsed": 149.1,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
+			"kills": 52,
+			"maximum_alive": 8,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
 			"seed": 42,
@@ -711,10 +711,10 @@
 			"won": true
 		},
 		{
-			"core": 0.99,
-			"elapsed": 145.9,
+			"core": 0.92,
+			"elapsed": 146.1,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 7,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
@@ -726,10 +726,10 @@
 			"won": true
 		},
 		{
-			"core": 0.99,
-			"elapsed": 143.2,
+			"core": 1.0,
+			"elapsed": 141.6,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 7,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
@@ -741,10 +741,10 @@
 			"won": true
 		},
 		{
-			"core": 0.99,
-			"elapsed": 144.6,
+			"core": 1.0,
+			"elapsed": 144.3,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 7,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
@@ -756,11 +756,11 @@
 			"won": true
 		},
 		{
-			"core": 0.91,
-			"elapsed": 149.5,
+			"core": 0.9,
+			"elapsed": 149.0,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
+			"kills": 52,
+			"maximum_alive": 8,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
 			"seed": 99,
@@ -771,11 +771,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 150.2,
+			"core": 0.86,
+			"elapsed": 151.2,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
+			"kills": 52,
+			"maximum_alive": 10,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 42,
@@ -786,11 +786,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 146.6,
+			"core": 0.9,
+			"elapsed": 146.9,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
+			"kills": 52,
+			"maximum_alive": 9,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 7319,
@@ -801,11 +801,11 @@
 			"won": true
 		},
 		{
-			"core": 0.97,
-			"elapsed": 143.0,
+			"core": 0.99,
+			"elapsed": 143.3,
 			"finished": true,
-			"kills": 47,
-			"maximum_alive": 8,
+			"kills": 50,
+			"maximum_alive": 9,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 20261020,
@@ -816,10 +816,10 @@
 			"won": true
 		},
 		{
-			"core": 0.97,
+			"core": 0.95,
 			"elapsed": 145.2,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 9,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
@@ -831,244 +831,244 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
+			"core": 0.86,
+			"elapsed": 151.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 10,
+			"policy": "delayed_1s",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 150.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 5,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 146.5,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 142.9,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 5,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 145.6,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.9,
+			"elapsed": 150.0,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 6,
+			"policy": "switch_reachable",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage"
+			],
+			"won": true
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 7,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.0,
+			"elapsed": 54.4,
+			"finished": true,
+			"kills": 0,
+			"maximum_alive": 15,
+			"policy": "idle",
+			"scenario": "iteration_16_autumn",
+			"seed": 99,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": false
+		},
+		{
+			"core": 0.92,
+			"elapsed": 149.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 42,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 1.0,
+			"elapsed": 144.3,
+			"finished": true,
+			"kills": 50,
+			"maximum_alive": 7,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 7319,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
+			"elapsed": 149.1,
+			"finished": true,
+			"kills": 52,
+			"maximum_alive": 8,
+			"policy": "nearest",
+			"scenario": "iteration_16_autumn",
+			"seed": 20261020,
+			"team": [
+				"archer",
+				"mage",
+				"sentinel"
+			],
+			"won": true
+		},
+		{
+			"core": 0.92,
 			"elapsed": 150.2,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
-			"policy": "delayed_1s",
+			"kills": 52,
+			"maximum_alive": 9,
+			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
-			"seed": 99,
+			"seed": 7,
 			"team": [
 				"archer",
-				"mage"
-			],
-			"won": true
-		},
-		{
-			"core": 0.86,
-			"elapsed": 149.6,
-			"finished": true,
-			"kills": 47,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_autumn",
-			"seed": 42,
-			"team": [
-				"archer",
-				"mage"
+				"mage",
+				"sentinel"
 			],
 			"won": true
 		},
 		{
 			"core": 1.0,
-			"elapsed": 146.0,
+			"elapsed": 144.3,
 			"finished": true,
-			"kills": 47,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_autumn",
-			"seed": 7319,
-			"team": [
-				"archer",
-				"mage"
-			],
-			"won": true
-		},
-		{
-			"core": 1.0,
-			"elapsed": 142.5,
-			"finished": true,
-			"kills": 47,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_autumn",
-			"seed": 20261020,
-			"team": [
-				"archer",
-				"mage"
-			],
-			"won": true
-		},
-		{
-			"core": 1.0,
-			"elapsed": 145.1,
-			"finished": true,
-			"kills": 47,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_autumn",
-			"seed": 7,
-			"team": [
-				"archer",
-				"mage"
-			],
-			"won": true
-		},
-		{
-			"core": 0.86,
-			"elapsed": 149.6,
-			"finished": true,
-			"kills": 47,
-			"maximum_alive": 6,
-			"policy": "switch_reachable",
-			"scenario": "iteration_16_autumn",
-			"seed": 99,
-			"team": [
-				"archer",
-				"mage"
-			],
-			"won": true
-		},
-		{
-			"core": 0.0,
-			"elapsed": 54.2,
-			"finished": true,
-			"kills": 0,
-			"maximum_alive": 14,
-			"policy": "idle",
-			"scenario": "iteration_16_autumn",
-			"seed": 42,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": false
-		},
-		{
-			"core": 0.0,
-			"elapsed": 54.2,
-			"finished": true,
-			"kills": 0,
-			"maximum_alive": 14,
-			"policy": "idle",
-			"scenario": "iteration_16_autumn",
-			"seed": 7319,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": false
-		},
-		{
-			"core": 0.0,
-			"elapsed": 54.2,
-			"finished": true,
-			"kills": 0,
-			"maximum_alive": 14,
-			"policy": "idle",
-			"scenario": "iteration_16_autumn",
-			"seed": 20261020,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": false
-		},
-		{
-			"core": 0.0,
-			"elapsed": 54.2,
-			"finished": true,
-			"kills": 0,
-			"maximum_alive": 14,
-			"policy": "idle",
-			"scenario": "iteration_16_autumn",
-			"seed": 7,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": false
-		},
-		{
-			"core": 0.0,
-			"elapsed": 54.2,
-			"finished": true,
-			"kills": 0,
-			"maximum_alive": 14,
-			"policy": "idle",
-			"scenario": "iteration_16_autumn",
-			"seed": 99,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": false
-		},
-		{
-			"core": 0.91,
-			"elapsed": 149.5,
-			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
-			"policy": "nearest",
-			"scenario": "iteration_16_autumn",
-			"seed": 42,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.99,
-			"elapsed": 145.0,
-			"finished": true,
-			"kills": 47,
-			"maximum_alive": 7,
-			"policy": "nearest",
-			"scenario": "iteration_16_autumn",
-			"seed": 7319,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.91,
-			"elapsed": 149.5,
-			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
-			"policy": "nearest",
-			"scenario": "iteration_16_autumn",
-			"seed": 20261020,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.91,
-			"elapsed": 149.5,
-			"finished": true,
-			"kills": 49,
-			"maximum_alive": 7,
-			"policy": "nearest",
-			"scenario": "iteration_16_autumn",
-			"seed": 7,
-			"team": [
-				"archer",
-				"mage",
-				"sentinel"
-			],
-			"won": true
-		},
-		{
-			"core": 0.99,
-			"elapsed": 145.0,
-			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 7,
 			"policy": "nearest",
 			"scenario": "iteration_16_autumn",
@@ -1081,11 +1081,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 149.8,
+			"core": 0.8,
+			"elapsed": 153.4,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
+			"kills": 52,
+			"maximum_alive": 11,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 42,
@@ -1097,11 +1097,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 145.7,
+			"core": 0.81,
+			"elapsed": 148.0,
 			"finished": true,
-			"kills": 47,
-			"maximum_alive": 7,
+			"kills": 52,
+			"maximum_alive": 10,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 7319,
@@ -1113,11 +1113,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 149.8,
+			"core": 0.8,
+			"elapsed": 153.4,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
+			"kills": 52,
+			"maximum_alive": 11,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 20261020,
@@ -1129,11 +1129,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 149.8,
+			"core": 0.85,
+			"elapsed": 151.2,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 8,
+			"kills": 52,
+			"maximum_alive": 9,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 7,
@@ -1145,11 +1145,11 @@
 			"won": true
 		},
 		{
-			"core": 0.89,
-			"elapsed": 145.7,
+			"core": 0.94,
+			"elapsed": 145.3,
 			"finished": true,
-			"kills": 47,
-			"maximum_alive": 7,
+			"kills": 50,
+			"maximum_alive": 9,
 			"policy": "delayed_1s",
 			"scenario": "iteration_16_autumn",
 			"seed": 99,
@@ -1162,10 +1162,10 @@
 		},
 		{
 			"core": 0.92,
-			"elapsed": 149.2,
+			"elapsed": 150.9,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 6,
+			"kills": 52,
+			"maximum_alive": 7,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_autumn",
 			"seed": 42,
@@ -1178,9 +1178,9 @@
 		},
 		{
 			"core": 1.0,
-			"elapsed": 144.7,
+			"elapsed": 145.4,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 6,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_autumn",
@@ -1194,10 +1194,10 @@
 		},
 		{
 			"core": 0.92,
-			"elapsed": 149.2,
+			"elapsed": 150.9,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 6,
+			"kills": 52,
+			"maximum_alive": 7,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_autumn",
 			"seed": 20261020,
@@ -1210,10 +1210,10 @@
 		},
 		{
 			"core": 0.92,
-			"elapsed": 149.2,
+			"elapsed": 150.0,
 			"finished": true,
-			"kills": 49,
-			"maximum_alive": 6,
+			"kills": 52,
+			"maximum_alive": 7,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_autumn",
 			"seed": 7,
@@ -1226,9 +1226,9 @@
 		},
 		{
 			"core": 1.0,
-			"elapsed": 144.7,
+			"elapsed": 145.4,
 			"finished": true,
-			"kills": 47,
+			"kills": 50,
 			"maximum_alive": 6,
 			"policy": "switch_reachable",
 			"scenario": "iteration_16_autumn",
