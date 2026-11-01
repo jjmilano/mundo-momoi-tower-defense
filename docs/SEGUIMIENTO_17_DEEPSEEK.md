@@ -15,7 +15,7 @@ paquetes y el registro de pruebas; no acredita diversión, equilibrio ni compati
 | G04 — builds que transforman el combate | verificado | pendiente | 12 mejoras y 2 evoluciones auditadas; rutas probadas contra ataques reales y vista compacta a 320×568 |
 | G05 — enemigos y jefe con contrajuego | verificado | pendiente | Auditoría, interrupción y resistencia del jefe; 18 checks y victoria automática conservada |
 | G06 — HUD orgánico y presentación | verificado | pendiente | Marco de bandas, prioridad de dibujo y desglose de recompensa; capturas en cuatro tamaños |
-| G07 — guardianes y armería visual | pendiente | — | — |
+| G07 — guardianes y armería visual | verificado | pendiente | Demostración de patrón con valores reales y armería con 100 piezas; 15 checks |
 | G08 — progreso y economía | pendiente | — | — |
 | G09 — expresividad audiovisual | pendiente | — | — |
 | G10 — rendimiento, arquitectura y legado | pendiente | — | — |
@@ -393,6 +393,44 @@ ampliar la banda o añadir decoración segura, pero sin recortar frentes. El des
 resultado; en 320×568 el resultado ya usa scroll.
 
 Siguiente paquete: G07 — guardianes y armería con interacción visual.
+
+## G07 — reporte de cierre
+
+Paquete/corte: G07 — guardianes y armería con interacción visual.
+
+HEAD inicial → final: `350c927` → commit de G07.
+
+Problema reproducido o hipótesis: la ficha de guardián describía el rol con texto y cifras, pero no mostraba
+la forma del ataque; la armería no se había probado con un inventario grande.
+
+Cambio y por qué mejora una decisión/lectura:
+- La ficha de guardián incorpora `PatternPreview`, una demostración que usa el alcance, la forma (línea,
+  área o cono) y el radio reales de `data/units.json`. No aplica daño ni decide objetivos y respeta
+  «Movimiento: mínimo».
+- La armería conserva selección por ranura, comparación, afinidad, equipar/retirar, venta confirmada, gemas
+  y forja; el scroll y la selección se conservan entre operaciones.
+- La capacidad mostrada sale del perfil (`_capacity()`), no de un tres fijo; se probó con dos guardianes.
+
+Archivos propios: `scripts/pattern_preview.gd` (nuevo), `scripts/refuge_ui.gd`,
+`tests/iteration_17_armory.gd`, `tests/iteration_16_visual_fixture.gd` (opciones `--hub-page` y `--scroll`).
+
+Pruebas ejecutadas y salida: `iteration_17_armory` 15/15 y regresión completa 15 suites con 494
+comprobaciones en verde (`evidence/iteracion-17/g07/*.log`). Comprobaciones clave: 100 piezas de fixture se
+cargan y guardan; la armería muestra al menos 50 piezas compatibles; seleccionar muestra comparación y
+equipar; equipar marca «En uso»; vender acredita luz; equipado y venta persisten al recargar; la capacidad
+sale del perfil; la demostración de cada clase usa alcance, forma y área reales.
+
+Evidencia visual: `hub-g07-team-desktop.png` (ficha con la demostración del patrón) y
+`hub-g07-team.png` (vista móvil con la ficha y las tarjetas de plantilla).
+
+Pendiente humano/dispositivo/audio: revisión visual humana de la ficha y de la armería; teléfono real.
+
+Riesgos o decisión necesaria: la armería sigue siendo una lista vertical con inspector, no una cuadrícula;
+con 100 piezas es navegable pero larga. Cambiar a cuadrícula y añadir orden por reciente/compatible queda
+como mejora posterior si una sesión humana lo pide. No se añadieron fixtures de 6/12 entradas porque sólo
+existen tres definiciones; inventar personajes sería contenido falso.
+
+Siguiente paquete: G08 — progreso y economía.
 
 ## Plantilla de reporte por paquete
 

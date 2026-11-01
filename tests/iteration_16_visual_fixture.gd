@@ -58,6 +58,16 @@ func _run() -> void:
 	report["requested_viewport"] = [viewport_size.x, viewport_size.y]
 	report["tag"] = tag
 	report["hub_page"] = str(app.get("hub_page"))
+	var hub_page_option: String = _option("hub-page", "")
+	if not hub_page_option.is_empty():
+		app.call("_open_hub_page", hub_page_option)
+		await _frames(4)
+		report["hub_page"] = str(app.get("hub_page"))
+	if _option("scroll", "") == "bottom":
+		var scroller: ScrollContainer = _first_scroll(app)
+		if scroller != null:
+			scroller.scroll_vertical = int(scroller.get_v_scroll_bar().max_value)
+			await _frames(3)
 
 	await _capture(render_viewport, "hub")
 
@@ -189,6 +199,16 @@ var _capture_paths: Array[String] = []
 func _frames(count: int) -> void:
 	for _index: int in range(count):
 		await process_frame
+
+
+func _first_scroll(node: Node) -> ScrollContainer:
+	if node is ScrollContainer:
+		return node as ScrollContainer
+	for child: Node in node.get_children():
+		var found: ScrollContainer = _first_scroll(child)
+		if found != null:
+			return found
+	return null
 
 
 func _capture(render_viewport: SubViewport, label: String) -> void:

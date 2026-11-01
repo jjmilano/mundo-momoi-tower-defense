@@ -374,6 +374,14 @@ func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
 	identity.add_child(team_action)
 	_maybe_reveal_selection(face, "hero", hero_id)
 	_build_hero_stats(hero_id, info)
+	_add_divider(_body)
+	_body.add_child(_label("Demostración del patrón", 13, INK))
+	var preview: Control = load("res://scripts/pattern_preview.gd").new()
+	preview.custom_minimum_size = Vector2(0, 96)
+	preview.call("configure", info, hero_id)
+	preview.call("set_reduced_motion", bool(_read("reduced_motion", false)))
+	_body.add_child(preview)
+	_body.add_child(_paragraph("Alcance y forma reales del ataque. La demostración no aplica daño.", 11, MUTED))
 
 
 func _build_hero_stats(hero_id: String, info: Dictionary) -> void:
