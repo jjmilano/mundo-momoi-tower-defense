@@ -1,0 +1,53 @@
+{
+	"area_impact_cue_count": 1,
+	"attack_cue_captured": true,
+	"attack_kind": "ranged",
+	"capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/combat-final-mage-mobile.png",
+	"damaged_enemy_count": 4,
+	"effects": [
+		{
+			"from": [
+				543.210205078125,
+				360.0
+			],
+			"impact_zone": true,
+			"kind": "magic",
+			"splash": 63.0,
+			"to": [
+				692.73046875,
+				371.987213134766
+			]
+		}
+	],
+	"failures": [],
+	"fixture": "tests/g09_attack_visual_fixture.gd",
+	"flight_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/flight-final-mage-mobile.png",
+	"hp_after": [
+		30.0,
+		30.0,
+		30.0,
+		12.0,
+		200.0
+	],
+	"hp_before": [
+		46.0,
+		46.0,
+		46.0,
+		28.0,
+		200.0
+	],
+	"impact_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/impact-final-mage-mobile.png",
+	"in_range": true,
+	"pause_freezes_attack_cue": true,
+	"reduced_motion": false,
+	"reduced_motion_stays_centered": true,
+	"splash_radius": 63.0,
+	"tag": "final-mage-mobile",
+	"unit": "mage",
+	"viewport": [
+		393,
+		844
+	],
+	"windup_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/windup-final-mage-mobile.png",
+	"windup_precedes_attack": true
+}

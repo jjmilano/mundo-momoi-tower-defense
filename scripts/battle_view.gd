@@ -1,6 +1,8 @@
 extends Node2D
 
 const MANUAL_MELEE_HALF_ANGLE: float = 0.62
+const ATTACK_CUE_DURATION: float = 0.28
+const ATTACK_WINDUP_WINDOW: float = 0.18
 ## Layered sanctuary presentation with procedural cues. Gameplay belongs to Battle.
 const CENTER := Vector2(450, 350)
 const RADII := [175.0]
@@ -44,6 +46,7 @@ var guardian_previous_by_id: Dictionary = {}
 var guardian_attack_cues: Dictionary = {}
 var signature_target_cues: Dictionary = {}
 var impact_marks: Array[Dictionary] = []
+var attack_impact_cues: Dictionary = {}
 var latest_status: Dictionary = {}
 
 func set_preview_skill(index: int) -> void:
@@ -131,8 +134,17 @@ func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: St
 	var offset: Vector2 = Vector2.ZERO
 	if not reduced_motion and guardian_attack_cues.has(identity):
 		var cue: Dictionary = guardian_attack_cues[identity]
-		var progress: float = 1.0 - clampf(float(cue.get("life", 0.0)) / 0.22, 0.0, 1.0)
-		offset = Vector2(cue.get("direction", Vector2.RIGHT)) * sin(progress * PI) * 4.0
+		var duration: float = maxf(0.01, float(cue.get("duration", ATTACK_CUE_DURATION)))
+		var progress: float = 1.0 - clampf(float(cue.get("life", 0.0)) / duration, 0.0, 1.0)
+		var draw_back: float = -2.0 * smoothstep(0.0, 0.2, progress) if progress < 0.2 else 0.0
+		var release: float = 0.0
+		if progress >= 0.2 and progress < 0.62:
+			release = lerpf(-2.0, 1.0, smoothstep(0.2, 0.62, progress))
+		elif progress >= 0.62:
+			release = lerpf(1.0, 0.0, smoothstep(0.62, 1.0, progress))
+		var reach: float = 5.5 if key == "sentinel" else (4.2 if key == "archer" else 3.4)
+		var pose: float = (draw_back if progress < 0.2 else release) * reach
+		offset = Vector2(cue.get("direction", Vector2.RIGHT)) * pose
 	if not identity.is_empty():
 		draw_arc(feet + Vector2(0, 3), 19, 0, TAU, 24, Color("e5d6a7", 0.7), 1.5, true)
 	var destination: Rect2 = Rect2(feet + offset - Vector2(actor_size.x * 0.5, actor_size.y), actor_size)
@@ -317,16 +329,58 @@ func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, i
 		draw_string(ThemeDB.fallback_font, alert + Vector2(-3, 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("263a32"))
 	var attack: Dictionary = guardian_attack_cues.get(identity, {})
 	if not attack.is_empty():
-		var progress: float = 0.0 if reduced_motion else 1.0 - float(attack.life) / 0.22
+		var duration: float = maxf(0.01, float(attack.get("duration", ATTACK_CUE_DURATION)))
+		var progress: float = 0.0 if reduced_motion else 1.0 - clampf(float(attack.life) / duration, 0.0, 1.0)
 		var attack_direction: Vector2 = attack.get("direction", Vector2.RIGHT)
 		var angle: float = attack_direction.angle()
-		var opacity: float = 1.0 if reduced_motion else clampf(float(attack.life) / 0.22, 0.0, 1.0)
-		if str(attack.get("kind", "")) == "slash":
-			draw_arc(position_now + Vector2(0, -14), 24, angle - 0.7 + progress * 0.35, angle + 0.7 + progress * 0.35, 18, Color("f7df9e", opacity), 3.5, true)
+		var opacity: float = 0.42 if reduced_motion else clampf(float(attack.life) / duration, 0.0, 1.0)
+		var unit_id: String = str(attack.get("unit", ""))
+		var ui: float = _ui_scale()
+		if unit_id == "sentinel":
+			var recovery: float = 1.0 - absf(progress * 2.0 - 1.0)
+			var sword: Vector2 = position_now + Vector2(0, -20) + attack_direction * (12.0 + recovery * 4.0)
+			draw_line(sword - attack_direction.orthogonal() * 6.0, sword + attack_direction * 8.0, Color("fff0c1", opacity * 0.9), 2.4 * ui, true)
+			draw_arc(position_now + Vector2(0, -12), 21.0, angle - 0.58 + progress * 0.12, angle + 0.12 + progress * 0.58, 18, Color("f7df9e", opacity), 2.8 * ui, true)
+		elif unit_id == "mage":
+			var hand: Vector2 = position_now + Vector2(17, -27) + attack_direction * 5.0
+			draw_circle(hand, (4.0 + progress * 2.0) * ui, Color("c9b8ff", opacity * 0.3), true, -1, true)
+			draw_arc(hand, (7.0 + progress * 2.0) * ui, 0, TAU, 16, Color("e7ddff", opacity * 0.86), 1.4 * ui, true)
 		else:
-			var hand: Vector2 = position_now + Vector2(0, -21) + attack_direction * 10.0
-			draw_circle(hand, 5.0 + progress * 4.0, Color("f2d27f", opacity * 0.45), true, -1, true)
-			draw_arc(hand, 8.0 + progress * 3.0, 0, TAU, 14, Color("fff0bd", opacity), 1.5, true)
+			var hand: Vector2 = position_now + Vector2(12, -12) + attack_direction * 9.0
+			var draw_amount: float = 1.0 - absf(progress * 2.0 - 1.0)
+			draw_line(hand - attack_direction * 10.0, hand + attack_direction * (4.0 + draw_amount * 5.0), Color("f4d994", opacity * 0.85), 1.8 * ui, true)
+			draw_arc(hand, (4.0 + progress * 2.0) * ui, 0, TAU, 14, Color("fff0bd", opacity), 1.3 * ui, true)
+
+
+func _guardian_windup_progress(guardian: Dictionary, active: bool) -> float:
+	if reduced_motion or world == null or world.paused or bool(world.get("awaiting_choice")) or not bool(world.get("running")):
+		return 0.0
+	var firing: bool = bool(world.get("manual_firing")) if active else str(guardian.get("state", "")) == "ENGAGE"
+	if not firing:
+		return 0.0
+	var timer: float = float(guardian.get("attack_timer", 0.0))
+	if timer <= 0.0 or timer >= ATTACK_WINDUP_WINDOW:
+		return 0.0
+	return clampf(1.0 - timer / ATTACK_WINDUP_WINDOW, 0.0, 1.0)
+
+
+func _draw_guardian_windup(unit_id: String, position_now: Vector2, direction: Vector2, charge: float) -> void:
+	if charge <= 0.0:
+		return
+	var tint: Color = Color("83e4c8") if unit_id == "archer" else (Color("c0acf2") if unit_id == "mage" else Color("e7b76d"))
+	var ui: float = _ui_scale()
+	var alpha: float = 0.22 + charge * 0.48
+	if unit_id == "archer":
+		var hand: Vector2 = position_now + Vector2(12, -16)
+		draw_arc(hand, 10.0 * ui, direction.angle() - 0.46, direction.angle() + 0.46, 16, Color(tint, alpha), 1.6 * ui, true)
+		draw_line(hand - direction.orthogonal() * 5.0 * ui, hand + direction * 10.0 * ui, Color("f5f0d7", alpha), 1.4 * ui, true)
+	elif unit_id == "mage":
+		var focus: Vector2 = position_now + Vector2(17, -32)
+		draw_circle(focus, (3.0 + charge * 2.0) * ui, Color(tint, alpha * 0.45), true, -1, true)
+		draw_arc(focus, (5.0 + charge * 3.0) * ui, 0.0, TAU * charge, 20, Color(tint, alpha), 1.6 * ui, true)
+	else:
+		var blade: Vector2 = position_now + Vector2(15, -20)
+		draw_arc(blade, (8.0 + charge * 5.0) * ui, direction.angle() - 0.55, direction.angle() - 0.08, 12, Color(tint, alpha), 2.0 * ui, true)
 
 func _draw_guardian_target_cues() -> void:
 	for guardian: Dictionary in guardian_visual_states:
@@ -385,6 +439,8 @@ func _draw_signature_target_cues() -> void:
 func set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
 	shake = 0.0
+	if reduced_motion:
+		flashes.clear()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -434,6 +490,11 @@ func _process(delta: float) -> void:
 			for i in range(pool.size() - 1, -1, -1):
 				if pool[i].life <= 0:
 					pool.remove_at(i)
+		for cue_key: Variant in attack_impact_cues.keys():
+			var impact_cue: Dictionary = attack_impact_cues[cue_key]
+			impact_cue.life = maxf(0.0, float(impact_cue.get("life", 0.0)) - dt)
+			if float(impact_cue.life) <= 0.0:
+				attack_impact_cues.erase(cue_key)
 		for raw_id: Variant in threat_cues.keys():
 			var cue: Dictionary = threat_cues[raw_id]
 			cue["life"] = float(cue.get("life", 0.0)) - dt
@@ -511,7 +572,13 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 	if slot < 0 or slot >= world.team.size():
 		return
 	var guardian: Dictionary = _guardian_for_slot(slot)
-	if guardian.is_empty() or _guardian_position(slot, guardian).distance_to(origin) > 2.0:
+	if guardian.is_empty():
+		return
+	var slot_origin: Vector2 = _guardian_position(slot, guardian)
+	var manual_origin: Vector2 = Vector2(world.call("_manual_attack_origin", slot)) if world.has_method("_manual_attack_origin") else slot_origin
+	var matches_slot: bool = slot_origin.distance_to(origin) <= 2.0
+	var matches_manual: bool = manual_origin.distance_to(origin) <= 2.0
+	if not matches_slot and not matches_manual:
 		return
 	var identity: String = _guardian_identity(guardian, slot)
 	var target: Vector2 = origin + Vector2.RIGHT
@@ -520,7 +587,109 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 		if effect_origin.distance_to(origin) <= 2.0:
 			target = effect.get("to", target)
 			break
-	guardian_attack_cues[identity] = {"life": 0.22, "kind": kind, "direction": (target - origin).normalized()}
+	var melee_half_angle: float = MANUAL_MELEE_HALF_ANGLE
+	if world.has_method("_basic_melee_half_angle"):
+		melee_half_angle = float(world.call("_basic_melee_half_angle", slot))
+	guardian_attack_cues[identity] = {
+		"life": ATTACK_CUE_DURATION,
+		"duration": ATTACK_CUE_DURATION,
+		"kind": kind,
+		"unit": str(world.team[slot]),
+		"direction": (target - origin).normalized(),
+		"origin": origin,
+		"reach": origin.distance_to(target),
+		"half_angle": melee_half_angle
+	}
+
+
+func _attack_unit_for_tint(tint: Color) -> String:
+	if world == null:
+		return ""
+	var raw_units: Variant = world.get("unit_defs")
+	if not raw_units is Dictionary:
+		return ""
+	for unit_id: String in ["archer", "mage", "sentinel"]:
+		var definition: Dictionary = raw_units.get(unit_id, {})
+		if Color(str(definition.get("color", "000000"))).to_html() == tint.to_html():
+			return unit_id
+	return ""
+
+
+func _impact_source(family: String, point: Vector2, tint: Color) -> Dictionary:
+	var best: Dictionary = {}
+	var best_distance: float = INF
+	if world == null:
+		return best
+	for effect: Dictionary in world.effects:
+		var slot: int = int(effect.get("source_slot", -1))
+		if slot < 0 or slot >= world.team.size() or str(world.team[slot]) != family:
+			continue
+		var effect_color: Color = effect.get("color", Color.WHITE)
+		if effect_color.to_html() != tint.to_html():
+			continue
+		var center: Vector2 = effect.get("to", point)
+		var radius: float = maxf(float(effect.get("manual_splash", 0.0)), float(effect.get("splash", 0.0)))
+		var distance: float = center.distance_to(point)
+		if family == "mage" and radius > 0.0 and distance > radius + 32.0:
+			continue
+		if family != "mage" and distance > 54.0:
+			continue
+		if distance < best_distance:
+			best_distance = distance
+			var origin: Vector2 = effect.get("from", center)
+			best = {
+				"center": center,
+				"radius": radius,
+				"direction": (center - origin).normalized(),
+				"source_slot": slot,
+				"key": "%s:%d:%d:%d:%d" % [family, roundi(origin.x), roundi(origin.y), roundi(center.x), roundi(center.y)]
+			}
+	return best
+
+
+func _record_attack_impact(kind: String, point: Vector2, tint: Color) -> void:
+	var family: String = _attack_unit_for_tint(tint)
+	var source: Dictionary = _impact_source(family, point, tint)
+	if family == "mage":
+		var radius: float = float(source.get("radius", 0.0))
+		if radius > 0.0:
+			var center: Vector2 = source.get("center", point)
+			var key: String = str(source.get("key", "mage:%d:%d" % [roundi(center.x), roundi(center.y)]))
+			if not attack_impact_cues.has(key) and attack_impact_cues.size() >= 8:
+				attack_impact_cues.erase(attack_impact_cues.keys()[0])
+			attack_impact_cues[key] = {"p": center, "life": 0.36, "duration": 0.36, "radius": radius, "color": tint}
+			return
+	if impact_marks.size() >= 24:
+		impact_marks.pop_front()
+	impact_marks.append({
+		"p": point,
+		"life": 0.28,
+		"color": tint,
+		"family": family,
+		"direction": source.get("direction", _attacker_direction(family, point)),
+		"hit": kind == "hit"
+	})
+
+
+func _attacker_direction(family: String, point: Vector2) -> Vector2:
+	if family == "sentinel" and bool(world.get("manual_tree_control")):
+		var controlled_slot: int = int(world.call("_controlled_guardian_slot")) if world.has_method("_controlled_guardian_slot") else -1
+		if controlled_slot >= 0 and controlled_slot < world.team.size():
+			var preview: Dictionary = world.get_manual_aim_preview(controlled_slot)
+			var manual_direction: Vector2 = preview.get("direction", Vector2.RIGHT)
+			if not manual_direction.is_zero_approx():
+				return manual_direction
+	var nearest_direction: Vector2 = Vector2.RIGHT
+	var nearest_distance: float = INF
+	for slot: int in range(world.team.size()):
+		if str(world.team[slot]) != family:
+			continue
+		var origin: Vector2 = _guardian_position(slot, _guardian_for_slot(slot))
+		var distance: float = origin.distance_to(point)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_direction = origin.direction_to(point)
+	return nearest_direction if not nearest_direction.is_zero_approx() else Vector2.RIGHT
 
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
 	var encounter_toast: String = ""
@@ -566,9 +735,11 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	if pulses.size() > 16:
 		pulses.pop_front()
 	if kind == "hit":
-		flashes.append({"p": point, "life": 0.16})
-		impact_marks.append({"p": point, "life": 0.28, "color": tint, "amount": amount})
-		if impact_marks.size() > 24: impact_marks.pop_front()
+		if not reduced_motion:
+			flashes.append({"p": point, "life": 0.16})
+		_record_attack_impact(kind, point, tint)
+	if kind == "miss":
+		_record_attack_impact(kind, point, tint)
 	if kind in ["hit", "heal"] and labels.size() < 8:
 		var crowded: bool = false
 		for label: Dictionary in labels:
@@ -847,9 +1018,12 @@ func _draw_hero(slot: int) -> void:
 	var bob := 0.0 if reduced_motion else sin(clock * 2.4 + slot * 2) * 0.5 + absf(stride) * 0.4
 	_ellipse(base + Vector2(2, 7), Vector2(16, 6), Color(0.06, 0.13, 0.09, 0.55))
 	var p := base + Vector2(0, roundf(bob))
+	var windup: float = _guardian_windup_progress(guardian, active)
+	var aim_direction: Vector2 = _guardian_attack_direction(guardian, base, active)
 	if painted_art and _draw_painted_actor(key, p, 67.0, identity, Color.WHITE, active):
 		if active:
 			_draw_manual_selection_ring(base)
+		_draw_guardian_windup(key, base, aim_direction, windup)
 		_draw_guardian_state_overlay(guardian, base, identity)
 		return
 	draw_set_transform(p, 0, Vector2.ONE * 1.14)
@@ -894,7 +1068,20 @@ func _draw_hero(slot: int) -> void:
 	draw_set_transform(Vector2.ZERO)
 	if active:
 		_draw_manual_selection_ring(base)
+	_draw_guardian_windup(key, base, aim_direction, windup)
 	_draw_guardian_state_overlay(guardian, base, identity)
+
+
+func _guardian_attack_direction(guardian: Dictionary, base: Vector2, active: bool) -> Vector2:
+	var target: Vector2 = base + hero_motion_direction.get(_guardian_identity(guardian, int(guardian.get("slot", -1))), Vector2.UP)
+	if active and bool(world.get("manual_aim_valid")):
+		target = world.get("manual_aim_world_position")
+	else:
+		var enemy: Dictionary = _enemy_by_id(int(guardian.get("target_id", -1)))
+		if not enemy.is_empty():
+			target = _enemy_world_position(enemy)
+	var direction: Vector2 = base.direction_to(target)
+	return direction if not direction.is_zero_approx() else Vector2.UP
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
@@ -1097,18 +1284,36 @@ func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 func _draw_effects() -> void:
 	for effect: Dictionary in world.effects:
 		var duration: float = float(effect.get("duration", 0.18 if float(effect.life) <= 0.18 else 0.4))
-		var progress := clampf(1.0 - float(effect.life) / duration, 0, 1)
+		var progress: float = clampf(1.0 - float(effect.life) / maxf(0.01, duration), 0.0, 1.0)
+		if bool(effect.get("manual_projectile", false)):
+			progress = clampf(float(effect.get("manual_travelled", 0.0)) / maxf(1.0, float(effect.get("manual_distance", 1.0))), 0.0, 1.0)
 		var start: Vector2 = effect.from
 		var target: Vector2 = effect.to
 		var p := start.lerp(target, progress)
 		var tint: Color = effect.color
 		var direction := (target - start).normalized()
+		var family: String = _effect_unit(effect)
 		if str(effect.get("kind", "")) == "slash":
+			var cue: Dictionary = _attack_cue_at_origin(start)
 			var angle: float = direction.angle()
-			var reach: float = minf(90.0, start.distance_to(target))
-			draw_arc(start, reach, angle - PI / 4.0, angle + PI / 4.0, 18, Color(tint, 1.0 - progress), 4, true)
-			var tip: Vector2 = start + Vector2.from_angle(angle - PI / 4.0 + progress * PI / 2.0) * reach
-			draw_line(start + (tip - start) * 0.55, tip, Color("f7edcd", 1.0 - progress), 3, true)
+			var half_angle: float = clampf(float(cue.get("half_angle", MANUAL_MELEE_HALF_ANGLE)), 0.28, 1.05)
+			var reach: float = minf(90.0, float(cue.get("reach", start.distance_to(target))))
+			var sweep_progress: float = 0.5 if reduced_motion else smoothstep(0.0, 1.0, progress)
+			var sweep_span: float = lerpf(0.16, half_angle * 2.0, sweep_progress)
+			var sweep_center: float = lerpf(angle - half_angle, angle + half_angle, sweep_progress)
+			var sweep_start: float = sweep_center - sweep_span * 0.5
+			var sweep_end: float = sweep_center + sweep_span * 0.5
+			var opacity: float = 0.38 if reduced_motion else maxf(0.0, 1.0 - progress * 0.72)
+			var origin: Vector2 = start + Vector2(0, -12)
+			var radius: float = maxf(20.0, reach * (0.7 + progress * 0.3))
+			var full_wedge := PackedVector2Array([origin])
+			for segment: int in range(13):
+				var a: float = lerpf(angle - half_angle, angle + half_angle, float(segment) / 12.0)
+				full_wedge.append(origin + Vector2.from_angle(a) * radius)
+			draw_colored_polygon(full_wedge, Color(tint, opacity * 0.1))
+			draw_arc(origin, radius, angle - half_angle, angle + half_angle, 24, Color(tint, opacity * 0.34), 1.55 * _ui_scale(), true)
+			draw_arc(origin, radius, sweep_start, sweep_end, 20, Color(tint, opacity), 3.4 * _ui_scale(), true)
+			draw_arc(origin, radius * 0.86, sweep_start + 0.05, sweep_end - 0.05, 18, Color("fff1c7", opacity * 0.72), 1.35 * _ui_scale(), true)
 			continue
 		# Sector powers resolve instantly; show their impact at the target immediately.
 		# Only normal attacks travel and apply damage on arrival.
@@ -1118,13 +1323,32 @@ func _draw_effects() -> void:
 			draw_arc(target, 6 + progress * 22, 0, TAU, 24, Color(tint, opacity), 2, true)
 			draw_line(target + Vector2(-7, -7) * opacity, target + Vector2(7, 7) * opacity, Color(tint, opacity), 2, true)
 			continue
-		if str(effect.get("kind", "")) == "magic" or (not effect.has("kind") and float(effect.get("splash", 0)) > 0):
-			draw_circle(p, 9, Color(tint, 0.12), true, -1, true)
-			draw_circle(p, 3.5, tint, true, -1, true)
-			draw_line(start.lerp(target, maxf(0, progress - 0.2)), p, Color(tint, 0.6), 3, true)
+		if family == "mage" or str(effect.get("kind", "")) == "magic" or (not effect.has("kind") and float(effect.get("splash", 0)) > 0):
+			var ui: float = _ui_scale()
+			var trail_start: Vector2 = start.lerp(target, maxf(0.0, progress - 0.16))
+			draw_line(trail_start, p, Color(tint, 0.48), 2.2 * ui, true)
+			draw_circle(p, 8.0 * ui, Color(tint, 0.16), true, -1, true)
+			draw_circle(p, 3.6 * ui, tint, true, -1, true)
+			draw_arc(p, 6.4 * ui, 0.0, TAU, 16, Color("f2eaff", 0.88), 1.2 * ui, true)
+			for mote: int in range(2):
+				var tail_point: Vector2 = p - direction * (7.0 + float(mote) * 5.0) * ui + direction.orthogonal() * (float(mote) * 2.5 - 1.0) * ui
+				draw_circle(tail_point, 1.5 * ui, Color(tint, 0.72 - float(mote) * 0.18), true, -1, true)
+		elif family == "archer":
+			var ui: float = _ui_scale()
+			var side: Vector2 = direction.orthogonal()
+			var tail: Vector2 = p - direction * 13.0 * ui
+			var tip: Vector2 = p + direction * 5.0 * ui
+			draw_line(tail, tip, Color(tint, 0.48), 4.0 * ui, true)
+			draw_line(tail, tip, Color("fff0cf"), 1.65 * ui, true)
+			_poly([tip + direction * 3.5 * ui, p + side * 2.7 * ui, p - side * 2.7 * ui], tint.lightened(0.35))
+			draw_line(tail - direction * 1.0 * ui + side * 2.2 * ui, tail + direction * 4.0 * ui, Color(tint, 0.8), 1.2 * ui, true)
+			draw_line(tail - direction * 1.0 * ui - side * 2.2 * ui, tail + direction * 4.0 * ui, Color(tint, 0.8), 1.2 * ui, true)
+			if int(effect.get("manual_hits_remaining", 1)) > 1:
+				draw_line(tail - direction * 6.0 * ui + side * 3.0 * ui, tail - direction * 1.5 * ui, Color(tint, 0.38), 1.0 * ui, true)
 		else:
-			draw_line(p - direction * 17, p, tint, 2, true)
-			_poly([p + direction * 4, p - direction * 4 + direction.orthogonal() * 3, p - direction * 4 - direction.orthogonal() * 3], tint.lightened(0.3))
+			var ui: float = _ui_scale()
+			draw_line(p - direction * 17.0 * ui, p, tint, 2.0 * ui, true)
+			_poly([p + direction * 4.0 * ui, p - direction * 4.0 * ui + direction.orthogonal() * 3.0 * ui, p - direction * 4.0 * ui - direction.orthogonal() * 3.0 * ui], tint.lightened(0.3))
 	for pulse in pulses:
 		var progress := 1 - float(pulse.life) / 0.7
 		var radius: float = minf(315, maxf(35, float(pulse.radius)))
@@ -1156,11 +1380,58 @@ func _draw_effects() -> void:
 		var point: Vector2 = mark.p
 		var opacity: float = 1.0 if reduced_motion else clampf(float(mark.life) / 0.28, 0.0, 1.0)
 		var tint: Color = Color(mark.color, opacity)
-		var radius: float = 5.0 + age * 12.0
-		draw_arc(point, radius, 0, TAU, 20, tint, 2.2, true)
-		for ray: int in range(4):
-			var direction: Vector2 = Vector2.from_angle(ray * PI / 2 + PI / 4)
-			draw_line(point + direction * (radius + 2.0), point + direction * (radius + 6.0), tint, 1.7, true)
+		var ui: float = _ui_scale()
+		var direction: Vector2 = mark.get("direction", Vector2.RIGHT)
+		var radius: float = (5.0 + age * 6.0) * ui
+		if not bool(mark.get("hit", true)):
+			draw_arc(point, radius, 0, TAU, 16, Color(tint, 0.6), 1.4 * ui, true)
+			continue
+		if str(mark.get("family", "")) == "archer":
+			var side: Vector2 = direction.orthogonal()
+			draw_line(point - direction * radius, point + direction * radius, tint, 2.0 * ui, true)
+			draw_line(point - side * radius * 0.72, point + side * radius * 0.72, Color(tint, 0.72), 1.25 * ui, true)
+		elif str(mark.get("family", "")) == "sentinel":
+			var slash_direction: Vector2 = direction.rotated(-0.35)
+			draw_line(point - slash_direction * radius, point + slash_direction * radius, tint, 2.5 * ui, true)
+			draw_line(point - slash_direction.orthogonal() * radius * 0.6, point + slash_direction.orthogonal() * radius * 0.6, Color(tint, 0.65), 1.2 * ui, true)
+		else:
+			draw_arc(point, radius, 0, TAU, 20, tint, 2.0 * ui, true)
+			for ray: int in range(4):
+				var ray_direction: Vector2 = Vector2.from_angle(ray * PI / 2 + PI / 4)
+				draw_line(point + ray_direction * (radius + 1.0 * ui), point + ray_direction * (radius + 4.0 * ui), tint, 1.4 * ui, true)
+	_draw_attack_impact_cues()
+
+
+func _effect_unit(effect: Dictionary) -> String:
+	var slot: int = int(effect.get("source_slot", -1))
+	if slot >= 0 and slot < world.team.size():
+		return str(world.team[slot])
+	return ""
+
+
+func _attack_cue_at_origin(origin: Vector2) -> Dictionary:
+	for slot: int in range(world.team.size()):
+		var guardian: Dictionary = _guardian_for_slot(slot)
+		var identity: String = _guardian_identity(guardian, slot)
+		var cue: Dictionary = guardian_attack_cues.get(identity, {})
+		if not cue.is_empty() and Vector2(cue.get("origin", Vector2.INF)).distance_to(origin) <= 2.0:
+			return cue
+	return {}
+
+
+func _draw_attack_impact_cues() -> void:
+	for key: Variant in attack_impact_cues.keys():
+		var cue: Dictionary = attack_impact_cues[key]
+		var duration: float = maxf(0.01, float(cue.get("duration", 0.36)))
+		var age: float = 0.5 if reduced_motion else 1.0 - clampf(float(cue.life) / duration, 0.0, 1.0)
+		var opacity: float = 0.36 if reduced_motion else clampf(float(cue.life) / duration, 0.0, 1.0)
+		var center: Vector2 = cue.p
+		var radius: float = maxf(8.0, float(cue.radius))
+		var drawn_radius: float = radius * (0.94 + age * 0.06)
+		var tint: Color = cue.color
+		draw_circle(center, drawn_radius * 0.34, Color(tint, opacity * 0.08), true, -1, true)
+		draw_arc(center, drawn_radius, 0.0, TAU, 48, Color(tint, opacity * 0.76), 2.4 * _ui_scale(), true)
+		draw_arc(center, drawn_radius * 0.72, 0.0, TAU, 36, Color("efe8ff", opacity * 0.48), 1.25 * _ui_scale(), true)
 
 
 

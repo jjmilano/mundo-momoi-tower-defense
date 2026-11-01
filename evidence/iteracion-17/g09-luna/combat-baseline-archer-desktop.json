@@ -1,0 +1,43 @@
+{
+	"attack_kind": "ranged",
+	"capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/combat-baseline-archer-desktop.png",
+	"effects": [
+		{
+			"from": [
+				462.0,
+				244.0
+			],
+			"impact_zone": false,
+			"kind": "arrow",
+			"splash": 0.0,
+			"to": [
+				611.520263671875,
+				255.987197875977
+			]
+		}
+	],
+	"fixture": "tests/g09_attack_visual_fixture.gd",
+	"hp_after": [
+		25.0,
+		46.0,
+		46.0,
+		28.0,
+		200.0
+	],
+	"hp_before": [
+		46.0,
+		46.0,
+		46.0,
+		28.0,
+		200.0
+	],
+	"impact_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/impact-baseline-archer-desktop.png",
+	"in_range": true,
+	"splash_radius": 0.0,
+	"tag": "baseline-archer-desktop",
+	"unit": "archer",
+	"viewport": [
+		1440,
+		900
+	]
+}

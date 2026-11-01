@@ -1,0 +1,43 @@
+{
+	"attack_kind": "melee",
+	"capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/combat-baseline-sentinel-mobile.png",
+	"effects": [
+		{
+			"from": [
+				420.69873046875,
+				367.0
+			],
+			"impact_zone": false,
+			"kind": "slash",
+			"splash": 0.0,
+			"to": [
+				525.362915039063,
+				375.391052246094
+			]
+		}
+	],
+	"fixture": "tests/g09_attack_visual_fixture.gd",
+	"hp_after": [
+		16.0,
+		16.0,
+		16.0,
+		28.0,
+		200.0
+	],
+	"hp_before": [
+		46.0,
+		46.0,
+		46.0,
+		28.0,
+		200.0
+	],
+	"impact_capture": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-17/g09-luna/impact-baseline-sentinel-mobile.png",
+	"in_range": true,
+	"splash_radius": 0.0,
+	"tag": "baseline-sentinel-mobile",
+	"unit": "sentinel",
+	"viewport": [
+		393,
+		844
+	]
+}
