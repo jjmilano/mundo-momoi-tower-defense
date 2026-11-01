@@ -24,6 +24,7 @@ Registro de trabajo, 31/10/2026. El plan maestro sigue siendo la referencia de a
 - El motor importó los recursos y exportó Web y Windows sin errores informados. En Chrome de escritorio se abrió el refugio local, se entró a Defender y se observó la retícula tras apuntar; también se compraron una mejora del árbol y un hito de colección.
 - La prueba en navegador mostró símbolos ausentes en las cartas y la pausa. Se sustituyeron por iconos dibujados y texto compatible; se observó una elección de tres cartas y el botón de pausa corregidos en la exportación web. Las pruebas de HUD y flujo también pasan tras el cambio.
 - En esa misma sesión se eligió una carta, se abrió pausa y se confirmó que la mejora y su destinatario aparecen en la lista de build. El tamaño móvil aún no se ha podido comprobar de forma fiable con el navegador disponible.
+- La sesión terminó en derrota y mostró luz, pieza y gemas conservadas. A partir de esa observación se rehízo el fondo del resultado con el paisaje del santuario; el flujo automatizado pasa, pero el nuevo fondo aún requiere revisión visual.
 - Para el límite de tamaño del alojamiento se preparó una versión local con el motor comprimido y los datos en dos partes. Se comprobó que arranca en Chrome; aún no acredita publicación ni soporte en todos los navegadores.
 - Se corrigió la recuperación de un premio pendiente antiguo y las claves de interfaz de forja para identificadores con caracteres especiales.
 

@@ -1891,10 +1891,30 @@ func _gem_reward_message(raw: Variant) -> String:
 func show_result(result: Dictionary, recorded: bool) -> void:
 	last_result_saved = recorded
 	_clear_screen()
-	_set_full_bleed(false)
-	notice_label.show()
-	global_header.show()
+	_set_full_bleed(true)
+	notice_label.hide()
+	global_header.hide()
 	screen = "result"
+	var stage := Control.new()
+	stage.name = "ResultStage"
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.clip_contents = true
+	content.add_child(stage)
+	var background := TextureRect.new()
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var is_autumn: bool = str(result.get("sanctuary_id", active_sanctuary_id)) == "autumn"
+	var background_path: String = "res://assets/iteration16/terrain/santuario-otonio.png" if is_autumn else "res://assets/iteration14/terrain/santuario-cuatro-accesos.png"
+	if ResourceLoader.exists(background_path): background.texture = load(background_path)
+	stage.add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.04, 0.08, 0.065, 0.72)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var holder: Control
 	if compact:
 		var scroll: ScrollContainer = ScrollContainer.new()
@@ -1902,8 +1922,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 		holder = scroll
 	else:
 		holder = CenterContainer.new()
-	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(holder)
+	stage.add_child(holder)
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var safe: Vector4i = viewport_adapter.safe_insets() if is_instance_valid(viewport_adapter) and viewport_adapter.has_method("safe_insets") else Vector4i.ZERO
+	holder.offset_left = float(12 + safe.x)
+	holder.offset_top = float(12 + safe.y)
+	holder.offset_right = float(-12 - safe.z)
+	holder.offset_bottom = float(-12 - safe.w)
 	var card: VBoxContainer = _panel(holder, 0 if compact else 680)
 	card.get_parent().size_flags_vertical = Control.SIZE_FILL if compact else Control.SIZE_SHRINK_CENTER
 	var won: bool = bool(result.get("won", false))
@@ -1937,10 +1962,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 		if skipped > 0:
 			card.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
 	card.add_child(_paragraph(reward_message, 16, GOLD))
+	if not recorded:
+		card.add_child(_paragraph("No se pudo guardar el registro completo de esta defensa.", 13, GOLD))
 	card.add_child(_button("Defender otra vez", start_run, true))
 	card.add_child(_button("Volver al refugio", show_hub))
 	_refresh_wallet()
 	set_notice("Resultado y registro de combate guardados." if recorded else "No se pudo guardar el registro completo; la recompensa se procesa por separado.")
+	notice_label.hide()
 	_reveal_screen()
 
 
