@@ -71,6 +71,10 @@ Cada ejecución generó su `visual-*.json` con tamaños, rectángulos y lista `p
 6. **Mercado: crédito visible solo cuando existe.** El botón `Renovar` aparece con créditos; la fuente (defensa completada) está en el tooltip y en `docs/ECONOMIA_22.md`. No hay historial de créditos en UI.
 7. **Datos de fixture.** Las 10 piezas de las capturas provienen de un perfil temporal; el perfil real no se modificó. El fixture está excluido del export.
 
+## Backlog de combate (no implementado en esta entrega)
+
+No se cambió el combate20. Queda como experimento medir el aporte del foco manual con builds de 2 y 3 guardianes, ventanas de poderes y presión legible, sin subir HP a ciegas ni nerfear todo. Campos útiles para la próxima prueba: objetivos alcanzados por golpe, tiempo listo sin blanco, hueco entre ataques, daño por fuente, primer daño al árbol, picos vivos/cola y uso real de poderes. La `nativeperf` previa en RTX3070 no demuestra web ni Android.
+
 ## Build local
 
 - HEAD exportado: `d4fc21ee33ab9fa4f11091d204c2ac0145e5e7dd`.
