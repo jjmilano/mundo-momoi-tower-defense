@@ -23,6 +23,10 @@ class FakeBattle extends RefCounted:
 	func set_controlled_guardian(instance_id: String) -> void:
 		controlled_guardian = instance_id
 
+	func set_selected_guardian(instance_id: String) -> bool:
+		controlled_guardian = instance_id
+		return true
+
 	func cast_instance_ability(instance_id: String, ability_id: String) -> void:
 		last_ability = [instance_id, ability_id]
 
@@ -135,7 +139,7 @@ func _build_fixture() -> void:
 	main.set("battle", fake_battle)
 
 	main.call("_install_run_progression_ui", stage)
-	main.call("_sync_run_controlled_guardian")
+	main.call("_sync_run_selected_guardian")
 	hud = main.get("run_hud") as Control
 	main.call("_on_status", fake_battle.get_status())
 
@@ -252,8 +256,8 @@ func _test_responsive_layouts() -> void:
 	var insets := Vector4i(8, 24, 8, 16)
 	hud.call("set_safe_insets", insets)
 	var fixtures: Array[Dictionary] = [
-		{"size": Vector2(320.0, 568.0), "height": 136.0, "layout": "vertical"},
-		{"size": Vector2(393.0, 844.0), "height": 136.0, "layout": "vertical"},
+		{"size": Vector2(320.0, 568.0), "height": 70.0, "layout": "vertical"},
+		{"size": Vector2(393.0, 844.0), "height": 70.0, "layout": "vertical"},
 		{"size": Vector2(844.0, 393.0), "height": 64.0, "layout": "landscape"},
 		{"size": Vector2(1440.0, 900.0), "height": 82.0, "layout": "desktop"}
 	]

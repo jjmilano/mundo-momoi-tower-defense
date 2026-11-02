@@ -1,6 +1,7 @@
 extends Control
 ## Cámara de presentación. Las posiciones del combate permanecen en su mundo.
 const CENTER := Vector2(450, 350)
+const PORTRAIT_CRITICAL_EXTENT := 720.0
 const GUARDIAN_SELECT_RADIUS := 34.0
 const GESTURE_THRESHOLD := 13.0
 signal guardian_selected(instance_id: String)
@@ -31,13 +32,16 @@ func fit_world() -> void:
 	if _manual_tree_control_enabled():
 		pan = Vector2.ZERO
 	var portrait_view: bool = size.x < 700 and size.y > size.x
+	var visual_node: Variant = world.get("visual")
 	if _manual_tree_control_enabled():
-		# Keep the four approach fronts on screen in both orientations.
-		# A fixed world extent avoids the painted-art zoom from cropping side spawns.
-		zoom_ratio = minf(size.x / 900.0, size.y / 760.0)
+		if portrait_view and str(world.get("combat_profile_id")) == "tree_command_20":
+			# El límite de 720 unidades incluye el spawn radial y margen para el radio enemigo.
+			zoom_ratio = minf(size.x / PORTRAIT_CRITICAL_EXTENT, size.y / PORTRAIT_CRITICAL_EXTENT)
+		else:
+			# En horizontal se mantienen las cuatro entradas completas.
+			zoom_ratio = minf(size.x / 900.0, size.y / 760.0)
 	else:
 		zoom_ratio = maxf(size.x / (680.0 if portrait_view else 1100.0), size.y / (1600.0 if portrait_view else 760.0))
-	var visual_node: Variant = world.get("visual")
 	if not _manual_tree_control_enabled() and is_instance_valid(visual_node) and bool(visual_node.get("painted_art")):
 		# Cover the viewport with the same world proportions; portrait crops and pans.
 		zoom_ratio = maxf(zoom_ratio, size.y / 1000.0)
@@ -116,12 +120,21 @@ func _guardian_at_view_position(view_position: Vector2) -> String:
 	return selected_id
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		if _manual_tree_control_enabled():
-			world.set_manual_aim(world.get("manual_aim_world_position"), false)
-		pressed = false
-		dragged = false
-		pending_guardian_id = ""
+	# Android/iOS informan pausa de aplicación; escritorio puede informar además
+	# pérdida de foco de ventana. Ambos casos comparten la misma limpieza.
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		cancel_active_pointer()
+
+
+func cancel_active_pointer() -> void:
+	# No deja un botón virtual ni un disparo "sostenido" que se reanude solo al
+	# volver: el siguiente gesto debe empezar con una pulsación nueva.
+	if _manual_tree_control_enabled() and world.has_method("set_manual_aim"):
+		world.set_manual_aim(world.get("manual_aim_world_position"), false)
+	pressed = false
+	dragged = false
+	pending_guardian_id = ""
+	last_point = Vector2.ZERO
 
 func _gui_input(event: InputEvent) -> void:
 	# Godot emula ratón desde el toque: procesar un solo flujo evita doble ataque.
@@ -136,6 +149,12 @@ func _gui_input(event: InputEvent) -> void:
 				if pending_guardian_id.is_empty():
 					_set_manual_aim_from_view(event.position, true)
 			else:
+				# Un mouse-up sin pulsación previa (por ejemplo, tras perder el
+				# foco a mitad de gesto) no debe reanudar el disparo ni apuntar.
+				if not pressed:
+					pending_guardian_id = ""
+					dragged = false
+					return
 				pressed = false
 				if not pending_guardian_id.is_empty() and event.position.distance_to(press_point) <= GESTURE_THRESHOLD:
 					# Selecting a model changes only the power recipient; it preserves the tree aim.
@@ -183,6 +202,7 @@ func _draw() -> void:
 	# El combate manual ya representa cada enemigo y su frente dentro del campo.
 	# Los marcadores cardinales de fuera de cuadro se reservan al modo heredado.
 	if _manual_tree_control_enabled():
+		_draw_mobile_terrain_backdrop()
 		_draw_arena_frame()
 		return
 	var counts: Array[int] = [0, 0, 0, 0]
@@ -211,8 +231,7 @@ func _draw() -> void:
 
 
 func _draw_arena_frame() -> void:
-	# Bandas superior e inferior: un borde sombreado las funde con el mapa sin
-	# estirar el terreno ni recortar los frentes laterales.
+	# El sombreado fino funde el recorte de fondo sin tapar los frentes del mundo.
 	var band: float = minf(size.y * 0.24, 150.0)
 	if band <= 1.0:
 		return
@@ -220,6 +239,29 @@ func _draw_arena_frame() -> void:
 	var slice: float = band / float(steps) + 1.0
 	for index: int in range(steps):
 		var t: float = float(index) / float(steps)
-		var alpha: float = 0.42 * (1.0 - t)
+		var alpha: float = 0.28 * (1.0 - t)
 		draw_rect(Rect2(0.0, t * band, size.x, slice), Color(0.05, 0.10, 0.08, alpha))
 		draw_rect(Rect2(0.0, size.y - (t + 1.0 / float(steps)) * band, size.x, slice), Color(0.05, 0.10, 0.08, alpha))
+
+
+func _draw_mobile_terrain_backdrop() -> void:
+	if str(world.get("combat_profile_id")) != "tree_command_20" or not (size.x < 700 and size.y > size.x):
+		return
+	var visual_node: Variant = world.get("visual")
+	if not is_instance_valid(visual_node):
+		return
+	var texture: Texture2D = visual_node.get("terrain_texture")
+	if texture == null or texture.get_width() <= 0 or texture.get_height() <= 0:
+		return
+	var texture_size: Vector2 = texture.get_size()
+	var viewport_aspect: float = size.x / maxf(1.0, size.y)
+	var source: Rect2 = Rect2(Vector2.ZERO, texture_size)
+	if texture_size.x / texture_size.y > viewport_aspect:
+		source.size.x = texture_size.y * viewport_aspect
+		source.position.x = (texture_size.x - source.size.x) * 0.5
+	else:
+		source.size.y = texture_size.x / viewport_aspect
+		source.position.y = (texture_size.y - source.size.y) * 0.5
+	var destination: Rect2 = Rect2(Vector2.ZERO, size)
+	draw_texture_rect_region(texture, destination, source)
+	draw_rect(destination, Color(0.04, 0.08, 0.06, 0.32))

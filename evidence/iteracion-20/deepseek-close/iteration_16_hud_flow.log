@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Iteración 16 · integración visual de HUD ===
+PASS | carga las definiciones reales de guardianes para el HUD
+PASS | main instancia el RunHUD para el flujo Defender
+PASS | Defender no instala el botón de pausa legado
+PASS | el guardián inicial del HUD sincroniza el control de combate
+PASS | el HUD activa la ayuda breve de apuntado al comenzar
+PASS | seleccionar un retrato actualiza main y Battle por ID estable
+PASS | el HUD muestra sólo los dos poderes del guardián enfocado
+PASS | el toque de poder llega a Battle con instancia y habilidad correctas
+PASS | un poder en recarga no se vuelve a enviar a Battle
+PASS | Q/E cambia el héroe activo y mantiene sincronizado Battle
+PASS | el control separado de emergencia llega una vez a Battle
+PASS | la pausa mantiene un control táctil mínimo de 48 px
+PASS | el único control visible de pausa abre el overlay y congela Battle
+PASS | el overlay permite reanudar la defensa
+PASS | la pausa reúne ayuda y abandono en el mismo menú
+PASS | la pausa permite consultar la build
+PASS | la lista de mejoras se despliega sin reanudar combate
+PASS | la lista de mejoras se puede cerrar
+PASS | la opción de sonido refleja el estado actualizado
+PASS | la opción de movimiento reducido se aplica al combate
+PASS | reanudar oculta el panel y vuelve a habilitar Battle
+PASS | no se puede abrir la pausa mientras hay una mejora pendiente
+PASS | vertical usa la altura de HUD acordada
+PASS | vertical mantiene el grupo inferior dentro del viewport
+PASS | vertical respeta el área inferior segura
+PASS | vertical mantiene el área táctil de emergencia
+PASS | vertical mantiene cada poder en tamaño táctil
+PASS | vertical mantiene cada poder en tamaño táctil
+PASS | vertical incorpora el safe inset inferior
+PASS | vertical usa la altura de HUD acordada
+PASS | vertical mantiene el grupo inferior dentro del viewport
+PASS | vertical respeta el área inferior segura
+PASS | vertical mantiene el área táctil de emergencia
+PASS | vertical mantiene cada poder en tamaño táctil
+PASS | vertical mantiene cada poder en tamaño táctil
+PASS | vertical incorpora el safe inset inferior
+PASS | landscape usa la altura de HUD acordada
+PASS | landscape mantiene el grupo inferior dentro del viewport
+PASS | landscape respeta el área inferior segura
+PASS | landscape mantiene el área táctil de emergencia
+PASS | landscape mantiene cada poder en tamaño táctil
+PASS | landscape mantiene cada poder en tamaño táctil
+PASS | landscape incorpora el safe inset inferior
+PASS | desktop usa la altura de HUD acordada
+PASS | desktop mantiene el grupo inferior dentro del viewport
+PASS | desktop respeta el área inferior segura
+PASS | desktop mantiene el área táctil de emergencia
+PASS | desktop mantiene cada poder en tamaño táctil
+PASS | desktop mantiene cada poder en tamaño táctil
+PASS | desktop incorpora el safe inset inferior
+RESULT | PASS | 50 focused checks

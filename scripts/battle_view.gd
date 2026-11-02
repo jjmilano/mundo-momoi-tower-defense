@@ -1397,6 +1397,16 @@ func _draw_effects() -> void:
 		var progress: float = clampf(1.0 - float(effect.life) / maxf(0.01, duration), 0.0, 1.0)
 		if bool(effect.get("manual_projectile", false)):
 			progress = clampf(float(effect.get("manual_travelled", 0.0)) / maxf(1.0, float(effect.get("manual_distance", 1.0))), 0.0, 1.0)
+		if str(effect.get("kind", "")) == "pulse":
+			var pulse_center: Vector2 = effect.get("position", effect.get("to", Vector2.ZERO))
+			var pulse_radius: float = maxf(1.0, float(effect.get("radius", 45.0)))
+			var pulse_opacity: float = 1.0 - progress
+			var pulse_front: float = pulse_radius * lerpf(0.28, 1.0, smoothstep(0.0, 1.0, progress))
+			var pulse_tint: Color = effect.get("color", Color("e3b15b"))
+			draw_circle(pulse_center, pulse_front, Color(pulse_tint, pulse_opacity * 0.13), true, -1, true)
+			draw_arc(pulse_center, pulse_front, 0.0, TAU, 48, Color(pulse_tint, pulse_opacity * 0.94), 2.5 * _ui_scale(), true)
+			draw_arc(pulse_center, pulse_radius, 0.0, TAU, 48, Color(pulse_tint, pulse_opacity * 0.42), 1.4 * _ui_scale(), true)
+			continue
 		var start: Vector2 = effect.from
 		var target: Vector2 = effect.to
 		var p := start.lerp(target, progress)
@@ -1666,6 +1676,10 @@ func _draw_ground_tiles() -> void:
 		draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 2)), Color("c3b3ce") if flower % 3 == 0 else Color("e8c586"))
 
 func _draw_manual_tree_backdrop() -> void:
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if not preview_mode and str(world.get("combat_profile_id")) == "tree_command_20" and viewport_size.x < 700.0 and viewport_size.y > viewport_size.x:
+		# ArenaCamera pinta el fondo recortado; dejar transparentes los márgenes del mapa.
+		return
 	var bounds := Rect2(CENTER - field_size * 0.5, field_size)
 	var map_size: Vector2 = terrain_texture.get_size() * (1600.0 / terrain_texture.get_width()) if painted_art and terrain_texture != null else Vector2(1600, 1600)
 	var map_bounds := Rect2(CENTER - map_size * 0.5, map_size)
@@ -1785,6 +1799,7 @@ func _draw_manual_control_overlay() -> void:
 	if preview.is_empty():
 		return
 	var attack_origin: Vector2 = preview.get("origin", CENTER + Vector2(0, -36))
+	var range_origin: Vector2 = preview.get("range_origin", CENTER)
 	var attack_range: float = maxf(1.0, float(preview.get("range", 300.0)))
 	var in_range: bool = bool(preview.get("in_range", false))
 	var valid: bool = bool(preview.get("valid", false))
@@ -1795,10 +1810,21 @@ func _draw_manual_control_overlay() -> void:
 	draw_circle(attack_origin, origin_ring, Color(tint, 0.16), true, -1, true)
 	draw_arc(attack_origin, origin_ring, 0, TAU, 24, Color(tint, 0.92), 1.8 * ui, true)
 	_poly([attack_origin + Vector2(0, -4.5 * ui), attack_origin + Vector2(4.5 * ui, 0), attack_origin + Vector2(0, 4.5 * ui), attack_origin + Vector2(-4.5 * ui, 0)], Color(tint, 0.95))
-	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.18), 1.2 * ui, true)
+	draw_arc(range_origin, attack_range, 0, TAU, 64, Color(tint, 0.18), 1.2 * ui, true)
 	if not valid:
 		return
 	var requested: Vector2 = preview.get("requested_position", world.get("manual_aim_world_position"))
+	if str(preview.get("attack_kind", "")) == "focus_circle":
+		var focus_radius: float = maxf(1.0, float(preview.get("radius", 45.0)))
+		var focus_color: Color = tint if in_range else Color("ff9e88")
+		# La retícula representa el área de foco del árbol, no una trayectoria.
+		draw_circle(requested, focus_radius, Color(focus_color, 0.10), true, -1, true)
+		draw_arc(requested, focus_radius, 0.0, TAU, 64, Color(focus_color, 0.94), 2.4 * ui, true)
+		draw_arc(requested, focus_radius * 0.88, 0.0, TAU, 48, Color(focus_color, 0.4), 1.1 * ui, true)
+		draw_circle(requested, 2.4 * ui, Color(focus_color, 0.96), true, -1, true)
+		if not in_range:
+			_draw_aim_warning(requested, ui)
+		return
 	var endpoint: Vector2 = preview.get("resolved_position", requested)
 	draw_dashed_line(attack_origin, endpoint, Color(tint, 0.72), 2.0 * ui, 10.0 * ui, 8.0 * ui)
 	if not in_range:

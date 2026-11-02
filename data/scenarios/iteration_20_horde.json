@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "scenario_id": "iteration_20_horde",
+  "content_version": "20.1-focus-circle-density",
+  "rules_version": "20.1.0",
+  "run_progression": true,
+  "continuous_encounter": true,
+  "duration_s": 180,
+  "phase_duration": 60,
+  "core_health": 600,
+  "live_enemy_cap": 18,
+  "spawn_queue_limit": 40,
+  "spawn_queue_overflow_policy": "defer_entire_event",
+  "max_event_defer_s": 0,
+  "boss_id": "boss",
+  "boss_chapter": 3,
+  "waves": [
+    {
+      "chapter_id": "approach",
+      "name": "El claro",
+      "loot_kind": "ward",
+      "live_enemy_cap": 18,
+      "events": [
+        {"id": "c1-01", "at": 7, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 3},
+        {"id": "c1-02", "at": 25, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "warning_s": 3, "role": "threat", "pressure": 3, "priority": "runner", "response_s": 3},
+        {"id": "c1-03", "at": 44, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 3, "priority": "shaman", "response_s": 4}
+      ]
+    },
+    {
+      "chapter_id": "crossing",
+      "name": "El cruce",
+      "loot_kind": "spark",
+      "choice_reward": true,
+      "live_enemy_cap": 25,
+      "events": [
+        {"id": "c2-01", "at": 3, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
+        {"id": "c2-02", "at": 23, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "brute", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 4},
+        {"id": "c2-03", "at": 44, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5}
+      ]
+    },
+    {
+      "chapter_id": "root_guardian",
+      "name": "La raíz antigua",
+      "live_enemy_cap": 40,
+      "events": [
+        {"id": "c3-01", "at": 3, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
+        {"id": "c3-02", "at": 17, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "shaman", "response_s": 4},
+        {"id": "c3-03", "at": 31, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "shaman"], "warning_s": 5, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 5},
+        {"id": "c3-04", "at": 44, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5},
+        {"id": "c3-boss", "at": 52, "sector": 2, "enemies": ["boss"], "warning_s": 6, "role": "front", "pressure": 5, "priority": "boss", "response_s": 6}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+	"checks": 42,
+	"failures": [],
+	"fixture": "synthetic_cases_optional_integrated_case_not_human_playtest",
+	"integrated_case": false,
+	"screenshots": [
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-defeat-build-collapsed.png",
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-defeat-build-expanded.png",
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-defeat-build-scroll-end.png",
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-lethal-pattern.png",
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-victory-zero-damage.png",
+		"res://evidence/iteracion-20/deepseek-close/result-320/result-320x568-legacy-without-summary.png"
+	],
+	"viewport": [
+		320,
+		568
+	]
+}

@@ -1,0 +1,1826 @@
+{
+	"arms": {
+		"afk": "Básico del árbol apagado; todos los guardianes automáticos activos; sin poderes, emergencia ni activación humana.",
+		"aim_circle": "Básico del árbol sostenido; cada 0,1 s elige determinísticamente el centro legal entre los enemigos vivos que maximiza la puntuación de amenazas alcanzadas; sin latencia, error de cursor ni poderes.",
+		"choices": "Todas las cartas de progresión se saltean al aparecer en ambas ramas. Los premios temporales automáticos propios de la horda permanecen y se registran.",
+		"loadout": "Equipo equilibrado, talentos 0, add-ons desactivados, sin snapshots de equipo, afinidades ni poderes/emergencias activados."
+	},
+	"combat_profile_id": "tree_command_20",
+	"experiment_id": "pressure20-afk-vs-perfect-aim",
+	"failures": [],
+	"godot_version": "4.7.2-stable (official)",
+	"paired_consistency": [
+		{
+			"automatic_loot_count_equal": false,
+			"completed_chapters_equal": false,
+			"roster_size": 2,
+			"seed": 17,
+			"skipped_choice_ids_equal": false
+		},
+		{
+			"automatic_loot_count_equal": false,
+			"completed_chapters_equal": false,
+			"roster_size": 2,
+			"seed": 42,
+			"skipped_choice_ids_equal": false
+		},
+		{
+			"automatic_loot_count_equal": false,
+			"completed_chapters_equal": false,
+			"roster_size": 2,
+			"seed": 73,
+			"skipped_choice_ids_equal": false
+		},
+		{
+			"automatic_loot_count_equal": true,
+			"completed_chapters_equal": true,
+			"roster_size": 3,
+			"seed": 17,
+			"skipped_choice_ids_equal": true
+		},
+		{
+			"automatic_loot_count_equal": true,
+			"completed_chapters_equal": true,
+			"roster_size": 3,
+			"seed": 42,
+			"skipped_choice_ids_equal": true
+		},
+		{
+			"automatic_loot_count_equal": true,
+			"completed_chapters_equal": true,
+			"roster_size": 3,
+			"seed": 73,
+			"skipped_choice_ids_equal": true
+		}
+	],
+	"runs": [
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": false,
+			"boss_kills": 0,
+			"boss_spawned": false,
+			"chapter_rewards": [],
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 14.633
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 33.533
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 62.833
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 89.033
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage": 600.0,
+			"core_max": 600.0,
+			"core_remaining": 0.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 25,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 97.717,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2548.08,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 22,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1016.576
+				},
+				{
+					"attacks": 99,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1531.504
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 67,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"loot_skipped": 0,
+			"max_alive_enemies": 20,
+			"max_queued_enemies": 17,
+			"outcome": "defeat",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-afk-n2-s17",
+			"run_level": 5,
+			"scenario_id": "iteration_20_horde",
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 78,
+			"ticks": 5863,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 11.333
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 27.817
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 49.717
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 85.183
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 109.683
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 189.25,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 1581.64,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 16,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 418.4
+				},
+				{
+					"attacks": 76,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1163.24
+				}
+			],
+			"guardian_damage_share_pct": 21.16,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-aim_circle-n2-s17",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11355,
+			"tree_basic_attacks": 138,
+			"tree_basic_damage": 5892.36,
+			"tree_basic_hits": 138,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 78.84,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": false,
+			"boss_kills": 0,
+			"boss_spawned": false,
+			"chapter_rewards": [],
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 14.633
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 33.533
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 62.833
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 89.033
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage": 600.0,
+			"core_max": 600.0,
+			"core_remaining": 0.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 25,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 97.717,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2548.08,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 22,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1016.576
+				},
+				{
+					"attacks": 99,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1531.504
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 67,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"loot_skipped": 0,
+			"max_alive_enemies": 20,
+			"max_queued_enemies": 17,
+			"outcome": "defeat",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-afk-n2-s42",
+			"run_level": 5,
+			"scenario_id": "iteration_20_horde",
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 78,
+			"ticks": 5863,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 11.333
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 27.817
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 49.717
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 85.183
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 109.683
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 189.25,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 1581.64,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 16,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 418.4
+				},
+				{
+					"attacks": 76,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1163.24
+				}
+			],
+			"guardian_damage_share_pct": 21.16,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-aim_circle-n2-s42",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11355,
+			"tree_basic_attacks": 138,
+			"tree_basic_damage": 5892.36,
+			"tree_basic_hits": 138,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 78.84,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": false,
+			"boss_kills": 0,
+			"boss_spawned": false,
+			"chapter_rewards": [],
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 14.633
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 33.533
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 62.833
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 89.033
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage": 600.0,
+			"core_max": 600.0,
+			"core_remaining": 0.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 25,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 97.717,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2548.08,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 22,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1016.576
+				},
+				{
+					"attacks": 99,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1531.504
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 67,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"loot_skipped": 0,
+			"max_alive_enemies": 20,
+			"max_queued_enemies": 17,
+			"outcome": "defeat",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-afk-n2-s73",
+			"run_level": 5,
+			"scenario_id": "iteration_20_horde",
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 78,
+			"ticks": 5863,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 11.333
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 27.817
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 49.717
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 85.183
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 109.683
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 189.25,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 1581.64,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 16,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 418.4
+				},
+				{
+					"attacks": 76,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1163.24
+				}
+			],
+			"guardian_damage_share_pct": 21.16,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				}
+			],
+			"roster_size": 2,
+			"run_id": "pressure20-aim_circle-n2-s73",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11355,
+			"tree_basic_attacks": 138,
+			"tree_basic_damage": 5892.36,
+			"tree_basic_hits": 138,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 78.84,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 11.283
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 30.117
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 53.15
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 85.883
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 111.717
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0007",
+					"time_s": 154.917
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 55.2,
+			"core_max": 600.0,
+			"core_remaining": 544.8,
+			"core_remaining_pct": 90.8,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 194.35,
+			"first_core_damage_s": 193.15,
+			"guardian_basic_damage": 7514.0,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 33,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1386.176
+				},
+				{
+					"attacks": 121,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1973.984
+				},
+				{
+					"attacks": 88,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 4153.84
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-afk-n3-s17",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11661,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 27.2
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 49.017
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 84.75
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 109.233
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 185.75,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 2694.2,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 12,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 266.0
+				},
+				{
+					"attacks": 60,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 953.24
+				},
+				{
+					"attacks": 40,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 1474.96
+				}
+			],
+			"guardian_damage_share_pct": 36.05,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-aim_circle-n3-s17",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11145,
+			"tree_basic_attacks": 118,
+			"tree_basic_damage": 4779.8,
+			"tree_basic_hits": 118,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 63.95,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 11.283
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 30.117
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 53.15
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 85.883
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 111.717
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0007",
+					"time_s": 154.917
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 55.2,
+			"core_max": 600.0,
+			"core_remaining": 544.8,
+			"core_remaining_pct": 90.8,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 194.35,
+			"first_core_damage_s": 193.15,
+			"guardian_basic_damage": 7514.0,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 33,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1386.176
+				},
+				{
+					"attacks": 121,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1973.984
+				},
+				{
+					"attacks": 88,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 4153.84
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-afk-n3-s42",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11661,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 27.2
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 49.017
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 84.75
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 109.233
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 185.75,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 2694.2,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 12,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 266.0
+				},
+				{
+					"attacks": 60,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 953.24
+				},
+				{
+					"attacks": 40,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 1474.96
+				}
+			],
+			"guardian_damage_share_pct": 36.05,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-aim_circle-n3-s42",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11145,
+			"tree_basic_attacks": 118,
+			"tree_basic_damage": 4779.8,
+			"tree_basic_hits": 118,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 63.95,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 11.283
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 30.117
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 53.15
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 85.883
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 111.717
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0007",
+					"time_s": 154.917
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 55.2,
+			"core_max": 600.0,
+			"core_remaining": 544.8,
+			"core_remaining_pct": 90.8,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 194.35,
+			"first_core_damage_s": 193.15,
+			"guardian_basic_damage": 7514.0,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 33,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 1386.176
+				},
+				{
+					"attacks": 121,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 1973.984
+				},
+				{
+					"attacks": 88,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 4153.84
+				}
+			],
+			"guardian_damage_share_pct": 100.0,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-afk-n3-s73",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11661,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 0.0,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"boss_defeated": true,
+			"boss_kills": 1,
+			"boss_spawned": true,
+			"chapter_rewards": [
+				"chapter:iteration_20_horde:crossing"
+			],
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 27.2
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 49.017
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 84.75
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 109.233
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0007",
+					"time_s": 153.2
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage": 0.0,
+			"core_max": 600.0,
+			"core_remaining": 600.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"live_enemy_cap": 40,
+				"max_deferred_s": 0.0,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 185.75,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 2694.2,
+			"guardian_basic_metrics": [
+				{
+					"attacks": 12,
+					"definition_id": "sentinel",
+					"roster_instance_id": "pressure:sentinel",
+					"useful_damage": 266.0
+				},
+				{
+					"attacks": 60,
+					"definition_id": "archer",
+					"roster_instance_id": "pressure:archer",
+					"useful_damage": 953.24
+				},
+				{
+					"attacks": 40,
+					"definition_id": "mage",
+					"roster_instance_id": "pressure:mage",
+					"useful_damage": 1474.96
+				}
+			],
+			"guardian_damage_share_pct": 36.05,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"loot_skipped": 0,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"roster": [
+				{
+					"definition_id": "sentinel",
+					"post_id": "north",
+					"roster_instance_id": "pressure:sentinel"
+				},
+				{
+					"definition_id": "archer",
+					"post_id": "east",
+					"roster_instance_id": "pressure:archer"
+				},
+				{
+					"definition_id": "mage",
+					"post_id": "south",
+					"roster_instance_id": "pressure:mage"
+				}
+			],
+			"roster_size": 3,
+			"run_id": "pressure20-aim_circle-n3-s73",
+			"run_level": 7,
+			"scenario_id": "iteration_20_horde",
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"skill_uses": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"spawned": 162,
+			"ticks": 11145,
+			"tree_basic_attacks": 118,
+			"tree_basic_damage": 4779.8,
+			"tree_basic_hits": 118,
+			"tree_basic_misses": 0,
+			"tree_damage_share_pct": 63.95,
+			"tree_emergency_uses": 0,
+			"upgrade_ranks": {},
+			"won": true
+		}
+	],
+	"scenario_file": "res://data/scenarios/iteration_20_horde.json",
+	"scenario_id": "iteration_20_horde",
+	"schema_version": 1,
+	"scope": "Battle directo; no es una partida humana ni una medición de rendimiento",
+	"seed_variance": {
+		"2": {
+			"afk": {
+				"distinct_result_signatures": 1,
+				"identical_across_three_seeds": true
+			},
+			"aim_circle": {
+				"distinct_result_signatures": 1,
+				"identical_across_three_seeds": true
+			}
+		},
+		"3": {
+			"afk": {
+				"distinct_result_signatures": 1,
+				"identical_across_three_seeds": true
+			},
+			"aim_circle": {
+				"distinct_result_signatures": 1,
+				"identical_across_three_seeds": true
+			}
+		}
+	},
+	"simulation": {
+		"fixed_dt_s": 0.0166666666666667,
+		"max_ticks": 18000,
+		"roster_sizes": [
+			2,
+			3
+		],
+		"seeds": [
+			17,
+			42,
+			73
+		]
+	},
+	"summary": {
+		"2": {
+			"afk": {
+				"max_live_enemies_observed": 20,
+				"max_run_level": 5,
+				"mean_core_remaining_pct": 0.0,
+				"mean_first_core_damage_s_when_any": 21.183,
+				"mean_guardian_basic_damage": 2548.08,
+				"mean_kills": 67.0,
+				"mean_tree_basic_damage": 0.0,
+				"runs": 3,
+				"runs_with_core_damage": 3,
+				"wins": 0,
+				"wins_of_runs": "0/3"
+			},
+			"aim_circle": {
+				"max_live_enemies_observed": 17,
+				"max_run_level": 7,
+				"mean_core_remaining_pct": 100.0,
+				"mean_first_core_damage_s_when_any": 0.0,
+				"mean_guardian_basic_damage": 1581.64,
+				"mean_kills": 162.0,
+				"mean_tree_basic_damage": 5892.36,
+				"runs": 3,
+				"runs_with_core_damage": 0,
+				"wins": 3,
+				"wins_of_runs": "3/3"
+			}
+		},
+		"3": {
+			"afk": {
+				"max_live_enemies_observed": 18,
+				"max_run_level": 7,
+				"mean_core_remaining_pct": 90.8,
+				"mean_first_core_damage_s_when_any": 193.15,
+				"mean_guardian_basic_damage": 7514.0,
+				"mean_kills": 162.0,
+				"mean_tree_basic_damage": 0.0,
+				"runs": 3,
+				"runs_with_core_damage": 3,
+				"wins": 3,
+				"wins_of_runs": "3/3"
+			},
+			"aim_circle": {
+				"max_live_enemies_observed": 17,
+				"max_run_level": 7,
+				"mean_core_remaining_pct": 100.0,
+				"mean_first_core_damage_s_when_any": 0.0,
+				"mean_guardian_basic_damage": 2694.2,
+				"mean_kills": 162.0,
+				"mean_tree_basic_damage": 4779.8,
+				"runs": 3,
+				"runs_with_core_damage": 0,
+				"wins": 3,
+				"wins_of_runs": "3/3"
+			}
+		}
+	}
+}

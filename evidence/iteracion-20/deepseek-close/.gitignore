@@ -1,0 +1,4 @@
+cli*.jsonl
+cli-stderr.log
+launch.json
+appdata*/

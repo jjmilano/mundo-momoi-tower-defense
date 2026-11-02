@@ -3,19 +3,18 @@
   "profile_id": "tree_command_20",
   "tree_basic_attack": {
     "attack_id": "attack:tree:basic",
+    "attack_kind": "focus_circle",
     "damage": 14.0,
     "interval_s": 0.7,
     "range": 300.0,
-    "projectile_speed": 650.0,
-    "projectile_radius": 7.0,
-    "splash_radius": 0.0,
-    "pierce_targets": 0,
+    "radius": 45.0,
     "origin_offset": [0.0, -36.0],
     "color": "d9e8a5"
   },
   "guardian_basics": {
     "damage_multiplier": 1.08,
-    "interval_multiplier": 0.92
+    "interval_multiplier": 0.92,
+    "mage_max_targets": 4
   },
   "guardian_formation": {
     "formation_id": "tree_guardian_ring_v1",

@@ -46,6 +46,10 @@ func _run() -> void:
 	if guardians != null:
 		_test_guardians_attack_simultaneously(guardians)
 		guardians.queue_free()
+	var mage_basic: Variant = _new_battle("iter20-mage-basic-cap")
+	if mage_basic != null:
+		_test_mage_auto_splash_target_limit(mage_basic)
+		mage_basic.queue_free()
 
 	var targeting: Variant = _new_battle("iter20-targeting")
 	if targeting != null:
@@ -61,6 +65,10 @@ func _run() -> void:
 	if evolution != null:
 		_test_paladin_evolution_on_auto_basic(evolution)
 		evolution.queue_free()
+	var retry: Variant = _new_battle("iter20-ready-timer")
+	if retry != null:
+		_test_autonomous_basic_ready_timer(retry)
+		retry.queue_free()
 
 	var timing: Variant = _new_battle("iter20-timing")
 	if timing != null:
@@ -158,47 +166,80 @@ func _test_new_profile_ignores_saved_addons(battle: Variant) -> void:
 
 func _test_tree_basic_is_independent(battle: Variant) -> void:
 	var origin: Vector2 = battle._tree_basic_origin()
-	var target: Dictionary = _spawn_at(battle, "sprout", 0, origin + Vector2(80.0, 0.0))
+	var focus_center: Vector2 = battle.CENTER + Vector2(120.0, 0.0)
+	var target: Dictionary = _spawn_at(battle, "sprout", 0, focus_center)
+	var second_target: Dictionary = _spawn_at(battle, "sprout", 1, focus_center + Vector2(30.0, 0.0))
+	var sprout_radius: float = float(battle.enemy_defs["sprout"].get("radius", 0.0))
+	var boundary_target: Dictionary = _spawn_at(battle, "sprout", 2, focus_center + Vector2(45.0 + sprout_radius, 0.0))
+	var outside_target: Dictionary = _spawn_at(battle, "sprout", 2, focus_center + Vector2(45.0 + sprout_radius + 1.0, 0.0))
 	for slot: int in range(battle.attack_timers.size()): battle.attack_timers[slot] = 10.0
-	var requested: Vector2 = _enemy_position(battle, target)
 	_check(battle.set_selected_guardian("test:sentinel"), "se puede seleccionar otro guardián para sus poderes")
 	var selected_before: String = str(battle.get_status().get("selected_guardian_instance_id", ""))
-	battle.set_manual_aim(requested, false)
+	battle.set_manual_aim(focus_center, false)
 	var preview: Dictionary = battle.get_tree_aim_preview()
-	_check(bool(preview.get("valid", false)) and bool(preview.get("in_range", false)), "el árbol muestra el punto solicitado dentro de rango")
-	_check(preview.get("requested_position", Vector2.ZERO).is_equal_approx(requested), "el preview conserva el objetivo pedido")
-	_check(preview.get("origin", Vector2.ZERO).is_equal_approx(origin), "el básico del árbol nace desde el centro fijo")
+	_check(str(preview.get("attack_kind", "")) == "focus_circle" and is_equal_approx(float(preview.get("radius", 0.0)), 45.0), "el preview expone el círculo de foco de 45")
+	_check(bool(preview.get("valid", false)) and bool(preview.get("in_range", false)), "el árbol muestra el centro pedido dentro de rango")
+	_check(preview.get("requested_position", Vector2.ZERO).is_equal_approx(focus_center), "el preview conserva el centro pedido")
+	_check(preview.get("origin", Vector2.ZERO).is_equal_approx(origin) and preview.get("range_origin", Vector2.ZERO).is_equal_approx(battle.CENTER), "el origen visual del árbol queda separado del rango")
 	var tree_shots: int = int(battle.tree_basic_attacks)
 	battle._update_basic_attacks(0.01)
 	_check(int(battle.tree_basic_attacks) == tree_shots, "mover el cursor sin disparo solo actualiza la retícula")
 	_check(str(battle.get_status().get("selected_guardian_instance_id", "")) == selected_before, "apuntar no cambia el destinatario de skills")
-	battle.set_manual_aim(requested, true)
+	var target_health: float = float(target.get("hp", 0.0))
+	var second_health: float = float(second_target.get("hp", 0.0))
+	var boundary_health: float = float(boundary_target.get("hp", 0.0))
+	var outside_health: float = float(outside_target.get("hp", 0.0))
+	var guardian_damage_before: Array = battle.guardian_basic_damage_real.duplicate()
+	var guardian_attacks_before: Array = battle.basic_attack_counts.duplicate()
+	battle.set_manual_aim(focus_center, true)
 	var aim_during_fire: Vector2 = battle.manual_aim_world_position
 	battle.set_selected_guardian("test:mage")
 	_check(bool(battle.manual_firing) and battle.manual_aim_world_position.is_equal_approx(aim_during_fire), "cambiar de guardián durante el disparo no lo corta ni mueve la mira")
 	battle._update_basic_attacks(0.01)
-	_check(int(battle.tree_basic_attacks) == tree_shots + 1, "mantener el disparo lanza el básico propio del árbol")
-	var tree_projectile: Dictionary = {}
+	_check(int(battle.tree_basic_attacks) == tree_shots + 1, "mantener el disparo activa un pulso del árbol")
+	_check(float(target.get("hp", 0.0)) < target_health and float(second_target.get("hp", 0.0)) < second_health, "el pulso daña todos los enemigos dentro del radio")
+	_check(float(boundary_target.get("hp", 0.0)) < boundary_health, "el borde inclusivo suma el radio propio del enemigo")
+	_check(is_equal_approx(float(outside_target.get("hp", 0.0)), outside_health), "el pulso respeta el borde del radio más el tamaño enemigo")
+	var tree_pulse: Dictionary = {}
 	for effect: Dictionary in battle.effects:
-		if bool(effect.get("tree_basic_attack", false)):
-			tree_projectile = effect
-	_check(not tree_projectile.is_empty() and int(tree_projectile.get("source_slot", 0)) == -1, "el proyectil del árbol no pertenece a ningún guardián")
-	_check(str(tree_projectile.get("attack_id", "")) == "attack:tree:basic", "el ataque manual conserva su ID propio")
-	var health_before: float = float(target.get("hp", 0.0))
-	battle._update_effects(0.25)
-	_check(float(target.get("hp", 0.0)) < health_before, "el proyectil manual aplica daño al punto del cursor")
+		if bool(effect.get("tree_basic_attack", false)) and str(effect.get("kind", "")) == "pulse":
+			tree_pulse = effect
+	_check(not tree_pulse.is_empty() and int(tree_pulse.get("source_slot", 0)) == -1, "el pulso del árbol no pertenece a ningún guardián")
+	_check(str(tree_pulse.get("attack_id", "")) == "attack:tree:basic" and tree_pulse.get("position", Vector2.ZERO).is_equal_approx(focus_center), "el pulso conserva el ID y el centro pedido")
 	_check(int(battle.tree_basic_shots_hit) == 1, "el resultado del básico del árbol queda medido por separado")
+	_check(int(battle.tree_basic_shots_missed) == 0, "un pulso vacío no se registra como fallo")
 	_check(float(battle.tree_basic_damage_real) > 0.0, "el daño útil del árbol queda separado para evaluar su aporte")
-	_check(not _last_event(battle, "tree_basic_resolved").is_empty(), "el recibo registra la resolución del básico del árbol")
+	var resolved_event: Dictionary = _last_event(battle, "tree_basic_resolved")
+	_check(int(resolved_event.get("hit_count", 0)) == 3 and resolved_event.get("target_ids", []).size() == 3, "el recibo conserva todos los objetivos afectados")
+	_check(battle.guardian_basic_damage_real == guardian_damage_before and battle.basic_attack_counts == guardian_attacks_before, "el daño y ataques del árbol no se atribuyen a guardianes")
+	var attacks_after_pulse: int = int(battle.tree_basic_attacks)
+	var target_after_pulse: float = float(target.get("hp", 0.0))
+	battle.set_paused(true)
+	battle.step(1.0)
+	_check(int(battle.tree_basic_attacks) == attacks_after_pulse and is_equal_approx(float(target.get("hp", 0.0)), target_after_pulse), "la pausa no dispara ni agrega daño por el pulso")
+	battle.set_paused(false)
+	battle.step(0.29)
+	_check(int(battle.tree_basic_attacks) == attacks_after_pulse and is_equal_approx(float(target.get("hp", 0.0)), target_after_pulse), "el pulso visual al expirar no añade daño")
 
-	battle.set_manual_aim(origin + Vector2(500.0, 0.0), true)
+	battle.enemies.clear()
+	battle.tree_basic_attack_timer = 0.0
+	battle.set_manual_aim(focus_center, true)
+	var pulse_count_before_empty: int = battle.effects.size()
+	battle._update_basic_attacks(0.01)
+	_check(int(battle.tree_basic_attacks) == attacks_after_pulse and is_zero_approx(battle.tree_basic_attack_timer), "un círculo vacío no ataca ni gasta cadencia")
+	_check(battle.effects.size() == pulse_count_before_empty, "un círculo vacío no crea un pulso de impacto")
+	var entering_target: Dictionary = _spawn_at(battle, "sprout", 0, focus_center)
+	battle._update_basic_attacks(0.01)
+	_check(int(battle.tree_basic_attacks) == attacks_after_pulse + 1 and float(entering_target.get("hp", 0.0)) < float(entering_target.get("max_hp", INF)), "un enemigo que entra en el círculo recibe el pulso inmediato")
+
+	battle.set_manual_aim(battle.CENTER + Vector2.RIGHT * 500.0, true)
 	var out_of_range: Dictionary = battle.get_tree_aim_preview()
 	_check(bool(out_of_range.get("valid", false)) and not bool(out_of_range.get("in_range", true)), "el objetivo fuera de alcance se identifica sin disparar")
-	_check(is_equal_approx(float(out_of_range.get("resolved_position", Vector2.ZERO).distance_to(origin)), 300.0), "el preview limita solo el extremo visual a 300")
+	_check(is_equal_approx(float(out_of_range.get("resolved_position", Vector2.ZERO).distance_to(battle.CENTER)), 300.0), "el preview limita solo el centro visual a 300")
 	var shots_before: int = int(battle.tree_basic_attacks)
 	battle.tree_basic_attack_timer = 0.0
 	battle._update_basic_attacks(0.01)
-	_check(int(battle.tree_basic_attacks) == shots_before, "el extremo visual limitado no convierte un disparo fuera de rango en impacto")
+	_check(int(battle.tree_basic_attacks) == shots_before, "el extremo visual limitado no dispara fuera de alcance")
 
 
 func _test_guardians_attack_simultaneously(battle: Variant) -> void:
@@ -216,6 +257,67 @@ func _test_guardians_attack_simultaneously(battle: Variant) -> void:
 	_check(float(target.get("hp", 0.0)) < float(target.get("max_hp", INF)), "el bàsico melee del Paladín resuelve daño desde su ancla")
 	var status: Dictionary = battle.get_status()
 	_check(str(status.get("selected_guardian_instance_id", "")) == "test:mage", "la selección de skills queda separada de los básicos")
+
+
+func _test_mage_auto_splash_target_limit(battle: Variant) -> void:
+	var guardian_basics: Dictionary = battle.combat_profile_data.get("guardian_basics", {})
+	_check(int(guardian_basics.get("mage_max_targets", 0)) == 4, "el perfil limita el básico automático del Tejedor a cuatro blancos")
+	var mage_origin: Vector2 = battle._manual_attack_origin(1)
+	var impact_center: Vector2 = mage_origin + Vector2.RIGHT * 100.0
+	var offsets: Array[Vector2] = [Vector2.ZERO, Vector2(0.0, -10.0), Vector2(0.0, 10.0), Vector2(0.0, -20.0), Vector2(0.0, 20.0), Vector2(0.0, 30.0)]
+	var targets: Array[Dictionary] = []
+	for offset: Vector2 in offsets:
+		var enemy: Dictionary = _spawn_at(battle, "sprout", 0, impact_center + offset)
+		enemy["max_hp"] = 200.0
+		enemy["hp"] = 200.0
+		targets.append(enemy)
+	battle.attack_timers.fill(10.0)
+	battle.attack_timers[1] = 0.0
+	battle._auto_attack(1)
+	var mage_projectile: Dictionary = {}
+	for effect: Dictionary in battle.effects:
+		if bool(effect.get("basic_attack", false)) and int(effect.get("source_slot", -1)) == 1:
+			mage_projectile = effect
+	_check(not mage_projectile.is_empty() and is_equal_approx(float(mage_projectile.get("splash", 0.0)), 55.0), "el Tejedor conserva el radio visual original de su básico")
+	_check(int(mage_projectile.get("basic_target_limit", 0)) == 4, "solo el proyectil automático del Tejedor recibe el límite del perfil20")
+	if mage_projectile.is_empty():
+		return
+	mage_projectile["life"] = 0.0
+	battle._update_effects(0.01)
+	var expected_hit_ids: Array[int] = []
+	for index: int in range(4):
+		expected_hit_ids.append(int(targets[index].get("id", -1)))
+		_check(float(targets[index].get("hp", 200.0)) < 200.0, "el básico golpea el objetivo %d más cercano" % (index + 1))
+	for index: int in range(4, targets.size()):
+		_check(is_equal_approx(float(targets[index].get("hp", 200.0)), 200.0), "el básico no golpea el quinto o sexto objetivo")
+	var resolved: Dictionary = _last_event(battle, "guardian_basic_resolved")
+	_check(int(resolved.get("hit_count", 0)) == 4 and resolved.get("target_ids", []) == expected_hit_ids, "el límite elige cuatro blancos por distancia y desempata por ID estable")
+
+	battle.enemies.clear()
+	battle.effects.clear()
+	var tree_focus: Vector2 = battle.CENTER + Vector2(190.0, 0.0)
+	var tree_targets: Array[Dictionary] = []
+	for offset: Vector2 in [Vector2(-30.0, 0.0), Vector2(-18.0, 0.0), Vector2(-6.0, 0.0), Vector2(6.0, 0.0), Vector2(18.0, 0.0), Vector2(30.0, 0.0)]:
+		tree_targets.append(_spawn_at(battle, "sprout", 0, tree_focus + offset))
+	battle.tree_basic_attack_timer = 0.0
+	battle.set_manual_aim(tree_focus, true)
+	battle._update_basic_attacks(0.01)
+	_check(tree_targets.all(func(enemy: Dictionary) -> bool: return float(enemy.get("hp", 0.0)) < float(enemy.get("max_hp", INF))), "el círculo de foco del árbol conserva el impacto de área completa")
+	_check(int(_last_event(battle, "tree_basic_resolved").get("hit_count", 0)) == 6, "el límite del Tejedor no recorta el básico del árbol")
+
+	battle.enemies.clear()
+	battle.effects.clear()
+	var power_focus: Vector2 = battle.CENTER + Vector2(180.0, 0.0)
+	var power_targets: Array[Dictionary] = []
+	for offset: Vector2 in [Vector2(-30.0, 0.0), Vector2(-18.0, 0.0), Vector2(-6.0, 0.0), Vector2(6.0, 0.0), Vector2(18.0, 0.0), Vector2(30.0, 0.0)]:
+		power_targets.append(_spawn_at(battle, "sprout", 0, power_focus + offset))
+	var burst_index: int = _ability_index(battle, 1, "ability:mage:burst")
+	var burst_selection: Dictionary = battle._select_skill_target(burst_index)
+	_check(int(burst_selection.get("target_ids", []).size()) == 6, "la selección manual de Estallido mantiene toda su área")
+	if burst_index >= 0:
+		battle.cooldowns[burst_index] = 0.0
+		_check(battle.cast_instance_ability("test:mage", "ability:mage:burst"), "Estallido manual sigue pudiendo castear seis objetivos")
+		_check(power_targets.all(func(enemy: Dictionary) -> bool: return float(enemy.get("hp", 0.0)) < float(enemy.get("max_hp", INF))), "el límite del básico no recorta los seis impactos del poder")
 
 
 func _test_role_targeting_and_reach(battle: Variant) -> void:
@@ -322,6 +424,43 @@ func _test_pause_card_and_finish_gates(battle: Variant) -> void:
 	_check(int(battle.tree_basic_attacks) == 0, "ninguna pausa genera básicos pendientes")
 
 
+func _test_autonomous_basic_ready_timer(battle: Variant) -> void:
+	var slot: int = 0
+	battle.enemies.clear()
+	battle.attack_timers.fill(0.0)
+	var counts_before: Array = battle.basic_attack_counts.duplicate()
+	battle.step(1.0 / 60.0)
+	_check(battle.attack_timers.all(func(timer: float) -> bool: return is_zero_approx(timer)), "sin blanco los guardianes conservan el básico listo")
+	_check(battle.basic_attack_counts == counts_before, "la búsqueda sin blanco no consume un ataque")
+	var origin: Vector2 = battle._manual_attack_origin(slot)
+	var first_target: Dictionary = _spawn_at(battle, "sprout", 0, origin + Vector2.RIGHT * 150.0)
+	var attacks_before_target: int = int(battle.basic_attack_counts[slot])
+	battle.step(1.0 / 60.0)
+	_check(int(battle.basic_attack_counts[slot]) == attacks_before_target + 1, "un enemigo que entra en alcance recibe intento en el siguiente paso")
+	_check(battle.effects.size() > 0 and int(battle.basic_attack_counts[slot]) == attacks_before_target + 1, "el intento inmediato inicia su proyectil sin esperar otra cadencia")
+	_check(float(battle.attack_timers[slot]) > 0.3, "un ataque iniciado recarga su cadencia normal")
+	var retreat_target: Dictionary = _spawn_at(battle, "elite", 0, origin + Vector2.RIGHT * 150.0)
+	battle.attack_timers[slot] = 0.0
+	battle.guardian_retreat_timers[slot] = 0.05
+	var attacks_before_retreat: int = int(battle.basic_attack_counts[slot])
+	battle.step(1.0 / 60.0)
+	_check(int(battle.basic_attack_counts[slot]) == attacks_before_retreat and is_zero_approx(float(battle.attack_timers[slot])), "la retirada mantiene preparado el básico sin dispararlo")
+	battle.guardian_retreat_timers[slot] = 0.0
+	var attacks_before_return: int = int(battle.basic_attack_counts[slot])
+	battle.step(1.0 / 60.0)
+	_check(int(battle.basic_attack_counts[slot]) == attacks_before_return + 1, "al volver de retirada ataca en el siguiente paso disponible")
+	var pause_target: Dictionary = _spawn_at(battle, "elite", 0, origin + Vector2.RIGHT * 150.0)
+	battle.attack_timers[slot] = 0.0
+	var attacks_before_pause: int = int(battle.basic_attack_counts[slot])
+	battle.set_paused(true)
+	battle.step(0.2)
+	_check(int(battle.basic_attack_counts[slot]) == attacks_before_pause and is_zero_approx(float(battle.attack_timers[slot])), "la pausa conserva listo el básico sin consumirlo")
+	battle.set_paused(false)
+	battle.step(1.0 / 60.0)
+	_check(int(battle.basic_attack_counts[slot]) == attacks_before_pause + 1, "al reanudar dispara una vez, sin catch-up")
+	_check(float(battle.attack_timers[slot]) > 0.3, "reanudar reinicia la cadencia desde un único ataque")
+
+
 func _spawn_at(battle: Variant, kind: String, side: int, position: Vector2) -> Dictionary:
 	battle._spawn_enemy(false, kind, side, -1, "iteration-20-combat")
 	var enemy: Dictionary = battle.enemies.back()
@@ -346,6 +485,14 @@ func _ward_index(battle: Variant, slot: int) -> int:
 	for index: int in range(battle.cooldown_bindings.size()):
 		var binding: Dictionary = battle.cooldown_bindings[index]
 		if int(binding.get("guardian_slot", -1)) == slot and str(binding.get("ability_id", "")) == WARD_ID:
+			return index
+	return -1
+
+
+func _ability_index(battle: Variant, slot: int, ability_id: String) -> int:
+	for index: int in range(battle.cooldown_bindings.size()):
+		var binding: Dictionary = battle.cooldown_bindings[index]
+		if int(binding.get("guardian_slot", -1)) == slot and str(binding.get("ability_id", "")) == ability_id:
 			return index
 	return -1
 

@@ -216,13 +216,17 @@ var run_wave_index: int = 1
 var run_wave_elapsed: float = 0.0
 var run_wave_cleared: bool = false
 var run_live_enemy_cap: int = 60
+var spawn_queue_overflow_policy: String = "drop_after_timeout"
 var run_spawn_queue: Array[Dictionary] = []
+var run_spawn_queue_peak: int = 0
 var run_truce_remaining: float = 0.0
 var run_spawn_cooldown: float = 0.0
 var run_spawn_interval: float = 0.12
 var run_deferred_events: Dictionary = {}
 var run_deferred_total: int = 0
 var run_discarded_total: int = 0
+var run_spawn_suppressed_total: int = 0
+var run_max_deferred_s: float = 0.0
 var run_max_defer_s: float = 8.0
 var run_barrier_hp: float = 0.0
 var run_barrier_remaining: float = 0.0
@@ -323,14 +327,18 @@ func _validate_content() -> Array[String]:
 			if not tree_attack is Dictionary or str(tree_attack.get("attack_id", "")) != "attack:tree:basic":
 				errors.append("El básico del árbol no tiene un attack_id estable.")
 			else:
-				for field: String in ["damage", "interval_s", "range", "projectile_speed", "projectile_radius"]:
+				for field: String in ["damage", "interval_s", "range", "radius"]:
 					if not _is_number_value(tree_attack.get(field)) or float(tree_attack[field]) <= 0.0:
 						errors.append("El básico del árbol requiere %s positivo." % field)
+				if str(tree_attack.get("attack_kind", "")) != "focus_circle":
+					errors.append("El básico del árbol debe usar focus_circle.")
 				var offset: Variant = tree_attack.get("origin_offset", [])
 				if not offset is Array or offset.size() < 2 or not _is_number_value(offset[0]) or not _is_number_value(offset[1]):
 					errors.append("El origen del básico del árbol requiere un offset 2D válido.")
 			if not guardian_basics is Dictionary or not _is_number_value(guardian_basics.get("damage_multiplier")) or float(guardian_basics.get("damage_multiplier", 0.0)) <= 0.0 or not _is_number_value(guardian_basics.get("interval_multiplier")) or float(guardian_basics.get("interval_multiplier", 0.0)) <= 0.0:
 				errors.append("Los multiplicadores iniciales de básicos guardianes deben ser positivos.")
+			if guardian_basics is Dictionary and (not _is_integer_value(guardian_basics.get("mage_max_targets")) or int(guardian_basics.get("mage_max_targets", 0)) < 1):
+				errors.append("El límite de blancos del básico de área del Tejedor debe ser un entero positivo.")
 			if not formation is Dictionary or str(formation.get("formation_id", "")) != "tree_guardian_ring_v1" or not _is_number_value(formation.get("radius")) or float(formation.get("radius", 0.0)) <= 0.0 or not _is_number_value(formation.get("minimum_separation")) or float(formation.get("minimum_separation", 0.0)) <= 0.0:
 				errors.append("La formación fija de guardianes es inválida.")
 			if not targeting is Dictionary or str(targeting.get("policy_id", "")) != "target:tree_command_threat_weighted_v1" or not _is_number_value(targeting.get("target_lock_s")) or float(targeting.get("target_lock_s", 0.0)) < 0.0:
@@ -513,6 +521,8 @@ func _validate_content() -> Array[String]:
 	if continuous:
 		var duration_value: Variant = wave_defs.get("duration_s", 0)
 		var queue_limit_value: Variant = wave_defs.get("spawn_queue_limit", 0)
+		var overflow_policy: String = str(wave_defs.get("spawn_queue_overflow_policy", "drop_after_timeout"))
+		var defer_timeout_value: Variant = wave_defs.get("max_event_defer_s", 8.0)
 		var boss_id: String = str(wave_defs.get("boss_id", ""))
 		if not bool(wave_defs.get("run_progression", false)):
 			errors.append("El encuentro continuo debe usar progresión de partida.")
@@ -520,6 +530,10 @@ func _validate_content() -> Array[String]:
 			errors.append("La duración total debe coincidir con las fases del encuentro.")
 		if not _is_integer_value(queue_limit_value) or int(queue_limit_value) < 1:
 			errors.append("spawn_queue_limit debe ser un entero positivo.")
+		if overflow_policy not in ["drop_after_timeout", "defer_entire_event"]:
+			errors.append("spawn_queue_overflow_policy no es reconocido.")
+		if not _is_number_value(defer_timeout_value) or float(defer_timeout_value) < 0.0:
+			errors.append("max_event_defer_s debe ser numérico y no negativo.")
 		if boss_id.is_empty() or not enemy_defs.has(boss_id):
 			errors.append("El encuentro continuo debe referir un jefe existente.")
 		var boss_event_count: int = 0
@@ -527,10 +541,16 @@ func _validate_content() -> Array[String]:
 			var phase: Variant = raw_waves[phase_index]
 			if not phase is Dictionary:
 				continue
+			if phase.has("live_enemy_cap"):
+				var chapter_cap: Variant = phase.get("live_enemy_cap")
+				if not _is_integer_value(chapter_cap) or int(chapter_cap) < 1:
+					errors.append("El capítulo %d declara live_enemy_cap inválido." % (phase_index + 1))
 			for raw_event: Variant in phase.get("events", []):
 				if not raw_event is Dictionary:
 					continue
 				var event_kinds: Variant = raw_event.get("enemies", [])
+				if overflow_policy == "defer_entire_event" and event_kinds is Array and _is_integer_value(queue_limit_value) and event_kinds.size() > int(queue_limit_value):
+					errors.append("El evento %s excede spawn_queue_limit y no podría entrar entero." % str(raw_event.get("id", "")))
 				if event_kinds is Array and boss_id in event_kinds:
 					boss_event_count += 1
 					if phase_index != raw_waves.size() - 1:
@@ -714,6 +734,8 @@ func setup(config: Dictionary) -> void:
 	encounter_duration_s = maxf(0.0, float(wave_defs.get("duration_s", 0.0)))
 	encounter_boss_id = str(wave_defs.get("boss_id", ""))
 	spawn_queue_limit = maxi(0, int(wave_defs.get("spawn_queue_limit", 0)))
+	spawn_queue_overflow_policy = str(wave_defs.get("spawn_queue_overflow_policy", "drop_after_timeout"))
+	run_max_defer_s = maxf(0.0, float(wave_defs.get("max_event_defer_s", 8.0)))
 	var raw_phases: Array = wave_defs.get("waves", []).duplicate(true)
 	active_waves = raw_phases
 	diagnostic_scenario_id = str(config.get("diagnostic_scenario_id", ""))
@@ -857,7 +879,8 @@ func setup(config: Dictionary) -> void:
 	core_max = maxf(1.0, float(_combat_effect_value_for_squad("tree", "max_hp", float(wave_defs.get("core_health", 600.0 if defense_mode == "tree" else 240.0)))) * clampf(float(tree_progress_modifiers.get("core_health_multiplier", 1.0)), 1.0, 2.0))
 	core = core_max
 	phase_duration = maxf(1.0, float(wave_defs.get("phase_duration", 40)))
-	run_live_enemy_cap = maxi(1, int(wave_defs.get("live_enemy_cap", 60)))
+	var first_chapter: Dictionary = active_waves[0] if not active_waves.is_empty() else {}
+	run_live_enemy_cap = maxi(1, int(first_chapter.get("live_enemy_cap", wave_defs.get("live_enemy_cap", 60))))
 	ritual_duration = encounter_duration_s if continuous_encounter else phase_duration * float(active_waves.size())
 	encounter_schedule.clear()
 	wave_event_totals.clear()
@@ -895,11 +918,14 @@ func setup(config: Dictionary) -> void:
 	run_wave_elapsed = 0.0
 	run_wave_cleared = false
 	run_spawn_queue.clear()
+	run_spawn_queue_peak = 0
 	run_truce_remaining = 0.0
 	run_spawn_cooldown = 0.0
 	run_deferred_events.clear()
 	run_deferred_total = 0
 	run_discarded_total = 0
+	run_spawn_suppressed_total = 0
+	run_max_deferred_s = 0.0
 	boss_spawned = false
 	boss_defeated = false
 	boss_kills = 0
@@ -979,6 +1005,20 @@ func _record_event(event_type: String, details: Dictionary = {}) -> void:
 	var event: Dictionary = {"time_s": snappedf(elapsed, 0.001), "tick": simulation_tick, "type": event_type}
 	event.merge(details, true)
 	combat_events.append(event)
+
+
+func _director_summary() -> Dictionary:
+	return {
+		"live_enemy_cap": run_live_enemy_cap,
+		"spawn_queue_limit": spawn_queue_limit,
+		"spawn_queue_overflow_policy": spawn_queue_overflow_policy,
+		"spawn_queue_current": run_spawn_queue.size(),
+		"spawn_queue_peak": run_spawn_queue_peak,
+		"deferred_events": run_deferred_total,
+		"discarded_events": run_discarded_total,
+		"suppressed_enemies": run_spawn_suppressed_total,
+		"max_deferred_s": snappedf(run_max_deferred_s, 0.1)
+	}
 
 func _scenario_name() -> String:
 	return diagnostic_scenario_id if not diagnostic_scenario_id.is_empty() else active_scenario_id
@@ -1065,6 +1105,7 @@ func get_combat_record(result: Dictionary = {}) -> Dictionary:
 	record["experiment_id"] = _experiment_id()
 	if deployment_mode == "assigned_posts": record["guardian_metrics"] = _guardian_metrics_snapshot()
 	if _is_tree_command_profile(): record["guardian_basic_metrics"] = _guardian_basic_metrics_snapshot()
+	record["director"] = _director_summary()
 	return record
 
 func _guardian_basic_metrics_snapshot() -> Array[Dictionary]:
@@ -1580,6 +1621,18 @@ func _advance_run_waves() -> void:
 		spawn_timer = 0.0
 
 
+func _apply_chapter_live_enemy_cap(chapter_index: int) -> void:
+	if chapter_index < 1 or chapter_index > active_waves.size():
+		return
+	var chapter: Dictionary = active_waves[chapter_index - 1]
+	var requested_cap: int = maxi(1, int(chapter.get("live_enemy_cap", wave_defs.get("live_enemy_cap", 60))))
+	if requested_cap == run_live_enemy_cap:
+		return
+	var previous_cap: int = run_live_enemy_cap
+	run_live_enemy_cap = requested_cap
+	_record_event("director_live_cap_changed", {"chapter": chapter_index, "chapter_id": str(chapter.get("chapter_id", "")), "previous_cap": previous_cap, "live_enemy_cap": run_live_enemy_cap})
+
+
 func _advance_continuous_encounter() -> void:
 	if not run_progression_enabled or active_waves.is_empty():
 		return
@@ -1590,6 +1643,7 @@ func _advance_continuous_encounter() -> void:
 		wave = run_wave_index
 		phase_spawned = 0
 		wave_banner_timer = 1.8
+		_apply_chapter_live_enemy_cap(run_wave_index)
 		feedback.emit("wave", CENTER, float(wave), Color("b5d28f"))
 		_record_event("run_chapter_started", {"chapter": run_wave_index, "chapter_id": str(active_waves[run_wave_index - 1].get("chapter_id", ""))})
 		_refresh_skill_targets(0.0, true)
@@ -1613,37 +1667,45 @@ func _advance_continuous_encounter() -> void:
 		var kinds: Array = event.get("enemies", [])
 		var boss_member: bool = encounter_boss_id in kinds
 		var available: int = spawn_queue_limit - run_spawn_queue.size()
-		if not boss_member and kinds.size() > available:
+		var must_defer_entire_event: bool = kinds.size() > available and (not boss_member or spawn_queue_overflow_policy == "defer_entire_event")
+		if must_defer_entire_event:
 			# No se parte un evento para llenar huecos: se difiere entero y se conserva su composición.
 			var first_deferred: float = float(run_deferred_events.get(event_id, run_wave_elapsed))
 			run_deferred_events[event_id] = first_deferred
-			if run_wave_elapsed - first_deferred > run_max_defer_s:
+			var deferred_s: float = maxf(0.0, run_wave_elapsed - first_deferred)
+			var may_discard: bool = spawn_queue_overflow_policy != "defer_entire_event" and deferred_s > run_max_defer_s
+			if may_discard:
 				run_discarded_total += 1
-				_record_event("director_discarded", {"event_id": event_id, "role": role, "deferred_s": snappedf(run_wave_elapsed - first_deferred, 0.1), "chapter": run_wave_index})
+				_record_event("director_discarded", {"event_id": event_id, "role": role, "deferred_s": snappedf(deferred_s, 0.1), "chapter": run_wave_index, "policy": spawn_queue_overflow_policy})
 				encounter_cursor += 1
 				run_deferred_events.erase(event_id)
 				continue
 			if not bool(event.get("_deferred_logged", false)):
 				event["_deferred_logged"] = true
 				run_deferred_total += 1
-				_record_event("director_deferred", {"event_id": event_id, "role": role, "queued": run_spawn_queue.size(), "limit": spawn_queue_limit, "chapter": run_wave_index})
+				_record_event("director_deferred", {"event_id": event_id, "role": role, "queued": run_spawn_queue.size(), "limit": spawn_queue_limit, "chapter": run_wave_index, "policy": spawn_queue_overflow_policy})
 			break
+		var deferred_s: float = maxf(0.0, run_wave_elapsed - float(run_deferred_events.get(event_id, run_wave_elapsed))) if run_deferred_events.has(event_id) else 0.0
+		run_max_deferred_s = maxf(run_max_deferred_s, deferred_s)
 		run_deferred_events.erase(event_id)
-		_record_event("director_event", {"event_id": event_id, "role": role, "pressure": int(event.get("pressure", 1)), "priority": str(event.get("priority", "")), "response_s": float(event.get("response_s", 0.0)), "chapter": run_wave_index, "at_s": snappedf(run_wave_elapsed, 0.1), "enemies": kinds.duplicate()})
+		_record_event("director_event", {"event_id": event_id, "role": role, "pressure": int(event.get("pressure", 1)), "priority": str(event.get("priority", "")), "response_s": float(event.get("response_s", 0.0)), "chapter": run_wave_index, "at_s": snappedf(run_wave_elapsed, 0.1), "deferred_s": snappedf(deferred_s, 0.1), "enemies": kinds.duplicate()})
 		for member: int in range(kinds.size()):
 			var enemy_kind: String = str(kinds[member])
 			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
-			if run_spawn_queue.size() >= spawn_queue_limit and enemy_kind == encounter_boss_id:
+			if spawn_queue_overflow_policy != "defer_entire_event" and run_spawn_queue.size() >= spawn_queue_limit and enemy_kind == encounter_boss_id:
 				for queue_index: int in range(run_spawn_queue.size() - 1, -1, -1):
 					if str(run_spawn_queue[queue_index].get("kind", "")) == encounter_boss_id:
 						break
 					var displaced: Dictionary = run_spawn_queue[queue_index]
 					run_spawn_queue.remove_at(queue_index)
+					run_spawn_suppressed_total += 1
 					_record_event("spawn_suppressed", {"event_id": str(displaced.get("event_id", "")), "kind": str(displaced.get("kind", "")), "reason": "boss_priority"})
 					break
 			if run_spawn_queue.size() < spawn_queue_limit:
 				run_spawn_queue.append(queued)
+				run_spawn_queue_peak = maxi(run_spawn_queue_peak, run_spawn_queue.size())
 			else:
+				run_spawn_suppressed_total += 1
 				_record_event("spawn_suppressed", {"event_id": event_id, "kind": enemy_kind, "reason": "queue_limit"})
 		phase_spawned += 1
 		if int(event.get("wave_id", 0)) > 0 and int(event.get("wave_id", 0)) <= wave_events_spawned.size():
@@ -1974,25 +2036,27 @@ func get_tree_aim_preview() -> Dictionary:
 	var definition: Dictionary = _tree_basic_definition()
 	if definition.is_empty(): return {}
 	var origin: Vector2 = _tree_basic_origin()
+	var range_origin: Vector2 = CENTER
 	var requested: Vector2 = manual_aim_world_position
-	var offset: Vector2 = requested - origin
+	var offset: Vector2 = requested - range_origin
 	var distance: float = offset.length()
 	var direction: Vector2 = manual_aim_last_direction if offset.is_zero_approx() else offset.normalized()
 	var attack_range: float = maxf(1.0, float(definition.get("range", 1.0)))
-	var resolved: Vector2 = origin + direction * minf(distance, attack_range)
-	var valid_point: bool = is_finite(requested.x) and is_finite(requested.y) and distance > 1.0
+	var resolved: Vector2 = range_origin + direction * minf(distance, attack_range)
+	var valid_point: bool = is_finite(requested.x) and is_finite(requested.y)
 	return {
 		"attack_id": str(definition.get("attack_id", "attack:tree:basic")),
+		"attack_kind": str(definition.get("attack_kind", "focus_circle")),
 		"origin": origin,
+		"range_origin": range_origin,
 		"requested_position": requested,
 		"resolved_position": resolved,
 		"direction": direction,
 		"distance": distance,
 		"range": attack_range,
+		"radius": maxf(0.0, float(definition.get("radius", 45.0))),
 		"damage": float(definition.get("damage", 0.0)),
 		"interval_s": float(definition.get("interval_s", 0.0)),
-		"projectile_speed": float(definition.get("projectile_speed", MANUAL_PROJECTILE_SPEED)),
-		"projectile_radius": float(definition.get("projectile_radius", MANUAL_PROJECTILE_RADIUS)),
 		"valid": manual_aim_valid and valid_point,
 		"in_range": manual_aim_valid and valid_point and distance <= attack_range
 	}
@@ -2770,10 +2834,13 @@ func _hero_damage_multiplier(slot: int) -> float:
 func _update_basic_attacks(dt: float) -> void:
 	if _is_tree_command_profile():
 		for slot: int in range(team.size()):
-			attack_timers[slot] -= dt
-			if attack_timers[slot] <= 0.0:
-				if not _guardian_is_retreating(slot): _auto_attack(slot)
-				attack_timers[slot] += _basic_attack_interval(slot)
+			attack_timers[slot] = maxf(0.0, attack_timers[slot] - dt)
+			if attack_timers[slot] > 0.0 or _guardian_is_retreating(slot):
+				continue
+			var attacks_before: int = basic_attack_counts[slot]
+			_auto_attack(slot)
+			if basic_attack_counts[slot] > attacks_before:
+				attack_timers[slot] = _basic_attack_interval(slot)
 		tree_basic_attack_timer = maxf(0.0, tree_basic_attack_timer - dt)
 		if manual_firing and manual_aim_valid and tree_basic_attack_timer <= 0.0 and bool(get_tree_aim_preview().get("in_range", false)):
 			if _tree_basic_attack():
@@ -2803,45 +2870,49 @@ func _tree_basic_attack() -> bool:
 	var preview: Dictionary = get_tree_aim_preview()
 	if definition.is_empty() or not bool(preview.get("in_range", false)):
 		return false
-	var origin: Vector2 = preview.get("origin", _tree_basic_origin())
-	var direction: Vector2 = preview.get("direction", Vector2.UP)
-	var distance: float = float(preview.get("distance", 0.0))
-	if direction.is_zero_approx() or distance <= 1.0:
+	var focus_center: Vector2 = preview.get("requested_position", CENTER)
+	var focus_radius: float = maxf(0.0, float(definition.get("radius", 45.0)))
+	var targets: Array[Dictionary] = []
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) <= 0.0:
+			continue
+		if focus_center.distance_to(_enemy_position(enemy)) <= focus_radius + float(enemy.get("radius", 0.0)):
+			targets.append(enemy)
+	if targets.is_empty():
 		return false
 	var tint: Color = Color(str(definition.get("color", "d9e8a5")))
 	var damage_multiplier: float = clampf(float(tree_progress_modifiers.get("basic_damage_multiplier", 1.0)), 1.0, 2.0)
 	var damage: float = maxf(0.0, float(definition.get("damage", 0.0)) * damage_multiplier)
-	var projectile_speed: float = maxf(1.0, float(definition.get("projectile_speed", MANUAL_PROJECTILE_SPEED)))
-	var endpoint: Vector2 = origin + direction.normalized() * distance
-	var duration: float = maxf(0.08, distance / projectile_speed)
+	var target_ids: Array[int] = []
+	for enemy: Dictionary in targets:
+		var hp_before: float = float(enemy.get("hp", 0.0))
+		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		_apply_basic_hit_effects(enemy, -1)
+		_deal_damage(enemy, damage * marked_multiplier, tint, -1)
+		tree_basic_damage_real += maxf(0.0, hp_before - float(enemy.get("hp", 0.0)))
+		target_ids.append(int(enemy.get("id", -1)))
+	var attack_id: String = str(definition.get("attack_id", "attack:tree:basic"))
 	effects.append({
-		"from": origin,
-		"to": endpoint,
-		"life": duration,
-		"duration": duration,
-		"kind": "arrow",
+		"from": _tree_basic_origin(),
+		"to": focus_center,
+		"position": focus_center,
+		"life": 0.28,
+		"duration": 0.28,
+		"kind": "pulse",
 		"color": tint,
-		"manual_projectile": true,
-		"manual_direction": direction.normalized(),
-		"manual_distance": distance,
-		"manual_travelled": 0.0,
-		"manual_projectile_speed": projectile_speed,
-		"manual_damage": damage,
-		"manual_radius": maxf(1.0, float(definition.get("projectile_radius", MANUAL_PROJECTILE_RADIUS))),
-		"manual_splash": maxf(0.0, float(definition.get("splash_radius", 0.0))),
-		"manual_impact_zone": false,
-		"manual_secondary": false,
-		"manual_hits_remaining": 1 + maxi(0, int(definition.get("pierce_targets", 0))),
-		"manual_hit_count": 0,
-		"manual_hit_enemy_ids": [],
-		"source_slot": -1,
+		"radius": focus_radius,
 		"tree_basic_attack": true,
-		"attack_id": str(definition.get("attack_id", "attack:tree:basic"))
+		"target_ids": target_ids.duplicate(),
+		"source_slot": -1,
+		"attack_id": attack_id
 	})
 	manual_basic_attacks += 1
+	manual_shots_hit += 1
 	tree_basic_attacks += 1
-	_record_event("tree_basic_fired", {"source_id": "tree", "attack_id": str(definition.get("attack_id", "attack:tree:basic")), "target_position": endpoint, "damage": damage})
-	feedback.emit("shot", origin, 0.0, tint)
+	tree_basic_shots_hit += 1
+	_record_event("tree_basic_fired", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "damage": damage, "target_ids": target_ids.duplicate()})
+	_record_event("tree_basic_resolved", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "hit": true, "hit_count": target_ids.size(), "target_ids": target_ids.duplicate()})
+	feedback.emit("tree_focus", focus_center, focus_radius, tint)
 	return true
 
 func _manual_attack(slot: int) -> void:
@@ -3035,7 +3106,11 @@ func _auto_attack(slot: int) -> void:
 	var duration: float = maxf(0.12, origin.distance_to(_enemy_position(nearest)) / MANUAL_PROJECTILE_SPEED)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
 	var splash: float = _basic_splash_radius(slot)
-	effects.append({"from": origin, "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot, "basic_attack": true})
+	var basic_effect: Dictionary = {"from": origin, "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot, "basic_attack": true}
+	if tree_command and team[slot] == "mage":
+		var guardian_basics: Dictionary = combat_profile_data.get("guardian_basics", {})
+		basic_effect["basic_target_limit"] = maxi(1, int(guardian_basics.get("mage_max_targets", 4)))
+	effects.append(basic_effect)
 	if run_progression_enabled and team[slot] == "archer":
 		var branch: Dictionary = _progression_modifiers_for_slot(slot)
 		var branch_interval: int = int(branch.get("branch_every_n_basic_attacks", 0))
@@ -3096,21 +3171,42 @@ func _update_effects(dt: float) -> void:
 		effect["to"] = _enemy_position(target)
 		if float(effect["life"]) <= 0.0:
 			var impact: Vector2 = effect["to"]
+			var impact_targets: Array[Dictionary] = []
 			for enemy: Dictionary in enemies:
+				if float(enemy.get("hp", 0.0)) <= 0.0:
+					continue
 				if int(enemy["id"]) == int(target["id"]) or (float(effect["splash"]) > 0.0 and impact.distance_to(_enemy_position(enemy)) <= float(effect["splash"])):
-					var hp_before: float = float(enemy["hp"])
-					var impact_damage: float = float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0)
-					if bool(effect.get("basic_attack", false)): _apply_basic_hit_effects(enemy, int(effect.get("source_slot", -1)))
-					_deal_damage(enemy, impact_damage, effect["color"], int(effect.get("source_slot", -1)))
-					if bool(effect.get("basic_attack", false)):
-						_record_guardian_basic_damage(int(effect.get("source_slot", -1)), hp_before - float(enemy["hp"]))
-					if str(effect.get("origin", "")) == "tree":
-						tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
-					elif str(effect.get("origin", "")) == "addon":
-						addon_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
-						if float(enemy["hp"]) > 0.0 and float(effect.get("slow_duration", 0.0)) > 0.0:
-							enemy["slow_time"] = maxf(float(enemy["slow_time"]), float(effect["slow_duration"]))
-							enemy["slow_factor"] = minf(float(enemy.get("slow_factor", 1.0)), float(effect.get("slow_factor", 1.0)))
+					impact_targets.append(enemy)
+			var target_limit: int = int(effect.get("basic_target_limit", 0))
+			if target_limit > 0 and impact_targets.size() > target_limit:
+				impact_targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+					var distance_a: float = impact.distance_to(_enemy_position(a))
+					var distance_b: float = impact.distance_to(_enemy_position(b))
+					if not is_equal_approx(distance_a, distance_b): return distance_a < distance_b
+					return int(a.get("id", -1)) < int(b.get("id", -1)))
+				impact_targets.resize(target_limit)
+			var resolved_target_ids: Array[int] = []
+			for impact_enemy: Dictionary in impact_targets:
+				var enemy: Dictionary = impact_enemy
+				resolved_target_ids.append(int(enemy["id"]))
+				var hp_before: float = float(enemy["hp"])
+				var impact_damage: float = float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0)
+				if bool(effect.get("basic_attack", false)): _apply_basic_hit_effects(enemy, int(effect.get("source_slot", -1)))
+				_deal_damage(enemy, impact_damage, effect["color"], int(effect.get("source_slot", -1)))
+				if bool(effect.get("basic_attack", false)):
+					_record_guardian_basic_damage(int(effect.get("source_slot", -1)), hp_before - float(enemy["hp"]))
+				if str(effect.get("origin", "")) == "tree":
+					tree_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
+				elif str(effect.get("origin", "")) == "addon":
+					addon_damage_real += maxf(0.0, hp_before - float(enemy["hp"]))
+					if float(enemy["hp"]) > 0.0 and float(effect.get("slow_duration", 0.0)) > 0.0:
+						enemy["slow_time"] = maxf(float(enemy["slow_time"]), float(effect["slow_duration"]))
+						enemy["slow_factor"] = minf(float(enemy.get("slow_factor", 1.0)), float(effect.get("slow_factor", 1.0)))
+			if target_limit > 0:
+				effect["basic_hit_target_ids"] = resolved_target_ids.duplicate()
+				var source_slot: int = int(effect.get("source_slot", -1))
+				var source_id: String = str(roster_instances[source_slot].get("roster_instance_id", "")) if source_slot >= 0 and source_slot < roster_instances.size() else ""
+				_record_event("guardian_basic_resolved", {"roster_instance_id": source_id, "definition_id": team[source_slot] if source_slot >= 0 and source_slot < team.size() else "", "target_id": int(effect.get("target_id", -1)), "target_ids": resolved_target_ids.duplicate(), "hit_count": resolved_target_ids.size(), "target_limit": target_limit, "impact_position": impact, "splash_radius": float(effect.get("splash", 0.0))})
 	effects = effects.filter(func(effect: Dictionary) -> bool: return float(effect["life"]) > 0.0)
 	_remove_dead()
 
@@ -3889,6 +3985,7 @@ func get_status() -> Dictionary:
 	var pending_loot_status: Array[Dictionary] = []
 	for drop: Dictionary in pending_loot: pending_loot_status.append(drop.duplicate())
 	var status: Dictionary = {"wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_max_charges": TREE_EMERGENCY_MAX_CHARGES, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
+	status["director"] = _director_summary()
 	if continuous_encounter:
 		var chapter_elapsed: float = clampf(run_wave_elapsed - float(run_wave_index - 1) * phase_duration, 0.0, phase_duration)
 		var chapter_fraction: float = chapter_elapsed / phase_duration
@@ -4074,6 +4171,7 @@ func _finish(won: bool) -> void:
 	result["completed_chapter_numbers"] = completed_wave_ids.duplicate()
 	result["victory_condition"] = "boss_defeated" if won and continuous_encounter else ("tree_destroyed" if not won and continuous_encounter else "legacy")
 	result["perfect_blocks"] = perfect_blocks
+	result["director"] = _director_summary()
 	battle_finished.emit(result)
 
 func debug_win() -> void: _finish(true)

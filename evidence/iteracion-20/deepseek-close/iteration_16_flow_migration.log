@@ -1,0 +1,72 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | APPDATA y user:// están aislados antes de cargar el flujo Main
+PASS | crea un directorio de fixtures aislado
+PASS | el flujo Defender usa la horda de la experiencia 20
+PASS | la ruta del encuentro 20 se transmite a Battle
+PASS | el combate usa apuntado manual y árbol como objetivo único
+PASS | la configuración conserva IDs de partida y semilla
+PASS | el equipo preparado llega completo a Battle
+PASS | el snapshot inmutable de piezas y afinidades llega a Battle
+PASS | el refugio expone una sola acción de entrada
+PASS | escribe fixture lab v2 con saldo e historial
+PASS | escribe fixture de expedición v1 con equipo y saldo
+PASS | actualiza expedición v1 sin borrar el archivo anterior
+PASS | conserva una copia identificable de la expedición v1
+PASS | la migración transforma las dos alternativas poseídas para cada guardián
+PASS | la migración conserva el arma exacta que llevaba cada guardián
+PASS | adapta el perfil v2 al esquema vigente en memoria
+PASS | el perfil nuevo no conserva billetera ni selectores retirados
+PASS | importa una vez el progreso del perfil antiguo
+PASS | guarda el perfil nuevo después de confirmar la importación
+PASS | conserva una copia identificable del perfil v2
+PASS | consolida ambos saldos en una sola billetera
+PASS | conserva intentos y victorias de ambos historiales
+PASS | un segundo arranque no duplica la importación
+PASS | una derrota conserva recompensa proporcional al avance
+PASS | un resultado repetido no duplica luz ni intentos
+PASS | la victoria registra la recompensa completa
+PASS | una victoria concede una pieza persistente además de luz
+PASS | la primera partida guarda botín como instancia de inventario
+PASS | la pieza ganada se puede equipar al guardián compatible
+PASS | la segunda partida captura la pieza equipada después de recargar el guardado
+PASS | la segunda configuración conserva los efectos y afinidades resueltos
+PASS | una derrota también registra botín idempotente
+PASS | reprocesar el segundo resultado no duplica pieza ni recompensa
+PASS | el historial persiste los dos resultados
+PASS | el inventario y el loadout siguen intactos tras ambos resultados
+PASS | prepara una pieza no equipada para probar la armería
+PASS | la vista inicial muestra la cuadrícula con la pieza poseída y el inspector plegado
+PASS | la selección se resume sin desplegar el detalle
+PASS | el control Comparar abre el inspector
+PASS | el inspector muestra comparación actual, propuesta y afinidad
+PASS | el inspector ofrece vender la pieza seleccionada
+PASS | la vista real no presenta etiquetas de los presets retirados
+PASS | la venta abre una confirmación con monto y advertencia reales
+PASS | cancelar conserva saldo e inventario
+PASS | se puede volver a abrir la confirmación tras cancelar
+PASS | confirmar dispara una sola venta de inventario
+PASS | la venta confirmada acredita luz y retira la instancia en una escritura
+PASS | la venta confirmada persiste en el guardado local
+PASS | prepara un guardado válido previo a una recompensa
+PASS | registra el diario antes de simular una interrupción
+PASS | el siguiente inicio recupera la recompensa una sola vez
+PASS | el diario recuperado se limpia tras confirmar el guardado
+PASS | prepara otra recompensa pendiente
+PASS | un resultado duplicado no borra el diario de otra partida
+PASS | un reintento distinto no altera el recibo pendiente de esa partida
+PASS | la partida pendiente distinta también se recupera sin duplicar la anterior
+PASS | prepara un principal dañado y un respaldo v2 válido
+PASS | el perfil migra desde el respaldo sin usar el principal corrupto
+PASS | la actualización conserva el respaldo legible antes de guardar el nuevo esquema
+PASS | el perfil recuperado se escribe en schema 3 sin selector heredado
+PASS | escribe perfil de versión futura
+PASS | agrega respaldo antiguo para probar precedencia
+PASS | el perfil futuro no se sustituye por un respaldo anterior
+PASS | el perfil futuro permanece byte por byte intacto
+PASS | escribe expedición de versión futura
+PASS | agrega respaldo antiguo de expedición
+PASS | la expedición futura no cae al respaldo antiguo
+PASS | la recompensa no modifica un guardado futuro protegido
+PASS | un fallo de escritura conserva el estado anterior en memoria
+RESULT | PASS | 69 focused checks

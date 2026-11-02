@@ -1,0 +1,24 @@
+{
+	"appdata_isolated": true,
+	"capture_sizes": [
+		"320x568",
+		"393x844",
+		"1440x900"
+	],
+	"captures": [
+		"battle-main-320x568.png",
+		"battle-main-393x844.png",
+		"battle-main-1440x900.png"
+	],
+	"checks": 41,
+	"critical_bounds_radius_world": 340.0,
+	"failures": [],
+	"fixture": "Main/Defender UI20 con primer evento de horda; evidencia controlada, no partida humana",
+	"live_enemies_at_capture": [
+		8,
+		9,
+		11
+	],
+	"profile_id": "tree_command_20",
+	"scenario_id": "iteration_20_horde"
+}

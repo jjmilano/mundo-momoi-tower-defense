@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | el inventario acepta 100 piezas de fixture
+PASS | el inventario de 100 piezas se guarda
+PASS | la capacidad mostrada viene del perfil, no de un número fijo
+PASS | la armería construye un grid de piezas
+PASS | el grid muestra las 100 piezas compatibles (100)
+PASS | el grid usa dos columnas en el ancho de fixture
+PASS | la comparación se ofrece antes del grid
+PASS | el control de comparación conserva un blanco táctil de 44 px
+PASS | todos los controles y piezas cumplen el mínimo de 44 px
+PASS | el detalle empieza plegado para dejar sitio al inventario
+PASS | el orden reciente empieza por la última pieza adquirida
+PASS | el inspector muestra comparación al abrirlo
+PASS | el inspector queda antes del catálogo de 100 piezas
+PASS | el orden compatible desempata por ID de forma determinista
+PASS | el filtro Escuadrón incorpora armas de otros guardianes (2 > 1)
+PASS | la pieza de otra clase se marca en el grid
+PASS | el inspector explica por qué no es compatible
+PASS | la pieza seleccionada se equipa
+PASS | el inspector refleja la pieza equipada
+PASS | el equipado conserva scroll y selección
+PASS | la pieza se retira
+PASS | el inspector vuelve a ofrecer equipar
+PASS | retirar conserva scroll y selección
+PASS | vender conserva el coste y la transacción actuales
+PASS | la selección cambia a una alternativa tras vender
+PASS | la alternativa seleccionada sigue siendo válida
+PASS | vender conserva la posición del scroll
+PASS | la venta persiste al recargar el inventario
+PASS | las tarjetas del grid son enfocables por teclado
+PASS | el filtro y el orden persisten entre reconstrucciones
+PASS | 320 px usa una columna
+PASS | 393 px usa dos columnas
+PASS | 1440 px usa tres columnas
+PASS | la armería ensancha su panel en escritorio
+PASS | las demás páginas conservan su ancho
+PASS | carga las definiciones para la demostración
+PASS | la demostración de archer usa alcance y forma reales
+PASS | la demostración de mage usa alcance y forma reales
+PASS | la demostración de sentinel usa alcance y forma reales
+RESULT | PASS | 39 armory-grid checks

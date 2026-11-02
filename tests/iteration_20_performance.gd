@@ -20,17 +20,22 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	output_dir = ProjectSettings.globalize_path("res://evidence/iteracion-20")
+	output_dir = _output_directory()
 	DirAccess.make_dir_recursive_absolute(output_dir)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 
 	# APPDATA debe cambiarse en el proceso padre antes de iniciar Godot. Este
 	# control se ejecuta antes de instanciar Main, que inicializa los perfiles.
+	# Se acepta el marcador absoluto MOMOI_TEST_APPDATA o, por compatibilidad con
+	# la línea base 19, el directorio appdata-native cuando no hay marcador.
 	var appdata: String = OS.get_environment("APPDATA")
+	var marker: String = OS.get_environment("MOMOI_TEST_APPDATA").strip_edges()
 	var expected_appdata: String = ProjectSettings.globalize_path("res://evidence/iteracion-20/appdata-native")
+	if not marker.is_empty() and marker.is_absolute_path():
+		expected_appdata = marker.simplify_path()
 	appdata_isolated = _normalized_path(appdata) == _normalized_path(expected_appdata)
-	user_data_isolated = _normalized_path(OS.get_user_data_dir()).contains(_normalized_path(expected_appdata))
+	user_data_isolated = OS.get_user_data_dir().replace("\\", "/").to_lower().begins_with(expected_appdata.replace("\\", "/").to_lower() + "/")
 	if OS.get_name() == "Windows" and not appdata_isolated:
 		problems.append("APPDATA no apunta al perfil aislado esperado: %s" % appdata)
 	if not appdata.is_empty() and not user_data_isolated:
@@ -105,19 +110,32 @@ func _measure(size: Vector2i, enemy_count: int) -> Dictionary:
 	var live_enemies_min: int = enemy_count
 	var effects_max: int = 0
 	var projectiles_max: int = 0
+	var tree_attacks_start: int = int(battle.tree_basic_attacks)
+	var tree_hits_start: int = int(battle.tree_basic_shots_hit)
+	var abilities_start: int = int(battle.abilities_used)
+	var ability_counts_start: Dictionary = (battle.ability_use_counts as Dictionary).duplicate(true)
+	var requested_ability: String = ""
+	var abilities_accepted: Array[String] = []
 	var previous_usec: int = Time.get_ticks_usec()
 	for sample_index: int in range(SAMPLES):
-		# Al menos un tiro y una habilidad auténticos durante la ventana medida;
-		# el resto de la cadencia y la animación corren por la ruta de producción.
+		# Al menos un pulso del círculo y una habilidad auténticos durante la
+		# ventana medida; el resto corre por la cadencia de producción.
 		if sample_index == 0:
 			var roster: Array = battle.get("roster_instances")
 			if not roster.is_empty():
 				var first_guardian: Dictionary = roster[0]
+				requested_ability = "%s|%s" % [str(first_guardian.get("roster_instance_id", "")), str(first_guardian.get("signature_ability_id", ""))]
 				app.call("_request_run_ability", str(first_guardian.get("roster_instance_id", "")), str(first_guardian.get("signature_ability_id", "")))
+				abilities_accepted = _accepted_abilities(battle, ability_counts_start)
 		if sample_index == 30:
-			var slot: int = int(battle.call("_controlled_guardian_slot"))
-			if slot >= 0:
-				battle.call("_manual_attack", slot)
+			var focus_target: Dictionary = {}
+			for enemy: Dictionary in battle.enemies:
+				if float(enemy.get("hp", 0.0)) > 0.0:
+					focus_target = enemy
+					break
+			if not focus_target.is_empty():
+				battle.set_manual_aim(battle._enemy_position(focus_target), true)
+				battle._tree_basic_attack()
 
 		await RenderingServer.frame_post_draw
 		var now_usec: int = Time.get_ticks_usec()
@@ -139,9 +157,14 @@ func _measure(size: Vector2i, enemy_count: int) -> Dictionary:
 	# Las capturas se toman fuera de la ventana medida; corresponden a la ventana
 	# raíz del juego, no a un SubViewport de fixture.
 	if enemy_count in [18, 60]:
-		var slot: int = int(battle.call("_controlled_guardian_slot"))
-		if slot >= 0:
-			battle.call("_manual_attack", slot)
+		var live_target: Dictionary = {}
+		for enemy: Dictionary in battle.enemies:
+			if float(enemy.get("hp", 0.0)) > 0.0:
+				live_target = enemy
+				break
+		if not live_target.is_empty():
+			battle.set_manual_aim(battle._enemy_position(live_target), true)
+			battle._tree_basic_attack()
 			await _frames(2)
 			await RenderingServer.frame_post_draw
 			var screenshot: Image = get_root().get_texture().get_image()
@@ -164,6 +187,11 @@ func _measure(size: Vector2i, enemy_count: int) -> Dictionary:
 		"draw_calls_max": draw_calls_max,
 		"active_effects_max": effects_max,
 		"projectile_effects_max": projectiles_max,
+		"tree_basic_attacks_window": int(battle.tree_basic_attacks) - tree_attacks_start,
+		"tree_basic_hits_window": int(battle.tree_basic_shots_hit) - tree_hits_start,
+		"abilities_requested": requested_ability,
+		"abilities_accepted": abilities_accepted.duplicate(),
+		"abilities_used_window": int(battle.abilities_used) - abilities_start,
 		"hud_mounted": is_instance_valid(app.get("run_hud")),
 		"sample_count": wall_samples.size()
 	}
@@ -189,11 +217,11 @@ func _finish() -> void:
 			"max_fps": Engine.max_fps,
 			"appdata_isolated": appdata_isolated,
 			"user_data_isolated": user_data_isolated,
-			"user_data_scope": "evidence/iteracion-20/appdata-native/Godot/app_userdata/<proyecto>"
+			"user_data_scope": OS.get_environment("APPDATA").replace("\\", "/")
 		},
 		"scope": "Main real + ArenaCamera + BattleView + RunHUD; ventana nativa en esta PC; no navegador, teléfono ni prueba de diversión",
-		"method": "240 intervalos wall-clock entre RenderingServer.frame_post_draw tras 60 frames de calentamiento; VSync desactivado; ejecución gráfica nativa",
-		"fixture": "solo Brotes para aislar densidad; posiciones repartidas en cuatro frentes; actores, proyectiles y HUD de la ruta real; no reproduce la composición/ritmo normal de una oleada",
+		"method": "240 intervalos wall-clock entre RenderingServer.frame_post_draw tras 60 frames de calentamiento; VSync desactivado; ejecución gráfica nativa. El pulso forzado usa _tree_basic_attack (círculo real) y la habilidad se pide por la ruta de Main; se registra lo aceptado.",
+		"fixture": "solo Brotes agrupados para aislar densidad; posiciones repartidas en cuatro frentes; actores, círculo del árbol, proyectiles y HUD de la ruta real; la densidad agrupada no reproduce la composición/ritmo normal de una oleada",
 		"problems": problems,
 		"rows": rows
 	}
@@ -211,6 +239,30 @@ func _finish() -> void:
 func _frames(count: int) -> void:
 	for _index: int in range(count):
 		await process_frame
+
+
+func _output_directory() -> String:
+	for argument: String in OS.get_cmdline_user_args():
+		if not argument.begins_with("--output-dir="):
+			continue
+		var requested: String = argument.trim_prefix("--output-dir=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+		if requested.begins_with("res://"):
+			return ProjectSettings.globalize_path(requested)
+		if requested.is_absolute_path():
+			return requested.simplify_path()
+		return ProjectSettings.globalize_path("res://" + requested.trim_prefix("/"))
+	return ProjectSettings.globalize_path("res://evidence/iteracion-20")
+
+
+func _accepted_abilities(battle: Variant, before: Dictionary) -> Array[String]:
+	var accepted: Array[String] = []
+	var current: Dictionary = battle.get("ability_use_counts") as Dictionary
+	for key: Variant in current.keys():
+		var key_text: String = str(key)
+		if int(current.get(key_text, 0)) > int(before.get(key_text, 0)):
+			accepted.append(key_text)
+	accepted.sort()
+	return accepted
 
 
 func _percentile(values: Array[float], fraction: float) -> float:

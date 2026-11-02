@@ -13,6 +13,7 @@ const MAX_VISIBLE_ROSTER := 6
 const EMERGENCY_MAX_CHARGES := 2
 const LONG_PRESS_SECONDS := 0.48
 const CLICK_DRAG_TOLERANCE := 13.0
+const PORTRAIT_SWIPE_SELECT_PX := 32.0
 
 const INK := Color("f3e8cc")
 const MUTED := Color("c9c0a5")
@@ -68,6 +69,7 @@ var _portrait_separator: VSeparator
 var _power_group: VBoxContainer
 var _mobile_landscape_layout := false
 var _stacked_portrait_layout := false
+var _vertical_phone_layout_active := false
 var _ability_heading: Label
 var _ability_hint: Label
 var _ability_list: HBoxContainer
@@ -87,6 +89,8 @@ var _info_description: Label
 var _pressed_portrait: Control
 var _portrait_press_id := ""
 var _portrait_press_position := Vector2.ZERO
+var _portrait_pointer_position := Vector2.ZERO
+var _portrait_revealed_id := ""
 var _pressed_ability: Control
 var _pressed_ability_index := -1
 var _ability_press_position := Vector2.ZERO
@@ -271,9 +275,9 @@ func _refresh_hint() -> void:
 		return
 	match _hint_stage:
 		0:
-			_manual_hint_label.text = "Toca/arrastra para apuntar el árbol. Los guardianes atacan solos."
+			_manual_hint_label.text = "Apunta el árbol; los guardianes atacan solos."
 		1:
-			_manual_hint_label.text = "Elige un guardián en la arena, su retrato o con Q/E para usar sus poderes."
+			_manual_hint_label.text = "Árbol apunta; guardianes atacan solos. Toca guardián/retrato o Q/E para poderes."
 	_manual_hint_panel.show()
 
 
@@ -409,13 +413,13 @@ func _build_ui() -> void:
 	_bottom_stack.add_child(_bottom_row)
 	_mobile_roster_row = HBoxContainer.new()
 	_mobile_roster_row.name = "PortraitRosterRow"
-	_mobile_roster_row.custom_minimum_size.y = 62.0
+	_mobile_roster_row.custom_minimum_size.y = 54.0
 	_bottom_stack.add_child(_mobile_roster_row)
 	_mobile_power_row = HBoxContainer.new()
 	_mobile_power_row.name = "PortraitPowersRow"
 	_mobile_power_row.add_theme_constant_override("separation", 10)
 	_mobile_power_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_mobile_power_row.custom_minimum_size.y = 62.0
+	_mobile_power_row.custom_minimum_size.y = 52.0
 	_bottom_stack.add_child(_mobile_power_row)
 	_mobile_roster_row.hide()
 	_mobile_power_row.hide()
@@ -484,20 +488,27 @@ func _build_ui() -> void:
 func _layout_for_size() -> void:
 	if not is_instance_valid(_bottom_panel):
 		return
+	# Cualquier cambio de tamaño puede recortar el roster; el siguiente refresco
+	# vuelve a mostrar el retrato elegido.
+	_portrait_revealed_id = ""
 	var vertical_phone := size.x < 580.0 and size.y > size.x
 	var compact_landscape := size.x < 900.0 and size.y <= size.x
-	if compact_landscape != _mobile_landscape_layout or vertical_phone != _stacked_portrait_layout:
+	var compact_controls: bool = compact_landscape or vertical_phone
+	var compact_layout_changed: bool = compact_controls != _mobile_landscape_layout or _stacked_portrait_layout
+	var orientation_changed: bool = vertical_phone != _vertical_phone_layout_active
+	if compact_layout_changed:
 		if _mobile_landscape_layout:
 			_set_mobile_landscape_layout(false)
 		if _stacked_portrait_layout:
 			_set_mobile_portrait_layout(false)
-		if compact_landscape:
+		if compact_controls:
 			_set_mobile_landscape_layout(true)
-		elif vertical_phone:
-			_set_mobile_portrait_layout(true)
+	if compact_layout_changed or orientation_changed:
 		_rebuild_roster()
-	var bottom_height := 64.0 if compact_landscape else (136.0 if vertical_phone else 82.0)
-	var bottom_width := minf(maxf(0.0, size.x - float(_safe_insets.x + _safe_insets.z) - 20.0), 300.0 if vertical_phone else 432.0)
+		_rebuild_ability_controls(_current_abilities)
+	_vertical_phone_layout_active = vertical_phone
+	var bottom_height := 70.0 if vertical_phone else (64.0 if compact_landscape else 82.0)
+	var bottom_width := minf(maxf(0.0, size.x - float(_safe_insets.x + _safe_insets.z) - (12.0 if vertical_phone else 20.0)), 360.0 if vertical_phone else 432.0)
 	_bottom_panel.custom_minimum_size = Vector2(bottom_width, bottom_height)
 	_bottom_panel.anchor_left = 0.5
 	_bottom_panel.anchor_right = 0.5
@@ -540,10 +551,20 @@ func _layout_for_size() -> void:
 		_manual_hint_panel.offset_left = -hint_width * 0.5
 		_manual_hint_panel.offset_right = hint_width * 0.5
 		_manual_hint_panel.offset_top = hint_top
-		_manual_hint_panel.offset_bottom = hint_top + 42.0
+		_manual_hint_panel.offset_bottom = hint_top + (44.0 if vertical_phone else 42.0)
+		if is_instance_valid(_manual_hint_label):
+			_manual_hint_label.add_theme_font_size_override("font_size", 9 if vertical_phone else 11)
 		_refresh_hint()
 	if is_instance_valid(_roster_scroll):
-		_roster_scroll.custom_minimum_size = Vector2(192.0, 62.0 if vertical_phone or compact_landscape else 64.0)
+		_roster_scroll.custom_minimum_size = Vector2(110.0 if vertical_phone else 192.0, 56.0 if vertical_phone else (62.0 if compact_landscape else 64.0))
+	if is_instance_valid(_bottom_row):
+		_bottom_row.add_theme_constant_override("separation", 4 if vertical_phone else 8)
+		_bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER if vertical_phone else BoxContainer.ALIGNMENT_BEGIN
+	if is_instance_valid(_ability_list):
+		_ability_list.add_theme_constant_override("separation", 2 if vertical_phone else 5)
+	if is_instance_valid(_power_group):
+		_power_group.custom_minimum_size.x = 106.0 if vertical_phone else (122.0 if compact_controls else 128.0)
+		_power_group.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var narrow_header := size.x < 380.0
 	if is_instance_valid(_top_row):
 		_top_row.add_theme_constant_override("separation", 5 if narrow_header else 7)
@@ -553,8 +574,8 @@ func _layout_for_size() -> void:
 		_xp_bar.custom_minimum_size.x = 96.0 if narrow_header else 112.0
 	var bottom_margin := _bottom_panel.get_child(0) as MarginContainer
 	if bottom_margin != null:
-		bottom_margin.add_theme_constant_override("margin_top", 0 if compact_landscape else 4)
-		bottom_margin.add_theme_constant_override("margin_bottom", 0 if compact_landscape else 4)
+		bottom_margin.add_theme_constant_override("margin_top", 2 if vertical_phone else (0 if compact_landscape else 4))
+		bottom_margin.add_theme_constant_override("margin_bottom", 2 if vertical_phone else (0 if compact_landscape else 4))
 		bottom_margin.add_theme_constant_override("margin_left", 6 if vertical_phone else 8)
 		bottom_margin.add_theme_constant_override("margin_right", 6 if vertical_phone else 8)
 	if is_instance_valid(_info_popup) and _info_popup.visible:
@@ -640,6 +661,10 @@ func _compact_dock_layout() -> bool:
 	return _mobile_landscape_layout or _stacked_portrait_layout
 
 
+func _portrait_inline_layout() -> bool:
+	return _mobile_landscape_layout and size.x < 580.0 and size.y > size.x
+
+
 func _refresh_ui() -> void:
 	if not is_instance_valid(_top_bar):
 		return
@@ -688,6 +713,8 @@ func _refresh_ui() -> void:
 		_emergency_label.text = "R · %ds" % ceili(emergency_cooldown)
 	else:
 		_emergency_label.text = "R · %d/%d" % [maxi(0, emergency_charges), emergency_charge_total]
+	if _portrait_inline_layout():
+		_emergency_label.text = "R"
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
 	_emergency_button.tooltip_text = "R · Emergencia del árbol: empuja y aturde alrededor del tronco.\n" + ("Listo para usar." if emergency_ready else ("Recargando: %d s." % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "Sin cargas disponibles."))
 	_pause_button.text = ">" if bool(_status.get("paused", false)) else "II"
@@ -704,7 +731,10 @@ func _update_portrait_selection() -> void:
 		if index >= _roster.size():
 			continue
 		var chosen := _roster_id(_roster[index]) == _selected_instance_id
-		chip.custom_minimum_size.y = 62.0 if not _mobile_landscape_layout or chosen else 48.0
+		if _portrait_inline_layout():
+			chip.custom_minimum_size.y = 56.0 if chosen else 48.0
+		else:
+			chip.custom_minimum_size.y = 62.0 if not _mobile_landscape_layout or chosen else 48.0
 		if index < _portrait_badges.size():
 			_portrait_badges[index].selected = chosen
 			_portrait_badges[index].queue_redraw()
@@ -712,6 +742,23 @@ func _update_portrait_selection() -> void:
 		if title != null:
 			title.visible = not _mobile_landscape_layout or chosen
 			title.add_theme_color_override("font_color", GOLD if chosen else MUTED)
+	if _portrait_revealed_id != _selected_instance_id:
+		# Q/E, tap o swipe deben dejar a la vista el retrato elegido; se hace una
+		# sola vez por cambio para no pelear con el scroll del roster.
+		_portrait_revealed_id = _selected_instance_id
+		_reveal_selected_portrait.call_deferred()
+
+
+func _reveal_selected_portrait() -> void:
+	if not is_instance_valid(_roster_scroll):
+		return
+	var index := _roster_index(_selected_instance_id)
+	if index < 0 or index >= _portrait_chips.size():
+		return
+	var chip := _portrait_chips[index]
+	if not is_instance_valid(chip) or not chip.is_visible_in_tree():
+		return
+	_roster_scroll.ensure_control_visible(chip)
 
 
 func _update_abilities() -> void:
@@ -759,14 +806,15 @@ func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
 		_ability_ids.append(ability_id)
 		var interaction := Control.new()
 		interaction.name = "AbilityControl%d" % index
-		interaction.custom_minimum_size = Vector2(56, 60 if not _mobile_landscape_layout else 48)
+		var portrait_inline: bool = _portrait_inline_layout()
+		interaction.custom_minimum_size = Vector2(50 if portrait_inline else 56, 60 if not _mobile_landscape_layout else 48)
 		interaction.mouse_filter = Control.MOUSE_FILTER_PASS
 		interaction.gui_input.connect(_on_ability_gui_input.bind(interaction, index))
 		_ability_list.add_child(interaction)
 		_ability_controls.append(interaction)
 
 		var surface := AbilitySurface.new()
-		var surface_size := 48.0
+		var surface_size: float = 46.0 if portrait_inline else 48.0
 		surface.position = Vector2((interaction.custom_minimum_size.x - surface_size) * 0.5, 0)
 		surface.size = Vector2(surface_size, surface_size)
 		surface.accent = _unit_color(_selected_roster_entry())
@@ -778,7 +826,7 @@ func _rebuild_ability_controls(abilities: Array[Dictionary]) -> void:
 			icon.set("kind", str(ability.get("kind", "burst")))
 			icon.set("tint", Color("f0d8a0"))
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var icon_size := 32.0
+			var icon_size: float = 30.0 if portrait_inline else 32.0
 			icon.position = Vector2((surface_size - icon_size) * 0.5, (surface_size - icon_size) * 0.5)
 			icon.size = Vector2(icon_size, icon_size)
 			surface.add_child(icon)
@@ -834,15 +882,24 @@ func _rebuild_roster() -> void:
 			continue
 		var chip := Control.new()
 		chip.name = "Guardian_" + instance_id.validate_node_name()
-		chip.custom_minimum_size = Vector2(60, 62 if not _mobile_landscape_layout or instance_id == _selected_instance_id else 48)
+		var portrait_chip_height: float = 62.0
+		var portrait_inline: bool = _portrait_inline_layout()
+		var portrait_chip_width: float = 52.0 if portrait_inline else 60.0
+		if portrait_inline:
+			portrait_chip_height = 56.0 if instance_id == _selected_instance_id else 48.0
+		elif _stacked_portrait_layout:
+			portrait_chip_height = 54.0 if instance_id == _selected_instance_id else 48.0
+		elif _mobile_landscape_layout:
+			portrait_chip_height = 62.0 if instance_id == _selected_instance_id else 48.0
+		chip.custom_minimum_size = Vector2(portrait_chip_width, portrait_chip_height)
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		chip.gui_input.connect(_on_portrait_gui_input.bind(chip, instance_id))
 		_roster_list.add_child(chip)
 		_portrait_chips.append(chip)
 
 		var badge := PortraitBadge.new()
-		var portrait_size := 48.0
-		badge.position = Vector2((chip.custom_minimum_size.x - portrait_size) * 0.5, 0)
+		var portrait_size: float = 40.0 if portrait_inline else 48.0
+		badge.position = Vector2((chip.custom_minimum_size.x - portrait_size) * 0.5, (chip.custom_minimum_size.y - portrait_size) * 0.5 if portrait_inline else 0.0)
 		badge.size = Vector2(portrait_size, portrait_size)
 		badge.accent = _unit_color(entry)
 		chip.add_child(badge)
@@ -876,10 +933,11 @@ func _rebuild_roster() -> void:
 		name_label.name = "PortraitName"
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.position = Vector2(0, 49)
+		name_label.position = Vector2(0, 41 if portrait_inline else 49)
 		name_label.size = Vector2(chip.custom_minimum_size.x, 13)
 		name_label.visible = not _mobile_landscape_layout or instance_id == _selected_instance_id
 		chip.add_child(name_label)
+	_portrait_revealed_id = ""
 	_update_portrait_selection()
 
 
@@ -891,13 +949,13 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, touch.position)
+			_portrait_pointer_position = touch.position
 			_portrait_press_elapsed = 0.0
 			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
-			var released_at := _local_pointer_position(chip, touch.position)
-			_finish_portrait_gesture(released_at, instance_id)
+			_finish_portrait_gesture(touch.position, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return
@@ -909,28 +967,49 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
 			_portrait_press_position = _local_pointer_position(chip, mouse.position)
+			_portrait_pointer_position = mouse.position
 			_portrait_press_elapsed = 0.0
 			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
-			var released_at := _local_pointer_position(chip, mouse.position)
-			_finish_portrait_gesture(released_at, instance_id)
+			_finish_portrait_gesture(mouse.position, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return
 
 
-func _finish_portrait_gesture(released_at: Vector2, instance_id: String) -> void:
+func _finish_portrait_gesture(released_viewport: Vector2, instance_id: String) -> void:
 	if _portrait_press_id != instance_id:
 		return
 	if _portrait_long_press_shown:
 		return
-	var travel := released_at - _portrait_press_position
-	if travel.length() <= CLICK_DRAG_TOLERANCE:
-		_select_guardian(instance_id)
-	elif absf(travel.x) > absf(travel.y):
+	# El swipe se decide al soltar para conservar un solo cambio por gesto y no
+	# confundirlo con el arrastre nativo del ScrollContainer.
+	var travel := released_viewport - _portrait_pointer_position
+	var horizontal := absf(travel.x)
+	var vertical := absf(travel.y)
+	if horizontal >= PORTRAIT_SWIPE_SELECT_PX and horizontal > vertical:
 		_select_relative(-1 if travel.x > 0.0 else 1)
+	elif travel.length() <= CLICK_DRAG_TOLERANCE:
+		_select_guardian(instance_id)
+
+
+func _input(event: InputEvent) -> void:
+	# El puntero puede salir del retrato durante un swipe; el estado del gesto se
+	# sigue a nivel del HUD y se cierra una sola vez al soltar.
+	if not is_instance_valid(_pressed_portrait):
+		return
+	if event is InputEventScreenTouch and not (event as InputEventScreenTouch).pressed:
+		_finish_portrait_gesture((event as InputEventScreenTouch).position, _portrait_press_id)
+		_clear_portrait_press()
+		return
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index != MOUSE_BUTTON_LEFT or mouse.pressed or Time.get_ticks_msec() < _ignore_mouse_until_msec:
+			return
+		_finish_portrait_gesture(mouse.position, _portrait_press_id)
+		_clear_portrait_press()
 
 
 func _on_ability_gui_input(event: InputEvent, control: Control, ability_index: int) -> void:
@@ -1343,6 +1422,7 @@ func _clear_portrait_press() -> void:
 	_pressed_portrait = null
 	_portrait_press_id = ""
 	_portrait_press_position = Vector2.ZERO
+	_portrait_pointer_position = Vector2.ZERO
 	_portrait_press_elapsed = 0.0
 	_portrait_long_press_shown = false
 

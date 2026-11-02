@@ -25,7 +25,7 @@ func _run() -> void:
 		push_error("SEGURIDAD: --capture requiere --capture-hold para desactivar la captura automática de Main.")
 		quit(2)
 		return
-	output_path = ProjectSettings.globalize_path(OUTPUT_DIR)
+	output_path = _output_directory(args)
 	DirAccess.make_dir_recursive_absolute(output_path)
 	var viewport_size: Vector2i = _requested_size()
 	DisplayServer.window_set_size(viewport_size)
@@ -54,6 +54,16 @@ func _run() -> void:
 	else:
 		_check(false, "el preview tiene roster para verificar sus anclajes")
 	_check(not _tree_contains_text(app, "Raíces de apoyo"), "el refugio oculta la configuración de brotes en la experiencia 20")
+	# Fija tres guardianes en el perfil temporal para ejercitar el roster estrecho
+	# de portrait; no toca ningún perfil real.
+	var profile_seed: Variant = app.get("profile")
+	var three_guardians: Array = ["sentinel", "archer", "mage"]
+	if is_instance_valid(profile_seed):
+		var unlocked: Array = profile_seed.data.get("unlocked", [])
+		if not unlocked.has("mage"):
+			unlocked.append("mage")
+		_check(bool(profile_seed.call("set_team", three_guardians)), "el perfil temporal acepta una plantilla de tres guardianes")
+		app.set("selected_team", three_guardians)
 	app.call("start_run")
 	await _frames(10)
 	var battle: Variant = app.get("battle")
@@ -162,6 +172,78 @@ func _run() -> void:
 			_check(requested_instance_id == second_id and requested_ability_id == expected_ability_id, "la solicitud de poder conserva el ID de instancia seleccionado")
 	else:
 		_check(false, "la ruta Defender ofrece al menos dos guardianes para verificar selección")
+
+	# Bordes de entrada: un release huérfano y la pérdida de foco/pausa de
+	# aplicación no deben reanimar el disparo del árbol.
+	battle.call("set_manual_aim", AIM_POINT, false)
+	var orphan_aim: Vector2 = battle.get("manual_aim_world_position")
+	var orphan_attacks: int = int(battle.get("manual_basic_attacks"))
+	var empty_point: Vector2 = arena.get_global_transform().affine_inverse() * battle.to_global(Vector2(760, 520))
+	_send_mouse_button(arena, empty_point, false)
+	_check(not bool(arena.get("pressed")), "un mouse-up huérfano no deja el gesto presionado")
+	_check(battle.get("manual_aim_world_position") == orphan_aim and not bool(battle.get("manual_firing")), "un mouse-up huérfano no apunta ni reactiva el disparo")
+	battle.call("step", 0.8)
+	_check(int(battle.get("manual_basic_attacks")) == orphan_attacks, "un mouse-up huérfano no dispara el básico")
+	_send_mouse_button(arena, empty_point, true)
+	_send_mouse_motion(arena, empty_point + Vector2(24, 0))
+	_check(bool(arena.get("pressed")) and bool(battle.get("manual_firing")), "el ciclo normal down→drag→up sigue apuntando")
+	_send_mouse_button(arena, empty_point + Vector2(24, 0), false)
+	_check(not bool(arena.get("pressed")), "el ciclo normal de pulsación se cierra al soltar")
+	for notification: int in [Control.NOTIFICATION_WM_WINDOW_FOCUS_OUT, Control.NOTIFICATION_APPLICATION_FOCUS_OUT, Control.NOTIFICATION_APPLICATION_PAUSED]:
+		_send_mouse_button(arena, empty_point, true)
+		_send_mouse_motion(arena, empty_point + Vector2(18, 0))
+		battle.call("set_manual_aim", AIM_POINT, true)
+		arena.call("_notification", notification)
+		_check(not bool(arena.get("pressed")) and not bool(battle.get("manual_firing")), "la notificación %d limpia pulsación y disparo sostenido" % notification)
+		_send_mouse_button(arena, empty_point, false)
+		_check(not bool(battle.get("manual_firing")), "un mouse-up posterior a la notificación %d no reanima el disparo" % notification)
+
+	# Portrait angosto: Q/E, tap y swipe dejan a la vista el retrato elegido y no
+	# otorgan poderes a nadie. La simulación de entrada es programática, no física.
+	DisplayServer.window_set_size(Vector2i(393, 844))
+	get_root().size = Vector2i(393, 844)
+	await _frames(16)
+	battle = app.get("battle")
+	hud = app.get("run_hud") as Control
+	arena = app.get("arena_camera") as Control
+	var portrait_roster: Array = battle.get("roster_instances")
+	requested_instance_id = ""
+	requested_ability_id = ""
+	var portrait_chips: Array = hud.get("_portrait_chips") if is_instance_valid(hud) else []
+	var portrait_scroll: ScrollContainer = hud.get("_roster_scroll") if is_instance_valid(hud) else null
+	_check(portrait_roster.size() >= 3 and portrait_chips.size() == portrait_roster.size(), "portrait muestra tres retratos en el roster desplazable")
+	if portrait_roster.size() >= 3 and portrait_chips.size() >= 3 and is_instance_valid(portrait_scroll):
+		var third_id: String = str(portrait_roster[2].get("roster_instance_id", ""))
+		hud.call("select_guardian", third_id)
+		await _frames(3)
+		_check(str(hud.call("get_selected_instance_id")) == third_id and _portrait_visible_in_scroller(portrait_chips[2], portrait_scroll), "elegir el tercer retrato lo deja a la vista")
+		var key_event := InputEventKey.new()
+		key_event.pressed = true
+		key_event.keycode = KEY_Q
+		hud.call("_unhandled_key_input", key_event)
+		await _frames(3)
+		_check(str(hud.call("get_selected_instance_id")) == str(portrait_roster[1].get("roster_instance_id", "")) and _portrait_visible_in_scroller(portrait_chips[1], portrait_scroll), "Q cambia la selección y deja visible el retrato")
+		var tap_point: Vector2 = portrait_chips[0].get_global_rect().get_center()
+		_send_screen_touch(portrait_chips[0], tap_point, true)
+		_send_screen_touch(hud, tap_point, false)
+		await _frames(3)
+		_check(str(hud.call("get_selected_instance_id")) == str(portrait_roster[0].get("roster_instance_id", "")) and _portrait_visible_in_scroller(portrait_chips[0], portrait_scroll), "el tap sobre el retrato selecciona y lo deja visible")
+		var swipe_start: Vector2 = portrait_chips[0].get_global_rect().get_center()
+		_send_screen_touch(portrait_chips[0], swipe_start, true)
+		_send_screen_drag(hud, swipe_start + Vector2(-40, 0))
+		_check(str(hud.call("get_selected_instance_id")) == str(portrait_roster[0].get("roster_instance_id", "")), "el swipe no cambia la selección durante el arrastre")
+		_send_screen_touch(hud, swipe_start + Vector2(-40, 0), false)
+		await _frames(3)
+		_check(str(hud.call("get_selected_instance_id")) == str(portrait_roster[1].get("roster_instance_id", "")) and _portrait_visible_in_scroller(portrait_chips[1], portrait_scroll), "un swipe horizontal cambia la selección una vez al soltar y deja visible el retrato")
+		var short_start: Vector2 = portrait_chips[1].get_global_rect().get_center()
+		_send_screen_touch(portrait_chips[1], short_start, true)
+		_send_screen_drag(hud, short_start + Vector2(20, 0))
+		_send_screen_touch(hud, short_start + Vector2(20, 0), false)
+		await _frames(2)
+		_check(str(hud.call("get_selected_instance_id")) == str(portrait_roster[1].get("roster_instance_id", "")), "un arrastre de 20 px no selecciona ni cuenta como swipe")
+		_check(requested_instance_id.is_empty(), "elegir retratos por tap, Q/E o swipe no gasta poderes")
+	else:
+		_check(false, "el roster portrait conserva tres fichas para probar el desplazamiento")
 
 	# Fixture visual controlado: un básico autónomo y un bloqueo producen las
 	# reacciones del personaje sin depender del tiempo de la partida.
@@ -274,6 +356,25 @@ func _normalize_path(path: String) -> String:
 	return normalized.to_lower() if OS.get_name() == "Windows" else normalized
 
 
+func _output_directory(args: PackedStringArray) -> String:
+	var requested_path: String = ""
+	for index: int in range(args.size()):
+		var argument: String = str(args[index])
+		if argument.begins_with("--output-dir="):
+			requested_path = argument.trim_prefix("--output-dir=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			break
+		if argument == "--output-dir" and index + 1 < args.size():
+			requested_path = str(args[index + 1]).strip_edges().trim_prefix("\"").trim_suffix("\"")
+			break
+	if requested_path.is_empty():
+		return ProjectSettings.globalize_path(OUTPUT_DIR)
+	if requested_path.begins_with("res://"):
+		return ProjectSettings.globalize_path(requested_path)
+	if requested_path.is_absolute_path():
+		return requested_path.simplify_path()
+	return ProjectSettings.globalize_path("res://" + requested_path.trim_prefix("/"))
+
+
 func _send_mouse_button(arena: Control, point: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
@@ -286,6 +387,34 @@ func _send_mouse_motion(arena: Control, point: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.position = point
 	arena.call("_gui_input", event)
+
+
+func _send_screen_touch(target: Control, point: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 0
+	event.pressed = pressed
+	event.position = point
+	# La pulsación la reclama el retrato; el release se sigue en el HUD para no
+	# perderlo si el dedo sale de la ficha durante un swipe.
+	if pressed:
+		target.emit_signal("gui_input", event)
+	else:
+		target.call("_input", event)
+
+
+func _send_screen_drag(hud: Control, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = 0
+	event.position = point
+	hud.call("_input", event)
+
+
+func _portrait_visible_in_scroller(chip: Control, scroller: ScrollContainer) -> bool:
+	if not is_instance_valid(chip) or not is_instance_valid(scroller) or not chip.is_visible_in_tree():
+		return false
+	var inner: Rect2 = chip.get_global_rect()
+	var outer: Rect2 = scroller.get_global_rect()
+	return inner.position.x >= outer.position.x - 1.0 and inner.end.x <= outer.end.x + 1.0 and inner.position.y < outer.end.y and inner.end.y > outer.position.y
 
 
 func _capture_window(path: String) -> bool:

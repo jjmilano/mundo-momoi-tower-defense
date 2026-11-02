@@ -1,0 +1,118 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | el estado expone el ID estable del perfil
+PASS | el estado confirma básicos automáticos de guardianes
+PASS | el primer guardián de la plantilla inicia seleccionado para skills
+PASS | el perfil se guarda dentro de la carga de combate
+PASS | el guardián 0 ocupa su ancla del anillo
+PASS | el guardián 1 ocupa su ancla del anillo
+PASS | el guardián 2 ocupa su ancla del anillo
+PASS | las anclas 0 y 1 conservan separación mínima
+PASS | las anclas 0 y 2 conservan separación mínima
+PASS | las anclas 1 y 2 conservan separación mínima
+PASS | la geometría tiene un ID de formación propio
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | el perfil nuevo desactiva add-ons aunque el save viejo los marque activos
+PASS | la carga de add-ons del combate nuevo queda vacía
+PASS | el recibo no atribuye add-ons al combate 20
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | se puede seleccionar otro guardián para sus poderes
+PASS | el preview expone el círculo de foco de 45
+PASS | el árbol muestra el centro pedido dentro de rango
+PASS | el preview conserva el centro pedido
+PASS | el origen visual del árbol queda separado del rango
+PASS | mover el cursor sin disparo solo actualiza la retícula
+PASS | apuntar no cambia el destinatario de skills
+PASS | cambiar de guardián durante el disparo no lo corta ni mueve la mira
+PASS | mantener el disparo activa un pulso del árbol
+PASS | el pulso daña todos los enemigos dentro del radio
+PASS | el borde inclusivo suma el radio propio del enemigo
+PASS | el pulso respeta el borde del radio más el tamaño enemigo
+PASS | el pulso del árbol no pertenece a ningún guardián
+PASS | el pulso conserva el ID y el centro pedido
+PASS | el resultado del básico del árbol queda medido por separado
+PASS | un pulso vacío no se registra como fallo
+PASS | el daño útil del árbol queda separado para evaluar su aporte
+PASS | el recibo conserva todos los objetivos afectados
+PASS | el daño y ataques del árbol no se atribuyen a guardianes
+PASS | la pausa no dispara ni agrega daño por el pulso
+PASS | el pulso visual al expirar no añade daño
+PASS | un círculo vacío no ataca ni gasta cadencia
+PASS | un círculo vacío no crea un pulso de impacto
+PASS | un enemigo que entra en el círculo recibe el pulso inmediato
+PASS | el objetivo fuera de alcance se identifica sin disparar
+PASS | el preview limita solo el centro visual a 300
+PASS | el extremo visual limitado no dispara fuera de alcance
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | cambiar el panel seleccionado no bloquea los otros básicos
+PASS | el Vigía automático ataca mientras el Tejedor está seleccionado
+PASS | el Tejedor seleccionado también ejecuta su básico automático
+PASS | el Paladín melee autoataca desde su propio alcance físico
+PASS | el recibo registra tres básicos guardianes independientes
+PASS | el aporte de daño de cada guardián queda medido por instancia
+PASS | el Paladín no persigue al objetivo ni pierde su puesto
+PASS | el bàsico melee del Paladín resuelve daño desde su ancla
+PASS | la selección de skills queda separada de los básicos
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | el perfil limita el básico automático del Tejedor a cuatro blancos
+PASS | el Tejedor conserva el radio visual original de su básico
+PASS | solo el proyectil automático del Tejedor recibe el límite del perfil20
+PASS | el básico golpea el objetivo 1 más cercano
+PASS | el básico golpea el objetivo 2 más cercano
+PASS | el básico golpea el objetivo 3 más cercano
+PASS | el básico golpea el objetivo 4 más cercano
+PASS | el básico no golpea el quinto o sexto objetivo
+PASS | el básico no golpea el quinto o sexto objetivo
+PASS | el límite elige cuatro blancos por distancia y desempata por ID estable
+PASS | el círculo de foco del árbol conserva el impacto de área completa
+PASS | el límite del Tejedor no recorta el básico del árbol
+PASS | la selección manual de Estallido mantiene toda su área
+PASS | Estallido manual sigue pudiendo castear seis objetivos
+PASS | el límite del básico no recorta los seis impactos del poder
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | el objetivo urgente de apoyo supera al enemigo cercano
+PASS | las amenazas activas tienen prioridad explícita
+PASS | el alcance melee incluye el radio físico del enemigo
+PASS | el Paladín no elige blancos más allá de su alcance físico
+PASS | el alcance del Paladín conserva su cifra de 105
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | el multiplicador del perfil conserva el arma por instancia y no triplica el daño
+PASS | la mejora del Vigía sigue asociada a su ID de instancia
+PASS | el daño del Tejedor mantiene su cifra con el ajuste moderado
+PASS | el equipo ligero del Tejedor se conserva
+PASS | la carga por instancia sustituye el preset legado sin perder su efecto
+PASS | el recibo persiste la versión del contrato
+PASS | el recibo conserva los IDs y definiciones de cada guardián
+PASS | el recibo conserva el equipo del Vigía por instancia
+PASS | el recibo conserva el equipo legado por unidad
+PASS | el recibo conserva la mejora por ID del Vigía
+PASS | el recibo atribuye ataques y daño a cada ID de guardián
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | la receta previa conserva elegibilidad de Amparo de rechazo
+PASS | la evolución del Paladín se activa en el perfil nuevo
+PASS | un poder real del Paladín arma la carga antes del autoataque
+PASS | el básico melee automático consume y conserva Amparo de rechazo
+PASS | el barrido automático expone su ángulo evolucionado al visor
+PASS | la carga se consume en el básico automático del Paladín
+PASS | Amparo daña y empuja al enemigo común desde el básico automático
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | sin blanco los guardianes conservan el básico listo
+PASS | la búsqueda sin blanco no consume un ataque
+PASS | un enemigo que entra en alcance recibe intento en el siguiente paso
+PASS | el intento inmediato inicia su proyectil sin esperar otra cadencia
+PASS | un ataque iniciado recarga su cadencia normal
+PASS | la retirada mantiene preparado el básico sin dispararlo
+PASS | al volver de retirada ataca en el siguiente paso disponible
+PASS | la pausa conserva listo el básico sin consumirlo
+PASS | al reanudar dispara una vez, sin catch-up
+PASS | reanudar reinicia la cadencia desde un único ataque
+PASS | Battle acepta la configuración aislada tree_command_20
+PASS | pausar congela la cadencia del árbol
+PASS | pausar congela las cadencias simultáneas de guardianes
+PASS | la carta congela ambos sistemas de básicos
+PASS | al reanudar cada básico ejecuta como máximo un disparo sin catch-up
+PASS | el Paladín vuelve a atacar con su cadencia normal tras la carta
+PASS | el final de partida congela ambos sistemas de básicos
+PASS | ninguna pausa genera básicos pendientes
+RESULT | PASS | 115 iteration 20 combat checks

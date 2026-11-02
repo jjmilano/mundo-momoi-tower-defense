@@ -112,8 +112,8 @@ func _test_single_defender_config() -> void:
 	app.expedition = expedition
 	app.run_item_snapshot = expedition.build_run_snapshot(run_roster)
 	var config: Dictionary = app._battle_config_for_run()
-	_check(str(config.get("scenario_id", "")) == "iteration_16_horde", "el flujo Defender usa el escenario 16")
-	_check(str(config.get("scenario_file", "")) == "res://data/scenarios/iteration_16_horde.json", "la ruta fija del encuentro se transmite a Battle")
+	_check(str(config.get("scenario_id", "")) == "iteration_20_horde", "el flujo Defender usa la horda de la experiencia 20")
+	_check(str(config.get("scenario_file", "")) == "res://data/scenarios/iteration_20_horde.json", "la ruta del encuentro 20 se transmite a Battle")
 	_check(bool(config.get("manual_tree_control", false)) and str(config.get("defense_mode", "")) == "tree", "el combate usa apuntado manual y árbol como objetivo único")
 	_check(str(config.get("run_id", "")) == "flow-test-run" and int(config.get("seed", -1)) == 12345, "la configuración conserva IDs de partida y semilla")
 	_check((config.get("roster", []) as Array).size() == 3, "el equipo preparado llega completo a Battle")
