@@ -1,4 +1,8 @@
-## Alpha20 publicada — foco circular (02/11/2026)
+## Alpha21 publicada — refugio visual (02/11/2026)
+
+Estado actual: [itch público21](https://jjmilano.itch.io/mundo-momoi), web y Windows. Fuente `bc5a154`,20 oculto como respaldo. [Recibo, verificación y límites](PUBLICACION_21_ITCH.md). Refugio con iconos, destinos y escuadrón; Armería dividida en Equipo/Gemas/Forja. El combate conserva20. Los apartados siguientes son historial de publicaciones.
+
+## Alpha20 anterior — foco circular (02/11/2026)
 
 - Runtime revisado: `a31070c`, sobre el cierre de DeepSeek `db4c199`. Se corrigió además el tap/swipe de retratos con enrutamiento real del viewport; [revisión y límites](REVISION_20_COORDINACION.md).
 - Web y Windows exportados con salida0 a `exports/v20-focus-20261102-reviewed/`; fuente rastreada limpia. El exe arrancó cinco frames en headless con APPDATA aislado y salida0: solo prueba de arranque. Manifiesto SHA256 en `evidence/iteracion-20/coordinator-review/export-manifest.json`.

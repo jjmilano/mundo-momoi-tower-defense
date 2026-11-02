@@ -1,0 +1,786 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (4 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (7 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | hub-forge.png[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | hub-forge.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | hub-gems.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | hub-gems.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | hub-gems.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | hub-growth.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | MENU_FEATURES_21.csv[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (7 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | MENU_FEATURES_21.csv[39m[0m
+ERROR: Cannot create file 'res://evidence/research-21-kdr-menus/MENU_FEATURES_21.Regla/condicion.translation'.
+   at: save (core/io/resource_format_binary.cpp:2117)
+ERROR: Cannot open file 'res://evidence/research-21-kdr-menus/MENU_FEATURES_21.Regla/condicion.translation'.
+   at: set_uid (core/io/resource_format_binary.cpp:2349)
+ERROR: Cannot create file 'res://evidence/research-21-kdr-menus/MENU_FEATURES_21.Evidencia (archivo/clave).translation'.
+   at: save (core/io/resource_format_binary.cpp:2117)
+ERROR: Cannot open file 'res://evidence/research-21-kdr-menus/MENU_FEATURES_21.Evidencia (archivo/clave).translation'.
+   at: set_uid (core/io/resource_format_binary.cpp:2349)
+ERROR: Condition "f.is_null()" is true. Continuing.
+   at: get_multiple_md5 (core/io/file_access.cpp:967)
+ERROR: Condition "f.is_null()" is true. Continuing.
+   at: get_multiple_md5 (core/io/file_access.cpp:967)
+[  12% ] [90m[1mreimport[22m | MENU_FEATURES_21.csv[39m[0m
+[  25% ] [90m[1mreimport[22m | hub-forge.png[39m[0m
+[  37% ] [90m[1mreimport[22m | hub-forge.png[39m[0m
+[  50% ] [90m[1mreimport[22m | hub-gems.png[39m[0m
+[  62% ] [90m[1mreimport[22m | hub-gems.png[39m[0m
+[  75% ] [90m[1mreimport[22m | hub-gems.png[39m[0m
+[  87% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (7 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1msavepack[22m | Started Packing (102 steps)[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/AtkinsonHyperlegible-Regular.ttf-9c5a687c2f9bc6e67a16e34d3a2493a3.fontdata[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf.import[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/PixelifySans.ttf-4613dc276f227b5d31d032a4586e3281.fontdata[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/PixelifySans.ttf.import[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/PixelifySans[wght].ttf-efcae97d4e6d6503b59c787b93cd80d3.fontdata[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/PixelifySans[wght].ttf.import[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/brute.png-9ba89d608021a51f51be2a0cee4c3d71.ctex[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/enemies/brute.png.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/runner.png-2e73b2a6aa7e550de07edc67acdd7201.ctex[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/enemies/runner.png.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/shaman.png-da34f4a709d832e43e19903ef1457fc0.ctex[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/enemies/shaman.png.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/sprout.png-e2fb8566c0157f1c8bc5d7c7ea31ccc8.ctex[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/enemies/sprout.png.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/paladin-combate.png-8734526e246ee21b26b0caa0ec90dcab.ctex[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/heroes/paladin-combate.png.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tejedor.png-b0cdb9411b6376de88c1b745dc0d0b0b.ctex[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/heroes/tejedor.png.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/vigia.png-ebaaa8f9231f6f7b9f7227e376924fd4.ctex[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/heroes/vigia.png.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/archer.png-c0de5b9aed677a9363e751ceb389f64e.ctex[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/portraits/archer.png.import[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/mage.png-eb3ab936fe9e116733decbd939af1f05.ctex[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/portraits/mage.png.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/sentinel.png-60770d1d6a44f61cf9f607f58ca3127c.ctex[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/portraits/sentinel.png.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/arbol-sagrado-ambar.png-d8f29c7d513d61608e4c8b76fd40dbd7.ctex[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/props/arbol-sagrado-ambar.png.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/recinto-rombo-cuatro-accesos-v3.png-b918a928dc19f31ea1e6ec34e92a5f11.ctex[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/props/recinto-rombo-cuatro-accesos-v3.png.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/License.txt[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/atkinson/OFL.txt[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/fonts/OFL.txt[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/santuario-cuatro-accesos.png-641afdd0e6476c5e5eec232f948106b2.ctex[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/terrain/santuario-cuatro-accesos.png.import[39m[0m
+[   5% ] [90m[1msavepack[22m | Storing File: res://assets/iteration14/manifest.json[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/ciervo-ceniza.png-4c859e2178c6682fb556fd8103b649b1.ctex[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/iteration16/enemies/ciervo-ceniza.png.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/santuario-otonio.png-262989d4acfe3f9a349017a27fcb1db0.ctex[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/iteration16/terrain/santuario-otonio.png.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/clearwood-08.png-6a611a0c765a8472e709677c08bf7e62.ctex[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/maps/clearwood-08.png.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/heart-oak-08.png-7a000b755f3514bd07b0d3ecfb31daa5.ctex[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/maps/heart-oak-08.png.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/archer.svg-68a141f8813e7e01e819bdb9f479f97a.ctex[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/portraits/archer.svg.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/mage.svg-221c8a0f3fae0566adc89fe9bbe823ae.ctex[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/portraits/mage.svg.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/sentinel.svg-f6f7c38f4d78c102640775beb894fe63.ctex[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/portraits/sentinel.svg.import[39m[0m
+[   7% ] [90m[1msavepack[22m | Storing File: res://assets/shaders/forest_light.gdshader[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/shaders/heart_oak.gdshader[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tilemap.png-87bd92f01644331039aea04f43806b14.ctex[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap.png.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tilemap_packed.png-606bb7dec4b58cb8e065f3aa49faca01.ctex[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tilemap/tilemap_packed.png.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0000.png-29125bba1a07a4ed418d8ff1729958af.ctex[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0000.png.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0001.png-5233673ae842d6d1640bceca1e1370aa.ctex[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0001.png.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0002.png-36a40fea3e7f0f295fa155a2b23a0cea.ctex[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0002.png.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0003.png-b3bff4c4d63095301343321639599ea6.ctex[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0003.png.import[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0004.png-1a0eec2b2e206eed8a7398a43096533f.ctex[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0004.png.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0005.png-058ab798a41b75e5a56ceccddced7f75.ctex[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0005.png.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0006.png-32d4bca042c140c8b5d6d1f48e94f8d0.ctex[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0006.png.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0007.png-dbe38f81185f9632a1381a58b5eaa07b.ctex[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0007.png.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0008.png-21be1d49939ad01989d4ec0b16d89f4f.ctex[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0008.png.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0009.png-de59ca5965fce5c18d5e18b982fba365.ctex[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0009.png.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0010.png-5de19896520963fb847eb481c3d9310d.ctex[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0010.png.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0011.png-4f101c7a5f2f6d6a9e42a3dd56069e47.ctex[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0011.png.import[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0012.png-aa4da3b86feaeebaa6bdfc224f41f361.ctex[39m[0m
+[  11% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0012.png.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0013.png-29e1715ed0f84c1591e36ca3299cae60.ctex[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0013.png.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0014.png-34e510c1b0dceac7866c3ecf75fdd083.ctex[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0014.png.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0015.png-af69e02f8ac7d81e9ec5e3e2cdd71fcf.ctex[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0015.png.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0016.png-3c49e29052c0d990d118126e9def2f4a.ctex[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0016.png.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0017.png-f47694fa7bf5b70c88c3c35dd92a95a0.ctex[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0017.png.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0018.png-c2d22945a483e6af776799b5732ed631.ctex[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0018.png.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0019.png-e1c5887726f2902c6832346b80473bff.ctex[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0019.png.import[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0020.png-0f74706915d15690e946903403403901.ctex[39m[0m
+[  13% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0020.png.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0021.png-641711936d4b13b5d39679e02e9ee38f.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0021.png.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0022.png-8d2a82c53bd02e3bc75db1259fdb0dc4.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0022.png.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0023.png-042ea97a8ff5b0cfe0b0b034b6224a56.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0023.png.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0024.png-e932c56d19e44b74285b9e80e8da6a44.ctex[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0024.png.import[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0025.png-2ac26d9ed2895ca3cdb73195da97f391.ctex[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0025.png.import[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0026.png-39a1f46f7a837f67ccf788b148685a65.ctex[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0026.png.import[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0027.png-67e990061143d4a6090a63326b5a94c7.ctex[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0027.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0028.png-a5abc2e1532c2ff0aa03f7729abcd604.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0028.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0029.png-3c64392cbaa487708574e04d752db442.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0029.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0030.png-44914ba1171a494e2eea24169ab43f8d.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0030.png.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0031.png-7e3667b206ee5ede2bc52a4bff039b0e.ctex[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0031.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0032.png-4017fde31a33a95d9b795703199ddff0.ctex[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0032.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0033.png-41ce07683cb2a7db56d0ffa230e94a5c.ctex[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0033.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0034.png-7b3e654bac0dee7bd491ce7bc373a7dc.ctex[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0034.png.import[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0035.png-77558713c42050639cddb99073834b01.ctex[39m[0m
+[  17% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0035.png.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0036.png-7c665c7cd96ff5ab91c68424deb393f9.ctex[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0036.png.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0037.png-016ebd70f9721e0f9a8af970074f3679.ctex[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0037.png.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0038.png-a95fbb57a4aadc21a0e72ef553065beb.ctex[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0038.png.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0039.png-d2fa1c36bf0afa92dc47f2569d52e873.ctex[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0039.png.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0040.png-e421e780c0926dcf86ef456382540d32.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0040.png.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0041.png-ffdd2839a8bb7a855e9c625c7a85d15a.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0041.png.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0042.png-3d38e17c7dd1e04ce267f602151f1d76.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0042.png.import[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0043.png-e26f1f3a9a527f8a34227a3e0e1853bc.ctex[39m[0m
+[  19% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0043.png.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0044.png-48dc2178f4e94161eceb8c3e57effe87.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0044.png.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0045.png-0a60bc251f3376a31f304c730629046c.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0045.png.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0046.png-de9d0ca0fe721d712b819f30b0970fb2.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0046.png.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0047.png-3b90975e479b8cce74d41fbfd2437272.ctex[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0047.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0048.png-d4ca3ec84e7bf87e90356d0ad8f0fb93.ctex[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0048.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0049.png-9903bd2b11cb598fc27242cc3559a36d.ctex[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0049.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0050.png-fd3d739d17a254681b45d1784567854c.ctex[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0050.png.import[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0051.png-671ceb414118194dd959fb019993034d.ctex[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0051.png.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0052.png-533e4f800bc195649745b861f4a56f12.ctex[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0052.png.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0053.png-6fca7805c59b8edcfd04b7db35a3956e.ctex[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0053.png.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0054.png-cc110c25bbc77532b2c3fd44fa32269d.ctex[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0054.png.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0055.png-d11c9be657d91efd19fed89ba6c72e39.ctex[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0055.png.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0056.png-c5d46385f5e4150852697a0e72d56a9c.ctex[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0056.png.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0057.png-76bd763bccb7ade5fb4338a8135e6f52.ctex[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0057.png.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0058.png-0437d9e5e27d690b12db3a885cbedacb.ctex[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0058.png.import[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0059.png-0d250e583faf9d29a5b6d4d1e0fa6ae9.ctex[39m[0m
+[  23% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0059.png.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0060.png-2deee79964edd4eb2297f56ee1778a73.ctex[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0060.png.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0061.png-9eb9381ebba8886524706da5413cc291.ctex[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0061.png.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0062.png-adb0977f6739dc3de6a8364ee92c4b12.ctex[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0062.png.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0063.png-b2077b9d6535e60070b8fed220193c83.ctex[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0063.png.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0064.png-53156e72a19e8eeb882fd153fab081bb.ctex[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0064.png.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0065.png-1165efef23166eba2eca970b6bb2869e.ctex[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0065.png.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0066.png-2b935686ea1d7f1c9d22bf1d277ba8d5.ctex[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0066.png.import[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0067.png-06e094d11889550c373bf765f6043682.ctex[39m[0m
+[  25% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0067.png.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0068.png-b56bdd6750ddead3a797cc143892e14f.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0068.png.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0069.png-31aac7fa7403afadd14a10fca9c8944b.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0069.png.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0070.png-442546afd7434d86ce7afbe90ab2a6da.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0070.png.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0071.png-aa95f07e7dad18b0e09321c59f9297bc.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0071.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0072.png-7790b54b0ef29a0933408fdf2507c2fa.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0072.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0073.png-d74ff5a3810f0fd3a5584322d7fe00c4.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0073.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0074.png-6603728316c3e7a011b526e2699a23d3.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0074.png.import[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0075.png-89a9c56a1fcb498880c8ff15b57f3759.ctex[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0075.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0076.png-beab80c9bbafdd92d1ef940fec890750.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0076.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0077.png-1d0b24c4a90f639b1424b2235cad2e05.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0077.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0078.png-f96a35a432870f7ddb1bbfd1f3a1b9c4.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0078.png.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0079.png-8a64c499fece00211edadee72eff75ca.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0079.png.import[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0080.png-1ed17c23df6f3a500abf1035b601972a.ctex[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0080.png.import[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0081.png-de091d517e4c0a986366698680f0b05c.ctex[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0081.png.import[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0082.png-59959c77f6ccfaf5d052de6a73e5ea6e.ctex[39m[0m
+[  29% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0082.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0083.png-b20d1a30d148169f78c17ca379e97739.ctex[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0083.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0084.png-011f58e009c15d2aa71a3b6ded3e094a.ctex[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0084.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0085.png-de017cf10d8c08169f788d450a29a8bc.ctex[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0085.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0086.png-c5e9eff210e22da39b1c215a2082374f.ctex[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0086.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0087.png-314069d14e6fd7ae1ef9031b2e6d7b80.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0087.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0088.png-966b78205d662d8e5e09cf472efa4f43.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0088.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0089.png-9fb19c19f1fe66f5e08aaf9bd67f364c.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0089.png.import[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0090.png-655fe14597bb270b950458a82f1f4595.ctex[39m[0m
+[  31% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0090.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0091.png-1cd43f61713fa0769116a8b9d4b51f6c.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0091.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0092.png-c3f2767f9a8ca3668487a9fcd403d760.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0092.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0093.png-f8cd9ae260f8de0ec8bd23fbb73a7f31.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0093.png.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0094.png-6d8da2555c5c486a488bf2da4dd107de.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0094.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0095.png-3532b307dd66e62336fd3db008f28dda.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0095.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0096.png-60e17f6c760f9d3a4ea1cd3d6a1265bd.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0096.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0097.png-3b4f790ca99504e536afab2a3c2fa712.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0097.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0098.png-4dae74ed21dc247c8bdb2ea41b0551b4.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0098.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0099.png-f3de6cfc76b185ee363587cbc93a7760.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0099.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0100.png-4ecd57b1fbc30571cbd544d91a78ae5b.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0100.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0101.png-1642cd867f517c8a203b308702758002.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0101.png.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0102.png-9c620d2d005551bd6f5d1f285b88d85a.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0102.png.import[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0103.png-9ba0a58f07d52a583a4817e2d4119da7.ctex[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0103.png.import[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0104.png-eda2192d78561d3e0f66c7b1cbf87f72.ctex[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0104.png.import[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0105.png-7336d404ada1a9d0e9e092f1e03c89f8.ctex[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0105.png.import[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0106.png-53c7ee1be01ab8dc2369c26267ae10a9.ctex[39m[0m
+[  34% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0106.png.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0107.png-f4fc80db344f0ae92939d3dd6b8cd347.ctex[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0107.png.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0108.png-eac5964fddbda5f49df9bc00693aae17.ctex[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0108.png.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0109.png-4b4e55657869e67f3b8d14909d68eceb.ctex[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0109.png.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0110.png-fd4fb7f0b229fa7756d40385bbc6eaab.ctex[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0110.png.import[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0111.png-97e3be253dd9206b97ad03afa4b8f3d9.ctex[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0111.png.import[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0112.png-88a84de45baa01346053de33a5e0437c.ctex[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0112.png.import[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0113.png-ddb2e29b4a6c528e1066025b0bde57c7.ctex[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0113.png.import[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0114.png-ce3f13ccc0296829b2d8214c4d5ad60a.ctex[39m[0m
+[  36% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0114.png.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0115.png-eb3882fe7c6e3286e46eb2aca8b8d7be.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0115.png.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0116.png-1bd95e8f211f5b32adc079d79eea27c3.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0116.png.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0117.png-c4c06fe1088e6ae7fe67147680c78c47.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0117.png.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0118.png-59534954e46635cc083ec7a31bb113e9.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0118.png.import[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0119.png-7e13be32c4c42c82398945d1dbe576fc.ctex[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0119.png.import[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0120.png-043d2f097858aedb3af9707e44990e7d.ctex[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0120.png.import[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0121.png-5527409fcdf36cf4afddafaac55b527d.ctex[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0121.png.import[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0122.png-de811aefebd99e63509d99173ece324d.ctex[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0122.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0123.png-b7537c6d14c9703782179279cf723237.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0123.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0124.png-558fb5e4e45537be1524b12306400e59.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0124.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0125.png-493b8c865de8218593463578469ccd54.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0125.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0126.png-069976acaddde86096813d229af13b3d.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0126.png.import[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0127.png-ed071c2c09c30b9faf6ecb71a3e9c89f.ctex[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0127.png.import[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0128.png-82b79ae80608f89cf130f16e40fd4f7e.ctex[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0128.png.import[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0129.png-8991d2ff7ba5c609ad3c0f5f2ace2b16.ctex[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0129.png.import[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0130.png-785fda44d6af2af1dbfe540b61978c1f.ctex[39m[0m
+[  40% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0130.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0131.png-7f8a28d3846d7c12f4d746426c7d14c3.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Tiles/tile_0131.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/Preview.png-9068fe5bb0ddd895a79cefcc188891a0.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Preview.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/Sample.png-f4f1e21e32144a2056b41c63f8c91fe1.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_dungeon/source/Sample.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tilemap.png-9394a83e13225d54d01ac96bc37ff770.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap.png.import[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tilemap_packed.png-a61bfe41242aaff987f2b5ea7685b375.ctex[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tilemap/tilemap_packed.png.import[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0000.png-ed3fb8eb2c72b7d68dda28a064a53c88.ctex[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0000.png.import[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0001.png-4eacbffd5f10b8dec1285d2209f5b423.ctex[39m[0m
+[  42% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0001.png.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0002.png-aef0795a3a1952c2ea13be3203b0dd32.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0002.png.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0003.png-d13c768136cc201d3c392742e121749c.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0003.png.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0004.png-5f942b6419a81ae1877fd836ab9df5a6.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0004.png.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0005.png-49a802a7f081373b260087d2552940a0.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0005.png.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0006.png-28b132cf235e06f4e43551cd058c2a4d.ctex[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0006.png.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0007.png-cfbc0f28cbaded1226253f2a153d2c8b.ctex[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0007.png.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0008.png-17f918122674ee3a5cbf823ad3860e60.ctex[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0008.png.import[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0009.png-ae730b3c76777c9821fce3af51f49675.ctex[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0009.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0010.png-f13a564653c10b2b70db40b4f35e2e84.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0010.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0011.png-df09c39950f2fa671828b93c2edf8d1a.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0011.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0012.png-ce3b0753de4c55607dce5a334ebf68e0.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0012.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0013.png-8edff03262120cd740d0908360bf5334.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0013.png.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0014.png-a0b7faa3cea09770fd93c1ed4fb19b9e.ctex[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0014.png.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0015.png-cf8cf1b3e76c567a8b7e4b4ac0b47466.ctex[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0015.png.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0016.png-d41b6e27352638529ed228fc3634a35c.ctex[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0016.png.import[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0017.png-76e66488d101410db11b2507192ef7ff.ctex[39m[0m
+[  46% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0017.png.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0018.png-116b40bdbdceeaf6036098a449418d9c.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0018.png.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0019.png-d3207f03db9dba97b4221e8a142635b2.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0019.png.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0020.png-5cbc67b28df5b19933e5a5a23561a1cb.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0020.png.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0021.png-609283d861ca8400e53bf0d64911be8a.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0021.png.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0022.png-5f8aecdb4e85401dc431120c1dffde6c.ctex[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0022.png.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0023.png-7d6d00f6d06dbd66eb8df7abf19fe441.ctex[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0023.png.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0024.png-fb921f91e74fac2b036529848d7ee4ec.ctex[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0024.png.import[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0025.png-30f94f30482225ce0a047fdcb9283ff8.ctex[39m[0m
+[  48% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0025.png.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0026.png-1d381b41aabce114d6670ea8091ddee8.ctex[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0026.png.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0027.png-fb84eccdec7ec4c46db61dac09b9ba03.ctex[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0027.png.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0028.png-cb1168d14c6c6a3302c200677a8e694c.ctex[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0028.png.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0029.png-aabfdac4ec0a505ffdcd29c0f3a62fe5.ctex[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0029.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0030.png-74f3335a36f94eb68e100ee24a465042.ctex[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0030.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0031.png-5603be66c942d7441c0ed5e8facb4239.ctex[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0031.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0032.png-6b94043446f363e35b0b4f0b5e02460a.ctex[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0032.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0033.png-069eb5f0d40f95773fe85324bb9b03fb.ctex[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0033.png.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0034.png-2ee301f882100fd9d11fa947765d0a27.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0034.png.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0035.png-d6245e1fa65b88cc66993e08cb8e9d1c.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0035.png.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0036.png-0d12b125c9f86221532f640cdf518a58.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0036.png.import[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0037.png-0e8a268bfa4c670b54b255d8a376d080.ctex[39m[0m
+[  51% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0037.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0038.png-8d51f97f55a25a16a6683da661f5a25e.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0038.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0039.png-58cb364c7976a7f64509a346eaf00755.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0039.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0040.png-ff2b8c2daff9bb4da0898bbce781105b.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0040.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0041.png-366ce6bc4d2f2f4f4594f37140dcb64f.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0041.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0042.png-9eddc376fad482fc6ec26228a46e18eb.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0042.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0043.png-cbb24264f2c9fa551c9120b8eba04fb5.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0043.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0044.png-32e55fbef8877f9a176ad8104ccfbb05.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0044.png.import[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0045.png-fb2a873f220ce2ab72f78835611ca0f4.ctex[39m[0m
+[  53% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0045.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0046.png-26131ebdfa23c093df2b3b28f3d707ac.ctex[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0046.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0047.png-3866f00f2da5510a88108a5b236335de.ctex[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0047.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0048.png-b22ed184d21d3ac6ad2f23b54a1de1a5.ctex[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0048.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0049.png-508cf43e999c46cd1996fb729e048f21.ctex[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0049.png.import[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0050.png-7175b5cbccfcb37e3189d9331c13b6a6.ctex[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0050.png.import[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0051.png-cce1fa669d1d912f16f109b92091f2b4.ctex[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0051.png.import[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0052.png-f1c7a4eafb377d35b860ba5e77e4a15b.ctex[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0052.png.import[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0053.png-5ba3d456a175df05b3063bf27cf3e5be.ctex[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0053.png.import[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0054.png-e27187fd5f15844da705cfe571cbbd57.ctex[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0054.png.import[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0055.png-01d551c63474719f9c0872d391cf1563.ctex[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0055.png.import[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0056.png-d8ab9175e01759373f219e252bc213c5.ctex[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0056.png.import[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0057.png-f95d1455a0e0aa265bd3a679b7139e71.ctex[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0057.png.import[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0058.png-bbdc30d9d05da22a274a47c1b3125e6b.ctex[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0058.png.import[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0059.png-52efc2504c7237f65f94445f65a0970e.ctex[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0059.png.import[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0060.png-a4f5ae8f2ec3769621611e5d151f256b.ctex[39m[0m
+[  57% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0060.png.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0061.png-51fefa46b8ad0e2ca8649295549fa897.ctex[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0061.png.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0062.png-715fcb45133318d4a31d4bcab39db2a2.ctex[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0062.png.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0063.png-646766147fd84df81e1fd55aaef3c2ba.ctex[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0063.png.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0064.png-a82b53b664d58a8212177c30807578de.ctex[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0064.png.import[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0065.png-5911b97c13d28c1fb4032a2694cacd90.ctex[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0065.png.import[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0066.png-c9f0a2e88b809431dac0370c6ca4d7a7.ctex[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0066.png.import[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0067.png-2e869b9d3fe2e77c7fe9e5c0fa5092f2.ctex[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0067.png.import[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0068.png-331d7c1fe6df25d6f38229c8fdec771f.ctex[39m[0m
+[  59% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0068.png.import[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0069.png-6b44914e3a40eb225a1a56737a7e1b19.ctex[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0069.png.import[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0070.png-88469863369cb4936b5df9f8c045d89d.ctex[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0070.png.import[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0071.png-57b85d28fce2c4c54b0277edfebd31dd.ctex[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0071.png.import[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0072.png-749f05edf69865027cfbf6bd8b340a96.ctex[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0072.png.import[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0073.png-d4c89afe42c7dc2ac4ca53e9fa5be23d.ctex[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0073.png.import[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0074.png-0751c668f28f4ef2629cb37d4c0c1364.ctex[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0074.png.import[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0075.png-b16b3859a2df8bc4b312d916e52183b4.ctex[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0075.png.import[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0076.png-b14baf2e3d9fb706437577d7d445c492.ctex[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0076.png.import[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0077.png-451a33827c5e34858c154a7e29fc44f5.ctex[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0077.png.import[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0078.png-fc936852426f7cd7a65174dc0c879a55.ctex[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0078.png.import[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0079.png-01415e8df7ccc4ded913646c74bac86a.ctex[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0079.png.import[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0080.png-990b704c86e0a4f7b83d5a0493cfe0f0.ctex[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0080.png.import[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0081.png-4f078709063e2da2112d79a357db64ae.ctex[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0081.png.import[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0082.png-510d17d489ca2e4f4996e5ebe99ccb8c.ctex[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0082.png.import[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0083.png-0a6fad3b16b1e138e42c9b1d77de1e61.ctex[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0083.png.import[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0084.png-c256f1b076832d049d57caac400547e9.ctex[39m[0m
+[  63% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0084.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0085.png-289c99c9964fece4ea48bc9c81bcc570.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0085.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0086.png-b4076873ff8a8259c6be2e9e79b04f12.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0086.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0087.png-c6de50cb471490e51e282ac0adc2ef0e.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0087.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0088.png-51aa44d8c70b8ac478c994488d010afe.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0088.png.import[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0089.png-9b57bb960f17a37724b17fd1ed17a820.ctex[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0089.png.import[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0090.png-6d516a349daed03003eca1729b956096.ctex[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0090.png.import[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0091.png-435bebdb0220fd147f9662dc4c5dba1f.ctex[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0091.png.import[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0092.png-bdb6b9b04320ad6ed7d869b1a3a66683.ctex[39m[0m
+[  65% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0092.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0093.png-48f0a0a2b3861ae16f42678e690ffb84.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0093.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0094.png-7a789f82109e9e8e7f0df6c757d1fa29.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0094.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0095.png-50fdffd0f15334e1aca5dcba1f96b922.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0095.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0096.png-09fe57c7a372059556d61c149edbc200.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0096.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0097.png-2b676a6f35fe3e6dc819569af7018e95.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0097.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0098.png-2cf1e7c4429a04f4992e29926757d315.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0098.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0099.png-98431eed4fe374032205a37abefd567a.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0099.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0100.png-0ddd0823d38393098532c7464027a941.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0100.png.import[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0101.png-becf01b8313278b8c1c342a6c2f68140.ctex[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0101.png.import[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0102.png-9b13670631b42fc62daf038802cabd17.ctex[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0102.png.import[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0103.png-3bba5beb9a34840d68dcd6a59c685ed6.ctex[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0103.png.import[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0104.png-3233b36e6fc2d039647145a552515f90.ctex[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0104.png.import[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0105.png-ba7cda7fa5de2e71f9247edb29d82bf5.ctex[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0105.png.import[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0106.png-6aaf24ec25627deb7bc603209874120d.ctex[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0106.png.import[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0107.png-e12a67437026d17b66c3efbc3043dfa8.ctex[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0107.png.import[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0108.png-e70b355297e394e54ecb85a4fa9e2341.ctex[39m[0m
+[  68% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0108.png.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0109.png-9c4867da9c0d305f3c458d49097f3fe3.ctex[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0109.png.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0110.png-1748d0bfa6f26eccfe99c3448d68f644.ctex[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0110.png.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0111.png-957e4aeb0edf3d7c13bef197e2e1068a.ctex[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0111.png.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0112.png-f573ec53f94ea8df82476d549185be66.ctex[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0112.png.import[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0113.png-36b2024eb310cd2aaa33aab046f3c931.ctex[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0113.png.import[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0114.png-33c4d98e98ecf956626d64df88f868d9.ctex[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0114.png.import[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0115.png-e1728e6a8ea4599dde812eb680ac4354.ctex[39m[0m
+[  70% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0115.png.import[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0116.png-30f528195841c83302e616e621cf639a.ctex[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0116.png.import[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0117.png-f67d90179d3c79dd879101a10df89da5.ctex[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0117.png.import[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0118.png-dda942bacdcbad70fae45c89443906b5.ctex[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0118.png.import[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0119.png-20ce94e9ac8bdee06e6a87697c4657cd.ctex[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0119.png.import[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0120.png-bef2534c6897218d88db680f55b44770.ctex[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0120.png.import[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0121.png-565f9403fb1a09bc57d8340367b6341f.ctex[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0121.png.import[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0122.png-ea11bc0d7e3337f46de85ae16bb5b168.ctex[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0122.png.import[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0123.png-b2eb0f86fd4be08d6e2c9aaeb95dbbef.ctex[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0123.png.import[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0124.png-38547cb852d7cb6b56be32b66b614637.ctex[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0124.png.import[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0125.png-373dec4fd7fc804a73cfcaa4ecb1a6e8.ctex[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0125.png.import[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0126.png-bdd5c9c174c1f819d759f62e6ef7c4ab.ctex[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0126.png.import[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0127.png-a5effac8f943d65cf533ad1426d89181.ctex[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0127.png.import[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0128.png-974a5a8c327a532a4040a98518af6e99.ctex[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0128.png.import[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0129.png-fa98ad9f15e9e8895bd7446042404839.ctex[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0129.png.import[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0130.png-db6c7f96fe0e776e4b8012730150d533.ctex[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0130.png.import[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/tile_0131.png-b95ce127c1d3f53376346c5ce8c5134c.ctex[39m[0m
+[  74% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Tiles/tile_0131.png.import[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/Preview.png-2be9116e9265f78b243c6daa9160e58f.ctex[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Preview.png.import[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/Sample.png-3d3b1be5039743e474a6b31b0c494697.ctex[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/Sample.png.import[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://assets/sprite_catalog.json[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_13.json[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_14_long_2.json[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_14_long_3.json[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_14_quick_2.json[39m[0m
+[  76% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_14_quick_3.json[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_16_autumn.json[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_16_horde.json[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://data/scenarios/iteration_20_horde.json[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://data/enemies.json[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://data/equipment.json[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://data/forge_recipes.json[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://data/formations.json[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://data/gems.json[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://data/items16.json[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://data/legacy_ability_slots.json[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://data/runtime_profiles.json[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://data/run_upgrades.json[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://data/tree_command_20.json[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://data/tree_progress16.json[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://data/units.json[39m[0m
+[  80% ] [90m[1msavepack[22m | Storing File: res://data/waves.json[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://assets/vendor/kenney_tiny_town/source/License.txt[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://tmp/hud_load_check.gdc[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://tmp/godot_script_smoke.gdc[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://tmp/choice_preview16.gdc[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-release-check-1793640815432628000/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-release-check-1793640815432628000/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-mobile-final-1793640099396114900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  82% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-mobile/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-growth-reviewed-1793640356766825900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-growth-final-1793640247246475200/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-gems-reviewed-1793640385346657900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-gems-release-1793640815432244900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-gems-final-1793640762389458000/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-modes-1793640247228670500/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-modes-1793640247228670500/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-json-1793639897675299600/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-json-1793639897675299600/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/skill_icon.gdc[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/item_inventory.gdc[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://scripts/viewport_adapter.gdc[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-final-1793640191754821800/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-final-1793640191754821800/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  86% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-click-1793640356774516900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional-click-1793640356774516900/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-functional/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-forge-reviewed-1793640389475517400/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-forge-final-1793640762415239400/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-final-1793640762379826100/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-final-1793640762379826100/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  88% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-desktop-final-1793640103387519700/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-desktop/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://tmp/profile21-armory-final-1793640247228279100/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/recinto-v3-forest-review.png-2afc5f5e6d08c23b618b9a24a3edd7b5.ctex[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://tmp/iteration14/recinto-v3-forest-review.png.import[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/defender_last_result.json[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1905049-2385373277.json[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1832456-3314034120.json[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1811662-3674329285.json[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1796081-3812104140.json[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1762294-1904111920.json[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-visual-393aeef444724380816382115ae6e495/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-visual-9d3189b6866844c1b9db9a58b8f81a1c/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-route-adeccac473584a7fba0ace0d825474c1/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/recinto-composite-review.png-52044b26849c351d1aa9702baf31dabd.ctex[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://tmp/iteration14/recinto-composite-review.png.import[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/lab_profile.json[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://tmp/godot-iteration18/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  92% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-route-adeccac473584a7fba0ace0d825474c1/Godot/app_userdata/Mundo Momoi — Defensa del árbol/expedition_profile.json[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-route-adeccac473584a7fba0ace0d825474c1/Godot/app_userdata/Mundo Momoi — Defensa del árbol/defender_last_result.json[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://tmp/godot18-route-adeccac473584a7fba0ace0d825474c1/Godot/app_userdata/Mundo Momoi — Defensa del árbol/combat_logs/1801312-1514487410.json[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/run_progression.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_preview.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/run_hud.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/refuge_ui.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/refuge_nav_icon.gdc[39m[0m
+[  94% ] [90m[1msavepack[22m | Storing File: res://scripts/profile_store.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/pattern_preview.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/forge16.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://scripts/expedition_store.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/equipment_art.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/battle_view.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/hero_portrait.gdc[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://scripts/game_audio.gdc[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/battle.gdc[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/arena_camera.gdc[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/captura-web-12.2.png-e438bcdef0d2377e9e6c1d0b75252d77.ctex[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://output/playwright/captura-web-12.2.png.import[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/captura-publicacion-12.2.png-09383c922cac4310c69903bad2340e51.ctex[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://output/playwright/captura-publicacion-12.2.png.import[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/upgrade_choice_panel.gdc[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_progression16.gdc[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://tmp/hud_load_check.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://tmp/godot_script_smoke.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://tmp/choice_preview16.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/skill_icon.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/item_inventory.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/viewport_adapter.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/run_progression.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_preview.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/run_hud.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/refuge_ui.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/refuge_nav_icon.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/profile_store.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/pattern_preview.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/forge16.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/expedition_store.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/equipment_art.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/battle_view.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/hero_portrait.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/game_audio.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/battle.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/arena_camera.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scenes/main.tscn.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/upgrade_choice_panel.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://scripts/tree_progression16.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://.godot/global_script_class_cache.cfg[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://.godot/uid_cache.bin[39m[0m
+[  98% ] [90m[1msavepack[22m | Storing File: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m

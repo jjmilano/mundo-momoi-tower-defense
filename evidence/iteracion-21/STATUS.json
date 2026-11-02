@@ -1,0 +1,19 @@
+{
+  "status": "published_reviewed",
+  "date": "2026-11-02",
+  "runtime_source": "bc5a154f81d3cf8d4dc8c30b5dee770f91854486",
+  "public_url": "https://jjmilano.itch.io/mundo-momoi",
+  "itch_web": 20235929,
+  "itch_windows": 20235928,
+  "anonymous_status": 200,
+  "tests": {"refuge21": 54, "armory17": 39, "forge16": 61},
+  "export_exit": {"web": 0, "windows": 0, "windows_headless_boot": 0},
+  "backup20_hidden": true,
+  "research": "static APK menus reviewed; no runtime APK execution",
+  "drive": {
+    "research": "1SzVZDr4xv788e4WhX5hL07Qk32xrgG2A",
+    "publication": "1Qsh5LH4JRZ4S4BMWYM1cdTFGVJt4ZkbX",
+    "roadmap": "1qSMAQVyE2bDn6nnoxu4YQ205gn74Say1"
+  },
+  "limits": ["physical mobile not tested", "combat balance20 unchanged", "market/bulk junk sale/bestiary pending", "web walkthrough partial"]
+}

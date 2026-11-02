@@ -22,7 +22,7 @@ Verificar composición393×844 y1440×900; inicio sin lista interminable, navega
 
 ## Alcance
 
-No se modifican daño, oleadas, dificultad ni control de combate. La alpha20 pública se conserva hasta cerrar y revisar esta ronda. La publicación21 debe identificar su fuente y mantener respaldo20.
+No se modifican daño, oleadas, dificultad ni control de combate. Tras revisión se publicó21, conservando20 oculto como respaldo. Fuente e IDs en `PUBLICACION_21_ITCH.md`.
 
 ## Ampliación explícita de José durante esta ronda
 

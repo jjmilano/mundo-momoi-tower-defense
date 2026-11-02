@@ -1,0 +1,77 @@
+{
+  "head": "bc5a154f81d3cf8d4dc8c30b5dee770f91854486",
+  "branch": "codex/combate-con-identidad-12",
+  "dirty_tracked": false,
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "export_exit": {
+    "web": 0,
+    "windows": 0
+  },
+  "files": [
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.apple-touch-icon.png",
+      "bytes": 11944,
+      "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.apple-touch-icon.png.import",
+      "bytes": 1001,
+      "sha256": "97d0a688220ee021e6cf85e998cbee1804407b233c72935d7c3f3662388380a7"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.html",
+      "bytes": 5968,
+      "sha256": "cd075402f8372d2bf5002c95f23022383a9d52cca5fa64b03ff7b728d0cb5fc5"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.icon.png",
+      "bytes": 5700,
+      "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.icon.png.import",
+      "bytes": 966,
+      "sha256": "09f4a5fe521586cf4aa3bd3fcbf94794dc26fb615f932096c5bfed03947c3f07"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.js",
+      "bytes": 279815,
+      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.pck",
+      "bytes": 29505052,
+      "sha256": "3be9bcff2a138796033124629d88e03922fb6fffa9f4426ed0bf1871ef9c91d5"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.png.import",
+      "bytes": 950,
+      "sha256": "8a6f7e1fdb0383716900631028a3ff27fe2a620d02a714d127b1ed416380b3ca"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\web\\index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\v21-refuge-20261102\\windows\\MundoMomoi.exe",
+      "bytes": 138773544,
+      "sha256": "ff87215f163b5069a30cafb8c5948e1c70891ea5dbe02d655f1dba0ae40f2180"
+    }
+  ]
+}

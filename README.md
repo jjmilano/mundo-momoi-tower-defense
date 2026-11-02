@@ -12,9 +12,9 @@ La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño 
 
 ## Jugar y compartir
 
-- [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte20. [Publicación verificada y límites](docs/PUBLICACION_20_ITCH.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.
+- [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte21 con refugio y armería reorganizados. [Publicación verificada y límites](docs/PUBLICACION_21_ITCH.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.
 - Código privado; abrir `project.godot` en Godot 4.7.2 o usar `Jugar.cmd` para la fuente local. Las rutas y el manifiesto del último build están en [Distribución](docs/DISTRIBUCION.md); no es una distribución final certificada.
-- Corte20 revisado y publicado: foco circular del árbol, guardianes automáticos y selección para poderes. Ejecutable en `exports/v20-focus-20261102-reviewed/windows/MundoMomoi.exe`; paquetes web/Windows en itch. [Cierre de coordinación](docs/REVISION_20_COORDINACION.md).
+- Corte21 publicado: refugio visual sobre el combate20 de foco circular, guardianes automáticos y selección para poderes. Ejecutable en `exports/v21-refuge-20261102/windows/MundoMomoi.exe`. [Revisión21](docs/CIERRE_21_REFUGIO.md) · [Investigación de menús KDR](docs/RESEARCH_21_KDR_MENUS.md).
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
 ## Cómo jugar a la defensa activa
