@@ -67,11 +67,12 @@ Fecha: 02/11/2026. Entregado por OpenCode / DeepSeek para revisión del coordina
 
 ## G — Build local y revisión
 
-- Export Web/Windows a rutas nuevas tras congelar fuente y registrar HEAD/dirty/hashes en `evidence/iteracion-22/export-manifest.json`.
-- Boot del ejecutable con perfil temporal en `evidence/iteracion-22/export-boot.log`.
-- ZIP22 generado solo con el packager etiquetado `22`, sin subir a itch.
+- HEAD `d4fc21ee33ab9fa4f11091d204c2ac0145e5e7dd`; `dirty_tracked=false`.
+- Export Web y Windows a `exports/v22-opencode-20261102/`; salidas 0 registradas en `evidence/iteracion-22/export-manifest.json`.
+- Boot del ejecutable con perfil temporal: proceso vivo a los 10 s, OpenGL, `lab_profile.json` creado; log en `evidence/iteracion-22/export-boot.log`.
+- ZIP22 generados con el packager etiquetado `22`: `MundoMomoi-22-web.zip` (40.311.458 bytes, sha256 `dc4487…e35d`) y `MundoMomoi-22-windows.zip` (68.148.059 bytes, sha256 `06d588…a3be`). Sin subir a itch.
 - `STATUS.json` termina en `review_needed`.
-- Estado: ver `STATUS.json` para las rutas y hashes efectivos.
+- Estado: build local listo para revisión; publicación bloqueada hasta aprobación visual del coordinador.
 
 ## Puerta de publicación
 

@@ -73,4 +73,11 @@ Cada ejecución generó su `visual-*.json` con tamaños, rectángulos y lista `p
 
 ## Build local
 
-Ver `docs/ACEPTACION_22.md` y `evidence/iteracion-22/opencode/STATUS.json` para HEAD, rutas y hashes. No se subió nada a itch ni se reemplazó la versión pública21.
+- HEAD exportado: `d4fc21ee33ab9fa4f11091d204c2ac0145e5e7dd`.
+- Manifest: `evidence/iteracion-22/export-manifest.json` (13 archivos, `dirty_tracked=false`).
+- Web: `exports/v22-opencode-20261102/web/index.html` (71.031.819 bytes).
+- Windows: `exports/v22-opencode-20261102/windows/MundoMomoi.exe` (140.468.456 bytes).
+- Boot del `.exe` con APPDATA temporal: vivo tras 10 s, OpenGL activo y `lab_profile.json` creado (`evidence/iteracion-22/export-boot.log`).
+- ZIP sin subir: `evidence/iteracion-22/packages/MundoMomoi-22-web.zip` y `MundoMomoi-22-windows.zip`; hashes en `packages-manifest.json`.
+- El estudio `assets/iteration22/studies/` no está en el ZIP web; el atlas22 viaja dentro del `.pck` como recurso del juego.
+- No se subió nada a itch ni se reemplazó la versión pública21.
