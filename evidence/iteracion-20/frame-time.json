@@ -1,0 +1,185 @@
+{
+	"date_local": "2026-11-02T11:37:58",
+	"fixture": "solo Brotes para aislar densidad; posiciones repartidas en cuatro frentes; actores, proyectiles y HUD de la ruta real; no reproduce la composición/ritmo normal de una oleada",
+	"machine": {
+		"appdata_isolated": true,
+		"display_server": "Windows",
+		"godot": "4.7.2-stable (official)",
+		"max_fps": 0,
+		"os": "Windows",
+		"os_version": "10.0.26220",
+		"processor": "AMD Ryzen 7 5800H with Radeon Graphics",
+		"processor_count": 16,
+		"rendering_method": "gl_compatibility",
+		"user_data_isolated": true,
+		"user_data_scope": "evidence/iteracion-20/appdata-native/Godot/app_userdata/<proyecto>",
+		"video_adapter": "NVIDIA GeForce RTX 3070 Laptop GPU",
+		"vsync": "disabled",
+		"window_mode": "windowed"
+	},
+	"method": "240 intervalos wall-clock entre RenderingServer.frame_post_draw tras 60 frames de calentamiento; VSync desactivado; ejecución gráfica nativa",
+	"problems": [],
+	"rows": [
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 329,
+			"enemies_alive_min": 15,
+			"enemies_requested": 18,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 13.97,
+			"wall_p50_ms": 6.06,
+			"wall_p95_ms": 8.21,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 350,
+			"enemies_alive_min": 22,
+			"enemies_requested": 25,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 13.85,
+			"wall_p50_ms": 6.07,
+			"wall_p95_ms": 8.43,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 384,
+			"enemies_alive_min": 37,
+			"enemies_requested": 40,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 18.96,
+			"wall_p50_ms": 6.38,
+			"wall_p95_ms": 10.77,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 424,
+			"enemies_alive_min": 57,
+			"enemies_requested": 60,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 21.33,
+			"wall_p50_ms": 7.41,
+			"wall_p95_ms": 10.88,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 329,
+			"enemies_alive_min": 15,
+			"enemies_requested": 18,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 14.74,
+			"wall_p50_ms": 6.06,
+			"wall_p95_ms": 8.25,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 350,
+			"enemies_alive_min": 22,
+			"enemies_requested": 25,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 12.32,
+			"wall_p50_ms": 6.13,
+			"wall_p95_ms": 9.03,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 384,
+			"enemies_alive_min": 37,
+			"enemies_requested": 40,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 15.34,
+			"wall_p50_ms": 6.47,
+			"wall_p95_ms": 10.18,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"active_effects_max": 1,
+			"draw_calls_max": 424,
+			"enemies_alive_min": 57,
+			"enemies_requested": 60,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 20.01,
+			"wall_p50_ms": 7.25,
+			"wall_p95_ms": 11.23,
+			"window": [
+				393,
+				844
+			]
+		}
+	],
+	"scope": "Main real + ArenaCamera + BattleView + RunHUD; ventana nativa en esta PC; no navegador, teléfono ni prueba de diversión"
+}

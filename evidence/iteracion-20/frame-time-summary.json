@@ -1,0 +1,134 @@
+{
+  "date_local": "2026-11-02T11:37:58",
+  "source_runs": [
+    "frame-time-run1.json",
+    "frame-time-run2.json",
+    "frame-time.json"
+  ],
+  "aggregation": "Tres ejecuciones secuenciales; p50 y p95 son medianas entre ejecuciones; max_worst_ms es el mayor pico de las tres; p95_range_ms conserva la variación entre ejecuciones.",
+  "machine": {
+    "appdata_isolated": true,
+    "display_server": "Windows",
+    "godot": "4.7.2-stable (official)",
+    "max_fps": 0,
+    "os": "Windows",
+    "os_version": "10.0.26220",
+    "processor": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "processor_count": 16,
+    "rendering_method": "gl_compatibility",
+    "user_data_isolated": true,
+    "user_data_scope": "evidence/iteracion-20/appdata-native/Godot/app_userdata/<proyecto>",
+    "video_adapter": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "vsync": "disabled",
+    "window_mode": "windowed"
+  },
+  "scope": "Main real + ArenaCamera + BattleView + RunHUD; ventana nativa en esta PC; no navegador, teléfono ni prueba de diversión",
+  "method": "240 intervalos wall-clock entre RenderingServer.frame_post_draw tras 60 frames de calentamiento; VSync desactivado; ejecución gráfica nativa",
+  "fixture": "solo Brotes para aislar densidad; posiciones repartidas en cuatro frentes; actores, proyectiles y HUD de la ruta real; no reproduce la composición/ritmo normal de una oleada",
+  "rows": [
+    {
+      "window": "1440x900",
+      "enemies_requested": 18,
+      "alive_min_across_runs": 15,
+      "p50_median_ms": 6.06,
+      "p95_median_ms": 7.67,
+      "p95_range_ms": [
+        7.64,
+        8.21
+      ],
+      "max_worst_ms": 13.97,
+      "draw_calls_peak": 329
+    },
+    {
+      "window": "1440x900",
+      "enemies_requested": 25,
+      "alive_min_across_runs": 22,
+      "p50_median_ms": 6.07,
+      "p95_median_ms": 8.94,
+      "p95_range_ms": [
+        8.43,
+        12.16
+      ],
+      "max_worst_ms": 16.98,
+      "draw_calls_peak": 350
+    },
+    {
+      "window": "1440x900",
+      "enemies_requested": 40,
+      "alive_min_across_runs": 37,
+      "p50_median_ms": 6.12,
+      "p95_median_ms": 10.77,
+      "p95_range_ms": [
+        9.26,
+        10.97
+      ],
+      "max_worst_ms": 18.96,
+      "draw_calls_peak": 384
+    },
+    {
+      "window": "1440x900",
+      "enemies_requested": 60,
+      "alive_min_across_runs": 57,
+      "p50_median_ms": 7.21,
+      "p95_median_ms": 10.88,
+      "p95_range_ms": [
+        10.68,
+        10.97
+      ],
+      "max_worst_ms": 21.33,
+      "draw_calls_peak": 429
+    },
+    {
+      "window": "393x844",
+      "enemies_requested": 18,
+      "alive_min_across_runs": 15,
+      "p50_median_ms": 6.06,
+      "p95_median_ms": 7.84,
+      "p95_range_ms": [
+        7.25,
+        8.25
+      ],
+      "max_worst_ms": 14.74,
+      "draw_calls_peak": 329
+    },
+    {
+      "window": "393x844",
+      "enemies_requested": 25,
+      "alive_min_across_runs": 22,
+      "p50_median_ms": 6.07,
+      "p95_median_ms": 9.03,
+      "p95_range_ms": [
+        7.99,
+        9.84
+      ],
+      "max_worst_ms": 12.77,
+      "draw_calls_peak": 350
+    },
+    {
+      "window": "393x844",
+      "enemies_requested": 40,
+      "alive_min_across_runs": 37,
+      "p50_median_ms": 6.32,
+      "p95_median_ms": 10.18,
+      "p95_range_ms": [
+        9.99,
+        10.4
+      ],
+      "max_worst_ms": 16.32,
+      "draw_calls_peak": 384
+    },
+    {
+      "window": "393x844",
+      "enemies_requested": 60,
+      "alive_min_across_runs": 57,
+      "p50_median_ms": 7.08,
+      "p95_median_ms": 10.74,
+      "p95_range_ms": [
+        10.25,
+        11.23
+      ],
+      "max_worst_ms": 20.13,
+      "draw_calls_peak": 425
+    }
+  ]
+}
