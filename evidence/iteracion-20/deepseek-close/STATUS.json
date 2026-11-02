@@ -25,7 +25,7 @@
   "tests_run": [
     {"suite": "tests/iteration_20_combat.gd", "result": "PASS 115/115", "log": "iteration_20_combat.log"},
     {"suite": "tests/iteration_20_horde.gd", "result": "PASS 52/52", "log": "iteration_20_horde.log"},
-    {"suite": "tests/iteration_20_hud.gd", "result": "PASS 59/59", "log": "ui-native.log"},
+    {"suite": "tests/iteration_20_hud.gd", "result": "PASS 60/60", "log": "ui-native.log"},
     {"suite": "tests/iteration_20_mobile_composition.gd", "result": "PASS 41/41", "log": "mobile-native.log"},
     {"suite": "tests/iteration_20_pressure_probe.gd", "result": "PASS 12 runs, 0 failures", "log": "pressure20-final.log"},
     {"suite": "tests/iteration_20_performance.gd", "result": "PASS 0 problems, 2 pasadas", "log": "performance-native.log; performance-native-run2.log"},

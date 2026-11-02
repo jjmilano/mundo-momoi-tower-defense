@@ -217,6 +217,8 @@ func _run() -> void:
 		hud.call("select_guardian", third_id)
 		await _frames(3)
 		_check(str(hud.call("get_selected_instance_id")) == third_id and _portrait_visible_in_scroller(portrait_chips[2], portrait_scroll), "elegir el tercer retrato lo deja a la vista")
+		var reveal_capture: String = output_path.path_join("portrait-third-selected-393x844.png")
+		_check(await _capture_window(reveal_capture), "captura del tercer retrato visible en portrait")
 		var key_event := InputEventKey.new()
 		key_event.pressed = true
 		key_event.keycode = KEY_Q

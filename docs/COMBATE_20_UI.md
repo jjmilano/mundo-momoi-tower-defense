@@ -32,7 +32,7 @@ El HUD portrait usa una sola fila de retratos, dos habilidades y R; la ayuda tem
 
 ## Verificación y evidencia
 
-El harness `tests/iteration_20_hud.gd` instancia Main por la ruta Defender después de validar `APPDATA` aislado. La corrida nativa del cierre completó **59/59 verificaciones**: perfil, preservación del save, Refugio sin brotes, selección/tap/arrastre, tres retratos en portrait con Q/E/tap/swipe y reveal, `mouse-up` huérfano, foco/pausa de aplicación, pausa/carta y fixtures de ataque, impacto y movimiento reducido. La plantilla de tres guardianes se fija solo en el perfil temporal; no toca ningún save real. Para comprobar el ID enviado por la ficha, la fixture habilita temporalmente un poder que puede estar en recarga; no valida aquí el balance ni el resultado de su efecto.
+El harness `tests/iteration_20_hud.gd` instancia Main por la ruta Defender después de validar `APPDATA` aislado. La corrida nativa del cierre completó **60/60 verificaciones**: perfil, preservación del save, Refugio sin brotes, selección/tap/arrastre, tres retratos en portrait con Q/E/tap/swipe y reveal (con captura del tercero visible), `mouse-up` huérfano, foco/pausa de aplicación, pausa/carta y fixtures de ataque, impacto y movimiento reducido. La plantilla de tres guardianes se fija solo en el perfil temporal; no toca ningún save real. Para comprobar el ID enviado por la ficha, la fixture habilita temporalmente un poder que puede estar en recarga; no valida aquí el balance ni el resultado de su efecto.
 
 `tests/iteration_20_mobile_composition.gd` completó **41/41** comprobaciones nativas con capturas a 320×568, 393×844 y 1440×900; comprueba anclajes, cuatro frentes, retícula circular y toque sobre el ancla.
 

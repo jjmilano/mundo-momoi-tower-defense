@@ -24,7 +24,7 @@ Todas con Godot 4.7.2. Los procesos que instancian `Main` se lanzaron con `APPDA
 |---|---|---|
 | `tests/iteration_20_combat.gd` | headless | **115/115** |
 | `tests/iteration_20_horde.gd` | headless | **52/52** |
-| `tests/iteration_20_hud.gd` | nativo, capturas | **59/59** |
+| `tests/iteration_20_hud.gd` | nativo, capturas | **60/60** |
 | `tests/iteration_20_mobile_composition.gd` | nativo, capturas | **41/41** |
 | `tests/iteration_20_pressure_probe.gd -- --scenario=iteration_20_horde` | headless | **12/12 corridas, 0 fallas** |
 | `tests/iteration_16_combat_runtime.gd` | headless | **51** |
@@ -95,6 +95,7 @@ No se subieron paquetes ni se tocó el packager de itch. El ZIP y la sustitució
 Además de que las fixtures pasen, se revisaron las imágenes reales:
 
 - [`ui/battle-main-320x568.png`](../evidence/iteracion-20/deepseek-close/ui/battle-main-320x568.png) y [`ui/battle-main-393x844.png`](../evidence/iteracion-20/deepseek-close/ui/battle-main-393x844.png): tres retratos en una fila desplazable, dos poderes y R; el árbol y los tres guardianes quedan legibles, sin bandas planas.
+- [`ui/portrait-third-selected-393x844.png`](../evidence/iteracion-20/deepseek-close/ui/portrait-third-selected-393x844.png): tras elegir al Tejedor, el roster se desplazó y el tercer retrato quedó visible con su nombre.
 - [`mobile/battle-main-320x568.png`](../evidence/iteracion-20/deepseek-close/mobile/battle-main-320x568.png) y [`mobile/battle-main-393x844.png`](../evidence/iteracion-20/deepseek-close/mobile/battle-main-393x844.png): cámara a 720 unidades, cuatro frentes dentro del encuadre y fondo con recorte real, sin estirar el mundo.
 - [`ui/battle-main-1440x900.png`](../evidence/iteracion-20/deepseek-close/ui/battle-main-1440x900.png): composición de escritorio.
 - Fixtures de carga en [`perf/`](../evidence/iteracion-20/deepseek-close/perf/frame-time.json).

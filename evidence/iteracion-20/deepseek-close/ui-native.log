@@ -45,6 +45,7 @@ PASS | la notificación 2015 limpia pulsación y disparo sostenido
 PASS | un mouse-up posterior a la notificación 2015 no reanima el disparo
 PASS | portrait muestra tres retratos en el roster desplazable
 PASS | elegir el tercer retrato lo deja a la vista
+PASS | captura del tercer retrato visible en portrait
 PASS | Q cambia la selección y deja visible el retrato
 PASS | el tap sobre el retrato selecciona y lo deja visible
 PASS | el swipe no cambia la selección durante el arrastre
@@ -61,4 +62,4 @@ PASS | movimiento reducido suprime la anticipación
 PASS | la pausa no dispara el básico del árbol
 PASS | el fixture abre una carta real de progresión
 PASS | la carta pendiente no dispara el básico del árbol
-RESULT | PASS | 59 UI20 checks
+RESULT | PASS | 60 UI20 checks

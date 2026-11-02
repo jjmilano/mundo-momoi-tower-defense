@@ -10,7 +10,7 @@
 		"battle-main-393x844.png",
 		"battle-main-1440x900.png"
 	],
-	"checks": 59,
+	"checks": 60,
 	"failures": [],
 	"fixture": "UI20 sobre Main real; no es una partida humana",
 	"profile_id": "tree_command_20",
