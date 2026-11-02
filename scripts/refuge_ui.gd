@@ -3,6 +3,7 @@ extends RefCounted
 
 const SkillIcon = preload("res://scripts/skill_icon.gd")
 const RefugeNavIcon = preload("res://scripts/refuge_nav_icon.gd")
+const ITEMS_ATLAS_PATH: String = "res://assets/iteration22/ui/items-atlas.png"
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
 const ITEM_SLOTS: Array[String] = ["weapon", "bond"]
 const SLOT_NAMES: Dictionary = {"weapon": "Arma", "bond": "Vínculo"}
@@ -12,18 +13,18 @@ const HERO_NAMES: Dictionary = {"archer": "Vigía", "mage": "Tejedor", "sentinel
 const TALENT_IDS: Dictionary = {"archer": ["precision", "volley"], "mage": ["roots", "burst"], "sentinel": ["shield", "repair"]}
 const ADDON_NAMES: Dictionary = {"thorn": "Espinas", "frost": "Escarcha", "empty": "Vacío"}
 
-const INK: Color = Color("302d23")
-const MUTED: Color = Color("5d5848")
-const PAPER: Color = Color("e8dab4")
-const PAPER_LIGHT: Color = Color("f2e8cb")
-const PAPER_SHADE: Color = Color("d9c99e")
-const WOOD: Color = Color("352a1e")
-const WOOD_LIGHT: Color = Color("493923")
-const GOLD: Color = Color("d7b663")
-const BRASS: Color = Color("8c713b")
-const MOSS: Color = Color("3f633f")
-const MOSS_DARK: Color = Color("294832")
-const ERROR_INK: Color = Color("873d2f")
+const INK: Color = Color("f2e8ce")
+const MUTED: Color = Color("b8ad97")
+const PAPER: Color = Color("20272b")
+const PAPER_LIGHT: Color = Color("f2e8ce")
+const PAPER_SHADE: Color = Color("293238")
+const WOOD: Color = Color("171d22")
+const WOOD_LIGHT: Color = Color("232c32")
+const GOLD: Color = Color("e2a43b")
+const BRASS: Color = Color("a97a43")
+const MOSS: Color = Color("8d6c42")
+const MOSS_DARK: Color = Color("d7b77d")
+const ERROR_INK: Color = Color("e08a76")
 
 
 class RefugeGearIcon extends Control:
@@ -98,34 +99,44 @@ func build(app: Control) -> void:
 	_app._resize_hub.call_deferred(map_stage)
 	_build_top_bar(viewport)
 	_build_information_panel(viewport)
+	_build_squad_dock(viewport)
 	_add_settings()
 
 
 func _build_top_bar(viewport: Vector2) -> void:
 	var title_panel: PanelContainer = PanelContainer.new()
+	title_panel.name = "RefugeTitle"
 	title_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_panel.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 9, 4 if _mobile_sheet else 8))
+	title_panel.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 8, 3 if _mobile_sheet else 6))
 	_root.add_child(title_panel)
+	var title_row: HBoxContainer = HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 7)
+	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_panel.add_child(title_row)
+	var crest: Control = RefugeNavIcon.new()
+	crest.set("kind", "tree")
+	crest.set("tint", GOLD)
+	crest.custom_minimum_size = Vector2(26.0, 26.0)
+	title_row.add_child(crest)
 	var title_stack: VBoxContainer = VBoxContainer.new()
 	title_stack.add_theme_constant_override("separation", 0)
 	title_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_panel.add_child(title_stack)
-	title_stack.add_child(_label("Refugio del claro", 16 if _mobile_sheet else 20, PAPER_LIGHT))
-	title_stack.add_child(_label("MUNDO MOMOI", 10, GOLD))
-
+	title_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_stack.add_child(_label("Refugio del claro", 16 if _mobile_sheet else 19, PAPER_LIGHT))
+	title_stack.add_child(_label("MUNDO MOMOI", 9, GOLD))
+	title_row.add_child(title_stack)
 	if _mobile_sheet:
-		var title_width: float = clampf(viewport.x - 176.0, 106.0, 178.0)
-		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 10.0, 74.0, 10.0 + title_width, 118.0)
+		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 8.0, 7.0, clampf(viewport.x - 128.0, 150.0, 220.0), 51.0)
 	else:
-		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 16.0, 10.0, 244.0, 68.0)
+		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 110.0, 14.0, 356.0, 70.0)
 
 	var nav_panel: PanelContainer = PanelContainer.new()
 	nav_panel.name = "RefugeNavigation"
 	nav_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	nav_panel.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 10, 2))
 	_root.add_child(nav_panel)
-	var nav: HBoxContainer = HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 5)
+	var nav: BoxContainer = VBoxContainer.new() if not _mobile_sheet else HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 4)
 	nav_panel.add_child(nav)
 	var nav_entries: Array = [
 		["tree", "Defensa", "Preparar una defensa", "tree"],
@@ -140,28 +151,29 @@ func _build_top_bar(viewport: Vector2) -> void:
 		var tab: Button = _action_button("", _open_page.bind(page_id), "nav_active" if active else "nav")
 		tab.name = "RefugeNav_" + page_id
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.custom_minimum_size = Vector2(0, 56)
+		if not _mobile_sheet:
+			tab.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size = Vector2(44.0, 64.0) if not _mobile_sheet else Vector2(44.0, 62.0)
 		tab.tooltip_text = str(entry[2])
 		var icon: Control = RefugeNavIcon.new()
 		icon.set("kind", str(entry[3]))
 		icon.set("tint", GOLD if active else Color("d1c49f"))
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var icon_size: float = 26.0 if _mobile_sheet else 24.0
+		var icon_size: float = 22.0 if _mobile_sheet else 25.0
 		_place(icon, 0.5, 0.0, 0.5, 0.0, -icon_size * 0.5, 2.0, icon_size * 0.5, 2.0 + icon_size)
 		tab.add_child(icon)
-		var label: Label = _label(str(entry[1]), 11 if _mobile_sheet else 12, PAPER_LIGHT)
+		var label: Label = _label(str(entry[1]), 12, PAPER_LIGHT)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_place(label, 0.0, 0.0, 1.0, 0.0, 1.0, 31.0, -1.0, 55.0)
+		_place(label, 0.0, 0.0, 1.0, 0.0, 1.0, 31.0, -1.0, 59.0)
 		tab.add_child(label)
 		nav.add_child(tab)
 	if _mobile_sheet:
-		_place(nav_panel, 0.0, 0.0, 1.0, 0.0, 10.0, 10.0, -10.0, 70.0)
+		_place(nav_panel, 0.0, 1.0, 1.0, 1.0, 8.0, -82.0, -8.0, -12.0)
 	else:
-		var nav_width: float = minf(500.0, viewport.x - 500.0)
-		_place(nav_panel, 0.5, 0.0, 0.5, 0.0, -nav_width * 0.5, 12.0, nav_width * 0.5, 72.0)
+		_place(nav_panel, 0.0, 0.0, 0.0, 1.0, 10.0, 84.0, 94.0, -104.0)
 
 	var wallet_panel: PanelContainer = PanelContainer.new()
 	wallet_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -169,18 +181,18 @@ func _build_top_bar(viewport: Vector2) -> void:
 	_root.add_child(wallet_panel)
 	var wallet_stack: VBoxContainer = VBoxContainer.new()
 	wallet_stack.add_theme_constant_override("separation", 0)
-	wallet_stack.add_child(_label("%d luz" % _light_total(), 17, GOLD))
+	wallet_stack.add_child(_label("%d luz" % _light_total(), 16, GOLD))
 	wallet_stack.add_child(_label("DISPONIBLE", 9, PAPER_LIGHT))
 	wallet_panel.add_child(wallet_stack)
 	if _mobile_sheet:
-		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -158.0, 74.0, -62.0, 118.0)
+		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -118.0, 7.0, -58.0, 51.0)
 	else:
-		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -210.0, 10.0, -86.0, 68.0)
+		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -178.0, 14.0, -76.0, 70.0)
 
 func _information_panel_width(viewport_x: float, page: String) -> float:
 	if page == "armory" and viewport_x >= 1100.0:
-		return minf(560.0, viewport_x * 0.45)
-	return minf(368.0, maxf(0.0, viewport_x - 32.0))
+		return 450.0
+	return minf(390.0, maxf(0.0, viewport_x - 28.0))
 
 
 func _build_information_panel(viewport: Vector2) -> void:
@@ -189,28 +201,26 @@ func _build_information_panel(viewport: Vector2) -> void:
 	outer.mouse_filter = Control.MOUSE_FILTER_STOP
 	outer.custom_minimum_size.x = 0.0
 	outer.clip_contents = true
-	outer.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 12, 8))
+	outer.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 10, 6))
 	_root.add_child(outer)
 	if _mobile_sheet:
 		var page: String = str(_read("hub_page", "tree"))
-		var editing_loadout: bool = page in ["team", "armory"]
-		var top_anchor: float = 0.20 if page == "armory" else (0.23 if editing_loadout else (0.50 if page == "tree" else (0.49 if page == "growth" else 0.58)))
-		_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
+		var top_anchor: float = 0.31 if page == "armory" else 0.34
+		_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -194.0)
 	else:
 		var page: String = str(_read("hub_page", "tree"))
 		var panel_width: float = _information_panel_width(viewport.x, page)
 		if page == "tree":
-			var home_height: float = minf(430.0, maxf(0.0, viewport.y - 96.0))
-			_place(outer, 0.0, 0.0, 0.0, 0.0, 16.0, 82.0, 16.0 + panel_width, 82.0 + home_height)
+			_place(outer, 0.0, 0.0, 0.0, 0.0, 110.0, 112.0, 110.0 + panel_width, 332.0)
 		else:
-			_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
+			_place(outer, 0.0, 0.0, 0.0, 1.0, 110.0, 96.0, 110.0 + panel_width, -116.0)
 
 	var paper: PanelContainer = PanelContainer.new()
 	paper.mouse_filter = Control.MOUSE_FILTER_STOP
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	paper.custom_minimum_size.x = 0.0
 	paper.clip_contents = true
-	paper.add_theme_stylebox_override("panel", _frame_style(PAPER, Color("ad9865"), 8, 13))
+	paper.add_theme_stylebox_override("panel", _frame_style(PAPER, BRASS, 8, 9))
 	outer.add_child(paper)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -246,12 +256,81 @@ func _build_information_panel(viewport: Vector2) -> void:
 		"collection": _build_collection_page()
 		"growth": _build_growth_page()
 		_: _build_tree_page()
-	var defend: Button = _action_button("Defender", _invoke.bind("start_run", []), "primary")
-	defend.custom_minimum_size.y = 52
-	defend.disabled = not _can_defend()
-	if defend.disabled:
-		defend.tooltip_text = "Prepara dos o tres guardianes y asegúrate de que el guardado esté disponible."
-	panel_layout.add_child(defend)
+	# Defender vive en el dock persistente inferior para mantener la acción siempre visible.
+
+
+func _build_squad_dock(viewport: Vector2) -> void:
+	var dock: PanelContainer = PanelContainer.new()
+	dock.name = "RefugeSquadDock"
+	dock.mouse_filter = Control.MOUSE_FILTER_STOP
+	dock.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 9, 5))
+	_root.add_child(dock)
+	if _mobile_sheet:
+		_place(dock, 0.0, 1.0, 1.0, 1.0, 8.0, -192.0, -8.0, -86.0)
+		var stack: VBoxContainer = VBoxContainer.new()
+		stack.add_theme_constant_override("separation", 4)
+		dock.add_child(stack)
+		var squad: HBoxContainer = HBoxContainer.new()
+		squad.add_theme_constant_override("separation", 4)
+		stack.add_child(squad)
+		var team: Array = _team()
+		var heading: Label = _label("Escuadrón", 12, PAPER_LIGHT)
+		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		squad.add_child(heading)
+		squad.add_child(_label("%d/%d" % [team.size(), _capacity()], 12, GOLD))
+		_add_squad_portraits(squad, team, 36.0, true)
+		var defend: Button = _action_button("⚔  DEFENDER", _invoke.bind("start_run", []), "primary")
+		defend.name = "RefugeDefender"
+		defend.custom_minimum_size.y = 44.0
+		defend.disabled = not _can_defend()
+		if defend.disabled:
+			defend.tooltip_text = "Prepara dos o tres guardianes y asegúrate de que el guardado esté disponible."
+		stack.add_child(defend)
+	else:
+		_place(dock, 0.0, 1.0, 1.0, 1.0, 110.0, -100.0, -16.0, -14.0)
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		dock.add_child(row)
+		var team: Array = _team()
+		var squad_heading: VBoxContainer = VBoxContainer.new()
+		squad_heading.custom_minimum_size.x = 118.0
+		squad_heading.add_theme_constant_override("separation", 2)
+		squad_heading.add_child(_label("ESCUADRÓN", 11, GOLD))
+		squad_heading.add_child(_label("%d / %d listos" % [team.size(), _capacity()], 13, PAPER_LIGHT))
+		row.add_child(squad_heading)
+		_add_squad_portraits(row, team, 58.0, false)
+		var spacer: Control = Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(spacer)
+		var defend: Button = _action_button("⚔  DEFENDER", _invoke.bind("start_run", []), "primary")
+		defend.name = "RefugeDefender"
+		defend.custom_minimum_size = Vector2(248.0, 58.0)
+		defend.disabled = not _can_defend()
+		if defend.disabled:
+			defend.tooltip_text = "Prepara dos o tres guardianes y asegúrate de que el guardado esté disponible."
+		row.add_child(defend)
+
+
+func _add_squad_portraits(parent: HBoxContainer, team: Array, size: float, compact: bool) -> void:
+	for member_value: Variant in team:
+		var hero_id: String = _valid_hero(str(member_value))
+		var info: Dictionary = _hero_info(hero_id)
+		var card: Button = _action_button("", _inspect_home_guardian.bind(hero_id), "nav")
+		card.name = "RefugeGuardian_" + hero_id
+		card.custom_minimum_size = Vector2(size, size if compact else size + 16.0)
+		card.tooltip_text = "Editar %s" % str(info.get("name", HERO_NAMES[hero_id]))
+		var portrait: Control = _app.call("_portrait", hero_id, Vector2(size - 6.0, size - 6.0)) if is_instance_valid(_app) and _app.has_method("_portrait") else RefugeNavIcon.new()
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(portrait, 0.5, 0.5, 0.5, 0.5, -(size - 6.0) * 0.5, -(size - 6.0) * 0.5, (size - 6.0) * 0.5, (size - 6.0) * 0.5)
+		card.add_child(portrait)
+		parent.add_child(card)
+	if team.size() < _capacity():
+		var empty: Button = _action_button("+", _open_page.bind("team"), "nav")
+		empty.name = "RefugeGuardian_add"
+		empty.custom_minimum_size = Vector2(size, size if compact else size + 16.0)
+		empty.tooltip_text = "Preparar otro guardián"
+		parent.add_child(empty)
 
 
 func _build_tree_page() -> void:
@@ -262,7 +341,6 @@ func _build_tree_page() -> void:
 		objective_label.tooltip_text = "Gana una defensa en el Claro del Guardián para abrir el Bosque otoñal."
 		_body.add_child(objective_label)
 	_build_sanctuary_selector()
-	_build_home_team_summary()
 
 
 func _home_objective_text() -> String:
@@ -328,7 +406,7 @@ func _build_tree_upgrades() -> void:
 		return
 	var state: Dictionary = expedition.call("tree_progress_state")
 	var ranks: Dictionary = state.get("ranks", {})
-	for branch: Array in [["vitalidad", "Raíces vitales", "+5% vida del árbol por rango", "ward", Color("668851")], ["precision", "Savia despierta", "+3% daño básico por rango", "volley", Color("b98943")], ["renuevo", "Ciclo de renuevo", "−3% recarga de habilidades por rango", "mend", Color("658b8a")]]:
+	for branch: Array in [["vitalidad", "Raíces vitales", "+5% vida del árbol por rango", "ward", BRASS], ["precision", "Savia despierta", "+3% daño básico por rango", "volley", GOLD], ["renuevo", "Ciclo de renuevo", "−3% recarga de habilidades por rango", "mend", Color("8794a0")]]:
 		var branch_id: String = branch[0]
 		var rank: int = int(ranks.get(branch_id, 0))
 		var offer: Dictionary = expedition.call("preview_tree_upgrade", branch_id)
@@ -508,7 +586,7 @@ func _build_collection_page() -> void:
 		var slot_name: String = str(SLOT_NAMES.get(str(definition.get("slot", "")), "Equipo"))
 		var status: String = "Descubierta" if discovered else "Sin descubrir"
 		var row: PanelContainer = PanelContainer.new()
-		row.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT if discovered else PAPER_SHADE, Color("c7bd9d"), 6, 7))
+		row.add_theme_stylebox_override("panel", _frame_style(PAPER_SHADE if discovered else WOOD, BRASS, 6, 7))
 		var content: VBoxContainer = VBoxContainer.new()
 		content.add_theme_constant_override("separation", 1)
 		row.add_child(content)
@@ -546,7 +624,7 @@ func _build_guardians_page() -> void:
 
 func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
 	var profile: PanelContainer = PanelContainer.new()
-	profile.add_theme_stylebox_override("panel", _frame_style(Color("e1d3ad"), Color("ad9865"), 8, 8))
+	profile.add_theme_stylebox_override("panel", _frame_style(WOOD_LIGHT, BRASS, 8, 8))
 	_body.add_child(profile)
 	var layout: VBoxContainer = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 7)
@@ -601,7 +679,7 @@ func _build_hero_stats(hero_id: String, info: Dictionary) -> void:
 	for metric: Dictionary in metrics:
 		var cell: PanelContainer = PanelContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_theme_stylebox_override("panel", _frame_style(Color("e5dcc2"), Color("c4b58c"), 6, 6))
+		cell.add_theme_stylebox_override("panel", _frame_style(PAPER_SHADE, BRASS, 6, 6))
 		row.add_child(cell)
 		var stack: VBoxContainer = VBoxContainer.new()
 		stack.add_theme_constant_override("separation", 1)
@@ -657,10 +735,10 @@ func _build_hero_picker() -> void:
 		card.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
 		var selected: bool = hero_id == inspected
 		for state: String in ["normal", "hover", "pressed", "disabled"]:
-			var bg: Color = Color("dce4c5") if selected else PAPER_LIGHT
+			var bg: Color = Color("3a3024") if selected else PAPER_SHADE
 			if state == "hover":
-				bg = Color("e5dfbf")
-			card.add_theme_stylebox_override(state, _frame_style(bg, MOSS if selected else Color("b7a981"), 7, 4))
+				bg = Color("343c41")
+			card.add_theme_stylebox_override(state, _frame_style(bg, GOLD if selected else BRASS, 7, 4))
 		card.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 7, 0))
 		card.pressed.connect(_inspect_hero.bind(hero_id))
 		var stack: VBoxContainer = VBoxContainer.new()
@@ -692,7 +770,7 @@ func _build_team_slots() -> void:
 		card.custom_minimum_size.y = 64
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var filled: bool = slot < team.size()
-		card.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5") if filled else Color("e5dcc2"), MOSS if filled else Color("b7a981"), 7, 6))
+		card.add_theme_stylebox_override("panel", _frame_style(Color("3a3024") if filled else PAPER_SHADE, GOLD if filled else BRASS, 7, 6))
 		row.add_child(card)
 		var contents: HBoxContainer = HBoxContainer.new()
 		contents.add_theme_constant_override("separation", 6)
@@ -796,7 +874,7 @@ func _build_addon_slots() -> void:
 			kind = "empty"
 		var card: PanelContainer = PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", _frame_style(Color("e5dcc2"), Color("c4b58c"), 7, 6))
+		card.add_theme_stylebox_override("panel", _frame_style(PAPER_SHADE, BRASS, 7, 6))
 		row.add_child(card)
 		var column: VBoxContainer = VBoxContainer.new()
 		column.add_theme_constant_override("separation", 4)
@@ -1189,7 +1267,11 @@ func _armory_grid_columns() -> int:
 	var width: float = 393.0
 	if _app != null and _app.is_inside_tree():
 		width = _app.get_viewport_rect().size.x
+	if not _mobile_sheet and width >= 1100.0:
+		return 4
 	var panel_width: float = (width - 16.0) if _mobile_sheet else _information_panel_width(width, "armory")
+	if _mobile_sheet and width >= 360.0:
+		return 2
 	return _armory_columns_for_width(panel_width - 54.0)
 
 
@@ -1230,41 +1312,25 @@ func _make_armory_card(entry: Dictionary, hero_id: String, slot_id: String, sele
 	var kind: String = "selected" if instance_id == selected_id else ("secondary" if equipped else "quiet")
 	var card: Button = _action_button("", _select_armory_item.bind(hero_id, slot_id, instance_id), kind)
 	card.name = "ArmoryItem_" + instance_id.validate_node_name()
-	card.custom_minimum_size = Vector2(0, 62)
+	card.custom_minimum_size = Vector2(0, 92)
 	card.clip_contents = true
 	card.tooltip_text = str(definition.get("description", ""))
-	var margin: MarginContainer = MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 7)
-	margin.add_theme_constant_override("margin_right", 7)
-	margin.add_theme_constant_override("margin_top", 5)
-	margin.add_theme_constant_override("margin_bottom", 5)
-	card.add_child(margin)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
-	margin.add_child(row)
-	var icon: Control = load("res://scripts/skill_icon.gd").new()
-	icon.set("kind", _armory_icon_kind(definition, slot_id))
-	icon.set("tint", MOSS_DARK if equipped else BRASS)
-	icon.custom_minimum_size = Vector2(26, 26)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
-	var stack: VBoxContainer = VBoxContainer.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_theme_constant_override("separation", 0)
-	row.add_child(stack)
-	var title: Label = _label(_visible_item_name(definition), 13, INK)
+	var icon: Control = _item_atlas_icon(definition, slot_id, Vector2(46.0, 46.0))
+	_place(icon, 0.5, 0.0, 0.5, 0.0, -23.0, 4.0, 23.0, 50.0)
+	card.add_child(icon)
+	var title: Label = _label(_visible_item_name(definition), 11, INK)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(title)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.clip_text = true
+	_place(title, 0.0, 0.0, 1.0, 0.0, 4.0, 52.0, -4.0, 68.0)
+	card.add_child(title)
 	var meta: String = "R%d · %s%s" % [int(instance.get("rank", 1)), _affinity_name(str(definition.get("affinity", ""))), suffix]
-	var meta_label: Label = _label(meta, 10, MUTED)
+	var meta_label: Label = _label(meta, 9, GOLD)
 	meta_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	meta_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(meta_label)
+	meta_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	meta_label.clip_text = true
+	_place(meta_label, 0.0, 0.0, 1.0, 0.0, 4.0, 69.0, -4.0, 86.0)
+	card.add_child(meta_label)
 	return card
 
 
@@ -1278,6 +1344,49 @@ func _armory_icon_kind(definition: Dictionary, slot_id: String) -> String:
 			return "ward"
 		_:
 			return "volley" if slot_id == "weapon" else "ward"
+
+
+func _item_atlas_icon(definition: Dictionary, slot_id: String, icon_size: Vector2) -> Control:
+	var fallback: Control = SkillIcon.new()
+	fallback.set("kind", _armory_icon_kind(definition, slot_id))
+	fallback.set("tint", BRASS)
+	fallback.custom_minimum_size = icon_size
+	fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not ResourceLoader.exists(ITEMS_ATLAS_PATH):
+		return fallback
+	var atlas_index: int = _item_atlas_index(definition, slot_id)
+	if atlas_index < 0:
+		return fallback
+	var atlas_image: Texture2D = load(ITEMS_ATLAS_PATH) as Texture2D
+	if atlas_image == null:
+		return fallback
+	var cell_size: Vector2 = Vector2(float(atlas_image.get_width()) / 4.0, float(atlas_image.get_height()) / 3.0)
+	var atlas: AtlasTexture = AtlasTexture.new()
+	atlas.atlas = atlas_image
+	atlas.region = Rect2(Vector2(float(atlas_index % 4) * cell_size.x, float(atlas_index / 4) * cell_size.y), cell_size)
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = atlas
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = icon_size
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
+
+
+func _item_atlas_index(definition: Dictionary, slot_id: String) -> int:
+	if slot_id == "weapon":
+		var compatible_value: Variant = definition.get("compatible_heroes", [])
+		var hero_id: String = str(compatible_value[0]) if compatible_value is Array and not compatible_value.is_empty() else ""
+		match hero_id:
+			"archer": return 0
+			"mage": return 1
+			"sentinel": return 2
+	elif slot_id == "bond":
+		match str(definition.get("affinity", "")):
+			"raiz": return 4
+			"senda": return 5
+			"amparo": return 6
+	return -1
 
 
 func _build_incompatible_item_inspector(hero_id: String, selected_id: String, selected_entry: Dictionary, selected_definition: Dictionary, current_id: String, equipped_locations: Dictionary) -> void:
@@ -1315,7 +1424,7 @@ func _build_gem_section(hero_id: String) -> void:
 	var gems: Array = expedition.call("available_gems")
 	var current_gem: Dictionary = expedition.call("socketed_gem", hero_id) if expedition.has_method("socketed_gem") else {}
 	var current_card: PanelContainer = PanelContainer.new()
-	current_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 7, 6))
+	current_card.add_theme_stylebox_override("panel", _frame_style(WOOD_LIGHT, BRASS, 7, 6))
 	var current_row: HBoxContainer = HBoxContainer.new()
 	current_row.add_theme_constant_override("separation", 7)
 	current_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1430,7 +1539,7 @@ func _build_gem_section(hero_id: String) -> void:
 			var preview_instance: Dictionary = preview_gem.get("instance", {})
 			var preview_definition: Dictionary = preview_gem.get("definition", {})
 			var socket_preview: PanelContainer = PanelContainer.new()
-			socket_preview.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 7, 6))
+			socket_preview.add_theme_stylebox_override("panel", _frame_style(Color("3a3024"), GOLD, 7, 6))
 			var socket_preview_row: HBoxContainer = HBoxContainer.new()
 			socket_preview_row.add_theme_constant_override("separation", 7)
 			socket_preview_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1512,7 +1621,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 		slot_card.custom_minimum_size = Vector2(0.0, 54.0)
 		slot_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot_card.tooltip_text = "%s · Rango %d" % [str(selected_definition.get("name", "Gema")), int(selected_instance.get("rank", 1))] if filled else "Espacio de fusión vacío."
-		slot_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT if filled else PAPER_SHADE, Color("c7bd9d"), 6, 4))
+		slot_card.add_theme_stylebox_override("panel", _frame_style(WOOD_LIGHT if filled else PAPER_SHADE, BRASS, 6, 4))
 		var slot_content: VBoxContainer = VBoxContainer.new()
 		slot_content.add_theme_constant_override("separation", 0)
 		slot_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1589,7 +1698,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 	var result_instance: Dictionary = result_gem.get("instance", {})
 	var result_definition: Dictionary = result_gem.get("definition", {})
 	var fusion_preview: PanelContainer = PanelContainer.new()
-	fusion_preview.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5") if bool(preview.get("can_afford", false)) else PAPER_SHADE, MOSS if bool(preview.get("can_afford", false)) else ERROR_INK, 7, 6))
+	fusion_preview.add_theme_stylebox_override("panel", _frame_style(Color("3a3024") if bool(preview.get("can_afford", false)) else PAPER_SHADE, GOLD if bool(preview.get("can_afford", false)) else ERROR_INK, 7, 6))
 	fusion_preview.tooltip_text = "%d gemas de rango %d se convierten en %s de rango %d. Costo: %d luz · saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))]
 	var fusion_details: VBoxContainer = VBoxContainer.new()
 	fusion_details.add_theme_constant_override("separation", 0)
@@ -1637,7 +1746,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		comparison.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var before_card: PanelContainer = PanelContainer.new()
 		before_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		before_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 6, 5))
+		before_card.add_theme_stylebox_override("panel", _frame_style(WOOD_LIGHT, BRASS, 6, 5))
 		var before_layout: VBoxContainer = VBoxContainer.new()
 		before_layout.add_theme_constant_override("separation", 0)
 		before_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1652,7 +1761,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		comparison.add_child(_label("→", 18, MOSS_DARK))
 		var after_card: PanelContainer = PanelContainer.new()
 		after_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		after_card.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 6, 5))
+		after_card.add_theme_stylebox_override("panel", _frame_style(Color("3a3024"), GOLD, 6, 5))
 		var after_layout: VBoxContainer = VBoxContainer.new()
 		after_layout.add_theme_constant_override("separation", 0)
 		after_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1740,7 +1849,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 			reforge_comparison.add_theme_constant_override("separation", 5)
 			var reforge_before: PanelContainer = PanelContainer.new()
 			reforge_before.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			reforge_before.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 6, 5))
+			reforge_before.add_theme_stylebox_override("panel", _frame_style(WOOD_LIGHT, BRASS, 6, 5))
 			var reforge_before_layout: VBoxContainer = VBoxContainer.new()
 			reforge_before_layout.add_theme_constant_override("separation", 0)
 			reforge_before_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1751,7 +1860,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 			reforge_comparison.add_child(_label("→", 18, MOSS_DARK))
 			var reforge_after: PanelContainer = PanelContainer.new()
 			reforge_after.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			reforge_after.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 6, 5))
+			reforge_after.add_theme_stylebox_override("panel", _frame_style(Color("3a3024"), GOLD, 6, 5))
 			var reforge_after_layout: VBoxContainer = VBoxContainer.new()
 			reforge_after_layout.add_theme_constant_override("separation", 0)
 			reforge_after_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1790,15 +1899,22 @@ func _new_inventory_transaction_id(kind: String) -> String:
 
 func _build_armory_hero_select(hero_id: String) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 10)
 	_body.add_child(row)
-	var label: Label = _label("Guardián", 14, MUTED)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(label)
+	var portrait: Control = _app.call("_portrait", hero_id, Vector2(64.0, 70.0)) if is_instance_valid(_app) and _app.has_method("_portrait") else RefugeNavIcon.new()
+	portrait.custom_minimum_size = Vector2(64.0, 70.0)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(portrait)
+	var info: Dictionary = _hero_info(hero_id)
+	var identity: VBoxContainer = VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 2)
+	identity.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 18, PAPER_LIGHT))
+	identity.add_child(_label(_hero_role_hint(hero_id), 11, MUTED))
+	row.add_child(identity)
 	var selector: OptionButton = OptionButton.new()
-	selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	selector.clip_text = _mobile_sheet
-	selector.custom_minimum_size.y = 44
+	selector.custom_minimum_size = Vector2(92.0, 44.0)
+	selector.clip_text = true
 	for candidate: String in HEROES:
 		selector.add_item(str(_hero_info(candidate).get("name", HERO_NAMES[candidate])))
 	selector.select(HEROES.find(hero_id))
@@ -1825,9 +1941,9 @@ func _add_settings() -> void:
 	settings.add_child(gear)
 	_root.add_child(settings)
 	if _mobile_sheet:
-		_place(settings, 1.0, 0.0, 1.0, 0.0, -54.0, 74.0, -8.0, 118.0)
+		_place(settings, 1.0, 0.0, 1.0, 0.0, -52.0, 7.0, -8.0, 51.0)
 	else:
-		_place(settings, 1.0, 0.0, 1.0, 0.0, -72.0, 10.0, -16.0, 68.0)
+		_place(settings, 1.0, 0.0, 1.0, 0.0, -60.0, 14.0, -16.0, 58.0)
 	settings.pressed.connect(func() -> void:
 		_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
 		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
@@ -1884,7 +2000,7 @@ func _progress_meter(value: float, maximum: float, fill_color: Color) -> Progres
 	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var track: StyleBoxFlat = StyleBoxFlat.new()
-	track.bg_color = Color("cbbd98")
+	track.bg_color = Color("343a3d")
 	track.set_border_width_all(0)
 	track.set_corner_radius_all(4)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
@@ -2318,11 +2434,11 @@ func _toggle_motion_and_refresh() -> void:
 
 func _style_option_button(button: OptionButton) -> void:
 	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", MOSS_DARK)
+	button.add_theme_color_override("font_hover_color", PAPER_LIGHT)
 	button.add_theme_font_size_override("font_size", 14)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var background: Color = PAPER_LIGHT if state != "pressed" else PAPER_SHADE
-		button.add_theme_stylebox_override(state, _frame_style(background, Color("ad9865"), 7, 8))
+		var background: Color = WOOD_LIGHT if state != "pressed" else PAPER_SHADE
+		button.add_theme_stylebox_override(state, _frame_style(background, BRASS, 7, 8))
 	button.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 7, 0))
 	button.get_popup().add_theme_color_override("font_color", INK)
 	button.get_popup().add_theme_font_size_override("font_size", 15)
@@ -2338,54 +2454,54 @@ func _action_button(text: String, callback: Callable, kind: String = "quiet") ->
 	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_size_override("font_size", 14)
-	var bg: Color = PAPER_LIGHT
-	var border: Color = Color("ad9865")
+	var bg: Color = PAPER_SHADE
+	var border: Color = BRASS
 	var text_color: Color = INK
 	match kind:
 		"primary":
-			bg = MOSS
-			border = MOSS_DARK
-			text_color = PAPER_LIGHT
+			bg = GOLD
+			border = Color("f1c36b")
+			text_color = Color("261b0e")
 		"secondary", "slot":
 			bg = WOOD_LIGHT
 			border = BRASS
 			text_color = PAPER_LIGHT
 		"nav":
-			bg = WOOD_LIGHT
-			border = BRASS
+			bg = WOOD
+			border = Color("554330")
 			text_color = PAPER_LIGHT
 		"nav_active":
-			bg = MOSS_DARK
-			border = GOLD
-			text_color = PAPER_LIGHT
+			bg = GOLD
+			border = Color("f1c36b")
+			text_color = Color("261b0e")
 		"tab":
-			bg = PAPER_SHADE
-			border = Color("ad9865")
+			bg = WOOD_LIGHT
+			border = BRASS
 			text_color = INK
 		"tab_active", "selected":
-			bg = Color("dce4c5")
-			border = MOSS
-			text_color = MOSS_DARK
+			bg = Color("3a3024")
+			border = GOLD
+			text_color = PAPER_LIGHT
 		"quiet":
-			bg = PAPER_LIGHT
-			border = Color("ad9865")
+			bg = PAPER_SHADE
+			border = BRASS
 			text_color = INK
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var state_bg: Color = bg
 		var state_border: Color = border
 		if state == "hover":
 			state_bg = _hover_color(bg)
-			state_border = GOLD if kind in ["primary", "secondary", "slot", "nav", "nav_active"] else MOSS
+			state_border = GOLD if kind in ["primary", "secondary", "slot", "nav", "nav_active", "tab_active", "selected"] else BRASS
 		elif state == "pressed":
-			state_bg = PAPER_SHADE if kind in ["quiet", "tab"] else MOSS_DARK
+			state_bg = Color("41311d") if kind in ["primary", "nav_active", "tab_active", "selected"] else Color("303940")
 		elif state == "disabled":
-			state_bg = Color("c7bd9d")
-			state_border = Color("aaa083")
+			state_bg = Color("292c2d")
+			state_border = Color("554b3d")
 		button.add_theme_stylebox_override(state, _frame_style(state_bg, state_border, 7, 9))
 	button.add_theme_color_override("font_color", text_color)
 	button.add_theme_color_override("font_hover_color", text_color)
 	button.add_theme_color_override("font_pressed_color", text_color)
-	button.add_theme_color_override("font_disabled_color", Color("5b5648"))
+	button.add_theme_color_override("font_disabled_color", Color("8d8678"))
 	button.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 7, 0))
 	if callback.is_valid():
 		button.pressed.connect(callback)
@@ -2409,7 +2525,7 @@ func _paragraph(text: String, font_size: int = 15, color: Color = MUTED) -> Labe
 
 func _add_divider(parent: Node) -> void:
 	var divider: ColorRect = ColorRect.new()
-	divider.color = Color("a28d5f")
+	divider.color = Color("765a3a")
 	divider.custom_minimum_size.y = 1.0
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(divider)
@@ -2417,7 +2533,7 @@ func _add_divider(parent: Node) -> void:
 
 func _add_hairline(parent: Node) -> void:
 	var divider: ColorRect = ColorRect.new()
-	divider.color = Color("cbbb91")
+	divider.color = Color("5a4936")
 	divider.custom_minimum_size.y = 1.0
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(divider)

@@ -1,0 +1,13 @@
+{
+  "status": "handoff_prepared",
+  "writers_released": true,
+  "runtime_owner": "OpenCode after launch",
+  "public_version": 21,
+  "local_version": "22-wip-not-visually-accepted",
+  "visual_reference": "assets/iteration22/studies/refuge-direction.png",
+  "handoff": "docs/HANDOFF_22_OPENCODE.md",
+  "current_state": "docs/ESTADO_HANDOFF_22.md",
+  "root_verified": {"ui_parse_exit": 0, "economy22_checks": 55, "mobile_capture": true, "desktop_capture": true},
+  "known_p0": ["mobile width overflow", "form-like layout remains", "sparse tall desktop panel", "item art too small", "oversized rail/dock", "new exit resource leaks"],
+  "publication_allowed_for_worker": false
+}

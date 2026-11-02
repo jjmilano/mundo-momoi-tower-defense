@@ -556,33 +556,237 @@ func compare(hero_id: String, slot_id: String, instance_id: String, deployed_her
 	}
 
 
+func preview_junk_sale() -> Dictionary:
+	var candidates: Array[String] = _safe_junk_ids()
+	var items: Array[Dictionary] = []
+	var proceeds: int = 0
+	for instance_id: String in candidates:
+		var instance: Dictionary = get_instance(instance_id)
+		var definition: Dictionary = get_definition(str(instance.get("definition_id", "")))
+		var sale_value: int = _sale_value(instance, definition)
+		items.append({
+			"instance_id": instance_id,
+			"name": str(definition.get("name", "Pieza")),
+			"sale_value": sale_value
+		})
+		if sale_value < 0 or proceeds > MAX_SAFE_INTEGER - sale_value:
+			return {"accepted": false, "ids": [], "items": [], "proceeds": 0, "reason": "sale_value_limit"}
+		proceeds += sale_value
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var name_order: int = str(a.get("name", "")).naturalnocasecmp_to(str(b.get("name", "")))
+		return name_order < 0 if name_order != 0 else str(a.get("instance_id", "")) < str(b.get("instance_id", ""))
+	)
+	return {
+		"accepted": true,
+		"ids": items.map(func(item: Dictionary) -> String: return str(item.get("instance_id", ""))),
+		"items": items,
+		"proceeds": proceeds,
+		"reason": "" if not items.is_empty() else "no_safe_junk"
+	}
+
+
+func sell_junk_items(instance_ids: Array, transaction_id: String) -> Dictionary:
+	var tx_id: String = transaction_id.strip_edges()
+	if tx_id.is_empty():
+		return _reject("invalid_transaction_id")
+	var normalized_ids: Array[String] = []
+	for value: Variant in instance_ids:
+		if not value is String or str(value).strip_edges().is_empty() or str(value) in normalized_ids:
+			return _reject("invalid_selection")
+		normalized_ids.append(str(value))
+	if normalized_ids.is_empty():
+		return _reject("invalid_selection")
+	normalized_ids.sort()
+	var fingerprint: String = _fingerprint({"ids": normalized_ids})
+	var replay: Dictionary = _replay_transaction(tx_id, "sell_junk_items", fingerprint)
+	if not replay.is_empty():
+		return replay
+	return _sell_safe_ids(normalized_ids, tx_id, "sell_junk_items", fingerprint)
+
+
 func sell(instance_id: String, transaction_id: String) -> Dictionary:
 	var tx_id: String = transaction_id.strip_edges()
+	if tx_id.is_empty():
+		return _reject("invalid_transaction_id")
 	var fingerprint: String = _fingerprint({"instance_id": instance_id})
 	var replay: Dictionary = _replay_transaction(tx_id, "sell", fingerprint)
 	if not replay.is_empty():
 		return replay
-	if tx_id.is_empty():
-		return _reject("invalid_transaction_id")
-	var index: int = _inventory_index(instance_id)
-	if index < 0:
-		return _reject("not_owned")
-	for hero: String in HERO_IDS:
-		for slot: String in SLOT_IDS:
-			if str(state["equipment"][hero][slot]) == instance_id:
-				return _reject("item_equipped")
-	var instance: Dictionary = state["inventory"][index]
-	var definition: Dictionary = get_definition(str(instance["definition_id"]))
-	if definition.is_empty() or not bool(definition.get("sellable", true)):
-		return _reject("item_not_sellable")
-	var proceeds: int = int(definition.get("sell_value", 0)) * int(instance.get("rank", 1))
+	return _sell_safe_ids([instance_id], tx_id, "sell", fingerprint)
+
+
+func _sell_safe_ids(instance_ids: Array, tx_id: String, transaction_kind: String, fingerprint: String) -> Dictionary:
+	var safe_ids: Array[String] = _safe_junk_ids()
+	var sale_values: Dictionary = {}
+	var proceeds: int = 0
+	for instance_id_value: Variant in instance_ids:
+		var instance_id: String = str(instance_id_value)
+		var instance: Dictionary = get_instance(instance_id)
+		if instance.is_empty():
+			return _reject("not_owned")
+		if _is_equipped(instance_id):
+			return _reject("item_equipped")
+		var definition: Dictionary = get_definition(str(instance.get("definition_id", "")))
+		if _is_protected_or_favorite(instance) or not _is_junk_plain(instance, definition):
+			return _reject("item_not_sellable")
+		if instance_id not in safe_ids:
+			return _reject("not_safe_duplicate")
+		var sale_value: int = _sale_value(instance, definition)
+		if sale_value < 0 or proceeds > MAX_SAFE_INTEGER - sale_value:
+			return _reject("sale_value_limit")
+		sale_values[instance_id] = sale_value
+		proceeds += sale_value
 	var next: Dictionary = state.duplicate(true)
-	var sold_instance: Dictionary = next["inventory"].pop_at(index)
-	var result: Dictionary = {"accepted": true, "reason": "", "changed": true, "instance_id": instance_id, "definition_id": str(sold_instance["definition_id"]), "proceeds": proceeds, "sale_value": proceeds, "light_delta": proceeds, "currency": "light"}
-	_record_transaction(next, tx_id, "sell", fingerprint, result)
+	for instance_id_value: Variant in instance_ids:
+		_remove_instance_from(next["inventory"], str(instance_id_value))
+	var sale_records: Array[Dictionary] = []
+	for instance_id_value: Variant in instance_ids:
+		var instance_id: String = str(instance_id_value)
+		var sold: Dictionary = get_instance(instance_id)
+		sale_records.append({"instance_id": instance_id, "definition_id": str(sold.get("definition_id", "")), "sale_value": int(sale_values[instance_id])})
+	var result: Dictionary = {
+		"accepted": true,
+		"reason": "",
+		"changed": true,
+		"ids": instance_ids.duplicate(),
+		"items": sale_records,
+		"instance_id": str(instance_ids[0]) if instance_ids.size() == 1 else "",
+		"proceeds": proceeds,
+		"sale_value": proceeds,
+		"light_delta": proceeds,
+		"currency": "light"
+	}
+	_record_transaction(next, tx_id, transaction_kind, fingerprint, result)
+	if not _valid_state(next):
+		return _reject("invalid_sale_state")
 	state = next
 	last_error = ""
 	return result
+
+
+func _safe_junk_ids() -> Array[String]:
+	var groups: Dictionary = {}
+	for value: Variant in state.get("inventory", []):
+		if not value is Dictionary:
+			continue
+		var instance: Dictionary = value
+		var definition: Dictionary = get_definition(str(instance.get("definition_id", "")))
+		if not _is_junk_plain(instance, definition):
+			continue
+		var affixes: Array = instance.get("affixes", [])
+		var group_key: String = str(instance.get("definition_id", "")) + "|" + _fingerprint(affixes)
+		if not groups.has(group_key):
+			groups[group_key] = []
+		groups[group_key].append(instance)
+	var result: Array[String] = []
+	for group_value: Variant in groups.values():
+		if not group_value is Array or group_value.size() < 2:
+			continue
+		var group: Array = group_value
+		for candidate_value: Variant in group:
+			if not candidate_value is Dictionary:
+				continue
+			var candidate: Dictionary = candidate_value
+			var candidate_id: String = str(candidate.get("instance_id", ""))
+			if _is_equipped(candidate_id) or _is_protected_or_favorite(candidate):
+				continue
+			var candidate_rank: int = int(candidate.get("rank", 1))
+			var candidate_upgrade: int = _upgrade_level(candidate)
+			var has_retained_alternative: bool = false
+			for alternative_value: Variant in group:
+				if not alternative_value is Dictionary:
+					continue
+				var alternative: Dictionary = alternative_value
+				var alternative_id: String = str(alternative.get("instance_id", ""))
+				if alternative_id == candidate_id:
+					continue
+				if int(alternative.get("rank", 1)) < candidate_rank or _upgrade_level(alternative) < candidate_upgrade:
+					continue
+				var same_strength: bool = int(alternative.get("rank", 1)) == candidate_rank and _upgrade_level(alternative) == candidate_upgrade
+				if same_strength:
+					var alternative_locked: bool = _is_protected_or_favorite(alternative) or _is_equipped(alternative_id)
+					var candidate_locked: bool = _is_protected_or_favorite(candidate) or _is_equipped(candidate_id)
+					if candidate_locked != alternative_locked:
+						if not alternative_locked:
+							continue
+					elif alternative_id.naturalnocasecmp_to(candidate_id) <= 0:
+						continue
+				has_retained_alternative = true
+				break
+			if has_retained_alternative:
+				result.append(candidate_id)
+	result.sort()
+	return result
+
+
+func _is_junk_plain(instance: Dictionary, definition: Dictionary) -> bool:
+	if definition.is_empty() or _marker_is_set(definition.get("legacy", false)):
+		return false
+	for key: String in ["protected", "is_protected", "favorite", "is_favorite", "favorited", "locked"]:
+		if definition.has(key) and _marker_is_set(definition[key]):
+			return false
+	var sellable_value: Variant = definition.get("sellable", true)
+	if not sellable_value is bool or not sellable_value:
+		return false
+	if str(instance.get("definition_id", "")).begins_with("legacy:") or str(instance.get("instance_id", "")).begins_with("legacy:"):
+		return false
+	if str(definition.get("rarity", "")) not in ["common", "uncommon"]:
+		return false
+	var affixes_value: Variant = instance.get("affixes", [])
+	if not affixes_value is Array or not affixes_value.is_empty():
+		return false
+	if _upgrade_level(instance) < 0 or _sale_value(instance, definition) < 0:
+		return false
+	for key: String in ["special_effect", "special_effects", "effects", "effect_override", "effect_overrides", "custom_effect", "custom_effects", "socket", "sockets", "socketed", "socketed_gem", "socketed_gems", "gem_socket", "gem_socketed", "gem_instance_id", "gem_ids", "gems"]:
+		if instance.has(key) and _marker_is_set(instance[key]):
+			return false
+		if definition.has(key) and _marker_is_set(definition[key]):
+			return false
+	return true
+
+
+func _is_protected_or_favorite(instance: Dictionary) -> bool:
+	if str(instance.get("instance_id", "")).begins_with("starter:") or str(instance.get("acquired_run_id", "")) == "starter":
+		return true
+	for key: String in ["protected", "is_protected", "favorite", "is_favorite", "favorited", "locked", "legacy"]:
+		if _marker_is_set(instance.get(key, false)):
+			return true
+	return false
+
+
+func _marker_is_set(value: Variant) -> bool:
+	if value is bool:
+		return value
+	if value is int or value is float:
+		return is_finite(float(value)) and float(value) != 0.0
+	if value is String:
+		return not str(value).strip_edges().is_empty()
+	if value is Array or value is Dictionary:
+		return not value.is_empty()
+	return value != null
+
+
+func _is_equipped(instance_id: String) -> bool:
+	for hero: String in HERO_IDS:
+		for slot: String in SLOT_IDS:
+			if str(state.get("equipment", {}).get(hero, {}).get(slot, "")) == instance_id:
+				return true
+	return false
+
+
+func _upgrade_level(instance: Dictionary) -> int:
+	var value: Variant = instance.get("forge_level", 0)
+	return int(value) if _is_integer_between(value, 0, MAX_SAFE_INTEGER) else -1
+
+
+func _sale_value(instance: Dictionary, definition: Dictionary) -> int:
+	if definition.is_empty():
+		return -1
+	var base_value: int = int(definition.get("sell_value", 0))
+	var rank: int = int(instance.get("rank", 1))
+	if base_value < 0 or rank < 1 or base_value > MAX_SAFE_INTEGER / rank:
+		return -1
+	return base_value * rank
 
 
 func resolve_affinities(deployed_hero_ids: Array = HERO_IDS) -> Dictionary:

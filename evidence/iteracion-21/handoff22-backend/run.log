@@ -1,0 +1,58 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | crea un espacio aislado para los perfiles
+PASS | un perfil nuevo parte con cuatro ofertas y ciclo inicial
+PASS | un guardado de schema vigente sin mercado pasa y recibe valores por defecto
+PASS | el precio de Vínculo de Amparo es al menos tres veces su valor de venta
+PASS | la oferta no incluye equipo de rareza alta ni starters
+PASS | el precio de Arco de Amparo es al menos tres veces su valor de venta
+PASS | la oferta no incluye equipo de rareza alta ni starters
+PASS | el precio de Báculo de Amparo es al menos tres veces su valor de venta
+PASS | la oferta no incluye equipo de rareza alta ni starters
+PASS | el precio de Vínculo de Raíz es al menos tres veces su valor de venta
+PASS | la oferta no incluye equipo de rareza alta ni starters
+PASS | consultar el mercado es determinista y no muta el perfil
+PASS | cada oferta tiene un ID estable
+PASS | crea grupos de duplicados y piezas de control
+PASS | el modelo acepta flags de protección y niveles de mejora aditivos
+PASS | prepara una copia equipada como protección
+PASS | guarda el inventario de prueba
+PASS | el preview solo reúne duplicados comunes sencillos con una alternativa retenida
+PASS | se pueden vender copias con alternativa equipada, favorita o protegida
+PASS | se conserva la mejor copia y nunca se vende la favorita
+PASS | no se venden piezas únicas, equipadas ni con efectos de afijo
+PASS | no se venden piezas sin alternativa, socketed, protegidas ni con mejoras incomparables
+PASS | el preview calcula el total de venta sin redondeos
+PASS | la venta agrupada acredita un solo total
+PASS | el lote elimina todas sus piezas de forma atómica
+PASS | repetir el recibo devuelve el resultado antes de volver a buscar la propiedad
+PASS | reutilizar el recibo con otra selección se rechaza sin cambios
+PASS | crea una pareja de control de rareza alta
+PASS | una rareza alta nunca entra en la lista de chatarra
+PASS | prepara una venta para probar el estado obsoleto
+PASS | guarda un cambio de protección entre preview y confirmación
+PASS | se revalida la selección y se conserva una pieza protegida después del preview
+PASS | prepara duplicados para un commit fallido
+PASS | un error de guardado rechaza el lote
+PASS | el lote fallido no cambia luz, inventario ni recibos en memoria
+PASS | la oferta disponible se compra una vez
+PASS | la compra descuenta el precio y agrega la pieza al mismo guardado
+PASS | repetir la compra devuelve el recibo sin descontar ni duplicar
+PASS | una transacción de compra no se reutiliza con otra oferta
+PASS | cada oferta solo puede comprarse una vez por ciclo
+PASS | el estado comprado aparece en la lectura del mercado
+PASS | sin una nueva defensa el mercado no puede renovarse
+PASS | una defensa nueva y guardada concede exactamente un refresh
+PASS | repetir la misma defensa no regala otro refresh
+PASS | un crédito rota determinísticamente las cuatro ofertas
+PASS | el refresh consume un crédito y reinicia las compras del ciclo
+PASS | repetir el refresh no consume un crédito adicional
+PASS | no hay reroll libre después de consumir el crédito
+PASS | las cuatro ofertas y sus precios persisten al recargar
+PASS | compras, refresh y recibos persisten al recargar
+PASS | el saldo y la pieza comprada persisten al recargar
+PASS | fondos insuficientes rechazan la compra sin consumir la oferta
+PASS | cada defensa nueva habilita solo su propio refresh
+PASS | una compra sin commit se revierte
+PASS | el rollback de mercado conserva saldo, piezas y oferta
+RESULT | PASS | 55 economy22 checks

@@ -16,6 +16,9 @@ const SANCTUARY_IDS: Array[String] = ["glade", "autumn"]
 const DEFAULT_SANCTUARY_ID: String = "glade"
 const COLLECTION_MILESTONES := {"3": 5, "6": 10, "9": 15, "12": 20}
 const RUN_ID_MAX_LENGTH: int = 96
+const MARKET_STATE_VERSION: int = 1
+const MARKET_OFFER_COUNT: int = 4
+const MARKET_MIN_PRICE: int = 6
 
 var save_path: String
 var data: Dictionary = {}
@@ -56,7 +59,8 @@ func default_profile() -> Dictionary:
 		"legacy_progress": [],
 		"sanctuary_progress": _default_sanctuary_progress(),
 		"tree_progress": {"ranks": {}, "receipts": {}},
-		"collection": _collection_for_items(item_state)
+		"collection": _collection_for_items(item_state),
+		"market": _default_market_state()
 	}
 
 func _default_sanctuary_progress() -> Dictionary:
@@ -81,6 +85,163 @@ func _collection_for_items(item_state: Dictionary) -> Dictionary:
 		if known.has(definition_id) and definition_id not in discovered:
 			discovered.append(definition_id)
 	return {"discovered_item_ids": discovered}
+
+
+func _market_definition_ids_for_cycle(cycle: int) -> Array[String]:
+	var eligible: Array[Dictionary] = []
+	for value: Variant in item_catalog.get("definitions", []):
+		if not value is Dictionary:
+			continue
+		var definition: Dictionary = value
+		var rarity: String = str(definition.get("rarity", ""))
+		var sell_value: int = int(definition.get("sell_value", 0))
+		var rank: int = int(definition.get("rank_base", 1))
+		if rarity not in ["common", "uncommon"] or bool(definition.get("starter", false)) or not bool(definition.get("sellable", true)):
+			continue
+		if sell_value <= 0 or rank <= 0 or sell_value > MAX_SAFE_INTEGER / rank / 3:
+			continue
+		if str(definition.get("id", "")).is_empty():
+			continue
+		eligible.append(definition)
+	eligible.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("id", "")) < str(b.get("id", "")))
+	var result: Array[String] = []
+	if eligible.size() < MARKET_OFFER_COUNT:
+		return result
+	var start: int = posmod(cycle * MARKET_OFFER_COUNT, eligible.size())
+	for offset: int in range(MARKET_OFFER_COUNT):
+		result.append(str(eligible[posmod(start + offset, eligible.size())].get("id", "")))
+	return result
+
+
+func _default_market_state() -> Dictionary:
+	return {
+		"version": MARKET_STATE_VERSION,
+		"cycle": 0,
+		"offer_definition_ids": _market_definition_ids_for_cycle(0),
+		"purchased_offer_ids": [],
+		"refresh_credits": 0,
+		"transactions": {}
+	}
+
+
+func _market_offer_id(cycle: int, definition_id: String) -> String:
+	return "market:%d:%s" % [cycle, definition_id]
+
+
+func _market_state_valid(value: Variant, profile: Dictionary = {}) -> bool:
+	if not value is Dictionary:
+		return false
+	var market: Dictionary = value
+	if not _is_integer(market.get("version")) or int(market["version"]) != MARKET_STATE_VERSION:
+		return false
+	if not _is_integer(market.get("cycle")) or not market.get("offer_definition_ids") is Array:
+		return false
+	var cycle: int = int(market["cycle"])
+	if market["offer_definition_ids"] != _market_definition_ids_for_cycle(cycle) or market["offer_definition_ids"].size() != MARKET_OFFER_COUNT:
+		return false
+	var current_offer_ids: Dictionary = {}
+	for definition_id: String in market["offer_definition_ids"]:
+		current_offer_ids[_market_offer_id(cycle, definition_id)] = true
+	var purchased: Variant = market.get("purchased_offer_ids")
+	if not purchased is Array:
+		return false
+	var seen_purchases: Dictionary = {}
+	for offer_id: Variant in purchased:
+		if not offer_id is String or not current_offer_ids.has(str(offer_id)) or seen_purchases.has(offer_id):
+			return false
+		seen_purchases[offer_id] = true
+	if not _is_integer(market.get("refresh_credits")) or not market.get("transactions") is Dictionary:
+		return false
+	if not profile.is_empty() and int(market["refresh_credits"]) > int(profile.get("attempts", 0)):
+		return false
+	for tx_id: Variant in market["transactions"].keys():
+		if not tx_id is String or str(tx_id).strip_edges().is_empty():
+			return false
+		var receipt: Variant = market["transactions"][tx_id]
+		if not receipt is Dictionary or str(receipt.get("kind", "")) not in ["purchase", "refresh"] or not receipt.get("fingerprint") is String or not receipt.get("result") is Dictionary:
+			return false
+	return true
+
+
+func _market_state() -> Dictionary:
+	var value: Variant = data.get("market")
+	return value.duplicate(true) if value is Dictionary else _default_market_state()
+
+
+func _market_definition(definition_id: String) -> Dictionary:
+	for value: Variant in item_catalog.get("definitions", []):
+		if value is Dictionary and str(value.get("id", "")) == definition_id:
+			return value.duplicate(true)
+	return {}
+
+
+func _market_price(definition: Dictionary, rank: int) -> int:
+	if definition.is_empty() or rank < 1:
+		return -1
+	var sale_value: int = int(definition.get("sell_value", 0)) * rank
+	if sale_value <= 0 or sale_value > MAX_SAFE_INTEGER / 3:
+		return -1
+	return maxi(MARKET_MIN_PRICE, sale_value * 3)
+
+
+func market_offers() -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	var market: Dictionary = _market_state()
+	if not _market_state_valid(market, data) or not market["offer_definition_ids"] is Array:
+		return offers
+	var purchased: Dictionary = {}
+	for offer_id: Variant in market["purchased_offer_ids"]:
+		purchased[str(offer_id)] = true
+	for definition_id: String in market["offer_definition_ids"]:
+		var definition: Dictionary = _market_definition(definition_id)
+		var rank: int = int(definition.get("rank_base", 1))
+		var price: int = _market_price(definition, rank)
+		if definition.is_empty() or price < 0:
+			return []
+		var offer_id: String = _market_offer_id(int(market["cycle"]), definition_id)
+		offers.append({
+			"offer_id": offer_id,
+			"definition_id": definition_id,
+			"name": str(definition.get("name", "Pieza")),
+			"price": price,
+			"rank": rank,
+			"purchased": purchased.has(offer_id),
+			"affordable": int(data.get("light", 0)) >= price,
+			"definition": definition
+		})
+	return offers
+
+
+func _market_transaction_fingerprint(request: Dictionary) -> String:
+	var keys: Array = request.keys()
+	keys.sort()
+	var canonical: Dictionary = {}
+	for key: Variant in keys:
+		canonical[str(key)] = request[key]
+	return JSON.stringify(canonical)
+
+
+func _market_replay(market: Dictionary, tx_id: String, kind: String, fingerprint: String) -> Dictionary:
+	if tx_id.is_empty():
+		return {"accepted": false, "duplicate": false, "changed": false, "reason": "invalid_transaction_id"}
+	var transactions: Dictionary = market.get("transactions", {})
+	if not transactions.has(tx_id):
+		return {}
+	var receipt: Dictionary = transactions[tx_id]
+	if str(receipt.get("kind", "")) != kind or str(receipt.get("fingerprint", "")) != fingerprint:
+		return {"accepted": false, "duplicate": false, "changed": false, "reason": "transaction_conflict"}
+	var result: Dictionary = receipt.get("result", {}).duplicate(true)
+	result["accepted"] = true
+	result["duplicate"] = true
+	result["changed"] = false
+	result["reason"] = ""
+	if result.has("total_light"):
+		result["total_light"] = int(data.get("light", 0))
+	return result
+
+
+func _record_market_transaction(market: Dictionary, tx_id: String, kind: String, fingerprint: String, result: Dictionary) -> void:
+	market["transactions"][tx_id] = {"kind": kind, "fingerprint": fingerprint, "result": result.duplicate(true)}
 
 func _new_item_inventory(initial_state: Variant = null) -> RefCounted:
 	return ItemInventoryScript.new(item_catalog, initial_state)
@@ -147,6 +308,8 @@ func valid_profile(value: Dictionary) -> bool:
 		var tree: Variant = value["tree_progress"]
 		if not tree is Dictionary or not tree.get("receipts") is Dictionary or not TreeProgressionScript.new().validate_ranks(tree.get("ranks", {})):
 			return false
+	if value.has("market") and not _market_state_valid(value.get("market"), value):
+		return false
 	if version >= PREVIOUS_SCHEMA_VERSION:
 		if not _valid_migration_records(value):
 			return false
@@ -224,6 +387,8 @@ func _migrate_profile(value: Dictionary) -> Dictionary:
 			migrated["sanctuary_progress"] = _default_sanctuary_progress()
 		if not migrated.has("collection"):
 			migrated["collection"] = _collection_for_items(migrated.get("items", {}))
+		if not migrated.has("market"):
+			migrated["market"] = _default_market_state()
 		return migrated
 	var item_model: RefCounted = _new_item_inventory(ItemInventoryScript.new(item_catalog).call("create_empty_state"))
 	var item_migration: Dictionary = item_model.call("import_legacy_equipment", migrated.get("equipment", {}), migrated.get("owned", []), "expedition:v%d" % old_version)
@@ -238,6 +403,8 @@ func _migrate_profile(value: Dictionary) -> Dictionary:
 	if old_version == LEGACY_SCHEMA_VERSION:
 		migrated["migration_sources"] = []
 		migrated["legacy_progress"] = []
+	if not migrated.has("market"):
+		migrated["market"] = _default_market_state()
 	return migrated
 
 func load_profile() -> bool:
@@ -807,6 +974,55 @@ func unequip_item(hero_id: String, slot_id: String, transaction_id: String) -> D
 	response["total_light"] = int(data["light"])
 	return response
 
+func preview_junk_sale() -> Dictionary:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var response: Variant = model.call("preview_junk_sale")
+	if not response is Dictionary:
+		last_error = "No se pudo revisar el inventario para la venta segura."
+		return {"accepted": false, "ids": [], "items": [], "proceeds": 0, "reason": "invalid_preview"}
+	last_error = "" if bool(response.get("accepted", false)) else _item_error_message(str(response.get("reason", "invalid_item")))
+	return response
+
+
+func sell_junk_items(instance_ids: Array, transaction_id: String) -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se vendió ninguna pieza."
+		return {"accepted": false, "duplicate": false, "proceeds": 0, "total_light": int(data.get("light", 0)), "reason": "read_only"}
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var raw_response: Variant = model.call("sell_junk_items", instance_ids, transaction_id)
+	if not raw_response is Dictionary:
+		last_error = "No se pudo validar la venta segura."
+		return {"accepted": false, "duplicate": false, "proceeds": 0, "total_light": int(data.get("light", 0)), "reason": "invalid_sale"}
+	var response: Dictionary = raw_response
+	if not bool(response.get("accepted", false)):
+		response["duplicate"] = bool(response.get("duplicate", false))
+		response["proceeds"] = int(response.get("proceeds", 0))
+		response["total_light"] = int(data.get("light", 0))
+		last_error = _item_error_message(str(response.get("reason", "invalid_item")))
+		return response
+	if bool(response.get("duplicate", false)):
+		last_error = ""
+		response["total_light"] = int(data["light"])
+		return response
+	var proceeds: int = int(response.get("proceeds", 0))
+	if int(data["light"]) > MAX_SAFE_INTEGER - proceeds:
+		last_error = "El saldo alcanzó su límite; no se vendió ninguna pieza."
+		return {"accepted": false, "duplicate": false, "proceeds": 0, "total_light": int(data.get("light", 0)), "reason": "light_limit"}
+	var next: Dictionary = data.duplicate(true)
+	next["items"] = model.call("export_state")
+	next["light"] = int(next["light"]) + proceeds
+	if not _commit(next):
+		response["accepted"] = false
+		response["duplicate"] = false
+		response["reason"] = "save_failed"
+		response["changed"] = false
+		response["total_light"] = int(data.get("light", 0))
+		return response
+	last_error = ""
+	response["total_light"] = int(data["light"])
+	return response
+
+
 func sell_item(instance_id: String, transaction_id: String) -> Dictionary:
 	if read_only:
 		last_error = "El guardado está protegido; no se vendió la pieza."
@@ -835,6 +1051,140 @@ func sell_item(instance_id: String, transaction_id: String) -> Dictionary:
 	response["total_light"] = int(data["light"])
 	return response
 
+
+func purchase_market_offer(offer_id: String, transaction_id: String) -> Dictionary:
+	var tx_id: String = transaction_id.strip_edges()
+	if read_only:
+		last_error = "El guardado está protegido; no se compró la oferta."
+		return {"accepted": false, "duplicate": false, "total_light": int(data.get("light", 0)), "reason": "read_only"}
+	var market: Dictionary = _market_state()
+	if not _market_state_valid(market, data):
+		last_error = "No se pudo validar el mercado guardado."
+		return {"accepted": false, "duplicate": false, "total_light": int(data.get("light", 0)), "reason": "invalid_market"}
+	var fingerprint: String = _market_transaction_fingerprint({"offer_id": offer_id})
+	var replay: Dictionary = _market_replay(market, tx_id, "purchase", fingerprint)
+	if not replay.is_empty():
+		replay["duplicate"] = bool(replay.get("duplicate", false))
+		replay["total_light"] = int(data.get("light", 0))
+		last_error = "" if bool(replay.get("accepted", false)) else "La transacción de mercado ya se usó con otros datos."
+		return replay
+	var offer: Dictionary = {}
+	for current_offer: Dictionary in market_offers():
+		if str(current_offer.get("offer_id", "")) == offer_id:
+			offer = current_offer
+			break
+	if offer.is_empty():
+		last_error = "Esa oferta ya no está disponible."
+		return {"accepted": false, "duplicate": false, "total_light": int(data.get("light", 0)), "reason": "offer_unavailable"}
+	if bool(offer.get("purchased", false)):
+		last_error = "Esa oferta ya fue comprada en este ciclo."
+		return {"accepted": false, "duplicate": false, "total_light": int(data.get("light", 0)), "reason": "offer_already_purchased"}
+	var price: int = int(offer.get("price", -1))
+	if price < 0 or price > MAX_SAFE_INTEGER:
+		last_error = "El precio guardado no es válido."
+		return {"accepted": false, "duplicate": false, "total_light": int(data.get("light", 0)), "reason": "invalid_price"}
+	var old_light: int = int(data.get("light", 0))
+	if old_light < price:
+		last_error = "No tienes suficiente luz para esa pieza."
+		return {"accepted": false, "duplicate": false, "total_light": old_light, "reason": "insufficient_light"}
+	var definition_id: String = str(offer.get("definition_id", ""))
+	var definition: Dictionary = _market_definition(definition_id)
+	var rank: int = int(offer.get("rank", 0))
+	if definition.is_empty() or rank < 1:
+		last_error = "El catálogo del mercado no se pudo validar."
+		return {"accepted": false, "duplicate": false, "total_light": old_light, "reason": "invalid_catalog"}
+	var reward_id: String = "market_offer:%s" % offer_id
+	var item_model: RefCounted = _new_item_inventory(data.get("items", {}))
+	var item_state: Dictionary = item_model.call("export_state")
+	if item_state.get("claimed_rewards", {}).has(reward_id):
+		last_error = "El recibo de la pieza ya existe; el mercado quedó protegido."
+		return {"accepted": false, "duplicate": false, "total_light": old_light, "reason": "market_item_conflict"}
+	var grant: Dictionary = item_model.call("add_loot", reward_id, {
+		"run_id": "market-cycle-%d" % int(market.get("cycle", 0)),
+		"items": [{"definition_id": definition_id, "rank": rank, "affixes": []}]
+	})
+	if not bool(grant.get("accepted", false)):
+		last_error = _item_error_message(str(grant.get("reason", "invalid_reward")))
+		return {"accepted": false, "duplicate": false, "total_light": old_light, "reason": "item_grant_failed"}
+	var instance_ids: Array = grant.get("instance_ids", [])
+	if instance_ids.is_empty():
+		last_error = "No se confirmó la instancia de la pieza; no se descontó la luz."
+		return {"accepted": false, "duplicate": false, "total_light": old_light, "reason": "item_grant_failed"}
+	var next: Dictionary = data.duplicate(true)
+	next["items"] = item_model.call("export_state")
+	next["light"] = old_light - price
+	var next_market: Dictionary = market.duplicate(true)
+	next_market["purchased_offer_ids"].append(offer_id)
+	var response: Dictionary = {
+		"accepted": true,
+		"duplicate": false,
+		"changed": true,
+		"reason": "",
+		"offer_id": offer_id,
+		"definition_id": definition_id,
+		"instance_id": str(instance_ids[0]),
+		"price": price,
+		"total_light": int(next["light"])
+	}
+	_record_market_transaction(next_market, tx_id, "purchase", fingerprint, response)
+	next["market"] = next_market
+	var collection: Dictionary = next.get("collection", _collection_for_items(next["items"])).duplicate(true)
+	var discovered: Array = collection.get("discovered_item_ids", []).duplicate()
+	if definition_id not in discovered:
+		discovered.append(definition_id)
+	collection["discovered_item_ids"] = discovered
+	next["collection"] = collection
+	if not _commit(next):
+		response["accepted"] = false
+		response["duplicate"] = false
+		response["changed"] = false
+		response["reason"] = "save_failed"
+		response["total_light"] = old_light
+		return response
+	last_error = ""
+	response["total_light"] = int(data["light"])
+	return response
+
+
+func refresh_market(transaction_id: String) -> Dictionary:
+	var tx_id: String = transaction_id.strip_edges()
+	if read_only:
+		last_error = "El guardado está protegido; el mercado no se actualizó."
+		return {"accepted": false, "duplicate": false, "reason": "read_only"}
+	var market: Dictionary = _market_state()
+	if not _market_state_valid(market, data):
+		last_error = "No se pudo validar el mercado guardado."
+		return {"accepted": false, "duplicate": false, "reason": "invalid_market"}
+	var fingerprint: String = _market_transaction_fingerprint({"action": "refresh"})
+	var replay: Dictionary = _market_replay(market, tx_id, "refresh", fingerprint)
+	if not replay.is_empty():
+		last_error = "" if bool(replay.get("accepted", false)) else "La transacción de mercado ya se usó con otros datos."
+		return replay
+	if int(market.get("refresh_credits", 0)) <= 0:
+		last_error = "El mercado se renueva después de completar una nueva defensa."
+		return {"accepted": false, "duplicate": false, "reason": "requires_completed_defense"}
+	var cycle: int = int(market.get("cycle", 0))
+	if cycle >= MAX_SAFE_INTEGER:
+		last_error = "El ciclo del mercado alcanzó el límite del guardado."
+		return {"accepted": false, "duplicate": false, "reason": "market_cycle_limit"}
+	var next_market: Dictionary = market.duplicate(true)
+	next_market["cycle"] = cycle + 1
+	next_market["offer_definition_ids"] = _market_definition_ids_for_cycle(cycle + 1)
+	next_market["purchased_offer_ids"] = []
+	next_market["refresh_credits"] = int(market.get("refresh_credits", 0)) - 1
+	var response: Dictionary = {"accepted": true, "duplicate": false, "changed": true, "reason": "", "cycle": cycle + 1}
+	_record_market_transaction(next_market, tx_id, "refresh", fingerprint, response)
+	var next: Dictionary = data.duplicate(true)
+	next["market"] = next_market
+	if not _commit(next):
+		response["accepted"] = false
+		response["duplicate"] = false
+		response["changed"] = false
+		response["reason"] = "save_failed"
+		return response
+	last_error = ""
+	return response
+
 func _item_error_message(reason: String) -> String:
 	match reason:
 		"not_owned": return "Esa pieza ya no está en el inventario."
@@ -842,7 +1192,9 @@ func _item_error_message(reason: String) -> String:
 		"incompatible_hero": return "Esa pieza no es compatible con este guardián."
 		"already_equipped": return "Esa pieza ya está equipada en otro lugar."
 		"item_equipped": return "Primero equipa otra pieza en ese lugar."
-		"item_not_sellable": return "Esa pieza inicial se conserva como equipo legado."
+		"item_not_sellable": return "Esa pieza está protegida o tiene efectos que la excluyen de la chatarra."
+		"not_safe_duplicate": return "Solo se venden copias comunes equivalentes si queda otra pieza igual o mejor."
+		"invalid_selection": return "La selección de chatarra no es válida."
 		"transaction_conflict": return "La acción ya se procesó con otros datos."
 		"transaction_id": return "No se pudo identificar esta acción."
 		_: return "No se pudo aplicar el cambio de equipo."
@@ -1094,6 +1446,12 @@ func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
 	if int(data["attempts"]) >= MAX_SAFE_INTEGER or int(data["light"]) > MAX_SAFE_INTEGER - reward_amount:
 		last_error = "El progreso alcanzó su límite de guardado."
 		return {"accepted": false, "already_claimed": false}
+	var next_market: Dictionary = _market_state()
+	if not _market_state_valid(next_market, data) or int(next_market.get("refresh_credits", 0)) >= MAX_SAFE_INTEGER:
+		last_error = "No se pudo validar el crédito del mercado; la defensa quedó sin aplicar."
+		return {"accepted": false, "already_claimed": false}
+	next_market["refresh_credits"] = int(next_market.get("refresh_credits", 0)) + 1
+	next["market"] = next_market
 	var recorded_result: Dictionary = result.duplicate(true)
 	if not _write_pending_reward(run_id, recorded_result):
 		return {"accepted": false, "already_claimed": false}

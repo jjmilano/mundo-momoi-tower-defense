@@ -1,0 +1,23 @@
+{
+	"armory_cards_total": 1,
+	"armory_grid_columns": 2,
+	"armory_inspector_expanded": false,
+	"armory_visible_rows": 0,
+	"captured_sizes": {
+		"hub": [
+			393,
+			844
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-22/handoff-mobile/hub-handoff-mobile.png"
+	],
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "armory",
+	"problems": [],
+	"requested_viewport": [
+		393,
+		844
+	],
+	"tag": "handoff-mobile"
+}

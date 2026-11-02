@@ -1,0 +1,23 @@
+{
+	"armory_cards_total": 1,
+	"armory_grid_columns": 4,
+	"armory_inspector_expanded": false,
+	"armory_visible_rows": 1,
+	"captured_sizes": {
+		"hub": [
+			1440,
+			900
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-22/handoff-desktop/hub-handoff-desktop.png"
+	],
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "armory",
+	"problems": [],
+	"requested_viewport": [
+		1440,
+		900
+	],
+	"tag": "handoff-desktop"
+}
