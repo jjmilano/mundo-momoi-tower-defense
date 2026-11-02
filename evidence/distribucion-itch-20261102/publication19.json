@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-02",
+  "url": "https://jjmilano.itch.io/mundo-momoi",
+  "project_id": "5286999",
+  "web_upload": "20232297",
+  "windows_upload": "20232296",
+  "published": true,
+  "unlisted": true,
+  "anonymous_http_status": 200,
+  "web_preview_observed": [
+    "refuge",
+    "defender",
+    "selected mage with E",
+    "pause",
+    "resume"
+  ],
+  "not_verified": [
+    "complete human run",
+    "physical mobile",
+    "audio listening"
+  ],
+  "source_head": "054dd1533e31941bf1bf0107a8cd1500761c98a4"
+}

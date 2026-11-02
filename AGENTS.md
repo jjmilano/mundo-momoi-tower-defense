@@ -58,3 +58,9 @@ El experimento 18 se describe en `docs/ITERACION_18_DECISION.md` y su cierre. Co
 ## Resultado 19 (01/11/2026)
 
 `docs/ESTADO_IMPLEMENTACION_19.md` y los cierres de daño y resultado registran el resumen factual de defensa. El daño efectivo acumulado, la fuente principal y el último golpe son hechos diferentes; no presentar la fuente principal como causa demostrada de derrota. Conservar soporte para resultados sin resumen y números JSON de tipo float que representan enteros. Las acciones de reintento/refugio deben aparecer antes de los detalles plegables. Los fixtures controlados y los exports no sustituyen una partida humana ni una validación móvil física.
+
+## Dirección 20 — árbol manual y guardianes automáticos (02/11/2026)
+
+José aprueba explícitamente conservar el árbol fijo y dirigir su básico con cursor/dedo, mientras todos los guardianes desplegados ejecutan básicos automáticos propios. Seleccionar retrato/personaje/Q/E/swipe cambia los poderes disponibles, sin apagar los ataques de los demás. Esta dirección sustituye para el nuevo experimento al básico exclusivo del guardián activo de 15–19. La emergencia del árbol continúa separada. Revisar potencia, cadencia y posiciones como conjunto, sin asumir que multiplicar daño mejora la experiencia; conservar las versiones históricas y el guardado. Contrato y aceptación en `docs/COMBATE_20_DISENO.md`.
+
+José autoriza retomar itch.io para compartir la alpha. Ver `docs/DISTRIBUCION_ITCH_20.md`: borrador, subida, publicación y validación son estados diferentes. Conservar Sites anterior y perfiles por dominio; no prometer transferencia automática de progreso ni teléfono probado.

@@ -12,7 +12,7 @@ La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño 
 
 ## Jugar y compartir
 
-- [Demo pública](https://mundo-momoi-demo.tempestsouthern.chatgpt.site): misma URL. Estado exacto en [Distribución](docs/DISTRIBUCION.md).
+- [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte 19. [Estado de la nueva distribución](docs/DISTRIBUCION_ITCH_20.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega 15.
 - Código privado; abrir `project.godot` en Godot 4.7.2 o usar `Jugar.cmd` para la fuente local. Las rutas y el manifiesto del último build están en [Distribución](docs/DISTRIBUCION.md); no es una distribución final certificada.
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
