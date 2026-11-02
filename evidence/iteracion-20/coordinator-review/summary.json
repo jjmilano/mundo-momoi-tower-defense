@@ -1,0 +1,20 @@
+[
+  {
+    "suite": "hud20",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 60 UI20 checks\r"
+  },
+  {
+    "suite": "hud16",
+    "exit_code": 0,
+    "result": "RESULT | PASS | 50 focused checks\r"
+  },
+  {
+    "suite": "result19",
+    "status": "timeout after 45s at capture",
+    "exit_code": null,
+    "last_stage": "await RenderingServer.frame_post_draw",
+    "passed_checks_before_capture": 18,
+    "meaning": "not a completed passing suite; no result runtime changed by portrait fix"
+  }
+]

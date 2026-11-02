@@ -948,14 +948,14 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 		if touch.pressed:
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
-			_portrait_press_position = _local_pointer_position(chip, touch.position)
-			_portrait_pointer_position = touch.position
+			_portrait_press_position = touch.position
+			_portrait_pointer_position = chip.get_global_transform_with_canvas() * touch.position
 			_portrait_press_elapsed = 0.0
 			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
-			_finish_portrait_gesture(touch.position, instance_id)
+			_finish_portrait_gesture(chip.get_global_transform_with_canvas() * touch.position, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return
@@ -966,14 +966,14 @@ func _on_portrait_gui_input(event: InputEvent, chip: Control, instance_id: Strin
 		if mouse.pressed:
 			_pressed_portrait = chip
 			_portrait_press_id = instance_id
-			_portrait_press_position = _local_pointer_position(chip, mouse.position)
-			_portrait_pointer_position = mouse.position
+			_portrait_press_position = mouse.position
+			_portrait_pointer_position = chip.get_global_transform_with_canvas() * mouse.position
 			_portrait_press_elapsed = 0.0
 			_portrait_long_press_shown = false
 			chip.accept_event()
 			return
 		if _pressed_portrait == chip:
-			_finish_portrait_gesture(mouse.position, instance_id)
+			_finish_portrait_gesture(chip.get_global_transform_with_canvas() * mouse.position, instance_id)
 			chip.accept_event()
 			_clear_portrait_press()
 		return

@@ -399,6 +399,7 @@ func _send_screen_touch(target: Control, point: Vector2, pressed: bool) -> void:
 	# La pulsación la reclama el retrato; el release se sigue en el HUD para no
 	# perderlo si el dedo sale de la ficha durante un swipe.
 	if pressed:
+		event.position = target.get_global_transform_with_canvas().affine_inverse() * point
 		target.emit_signal("gui_input", event)
 	else:
 		target.call("_input", event)
