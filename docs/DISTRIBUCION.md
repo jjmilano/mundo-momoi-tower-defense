@@ -1,4 +1,8 @@
-## Alpha21 publicada — refugio visual (02/11/2026)
+## Alpha22 publicada — revisión visual y prueba de hordas (02/11/2026)
+
+URL actual https://jjmilano.itch.io/mundo-momoi. Fuente revisada `15e7fa1`, web20243323 yWindows20243324.21oculta como respaldo. [Recibo/verificación](PUBLICACION_22_ITCH.md) · [Guía breve de prueba](PRUEBA_22_EQUIPO.md). El combate conserva20 y su balance sigue provisional. Los apartados siguientes son historial.
+
+## Alpha21 anterior — refugio visual (02/11/2026)
 
 Estado actual: [itch público21](https://jjmilano.itch.io/mundo-momoi), web y Windows. Fuente `bc5a154`,20 oculto como respaldo. [Recibo, verificación y límites](PUBLICACION_21_ITCH.md). Refugio con iconos, destinos y escuadrón; Armería dividida en Equipo/Gemas/Forja. El combate conserva20. Los apartados siguientes son historial de publicaciones.
 

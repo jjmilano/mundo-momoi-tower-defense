@@ -1,0 +1,18 @@
+{
+  "status": "published_alpha_reviewed",
+  "runtime_source": "15e7fa126cde9b1de8e2966e14d65fae9682f652",
+  "url": "https://jjmilano.itch.io/mundo-momoi",
+  "web_upload": 20243323,
+  "windows_upload": 20243324,
+  "previous_version_preserved": 21,
+  "root_checks": {"refuge22":35,"refuge21":54,"armory17":37},
+  "web_smoke": "published CDN package loaded; Defender entered live horde combat; screenshots inspected",
+  "limitations": ["not a complete human run", "physical phone untested", "3-guardian AFK balance provisional", "no new sustained browser performance benchmark"],
+  "evidence": ["itch/04-web-direct.png", "itch/05-web-defense.png", "export-manifest.json"],
+  "deepseek_writer_finished": true,
+  "drive_receipts": {
+    "publication": "1zM3P6vZQyZ-AzzRt1OdG7S2TL17S_0cj",
+    "test_guide": "17iMzsgUDvp4JUH26AouCtLoMyx13cA2R",
+    "metadata_readback": true
+  }
+}
