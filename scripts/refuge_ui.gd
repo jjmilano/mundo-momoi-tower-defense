@@ -2,6 +2,7 @@ extends RefCounted
 ## Presentación del refugio superpuesta al claro. El mundo y la cámara los aporta main.gd.
 
 const SkillIcon = preload("res://scripts/skill_icon.gd")
+const RefugeNavIcon = preload("res://scripts/refuge_nav_icon.gd")
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
 const ITEM_SLOTS: Array[String] = ["weapon", "bond"]
 const SLOT_NAMES: Dictionary = {"weapon": "Arma", "bond": "Vínculo"}
@@ -23,6 +24,29 @@ const BRASS: Color = Color("8c713b")
 const MOSS: Color = Color("3f633f")
 const MOSS_DARK: Color = Color("294832")
 const ERROR_INK: Color = Color("873d2f")
+
+
+class RefugeGearIcon extends Control:
+	var tint: Color = Color("d7b663")
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var center: Vector2 = size * 0.5
+		var radius: float = minf(size.x, size.y) * 0.5 - 2.0
+		if radius < 4.0:
+			return
+		var points: Array[Vector2] = []
+		for step: int in range(32):
+			var tooth_step: int = step % 4
+			var outer_radius: float = radius if tooth_step in [1, 2] else radius * 0.76
+			points.append(center + Vector2.from_angle(-PI * 0.5 + TAU * float(step) / 32.0) * outer_radius)
+		points.append(points[0])
+		draw_polyline(PackedVector2Array(points), tint, 2.0, true)
+		draw_circle(center, radius * 0.25, tint, false, 2.0, true)
+
 
 var _app: Control
 var _root: Control
@@ -74,6 +98,7 @@ func build(app: Control) -> void:
 	_app._resize_hub.call_deferred(map_stage)
 	_build_top_bar(viewport)
 	_build_information_panel(viewport)
+	_add_settings()
 
 
 func _build_top_bar(viewport: Vector2) -> void:
@@ -90,30 +115,53 @@ func _build_top_bar(viewport: Vector2) -> void:
 
 	if _mobile_sheet:
 		var title_width: float = clampf(viewport.x - 176.0, 106.0, 178.0)
-		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 10.0, 60.0, 10.0 + title_width, 104.0)
+		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 10.0, 74.0, 10.0 + title_width, 118.0)
 	else:
 		_place(title_panel, 0.0, 0.0, 0.0, 0.0, 16.0, 10.0, 244.0, 68.0)
 
 	var nav_panel: PanelContainer = PanelContainer.new()
+	nav_panel.name = "RefugeNavigation"
 	nav_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	nav_panel.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 10, 2))
 	_root.add_child(nav_panel)
 	var nav: HBoxContainer = HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 5)
 	nav_panel.add_child(nav)
-	for entry: Array in [["tree", "Árbol"], ["team", "Guardianes"], ["armory", "Equipo"], ["collection", "Colección"]]:
+	var nav_entries: Array = [
+		["tree", "Defensa", "Preparar una defensa", "tree"],
+		["team", "Héroes", "Guardianes", "team"],
+		["armory", "Armería", "Equipo, gemas y forja", "armory"],
+		["collection", "Códice", "Colección de piezas", "collection"],
+		["growth", "Árbol", "Mejoras permanentes", "growth"]
+	]
+	for entry: Array in nav_entries:
 		var page_id: String = str(entry[0])
 		var active: bool = str(_read("hub_page", "tree")) == page_id
-		var tab: Button = _action_button(str(entry[1]), _open_page.bind(page_id), "nav_active" if active else "nav")
+		var tab: Button = _action_button("", _open_page.bind(page_id), "nav_active" if active else "nav")
+		tab.name = "RefugeNav_" + page_id
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.custom_minimum_size = Vector2(0, 44)
-		tab.add_theme_font_size_override("font_size", 12 if _mobile_sheet else 14)
+		tab.custom_minimum_size = Vector2(0, 56)
+		tab.tooltip_text = str(entry[2])
+		var icon: Control = RefugeNavIcon.new()
+		icon.set("kind", str(entry[3]))
+		icon.set("tint", GOLD if active else Color("d1c49f"))
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon_size: float = 26.0 if _mobile_sheet else 24.0
+		_place(icon, 0.5, 0.0, 0.5, 0.0, -icon_size * 0.5, 2.0, icon_size * 0.5, 2.0 + icon_size)
+		tab.add_child(icon)
+		var label: Label = _label(str(entry[1]), 11 if _mobile_sheet else 12, PAPER_LIGHT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.clip_text = true
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(label, 0.0, 0.0, 1.0, 0.0, 1.0, 31.0, -1.0, 55.0)
+		tab.add_child(label)
 		nav.add_child(tab)
 	if _mobile_sheet:
-		_place(nav_panel, 0.0, 0.0, 1.0, 0.0, 10.0, 10.0, -10.0, 58.0)
+		_place(nav_panel, 0.0, 0.0, 1.0, 0.0, 10.0, 10.0, -10.0, 70.0)
 	else:
-		var nav_width: float = minf(440.0, viewport.x - 500.0)
-		_place(nav_panel, 0.5, 0.0, 0.5, 0.0, -nav_width * 0.5, 12.0, nav_width * 0.5, 62.0)
+		var nav_width: float = minf(500.0, viewport.x - 500.0)
+		_place(nav_panel, 0.5, 0.0, 0.5, 0.0, -nav_width * 0.5, 12.0, nav_width * 0.5, 72.0)
 
 	var wallet_panel: PanelContainer = PanelContainer.new()
 	wallet_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +173,7 @@ func _build_top_bar(viewport: Vector2) -> void:
 	wallet_stack.add_child(_label("DISPONIBLE", 9, PAPER_LIGHT))
 	wallet_panel.add_child(wallet_stack)
 	if _mobile_sheet:
-		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -158.0, 60.0, -62.0, 104.0)
+		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -158.0, 74.0, -62.0, 118.0)
 	else:
 		_place(wallet_panel, 1.0, 0.0, 1.0, 0.0, -210.0, 10.0, -86.0, 68.0)
 
@@ -146,11 +194,16 @@ func _build_information_panel(viewport: Vector2) -> void:
 	if _mobile_sheet:
 		var page: String = str(_read("hub_page", "tree"))
 		var editing_loadout: bool = page in ["team", "armory"]
-		var top_anchor: float = 0.20 if page == "armory" else (0.23 if editing_loadout else 0.58)
+		var top_anchor: float = 0.20 if page == "armory" else (0.23 if editing_loadout else (0.50 if page == "tree" else (0.49 if page == "growth" else 0.58)))
 		_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -8.0)
 	else:
-		var panel_width: float = _information_panel_width(viewport.x, str(_read("hub_page", "tree")))
-		_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
+		var page: String = str(_read("hub_page", "tree"))
+		var panel_width: float = _information_panel_width(viewport.x, page)
+		if page == "tree":
+			var home_height: float = minf(430.0, maxf(0.0, viewport.y - 96.0))
+			_place(outer, 0.0, 0.0, 0.0, 0.0, 16.0, 82.0, 16.0 + panel_width, 82.0 + home_height)
+		else:
+			_place(outer, 0.0, 0.0, 0.0, 1.0, 16.0, 82.0, 16.0 + panel_width, -14.0)
 
 	var paper: PanelContainer = PanelContainer.new()
 	paper.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -191,8 +244,8 @@ func _build_information_panel(viewport: Vector2) -> void:
 		"team": _build_guardians_page()
 		"armory": _build_armory_page()
 		"collection": _build_collection_page()
+		"growth": _build_growth_page()
 		_: _build_tree_page()
-	_add_settings()
 	var defend: Button = _action_button("Defender", _invoke.bind("start_run", []), "primary")
 	defend.custom_minimum_size.y = 52
 	defend.disabled = not _can_defend()
@@ -202,60 +255,131 @@ func _build_information_panel(viewport: Vector2) -> void:
 
 
 func _build_tree_page() -> void:
-	_page_heading("Árbol", "El centro del claro está listo. Prepara el equipo y sal a defender.")
-	var wins: int = int(_expedition_data().get("victories", 0))
-	_body.add_child(_paragraph("%d defensa%s ganada%s." % [wins, "" if wins == 1 else "s", "" if wins == 1 else "s"], 14, MUTED))
-	var objective: String = _next_objective_text()
+	var objective: String = _home_objective_text()
 	if not objective.is_empty():
-		_body.add_child(_paragraph(objective, 12, MOSS_DARK))
+		var objective_label: Label = _label(objective, 11, MOSS_DARK)
+		objective_label.clip_text = true
+		objective_label.tooltip_text = "Gana una defensa en el Claro del Guardián para abrir el Bosque otoñal."
+		_body.add_child(objective_label)
 	_build_sanctuary_selector()
-	_add_divider(_body)
-	_build_tree_upgrades()
-	_add_divider(_body)
-	_body.add_child(_label("Equipo preparado", 18, INK))
-	_body.add_child(_paragraph(_team_summary(), 15, MOSS_DARK))
-	_body.add_child(_action_button("Cambiar guardianes", _open_page.bind("team"), "secondary"))
-	_body.add_child(_action_button("Revisar equipo", _open_page.bind("armory"), "quiet"))
-	_add_divider(_body)
-	if not _is_tree_command20_experience():
-		_build_addon_slots()
+	_build_home_team_summary()
+
+
+func _home_objective_text() -> String:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("get_sanctuary_state"):
+		return ""
+	var state: Dictionary = expedition.call("get_sanctuary_state")
+	var unlocked: Variant = state.get("unlocked_ids", ["glade"])
+	return "Vence al Guardián de la Raíz" if unlocked is Array and "autumn" not in unlocked else ""
+
+
+func _build_home_team_summary() -> void:
+	var team: Array = _team()
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 4)
+	var squad_label: Label = _label("Escuadrón", 16, INK)
+	squad_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(squad_label)
+	heading.add_child(_label("%d/%d" % [team.size(), _capacity()], 12, MUTED))
+	_body.add_child(heading)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for member_value: Variant in team:
+		var hero_id: String = _valid_hero(str(member_value))
+		var hero_info: Dictionary = _hero_info(hero_id)
+		var card: Button = _action_button("", _inspect_home_guardian.bind(hero_id), "quiet")
+		card.name = "RefugeGuardian_" + hero_id
+		card.custom_minimum_size = Vector2(70.0, 76.0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.tooltip_text = "Ver %s y editar el escuadrón." % str(hero_info.get("name", HERO_NAMES[hero_id]))
+		var portrait: Control
+		if is_instance_valid(_app) and _app.has_method("_portrait"):
+			portrait = _app.call("_portrait", hero_id, Vector2(42.0, 47.0))
+		else:
+			portrait = RefugeNavIcon.new()
+			portrait.set("kind", "team")
+			portrait.set("tint", MOSS_DARK)
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(portrait, 0.5, 0.0, 0.5, 0.0, -21.0, 2.0, 21.0, 49.0)
+		card.add_child(portrait)
+		var name_label: Label = _label(str(hero_info.get("name", HERO_NAMES[hero_id])), 12, INK)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.clip_text = true
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(name_label, 0.0, 0.0, 1.0, 0.0, 2.0, 50.0, -2.0, 68.0)
+		card.add_child(name_label)
+		row.add_child(card)
+	if team.is_empty():
+		var empty: Label = _paragraph("Todavía no hay guardianes preparados.", 12, MUTED)
+		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(empty)
+	_body.add_child(row)
 
 
 func _is_tree_command20_experience() -> bool:
 	return str(_read("combat_profile_id", "")) == "tree_command_20"
 
 
-func _next_objective_text() -> String:
-	var expedition: Variant = _read("expedition")
-	if not is_instance_valid(expedition):
-		return ""
-	var sanctuary: Dictionary = expedition.call("get_sanctuary_state") if expedition.has_method("get_sanctuary_state") else {}
-	var unlocked: Variant = sanctuary.get("unlocked_ids", ["glade"])
-	if not unlocked is Array or "autumn" not in unlocked:
-		return "Próximo objetivo: vence al Guardián de la Raíz para abrir el bosque otoñal."
-	for branch_id: String in ["vitalidad", "precision", "renuevo"]:
-		var offer: Dictionary = expedition.call("preview_tree_upgrade", branch_id)
-		if bool(offer.get("ok", false)) and bool(offer.get("affordable", false)):
-			return "Próximo objetivo: %s (%d luz) en Raíces del árbol." % [str(offer.get("name", "mejora permanente")), int(offer.get("cost", 0))]
-	return "Próximo objetivo: reúne luz para la siguiente mejora permanente."
-
-
 func _build_tree_upgrades() -> void:
 	var expedition: Variant = _read("expedition")
 	if not is_instance_valid(expedition) or not expedition.has_method("preview_tree_upgrade"):
 		return
-	_body.add_child(_label("Raíces del árbol", 18, INK))
-	_body.add_child(_paragraph("Mejoras permanentes para tus próximas defensas.", 13, MUTED))
 	var state: Dictionary = expedition.call("tree_progress_state")
 	var ranks: Dictionary = state.get("ranks", {})
-	for branch: Array in [["vitalidad", "Raíces vitales", "+5% de vida del árbol"], ["precision", "Savia despierta", "+3% de daño básico"], ["renuevo", "Ciclo de renuevo", "−3% de recarga de habilidades"]]:
+	for branch: Array in [["vitalidad", "Raíces vitales", "+5% vida del árbol por rango", "ward", Color("668851")], ["precision", "Savia despierta", "+3% daño básico por rango", "volley", Color("b98943")], ["renuevo", "Ciclo de renuevo", "−3% recarga de habilidades por rango", "mend", Color("658b8a")]]:
 		var branch_id: String = branch[0]
 		var rank: int = int(ranks.get(branch_id, 0))
 		var offer: Dictionary = expedition.call("preview_tree_upgrade", branch_id)
 		var price: String = "%d luz" % int(offer.get("cost", 0)) if bool(offer.get("ok", false)) else "Máximo"
-		var button: Button = _action_button("%s · %d/3\n%s por rango · %s" % [branch[1], rank, branch[2], price], _purchase_tree_upgrade.bind(branch_id), "secondary")
+		var button: Button = _action_button("", _purchase_tree_upgrade.bind(branch_id), "secondary")
+		button.name = "RefugeUpgrade_" + branch_id
+		button.custom_minimum_size.y = 72.0
 		button.disabled = _is_read_only() or not bool(offer.get("ok", false)) or not bool(offer.get("affordable", false))
+		button.tooltip_text = "%s · Rango %d de 3 · %s · Coste: %s · Saldo: %d luz" % [str(branch[1]), rank, str(branch[2]), price, _light_total()]
+		var contents: HBoxContainer = HBoxContainer.new()
+		contents.add_theme_constant_override("separation", 8)
+		contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(contents, 0.0, 0.0, 1.0, 1.0, 7.0, 5.0, -7.0, -5.0)
+		var icon: Control = SkillIcon.new()
+		icon.set("kind", str(branch[3]))
+		icon.set("tint", branch[4])
+		icon.custom_minimum_size = Vector2(30.0, 30.0)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		contents.add_child(icon)
+		var details: VBoxContainer = VBoxContainer.new()
+		details.add_theme_constant_override("separation", 0)
+		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		details.add_child(_label("%s · %d/3" % [str(branch[1]), rank], 13, PAPER_LIGHT))
+		details.add_child(_paragraph(str(branch[2]), 12, Color("ddd1ae")))
+		contents.add_child(details)
+		var price_label: Label = _label(price, 12, GOLD)
+		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		price_label.custom_minimum_size.x = 42.0
+		contents.add_child(price_label)
+		button.add_child(contents)
 		_body.add_child(button)
+
+
+func _build_growth_page() -> void:
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 6)
+	var title: Label = _label("Árbol", 18, INK)
+	heading.add_child(title)
+	var subtitle: Label = _label("Mejoras permanentes", 12, MUTED)
+	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	subtitle.clip_text = true
+	subtitle.tooltip_text = "Mejoras permanentes para tus próximas defensas."
+	heading.add_child(subtitle)
+	_body.add_child(heading)
+	_build_tree_upgrades()
 
 
 func _purchase_tree_upgrade(branch_id: String) -> void:
@@ -287,12 +411,19 @@ func _build_sanctuary_selector() -> void:
 		var unlocked: Array = state_value.get("unlocked_ids", ["glade"])
 		var completed: Array = state_value.get("completed_ids", [])
 		options = [
-			{"id": "glade", "title": "Claro del Guardián", "description": "Defiende el claro y su árbol central.", "unlocked": "glade" in unlocked, "completed": "glade" in completed, "selected": selected_id == "glade"},
-			{"id": "autumn", "title": "Bosque otoñal", "description": "Se abre al vencer en el Claro del Guardián.", "unlocked": "autumn" in unlocked, "completed": "autumn" in completed, "selected": selected_id == "autumn"}
+			{"id": "glade", "title": "Claro del Guardián", "description": "Defiende el claro y su árbol central.", "locked_reason": "", "unlocked": "glade" in unlocked, "completed": "glade" in completed, "selected": selected_id == "glade"},
+			{"id": "autumn", "title": "Bosque otoñal", "description": "Se abre al vencer en el Claro del Guardián.", "locked_reason": "Gana una defensa en el Claro del Guardián para desbloquearlo.", "unlocked": "autumn" in unlocked, "completed": "autumn" in completed, "selected": selected_id == "autumn"}
 		]
-	_add_divider(_body)
-	_body.add_child(_label("Santuarios", 17, INK))
-	_body.add_child(_paragraph("Cada santuario conserva su avance. La victoria en el claro abre el bosque otoñal.", 12, MUTED))
+	var section: HBoxContainer = HBoxContainer.new()
+	section.add_theme_constant_override("separation", 4)
+	var section_title: Label = _label("Santuarios", 16, INK)
+	section.add_child(section_title)
+	_body.add_child(section)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for option_value: Variant in options:
 		if not option_value is Dictionary:
 			continue
@@ -302,15 +433,49 @@ func _build_sanctuary_selector() -> void:
 		var is_selected: bool = bool(option.get("selected", false))
 		var is_completed: bool = bool(option.get("completed", false))
 		var title: String = str(option.get("title", SANCTUARY_NAMES.get(sanctuary_id, sanctuary_id)))
-		var state_note: String = " · Completado" if is_completed else (" · Seleccionado" if is_selected else "")
-		var button: Button = _action_button(("Jugar: " if is_unlocked else "Bloqueado: ") + title + state_note, _select_sanctuary.bind(sanctuary_id), "selected" if is_selected else "quiet")
+		var status_note: String = "Elegido" if is_selected else ("Superado" if is_completed else ("Abierto" if is_unlocked else "Gana en Claro"))
+		var button: Button = _action_button("", _select_sanctuary.bind(sanctuary_id), "selected" if is_selected else "quiet")
+		button.name = "RefugeSanctuary_" + sanctuary_id
 		button.disabled = not is_unlocked or is_selected or _is_read_only()
-		_body.add_child(button)
 		var description: String = str(option.get("description", ""))
-		if not description.is_empty():
-			_body.add_child(_paragraph(description, 11, MUTED))
+		var locked_reason: String = str(option.get("locked_reason", "Gana una defensa en el Claro del Guardián para desbloquearlo."))
+		button.tooltip_text = "%s. %s%s" % [title, description, " " + locked_reason if not is_unlocked else ""]
+		button.custom_minimum_size = Vector2(0.0, 108.0)
+		button.clip_contents = true
+		var content: VBoxContainer = VBoxContainer.new()
+		content.add_theme_constant_override("separation", 2)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(content, 0.0, 0.0, 1.0, 1.0, 5.0, 5.0, -5.0, -5.0)
+		var art: TextureRect = TextureRect.new()
+		art.custom_minimum_size = Vector2(0.0, 50.0)
+		art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var art_path: String = "res://assets/iteration16/terrain/santuario-otonio.png" if sanctuary_id == "autumn" else "res://assets/iteration14/terrain/santuario-cuatro-accesos.png"
+		if ResourceLoader.exists(art_path):
+			art.texture = load(art_path) as Texture2D
 		if not is_unlocked:
-			_body.add_child(_paragraph("Gana una defensa en el Claro del Guardián para desbloquearlo.", 11, MUTED))
+			art.modulate = Color("aaa184")
+		content.add_child(art)
+		var name_label: Label = _label(title, 12, INK)
+		name_label.clip_text = true
+		content.add_child(name_label)
+		content.add_child(_label(status_note, 11, MOSS_DARK if is_unlocked else MUTED))
+		button.add_child(content)
+		grid.add_child(button)
+	_body.add_child(grid)
+
+
+func _inspect_home_guardian(hero_id: String) -> void:
+	if not is_instance_valid(_app):
+		return
+	_app.set("hub_page", "team")
+	if _app.has_method("_inspect_hero"):
+		_app.call("_inspect_hero", hero_id)
+	else:
+		_app.set("inspected_hero", hero_id)
+		_refresh_hub()
 
 
 func _build_collection_page() -> void:
@@ -374,6 +539,9 @@ func _build_guardians_page() -> void:
 	_build_skill_cards(hero_id, info)
 	_add_divider(_body)
 	_build_talent_cards(hero_id, info)
+	if not _is_tree_command20_experience():
+		_add_divider(_body)
+		_build_addon_slots()
 
 
 func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
@@ -693,16 +861,47 @@ func _addon_icon_tint(kind: String) -> Color:
 func _build_armory_page() -> void:
 	_body.add_theme_constant_override("separation", 5)
 	if not _mobile_sheet:
-		_page_heading("Equipo", "")
+		_page_heading("Armería", "")
+	_build_armory_subnav()
+	match _armory_mode():
+		"gems": _build_armory_gems_page()
+		"forge": _build_armory_forge_page()
+		_: _build_armory_equipment_page()
+
+
+func _armory_mode() -> String:
+	var value: String = str(_app.get_meta("refuge_armory_mode", "equipment"))
+	return value if value in ["equipment", "gems", "forge"] else "equipment"
+
+
+func _build_armory_subnav() -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for entry: Array in [["equipment", "Equipo"], ["gems", "Gemas"], ["forge", "Forja"]]:
+		var mode: String = str(entry[0])
+		var button: Button = _action_button(str(entry[1]), _set_armory_mode.bind(mode), "tab_active" if _armory_mode() == mode else "tab")
+		button.name = "RefugeArmoryMode_" + mode
+		button.custom_minimum_size.y = 44.0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+	_body.add_child(row)
+
+
+func _set_armory_mode(mode: String) -> void:
+	if mode not in ["equipment", "gems", "forge"]:
+		return
+	if _armory_mode() == "equipment":
+		_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_app.set_meta("refuge_armory_mode", mode)
+	_refresh_hub()
+
+
+func _build_armory_equipment_page() -> void:
 	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
 	_build_armory_hero_select(hero_id)
 	var slot_id: String = _selected_item_slot(hero_id)
-	var slot_row: HBoxContainer = HBoxContainer.new()
-	slot_row.add_theme_constant_override("separation", 8)
-	_body.add_child(slot_row)
-	for candidate_slot: String in ITEM_SLOTS:
-		var active: bool = slot_id == candidate_slot
-		slot_row.add_child(_action_button(str(SLOT_NAMES[candidate_slot]), _select_item_slot.bind(hero_id, candidate_slot), "tab_active" if active else "tab"))
+	_build_armory_slot_select(hero_id, slot_id)
 
 	var expedition: Variant = _read("expedition")
 	if not is_instance_valid(expedition):
@@ -749,30 +948,53 @@ func _build_armory_page() -> void:
 		_body.add_child(_paragraph("No hay piezas en este filtro. Cambia de ranura o de filtro.", 13, MUTED))
 	else:
 		_build_armory_grid(entries, hero_id, slot_id, selected_id, current_id, equipped_locations)
-
-	if selected_id.is_empty():
-		_add_divider(_body)
-		_build_gem_section(hero_id)
-		_restore_armory_scroll()
-		return
-	var selected_entry: Dictionary = expedition.call("item_instance", selected_id)
-	var selected_definition: Dictionary = expedition.call("item_definition", str(selected_entry.get("definition_id", "")))
-	var compatible_heroes: Array = selected_definition.get("compatible_heroes", [])
-	if hero_id not in compatible_heroes:
-		_restore_armory_scroll()
-		return
-	var comparison: Dictionary = expedition.call("compare_item", hero_id, slot_id, selected_id, _team())
-	if not bool(comparison.get("accepted", false)):
-		_restore_armory_scroll()
-		return
-	if not inspector_expanded:
-		_restore_armory_scroll()
-		return
-	_add_divider(_body)
-	_build_gem_section(hero_id)
-	_add_divider(_body)
-	_build_forge_section(expedition, selected_id, selected_entry, selected_definition)
 	_restore_armory_scroll()
+
+
+func _build_armory_slot_select(hero_id: String, slot_id: String) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_body.add_child(row)
+	for candidate_slot: String in ITEM_SLOTS:
+		var active: bool = slot_id == candidate_slot
+		var button: Button = _action_button(str(SLOT_NAMES[candidate_slot]), _select_item_slot.bind(hero_id, candidate_slot), "tab_active" if active else "tab")
+		button.custom_minimum_size.y = 44.0
+		row.add_child(button)
+
+
+func _build_armory_gems_page() -> void:
+	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
+	_build_armory_hero_select(hero_id)
+	_build_gem_section(hero_id)
+
+
+func _build_armory_forge_page() -> void:
+	var hero_id: String = _valid_hero(str(_read("inspected_hero", "archer")))
+	_build_armory_hero_select(hero_id)
+	var slot_id: String = _selected_item_slot(hero_id)
+	_build_armory_slot_select(hero_id, slot_id)
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		_body.add_child(_paragraph("No se pudo abrir la forja.", 13, ERROR_INK))
+		return
+	var selected_key: String = "refuge_item_candidate_%s_%s" % [hero_id, slot_id]
+	var selected_id: String = str(_app.get_meta(selected_key, ""))
+	if selected_id.is_empty():
+		selected_id = str(expedition.call("equipped_instance_id", hero_id, slot_id))
+	if selected_id.is_empty():
+		_body.add_child(_paragraph("Elige una pieza en Equipo para usar la forja.", 12, MUTED))
+		_body.add_child(_action_button("Elegir pieza", _set_armory_mode.bind("equipment"), "secondary"))
+		return
+	var instance: Dictionary = expedition.call("item_instance", selected_id)
+	if instance.is_empty():
+		_body.add_child(_paragraph("La pieza elegida ya no está en el inventario.", 12, MUTED))
+		_body.add_child(_action_button("Elegir otra pieza", _set_armory_mode.bind("equipment"), "secondary"))
+		return
+	var definition: Dictionary = expedition.call("item_definition", str(instance.get("definition_id", "")))
+	if definition.is_empty():
+		_body.add_child(_paragraph("No se pudo leer esta pieza.", 12, ERROR_INK))
+		return
+	_build_forge_section(expedition, selected_id, instance, definition)
 
 
 func _build_armory_item_inspector(hero_id: String, slot_id: String, selected_id: String, current_id: String, expedition: Variant, equipped_locations: Dictionary) -> void:
@@ -1073,28 +1295,66 @@ func _build_incompatible_item_inspector(hero_id: String, selected_id: String, se
 
 
 func _build_gem_section(hero_id: String) -> void:
-	_body.add_child(_label("Gemas", 17, INK))
-	_body.add_child(_paragraph("Cada guardián tiene una ranura. Puedes cambiar o retirar la gema; siempre vuelve al inventario.", 12, MUTED))
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 8)
+	var heading_icon: Control = RefugeNavIcon.new()
+	heading_icon.set("kind", "gem")
+	heading_icon.set("tint", MOSS_DARK)
+	heading_icon.custom_minimum_size = Vector2(28.0, 28.0)
+	heading_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(heading_icon)
+	var heading_title: Label = _label("Gemas", 16, INK)
+	heading_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading_title.tooltip_text = "Cada guardián tiene una ranura; puedes retirar o cambiar su gema y siempre vuelve al inventario."
+	heading.add_child(heading_title)
+	_body.add_child(heading)
 	var expedition: Variant = _read("expedition")
 	if not is_instance_valid(expedition) or not expedition.has_method("available_gems"):
-		_body.add_child(_paragraph("No se pudo cargar el inventario de gemas.", 12, ERROR_INK))
+		_body.add_child(_paragraph("No se pudo cargar el inventario de gemas.", 11, ERROR_INK))
 		return
 	var gems: Array = expedition.call("available_gems")
 	var current_gem: Dictionary = expedition.call("socketed_gem", hero_id) if expedition.has_method("socketed_gem") else {}
+	var current_card: PanelContainer = PanelContainer.new()
+	current_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 7, 6))
+	var current_row: HBoxContainer = HBoxContainer.new()
+	current_row.add_theme_constant_override("separation", 7)
+	current_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	current_card.add_child(current_row)
+	var socket_icon: Control = RefugeNavIcon.new()
+	socket_icon.set("kind", "gem")
+	socket_icon.set("tint", MOSS_DARK if not current_gem.is_empty() else MUTED)
+	socket_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	socket_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	socket_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	current_row.add_child(socket_icon)
+	var socket_details: VBoxContainer = VBoxContainer.new()
+	socket_details.add_theme_constant_override("separation", 0)
+	socket_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	socket_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if current_gem.is_empty():
-		_body.add_child(_paragraph("Ranura vacía para %s." % str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id))), 12, MUTED))
+		var hero_name: String = str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id)))
+		socket_details.add_child(_label("Ranura vacía · %s" % hero_name, 12, INK))
 	else:
 		var current_instance: Dictionary = current_gem.get("instance", {})
 		var current_definition: Dictionary = current_gem.get("definition", {})
-		_body.add_child(_paragraph("Engastada: %s · Rango %d · %s" % [str(current_definition.get("name", "Gema")), int(current_instance.get("rank", 1)), _item_effect_text(current_gem.get("effect", {}))], 12, MOSS_DARK))
+		var current_effect: String = _item_effect_text(current_gem.get("effect", {}))
+		socket_details.add_child(_label("%s · Rango %d" % [str(current_definition.get("name", "Gema")), int(current_instance.get("rank", 1))], 12, INK))
+		var current_effect_label: Label = _label(current_effect, 10, MOSS_DARK)
+		current_effect_label.clip_text = true
+		current_effect_label.tooltip_text = current_effect
+		socket_details.add_child(current_effect_label)
 		var unsocket_key: String = "refuge_gem_unsocket_transaction_%s_%s" % [hero_id, str(current_instance.get("instance_id", "")).sha256_text()]
 		var unsocket_transaction_id: String = str(_app.get_meta(unsocket_key, ""))
 		if unsocket_transaction_id.is_empty():
 			unsocket_transaction_id = _new_inventory_transaction_id("gem-unsocket")
 			_app.set_meta(unsocket_key, unsocket_transaction_id)
-		var remove_button: Button = _action_button("Retirar y conservar gema", _confirm_gem_unsocket.bind(hero_id, unsocket_transaction_id), "quiet")
+		var remove_button: Button = _action_button("Retirar", _confirm_gem_unsocket.bind(hero_id, unsocket_transaction_id), "quiet")
+		remove_button.custom_minimum_size = Vector2(68.0, 44.0)
+		remove_button.tooltip_text = "Retira la gema; vuelve al inventario."
 		remove_button.disabled = _is_read_only()
-		_body.add_child(remove_button)
+		current_row.add_child(remove_button)
+	current_row.add_child(socket_details)
+	_body.add_child(current_card)
 
 	var selected_key: String = "refuge_gem_candidate_%s" % hero_id
 	var selected_id: String = str(_app.get_meta(selected_key, ""))
@@ -1111,26 +1371,90 @@ func _build_gem_section(hero_id: String) -> void:
 			continue
 		if gem_id == selected_id and socketed_hero.is_empty():
 			selected_available = true
-		var status: String = "· Engastada en %s" % str(_hero_info(socketed_hero).get("name", HERO_NAMES.get(socketed_hero, socketed_hero))) if not socketed_hero.is_empty() else "· En inventario"
-		var button: Button = _action_button("%s · Rango %d %s\n%s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, _item_effect_text(entry.get("effect", {}))], _select_gem_candidate.bind(hero_id, gem_id), "selected" if gem_id == selected_id else "quiet")
-		button.custom_minimum_size.y = 60
+		var status: String = "Engastada en %s" % str(_hero_info(socketed_hero).get("name", HERO_NAMES.get(socketed_hero, socketed_hero))) if not socketed_hero.is_empty() else "En inventario"
+		var effect_text: String = _item_effect_text(entry.get("effect", {}))
+		var button: Button = _action_button("", _select_gem_candidate.bind(hero_id, gem_id), "selected" if gem_id == selected_id else "quiet")
+		button.custom_minimum_size.y = 56.0
 		button.disabled = _is_read_only() or not socketed_hero.is_empty()
-		button.tooltip_text = str(definition.get("description", ""))
+		button.tooltip_text = "%s · Rango %d · %s · %s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, str(definition.get("description", effect_text))]
+		var gem_row: HBoxContainer = HBoxContainer.new()
+		gem_row.add_theme_constant_override("separation", 7)
+		gem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(gem_row, 0.0, 0.0, 1.0, 1.0, 7.0, 4.0, -7.0, -4.0)
+		var gem_icon: Control = RefugeNavIcon.new()
+		gem_icon.set("kind", "gem")
+		gem_icon.set("tint", BRASS if gem_id != selected_id else MOSS_DARK)
+		gem_icon.custom_minimum_size = Vector2(24.0, 24.0)
+		gem_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		gem_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gem_row.add_child(gem_icon)
+		var gem_details: VBoxContainer = VBoxContainer.new()
+		gem_details.add_theme_constant_override("separation", 0)
+		gem_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gem_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gem_details.add_child(_label("%s · R%d" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1))], 12, INK))
+		var compact_status: String = "En uso" if not socketed_hero.is_empty() else ("Elegida" if gem_id == selected_id else "Lista")
+		var gem_meta: Label = _label("%s · %s" % [compact_status, effect_text], 11, MUTED)
+		gem_meta.clip_text = true
+		gem_meta.tooltip_text = "%s · %s" % [status, effect_text]
+		gem_details.add_child(gem_meta)
+		gem_row.add_child(gem_details)
+		button.add_child(gem_row)
 		_body.add_child(button)
 	if not selected_available and not selected_id.is_empty():
 		_app.set_meta(selected_key, "")
 		selected_id = ""
 	if selected_id.is_empty() and gems.is_empty():
-		_body.add_child(_paragraph("Aún no tienes gemas. El primer resultado de defensa entrega tres gemas de Filo para probar el engaste y la fusión.", 12, MUTED))
+		var empty_card: PanelContainer = PanelContainer.new()
+		empty_card.add_theme_stylebox_override("panel", _frame_style(PAPER_SHADE, Color("c7bd9d"), 7, 6))
+		var empty_row: HBoxContainer = HBoxContainer.new()
+		empty_row.add_theme_constant_override("separation", 7)
+		empty_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty_card.add_child(empty_row)
+		var empty_icon: Control = RefugeNavIcon.new()
+		empty_icon.set("kind", "gem")
+		empty_icon.set("tint", MUTED)
+		empty_icon.custom_minimum_size = Vector2(24.0, 24.0)
+		empty_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty_row.add_child(empty_icon)
+		var empty_label: Label = _label("Sin gemas · la primera defensa entrega tres gemas de Filo.", 11, MUTED)
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_label.tooltip_text = "El primer resultado de defensa entrega tres gemas de Filo para probar el engaste y la fusión."
+		empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		empty_row.add_child(empty_label)
+		_body.add_child(empty_card)
 	elif selected_available:
 		var preview: Dictionary = expedition.call("preview_gem_socket", hero_id, selected_id)
 		if bool(preview.get("accepted", false)):
 			var preview_gem: Dictionary = preview.get("gem", {})
 			var preview_instance: Dictionary = preview_gem.get("instance", {})
 			var preview_definition: Dictionary = preview_gem.get("definition", {})
-			_body.add_child(_paragraph("Vista previa: %s · Rango %d · %s" % [str(preview_definition.get("name", "Gema")), int(preview_instance.get("rank", 1)), _item_effect_text(preview_gem.get("effect", {}))], 12, MOSS_DARK))
+			var socket_preview: PanelContainer = PanelContainer.new()
+			socket_preview.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 7, 6))
+			var socket_preview_row: HBoxContainer = HBoxContainer.new()
+			socket_preview_row.add_theme_constant_override("separation", 7)
+			socket_preview_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			socket_preview.add_child(socket_preview_row)
+			var preview_icon: Control = RefugeNavIcon.new()
+			preview_icon.set("kind", "gem")
+			preview_icon.set("tint", MOSS_DARK)
+			preview_icon.custom_minimum_size = Vector2(26.0, 26.0)
+			preview_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			socket_preview_row.add_child(preview_icon)
+			var preview_details: VBoxContainer = VBoxContainer.new()
+			preview_details.add_theme_constant_override("separation", 0)
+			preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			preview_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			preview_details.add_child(_label("Engastar · %s R%d" % [str(preview_definition.get("name", "Gema")), int(preview_instance.get("rank", 1))], 12, MOSS_DARK))
+			var preview_effect: String = _item_effect_text(preview_gem.get("effect", {}))
+			var preview_effect_label: Label = _label(preview_effect, 10, MUTED)
+			preview_effect_label.clip_text = true
+			preview_effect_label.tooltip_text = preview_effect
+			preview_details.add_child(preview_effect_label)
 			if not current_gem.is_empty():
-				_body.add_child(_paragraph("La gema actual volverá al inventario al confirmar.", 11, MUTED))
+				preview_details.add_child(_label("La actual vuelve al inventario.", 10, MUTED))
+			socket_preview_row.add_child(preview_details)
+			_body.add_child(socket_preview)
 			var socket_tx_key: String = "refuge_gem_socket_transaction_%s_%s" % [hero_id, selected_id.sha256_text()]
 			var socket_transaction_id: String = str(_app.get_meta(socket_tx_key, ""))
 			if socket_transaction_id.is_empty():
@@ -1140,17 +1464,72 @@ func _build_gem_section(hero_id: String) -> void:
 			socket_button.disabled = _is_read_only()
 			_body.add_child(socket_button)
 		else:
-			_body.add_child(_paragraph("No se puede engastar esta gema en este momento.", 11, ERROR_INK))
+			var socket_error: Label = _paragraph("No se puede engastar esta gema.", 11, ERROR_INK)
+			socket_error.tooltip_text = "No se puede engastar esta gema en este momento."
+			_body.add_child(socket_error)
 
 	_add_divider(_body)
 	_build_gem_fusion_section(expedition, gems)
 
 
 func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
-	_body.add_child(_label("Fusionar gemas", 15, INK))
-	_body.add_child(_paragraph("Elige tres gemas de la misma familia y rango. Se consumen al confirmar; el resultado y el costo aparecen antes.", 11, MUTED))
 	var selected_value: Variant = _app.get_meta("refuge_fusion_gem_ids", [])
 	var selected_ids: Array = selected_value.duplicate() if selected_value is Array else []
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 7)
+	var icon: Control = RefugeNavIcon.new()
+	icon.set("kind", "gem")
+	icon.set("tint", BRASS)
+	icon.custom_minimum_size = Vector2(24.0, 24.0)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(icon)
+	var title: Label = _label("Fusionar", 15, INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.tooltip_text = "Elige tres gemas de la misma familia y rango. Se consumen al confirmar; verás antes el resultado y su costo."
+	heading.add_child(title)
+	heading.add_child(_label("%d/3" % mini(selected_ids.size(), 3), 12, MOSS_DARK))
+	_body.add_child(heading)
+	var hint: Label = _label("3 iguales del mismo rango → 1 de rango superior", 11, MUTED)
+	hint.tooltip_text = "Las tres gemas se consumen al confirmar. El resultado y el costo aparecen antes de aceptar."
+	_body.add_child(hint)
+	var slots: HBoxContainer = HBoxContainer.new()
+	slots.add_theme_constant_override("separation", 5)
+	slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for slot_index: int in range(3):
+		var selected_entry: Dictionary = {}
+		if slot_index < selected_ids.size():
+			for entry_value: Variant in gems:
+				if not entry_value is Dictionary:
+					continue
+				var candidate: Dictionary = entry_value
+				if str(candidate.get("instance", {}).get("instance_id", "")) == str(selected_ids[slot_index]):
+					selected_entry = candidate
+					break
+		var selected_instance: Dictionary = selected_entry.get("instance", {})
+		var selected_definition: Dictionary = selected_entry.get("definition", {})
+		var filled: bool = not selected_entry.is_empty()
+		var slot_card: PanelContainer = PanelContainer.new()
+		slot_card.custom_minimum_size = Vector2(0.0, 54.0)
+		slot_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_card.tooltip_text = "%s · Rango %d" % [str(selected_definition.get("name", "Gema")), int(selected_instance.get("rank", 1))] if filled else "Espacio de fusión vacío."
+		slot_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT if filled else PAPER_SHADE, Color("c7bd9d"), 6, 4))
+		var slot_content: VBoxContainer = VBoxContainer.new()
+		slot_content.add_theme_constant_override("separation", 0)
+		slot_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_card.add_child(slot_content)
+		var slot_icon: Control = RefugeNavIcon.new()
+		slot_icon.set("kind", "gem")
+		slot_icon.set("tint", BRASS if filled else MUTED)
+		slot_icon.custom_minimum_size = Vector2(20.0, 20.0)
+		slot_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		slot_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_content.add_child(slot_icon)
+		var slot_label: Label = _label("R%d" % int(selected_instance.get("rank", 1)) if filled else "Vacía", 9, INK if filled else MUTED)
+		slot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot_label.clip_text = true
+		slot_content.add_child(slot_label)
+		slots.add_child(slot_card)
+	_body.add_child(slots)
 	for entry_value: Variant in gems:
 		if not entry_value is Dictionary:
 			continue
@@ -1162,14 +1541,37 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 		if gem_id.is_empty():
 			continue
 		var picked: bool = gem_id in selected_ids
-		var action: String = "Elegida · %d/3" % selected_ids.size() if picked else "Elegir para fusionar · %d/3" % selected_ids.size()
-		var status: String = "· Engastada" if not socketed_hero.is_empty() else ""
-		var gem_button: Button = _action_button("%s · Rango %d %s\n%s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, action], _toggle_fusion_gem.bind(gem_id), "selected" if picked else "quiet")
-		gem_button.custom_minimum_size.y = 58
+		var status: String = "Engastada" if not socketed_hero.is_empty() else ("Elegida · %d/3" % selected_ids.size() if picked else "Disponible")
+		var effect_text: String = _item_effect_text(entry.get("effect", {}))
+		var gem_button: Button = _action_button("", _toggle_fusion_gem.bind(gem_id), "selected" if picked else "quiet")
+		gem_button.custom_minimum_size.y = 56.0
 		gem_button.disabled = _is_read_only() or not socketed_hero.is_empty() or (selected_ids.size() >= 3 and not picked)
+		gem_button.tooltip_text = "%s · Rango %d · %s · %s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, str(definition.get("description", effect_text))]
+		var contents: HBoxContainer = HBoxContainer.new()
+		contents.add_theme_constant_override("separation", 7)
+		contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(contents, 0.0, 0.0, 1.0, 1.0, 7.0, 4.0, -7.0, -4.0)
+		var gem_icon: Control = RefugeNavIcon.new()
+		gem_icon.set("kind", "gem")
+		gem_icon.set("tint", BRASS if not picked else MOSS_DARK)
+		gem_icon.custom_minimum_size = Vector2(24.0, 24.0)
+		gem_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		gem_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		contents.add_child(gem_icon)
+		var details: VBoxContainer = VBoxContainer.new()
+		details.add_theme_constant_override("separation", 0)
+		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_child(_label("%s · R%d" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1))], 12, INK))
+		var compact_status: String = "En uso" if not socketed_hero.is_empty() else ("Elegida" if picked else "Lista")
+		var meta: Label = _label("%s · %s" % [compact_status, effect_text], 11, MUTED)
+		meta.clip_text = true
+		meta.tooltip_text = "%s · %s" % [status, effect_text]
+		details.add_child(meta)
+		contents.add_child(details)
+		gem_button.add_child(contents)
 		_body.add_child(gem_button)
 	if selected_ids.size() < 3:
-		_body.add_child(_paragraph("Seleccionadas: %d/3." % selected_ids.size(), 11, MUTED))
 		return
 	var transaction_key: String = "refuge_fusion_transaction_id"
 	var transaction_id: String = str(_app.get_meta(transaction_key, ""))
@@ -1178,26 +1580,93 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 		_app.set_meta(transaction_key, transaction_id)
 	var preview: Dictionary = expedition.call("preview_gem_fusion", selected_ids, transaction_id)
 	if not bool(preview.get("accepted", false)):
-		_body.add_child(_paragraph("La selección no se puede fusionar. Elige tres gemas idénticas sin engastar.", 11, ERROR_INK))
+		var fusion_error: Label = _paragraph("Elige tres gemas iguales sin engastar.", 11, ERROR_INK)
+		fusion_error.tooltip_text = "La selección no se puede fusionar. Elige tres gemas idénticas sin engastar."
+		_body.add_child(fusion_error)
 		return
 	var materials: Array = preview.get("materials", [])
 	var result_gem: Dictionary = preview.get("resulting_gem", {})
 	var result_instance: Dictionary = result_gem.get("instance", {})
 	var result_definition: Dictionary = result_gem.get("definition", {})
-	_body.add_child(_paragraph("Vista previa: %d gemas rango %d se convierten en %s rango %d. Costo: %d luz · Saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
+	var fusion_preview: PanelContainer = PanelContainer.new()
+	fusion_preview.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5") if bool(preview.get("can_afford", false)) else PAPER_SHADE, MOSS if bool(preview.get("can_afford", false)) else ERROR_INK, 7, 6))
+	fusion_preview.tooltip_text = "%d gemas de rango %d se convierten en %s de rango %d. Costo: %d luz · saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))]
+	var fusion_details: VBoxContainer = VBoxContainer.new()
+	fusion_details.add_theme_constant_override("separation", 0)
+	fusion_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fusion_result_label: Label = _label("3 × R%d → %s R%d" % [int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1))], 12, MOSS_DARK)
+	fusion_details.add_child(fusion_result_label)
+	var fusion_effect: Label = _label(_item_effect_text(result_gem.get("effect", {})), 10, MUTED)
+	fusion_effect.clip_text = true
+	fusion_effect.tooltip_text = _item_effect_text(result_gem.get("effect", {}))
+	fusion_details.add_child(fusion_effect)
+	var fusion_cost: Label = _label("Costo: %d luz · Saldo: %d" % [int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 11, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK)
+	fusion_details.add_child(fusion_cost)
+	fusion_preview.add_child(fusion_details)
+	_body.add_child(fusion_preview)
 	var fuse_button: Button = _action_button("Confirmar fusión", _confirm_gem_fusion.bind(selected_ids.duplicate(), transaction_id), "primary")
 	fuse_button.disabled = _is_read_only() or not bool(preview.get("ready_to_confirm", false))
 	_body.add_child(fuse_button)
 
 
 func _build_forge_section(expedition: Variant, instance_id: String, instance: Dictionary, definition: Dictionary) -> void:
-	_body.add_child(_label("Forja", 17, INK))
-	_body.add_child(_paragraph("Mejorar aumenta un efecto hasta +3. Reforjar reemplaza un atributo secundario por una de dos opciones visibles.", 12, MUTED))
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 8)
+	var heading_icon: Control = RefugeNavIcon.new()
+	heading_icon.set("kind", "forge")
+	heading_icon.set("tint", BRASS)
+	heading_icon.custom_minimum_size = Vector2(28.0, 28.0)
+	heading_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(heading_icon)
+	var heading_title: Label = _label("Forja", 16, INK)
+	heading_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading_title.tooltip_text = "Mejorar sube un efecto hasta +3. Reforjar cambia un atributo secundario por una de dos opciones."
+	heading.add_child(heading_title)
+	_body.add_child(heading)
 	var upgrade_preview: Dictionary = expedition.call("preview_item_upgrade", instance_id)
 	if bool(upgrade_preview.get("accepted", false)):
 		var current_level: int = int(upgrade_preview.get("current_level", 0))
 		var next_level: int = int(upgrade_preview.get("next_level", current_level))
-		_body.add_child(_paragraph("Mejorar %s · +%d a +%d\nAhora: %s\nDespués: %s\nCosto: %d luz · Saldo: %d" % [str(definition.get("name", "Pieza")), current_level, next_level, _item_effect_text(upgrade_preview.get("current_effect", {})), _item_effect_text(upgrade_preview.get("resulting_effect", {})), int(upgrade_preview.get("cost_light", 0)), int(upgrade_preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(upgrade_preview.get("can_afford", false)) else ERROR_INK))
+		var before_text: String = _item_effect_text(upgrade_preview.get("current_effect", {}))
+		var after_text: String = _item_effect_text(upgrade_preview.get("resulting_effect", {}))
+		var item_heading: Label = _label("%s · +%d → +%d" % [_visible_item_name(definition), current_level, next_level], 12, INK)
+		item_heading.tooltip_text = "%s · %s → %s" % [_visible_item_name(definition), before_text, after_text]
+		_body.add_child(item_heading)
+		var comparison: HBoxContainer = HBoxContainer.new()
+		comparison.add_theme_constant_override("separation", 5)
+		comparison.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var before_card: PanelContainer = PanelContainer.new()
+		before_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		before_card.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 6, 5))
+		var before_layout: VBoxContainer = VBoxContainer.new()
+		before_layout.add_theme_constant_override("separation", 0)
+		before_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		before_layout.add_child(_label("Ahora", 10, MUTED))
+		var before_effect: Label = _label(before_text, 11, INK)
+		before_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		before_effect.max_lines_visible = 2
+		before_effect.tooltip_text = before_text
+		before_layout.add_child(before_effect)
+		before_card.add_child(before_layout)
+		comparison.add_child(before_card)
+		comparison.add_child(_label("→", 18, MOSS_DARK))
+		var after_card: PanelContainer = PanelContainer.new()
+		after_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		after_card.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 6, 5))
+		var after_layout: VBoxContainer = VBoxContainer.new()
+		after_layout.add_theme_constant_override("separation", 0)
+		after_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		after_layout.add_child(_label("Después", 10, MOSS_DARK))
+		var after_effect: Label = _label(after_text, 11, MOSS_DARK)
+		after_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		after_effect.max_lines_visible = 2
+		after_effect.tooltip_text = after_text
+		after_layout.add_child(after_effect)
+		after_card.add_child(after_layout)
+		comparison.add_child(after_card)
+		_body.add_child(comparison)
+		var upgrade_cost: Label = _label("Costo: %d luz · Saldo: %d" % [int(upgrade_preview.get("cost_light", 0)), int(upgrade_preview.get("total_light", _light_total()))], 11, MOSS_DARK if bool(upgrade_preview.get("can_afford", false)) else ERROR_INK)
+		_body.add_child(upgrade_cost)
 		var upgrade_tx_key: String = "refuge_upgrade_transaction_%s_%d" % [instance_id.sha256_text(), next_level]
 		var upgrade_transaction_id: String = str(_app.get_meta(upgrade_tx_key, ""))
 		if upgrade_transaction_id.is_empty():
@@ -1207,33 +1676,91 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		upgrade_button.disabled = _is_read_only() or not bool(upgrade_preview.get("ready_to_confirm", false))
 		_body.add_child(upgrade_button)
 	else:
-		_body.add_child(_paragraph(_forge_reason_text(str(upgrade_preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED))
+		var upgrade_error: Label = _paragraph(_forge_reason_text(str(upgrade_preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED)
+		upgrade_error.tooltip_text = upgrade_error.text
+		_body.add_child(upgrade_error)
 	var affixes: Variant = instance.get("affixes", [])
 	if not affixes is Array or affixes.is_empty():
-		_body.add_child(_paragraph("Esta pieza no tiene atributos secundarios para reforjar.", 11, MUTED))
+		var no_affix: Label = _label("Sin atributos secundarios", 11, MUTED)
+		no_affix.tooltip_text = "Esta pieza no tiene atributos secundarios para reforjar."
+		_body.add_child(no_affix)
 		return
 	for affix_index: int in range(affixes.size()):
 		var reforge_key: String = "refuge_reforge_option_%s_%d" % [instance_id.sha256_text(), affix_index]
 		var option_id: String = str(_app.get_meta(reforge_key, ""))
 		var preview: Dictionary = expedition.call("preview_item_reforge", instance_id, affix_index, option_id)
 		if not bool(preview.get("accepted", false)):
-			_body.add_child(_paragraph(_forge_reason_text(str(preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED))
+			var reforge_error: Label = _paragraph(_forge_reason_text(str(preview.get("reason", "")), str(expedition.get("last_error"))), 11, MUTED)
+			reforge_error.tooltip_text = reforge_error.text
+			_body.add_child(reforge_error)
 			continue
 		var current_affix: Dictionary = preview.get("current_affix", {})
-		_body.add_child(_label("Reforjar · %s" % str(current_affix.get("label", "Atributo %d" % (affix_index + 1))), 13, INK))
-		_body.add_child(_paragraph("Actual: %s" % _item_effect_text(current_affix.get("effect", {})), 11, MUTED))
+		var affix_effect: String = _item_effect_text(current_affix.get("effect", {}))
+		var affix_heading: Label = _label("Reforjar · %s · %s" % [str(current_affix.get("label", "Atributo %d" % (affix_index + 1))), affix_effect], 12, INK)
+		affix_heading.clip_text = true
+		affix_heading.tooltip_text = "Actual: %s" % affix_effect
+		_body.add_child(affix_heading)
 		for option_value: Variant in preview.get("options", []):
 			if not option_value is Dictionary:
 				continue
 			var option: Dictionary = option_value
 			var option_key: String = str(option.get("id", ""))
-			var option_button: Button = _action_button("%s\n%s" % [str(option.get("label", "Opción")), str(option.get("description", ""))], _select_reforge_option.bind(instance_id, affix_index, option_key), "selected" if option_key == option_id else "quiet")
-			option_button.custom_minimum_size.y = 58
+			var option_description: String = str(option.get("description", _item_effect_text(option.get("effect", {}))))
+			var option_button: Button = _action_button("", _select_reforge_option.bind(instance_id, affix_index, option_key), "selected" if option_key == option_id else "quiet")
+			option_button.custom_minimum_size.y = 54.0
 			option_button.disabled = _is_read_only()
+			option_button.tooltip_text = "%s · %s" % [str(option.get("label", "Opción")), option_description]
+			var option_row: HBoxContainer = HBoxContainer.new()
+			option_row.add_theme_constant_override("separation", 7)
+			option_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_place(option_row, 0.0, 0.0, 1.0, 1.0, 7.0, 4.0, -7.0, -4.0)
+			var option_icon: Control = RefugeNavIcon.new()
+			option_icon.set("kind", "forge")
+			option_icon.set("tint", MOSS_DARK if option_key == option_id else BRASS)
+			option_icon.custom_minimum_size = Vector2(22.0, 22.0)
+			option_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			option_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			option_row.add_child(option_icon)
+			var option_details: VBoxContainer = VBoxContainer.new()
+			option_details.add_theme_constant_override("separation", 0)
+			option_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			option_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			option_details.add_child(_label(str(option.get("label", "Opción")), 12, INK))
+			var option_effect: Label = _label(option_description, 10, MUTED)
+			option_effect.clip_text = true
+			option_effect.tooltip_text = option_description
+			option_details.add_child(option_effect)
+			option_row.add_child(option_details)
+			option_button.add_child(option_row)
 			_body.add_child(option_button)
 		if not option_id.is_empty() and not preview.get("selected_option", {}).is_empty():
 			var chosen_option: Dictionary = preview.get("selected_option", {})
-			_body.add_child(_paragraph("Vista previa: %s · %s\nCosto: %d luz · Saldo: %d" % [str(chosen_option.get("label", "Opción")), _item_effect_text(chosen_option.get("effect", {})), int(preview.get("cost_light", 0)), int(preview.get("total_light", _light_total()))], 12, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
+			var chosen_effect: String = _item_effect_text(chosen_option.get("effect", {}))
+			var reforge_comparison: HBoxContainer = HBoxContainer.new()
+			reforge_comparison.add_theme_constant_override("separation", 5)
+			var reforge_before: PanelContainer = PanelContainer.new()
+			reforge_before.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			reforge_before.add_theme_stylebox_override("panel", _frame_style(PAPER_LIGHT, Color("c7bd9d"), 6, 5))
+			var reforge_before_layout: VBoxContainer = VBoxContainer.new()
+			reforge_before_layout.add_theme_constant_override("separation", 0)
+			reforge_before_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			reforge_before_layout.add_child(_label("Ahora", 10, MUTED))
+			reforge_before_layout.add_child(_label(affix_effect, 10, INK))
+			reforge_before.add_child(reforge_before_layout)
+			reforge_comparison.add_child(reforge_before)
+			reforge_comparison.add_child(_label("→", 18, MOSS_DARK))
+			var reforge_after: PanelContainer = PanelContainer.new()
+			reforge_after.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			reforge_after.add_theme_stylebox_override("panel", _frame_style(Color("dce4c5"), MOSS, 6, 5))
+			var reforge_after_layout: VBoxContainer = VBoxContainer.new()
+			reforge_after_layout.add_theme_constant_override("separation", 0)
+			reforge_after_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			reforge_after_layout.add_child(_label("Después", 10, MOSS_DARK))
+			reforge_after_layout.add_child(_label(chosen_effect, 10, MOSS_DARK))
+			reforge_after.add_child(reforge_after_layout)
+			reforge_comparison.add_child(reforge_after)
+			_body.add_child(reforge_comparison)
+			_body.add_child(_label("Costo: %d luz · Saldo: %d" % [int(preview.get("cost_light", 0)), int(preview.get("total_light", _light_total()))], 11, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK))
 			var reforge_tx_key: String = "refuge_reforge_transaction_%s_%d" % [instance_id.sha256_text(), affix_index]
 			var reforge_transaction_id: String = str(_app.get_meta(reforge_tx_key, ""))
 			if reforge_transaction_id.is_empty():
@@ -1281,7 +1808,6 @@ func _build_armory_hero_select(hero_id: String) -> void:
 
 
 func _add_settings() -> void:
-	_add_divider(_body)
 	_settings_menu = PopupMenu.new()
 	_settings_menu.add_check_item("Sonido", 0)
 	_settings_menu.add_check_item("Reducir movimiento", 1)
@@ -1289,14 +1815,27 @@ func _add_settings() -> void:
 	_settings_menu.add_item("Cómo jugar", 2)
 	_settings_menu.id_pressed.connect(_on_settings_menu_action)
 	_root.add_child(_settings_menu)
-	var settings: Button = _action_button("Ajustes", Callable(), "quiet")
+	var settings: Button = _action_button("", Callable(), "quiet")
+	settings.name = "RefugeSettings"
+	settings.custom_minimum_size = Vector2(44.0, 44.0)
+	settings.tooltip_text = "Ajustes"
+	var gear: Control = RefugeGearIcon.new()
+	gear.set("tint", GOLD)
+	_place(gear, 0.5, 0.5, 0.5, 0.5, -12.0, -12.0, 12.0, 12.0)
+	settings.add_child(gear)
+	_root.add_child(settings)
+	if _mobile_sheet:
+		_place(settings, 1.0, 0.0, 1.0, 0.0, -54.0, 74.0, -8.0, 118.0)
+	else:
+		_place(settings, 1.0, 0.0, 1.0, 0.0, -72.0, 10.0, -16.0, 68.0)
 	settings.pressed.connect(func() -> void:
 		_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
 		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
 		var rect: Rect2 = settings.get_global_rect()
-		_settings_menu.popup(Rect2i(Vector2i(rect.position), Vector2i(maxi(180, roundi(rect.size.x)), 1)))
+		var viewport_width: float = _app.get_viewport_rect().size.x
+		var popup_left: float = clampf(rect.position.x + rect.size.x - 180.0, 8.0, viewport_width - 188.0)
+		_settings_menu.popup(Rect2i(Vector2i(roundi(popup_left), roundi(rect.position.y + rect.size.y)), Vector2i(180, 1)))
 	)
-	_body.add_child(settings)
 
 
 func _on_settings_menu_action(item_id: int) -> void:

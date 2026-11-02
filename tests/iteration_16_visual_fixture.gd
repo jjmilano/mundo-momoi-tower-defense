@@ -88,6 +88,9 @@ func _run() -> void:
 	if not sort_option.is_empty():
 		app.set_meta("refuge_armory_sort", sort_option)
 	var hub_page_option: String = _option("hub-page", "")
+	var armory_mode_option: String = _option("armory-mode", "")
+	if armory_mode_option in ["equipment", "gems", "forge"]:
+		app.set_meta("refuge_armory_mode", armory_mode_option)
 	if not hub_page_option.is_empty():
 		app.call("_open_hub_page", hub_page_option)
 		await _frames(4)

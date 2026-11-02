@@ -1,0 +1,38 @@
+{
+  "status": "complete",
+  "phase": "phase3-menus-progression",
+  "artifact": "King+Dies+Rich_1.8.0_APKPure.xapk",
+  "version": "1.8.0 (22)",
+  "apk_sha256": "5dc80228f42545b5752ceffeb50fe0705ba96f76018f81be6cbdff8b32cccb6b",
+  "base_apk_sha256": "871c567f650e09f4c8f0716bd627956796df6888d727056e08826a7ecba3f1ef",
+  "started_at": "2026-11-02",
+  "finished_at": "2026-11-02",
+  "deliverables": {
+    "report": "MENU_REPORT_21.md",
+    "features_csv": "MENU_FEATURES_21.csv",
+    "status": "MENU_STATUS_21.json"
+  },
+  "screens": 12,
+  "features": 40,
+  "kingdom_nodes_counted": 72,
+  "kingdom_branches": 6,
+  "static_only": true,
+  "apk_executed": false,
+  "apk_installed": false,
+  "momoi_edited": false,
+  "momoi_coverage_assessed": false,
+  "limits": [
+    "Minified JS; class names are not stable and some cost functions per node were not fully reconstructed",
+    "No runtime: level picker contents, restock trigger, pause-on-blur and respec behavior remain unverified",
+    "No Momoi docs were provided in this session, so current coverage is marked unknown, not scored",
+    "Monetization, accounts, leagues and shop were not audited beyond existence",
+    "Only short labels and keys quoted; no assets or code copied"
+  ],
+  "gaps": [
+    "Exact options and unlock rules of the siege level picker",
+    "Whether market restock is per siege, timed, or manual, and whether paid refresh exists",
+    "Exact reforge preview lines and lock cost",
+    "Activation thresholds for Bestiary/Hoard/Fame tabs",
+    "Whether partial kingdom respec exists"
+  ]
+}

@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | (393, 844) tree construye refugio
+PASS | (393, 844) tree tiene un único Defender
+PASS | (393, 844) tree Defender dentro de pantalla
+PASS | inicio no mezcla compra de mejoras con preparación
+PASS | (393, 844) team construye refugio
+PASS | (393, 844) team tiene un único Defender
+PASS | (393, 844) team Defender dentro de pantalla
+PASS | (393, 844) armory construye refugio
+PASS | (393, 844) armory tiene un único Defender
+PASS | (393, 844) armory Defender dentro de pantalla
+PASS | (393, 844) collection construye refugio
+PASS | (393, 844) collection tiene un único Defender
+PASS | (393, 844) collection Defender dentro de pantalla
+PASS | (393, 844) growth construye refugio
+PASS | (393, 844) growth tiene un único Defender
+PASS | (393, 844) growth Defender dentro de pantalla
+PASS | navegación identificable con entrada de mejoras
+PASS | clic real abre mejoras en (393, 844)
+PASS | (1440, 900) tree construye refugio
+PASS | (1440, 900) tree tiene un único Defender
+PASS | (1440, 900) tree Defender dentro de pantalla
+PASS | inicio no mezcla compra de mejoras con preparación
+PASS | (1440, 900) team construye refugio
+PASS | (1440, 900) team tiene un único Defender
+PASS | (1440, 900) team Defender dentro de pantalla
+PASS | (1440, 900) armory construye refugio
+PASS | (1440, 900) armory tiene un único Defender
+PASS | (1440, 900) armory Defender dentro de pantalla
+PASS | (1440, 900) collection construye refugio
+PASS | (1440, 900) collection tiene un único Defender
+PASS | (1440, 900) collection Defender dentro de pantalla
+PASS | (1440, 900) growth construye refugio
+PASS | (1440, 900) growth tiene un único Defender
+PASS | (1440, 900) growth Defender dentro de pantalla
+PASS | navegación identificable con entrada de mejoras
+PASS | clic real abre mejoras en (1440, 900)
+PASS | compra conserva incremento de rango
+PASS | compra conserva coste exacto
+FAIL | la mejora persiste al volver a leer el archivo
+PASS | fondos insuficientes no gastan ni agregan rango
+PASS | Defender conserva entrada al combate
+RESULT | FAIL | 41 checks

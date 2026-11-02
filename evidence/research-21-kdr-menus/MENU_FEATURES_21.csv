@@ -1,0 +1,41 @@
+ID,Pantalla,Subzona,Elemento,Estados,Regla/condicion,Evidencia (archivo/clave),Certeza,Decision_Momoi,Nota
+S01,Armory,global,Pantalla raiz,siempre visible,Hub de equipo y preparacion; contiene rey/ranuras/stats/escuelas/trono/inventario,data-screen="armory",A,Adoptar,Base del hub
+S02,Kingdom,global,Pantalla raiz,siempre visible,Arbol de 72 nodos en 6 ramas,data-screen="kingdom"; iS,A,Adoptar con cautela,Reducir a pocas ramas
+S03,Bestiary,global,Pantalla raiz,oculta hasta hito,20 cartas en 4 salas; marcos bronce/plata/oro,data-screen="bestiary" hidden; strings,A,Adoptar,Memoria del sistema
+S04,Hoard,global,Pantalla raiz,oculta hasta hito,Guarda legendarios/sets; al completar desbloquea Ancient,data-screen="hoard" hidden; "Seal of the Ancients",A,Posponer,Coleccion
+S05,Fame,global,Pantalla raiz,oculta hasta circulo I,King of Kings semanal; mejor intento cuenta,data-screen="fame" hidden; strings,A,No copiar,Fuera de alcance
+S06,Market,place de Armory,Pestana/hoja,oculta hasta nodo s9,Se abre con Royal Market (s9 requiere s1),data-place="market" hidden; canGamble(),A,Adoptar,Vender equipo
+S07,Forge,place de Armory,Pestana/hoja,oculta hasta nodo k7/k9,Mejora y reforge como escena de la Armeria,data-place="forge" hidden; canReforge(),A,Adoptar con cautela,Posponer reforge
+S08,Crowns,place de tienda,Tienda,oculta,Monetizacion; fuera de alcance,data-place="crowns",A,No copiar,Excluido
+S09,Settings,modal,Ajustes,abierto/cerrado,Musica/SFX/aim/reducedMotion/vibration/beauty/fullscreen/idioma/reset,trial-settings; state.settings,A,Adoptar,Accesibilidad
+S10,Pause,modal,Pausa,activa/inactiva,Resume o abandonar asedio,pauseCallbacks.onResume/onAbandon,A,Adoptar,Control de sesion
+S11,Armory,preparacion,Selector de destino,bloqueado/desbloqueado,Elegir sala/circulo antes de Start siege,levelPicker; "Start siege",A/B,Adoptar,Verificar opciones en runtime
+S12,Armory,preparacion,Presets de build,activo/inactivo,Build lab y builds guardadas,data-act="preset"; applyPreset,A,Adoptar,Probar arbol fijo
+S13,Armory,rey,Canvas del rey,desnudo/equipado/cambiando,Refleja piezas equipadas,canvas trial-king; king_body_* sprites,A,Adoptar,Personalidad visible
+S14,Armory,ranuras,Ranuras de equipo,vacio/equipado,8 ranuras; cada pieza declara accepts,cs; slot.accepts,A,Adoptar,Menos ranuras en Momoi
+S15,Armory,stats,Numeros,normal/sin arma,Stats base y derivados; ficha con limites,ed,A,Adoptar,Transparencia
+S16,Armory,escuelas,Contadores de escuela,0/1-2/3/5,3 Mastery y 5 Dominion,Ut.masteryAt=3; Ut.grandAt=5,A,Adoptar,Umbrales visibles
+S17,Armory,trono,Sockets de gemas,vacio/con gema/bloqueado,Gemas en trono; King's Stone unico,getKingStone; j8 escala,A,Adoptar con cautela,Simplificar
+S18,Armory,inventario,Bolsa,vacia/llena,Maximo 60 items; aviso Bag full,progression.maxFoundItems=60,A,Adoptar,Limite claro
+S19,Armory,inventario,Rareza,normal/magic/rare/unique/set/ancient,Mercado solo magic/rare con 88/12,Gi.odds,A,Adoptar,Menos tiers
+S20,Armory,inventario,Venta,individual/grupal,Solo origin loot; no equipado; gemas vuelven a bolsa,sellItem; sellItems,A,Adoptar,Evita perdidas
+S21,Armory,inventario,Chatarra,ninguna/marcada/vendida,Calculada: nunca set/unique/ancient/effect; duplicado superado; peor que equipado,junk(item); outclassed,A/B,Adoptar,Con confirmacion
+S22,Market,puestos,Stock,4 puestos/comprado/vacio,4 puestos por tipo de ranura; deterministico por restock,Gi.stockSize=4; TO(),A,Adoptar,Oferta acotada
+S23,Market,precio,Precio,normal/oferta,60+40/nivel; raro x2.5; redondeo 10; minimo 10,Gi.priceBase; Rh,A,Adoptar,Curva legible
+S24,Market,oferta,Descuento,activo,−50% cada 3-4 reposiciones,Gi.deal.every=[3,4]; cut=.5,A,Adoptar,Ritmo de visita
+S25,Market,compra,Errores,sin fondos/bolsa llena/ya comprado,Mensajes y reversion si falla guardado,buyMarketItem,A,Adoptar,Estados completos
+S26,Forge,mejora,Upgrade,disponible/sin fondos/max,Sube +1 hasta nivel 20; coste exponencial por nivel y rareza,getUpgradeCost; maxLevel=20; Vb; Rh,A/B,Adoptar,Menos niveles
+S27,Forge,reforge,Lineas,bloqueado/disponible/reroll,Requiere k9; fijar una linea con k11; resto se reroll,canReforge; canLock; getReforgeLines,A,Posponer,Pantalla densa
+S28,Forge,preview,Confirmacion,antes/despues,Will be rerolled / Keep this one / Reforge again,strings de UI,A,Adoptar,Preview obligatorio
+S29,Forge,fusion,Gemas,merge/merge all,3 gemas -> 1; rangos II-VI via j2-j13,strings; nodos j2..j13,A,Adoptar con cautela,Menos rangos
+S30,Kingdom,arbol,Nodos,bloqueado/construido/lleno,72 nodos; requisitos por id; segunda fila tras coronas,iS; Ge(kingdom,id),A,Adoptar con cautela,Arbol fijo manual
+S31,Kingdom,precio,Coste,normal/sin fondos,Precios por profundidad; overrides para nodos clave,eS.depthBases; firstPrices; levelPrices,A/B,Adoptar,Curva predecible
+S32,Kingdom,ramas,Ramas,6,Mint/Arsenal/Citadel/Treasury/Forge/Mines,cl,A,Adoptar,3-4 ramas en Momoi
+S33,Kingdom,persistencia,Progreso,guardado,state.kingdom sobrevive a la muerte; sin respec parcial; reset global,state.kingdom; Reset progress,A/B,Adoptar,Permanente
+S34,Bestiary,cartas,Cartas,no vista/descubierta/marco,Marcos por muertes acumuladas; 20 cartas/4 salas,strings; informe oficial,A,Adoptar,Progreso de conocimiento
+S35,Hoard,coleccion,Set completo,incompleto/completo,Guardar legendarios/sets; Ancient al completar,Seal of the Ancients,A,Posponer,No esencial
+S36,Fame,ligas,Semanal,sin intento/con intento/cerrada,30 reyes; mejor intento; ascensos/descensos,strings; sitio oficial,A,No copiar,Fuera de alcance
+S37,Settings,audio,Volumen,0-100 paso 5,Musica y SFX separados,state.settings.music/sfx,A,Adoptar,Accesibilidad
+S38,Settings,control,Sensibilidad,slow-fast,aimSensitivity; modos drag/touch,state.settings.aimSensitivity; Bk,A,Adoptar,Dos esquemas
+S39,Settings,accesibilidad,Movimiento reducido,on/off,reducedMotion; beauty; vibration,state.settings,A,Adoptar,Legibilidad
+S40,Pause,flujo,Retorno,resume/abandon,Vuelve a preparacion; Start siege de nuevo,onResume/onAbandon; Start siege,A,Adoptar,Control de sesion

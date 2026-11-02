@@ -1,0 +1,19 @@
+{
+	"captured_sizes": {
+		"hub": [
+			393,
+			844
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-21/growth-reviewed/hub-growth.png"
+	],
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "growth",
+	"problems": [],
+	"requested_viewport": [
+		393,
+		844
+	],
+	"tag": "growth"
+}
