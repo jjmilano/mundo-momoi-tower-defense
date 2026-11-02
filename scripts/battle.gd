@@ -750,13 +750,14 @@ func setup(config: Dictionary) -> void:
 	tree_basic_shots_hit = 0
 	tree_basic_shots_missed = 0
 	tree_basic_damage_real = 0.0
-	tree_addons = bool(config.get("tree_addons", false))
+	tree_addons = bool(config.get("tree_addons", false)) and not _is_tree_command_profile()
 	addon_loadout.clear()
-	var addon_definitions: Dictionary = unit_defs.get("addons", {})
-	var requested_addons: Variant = config.get("addon_loadout", ["thorn", "thorn"])
-	for index: int in range(ADDON_SLOT_COUNT):
-		var requested_addon: String = str(requested_addons[index]) if requested_addons is Array and index < requested_addons.size() else "thorn"
-		addon_loadout.append(requested_addon if addon_definitions.has(requested_addon) else "empty")
+	if not _is_tree_command_profile():
+		var addon_definitions: Dictionary = unit_defs.get("addons", {})
+		var requested_addons: Variant = config.get("addon_loadout", ["thorn", "thorn"])
+		for index: int in range(ADDON_SLOT_COUNT):
+			var requested_addon: String = str(requested_addons[index]) if requested_addons is Array and index < requested_addons.size() else "thorn"
+			addon_loadout.append(requested_addon if addon_definitions.has(requested_addon) else "empty")
 	team.clear()
 	if not _configure_roster(config): return
 	for entry: Dictionary in roster_instances: team.append(str(entry["definition_id"]))

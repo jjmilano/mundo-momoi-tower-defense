@@ -32,6 +32,10 @@ func _run() -> void:
 	if geometry != null:
 		_test_contract_and_geometry(geometry)
 		geometry.queue_free()
+	var addons: Variant = _new_battle("iter20-no-addons", false, true)
+	if addons != null:
+		_test_new_profile_ignores_saved_addons(addons)
+		addons.queue_free()
 
 	var tree: Variant = _new_battle("iter20-tree-basic")
 	if tree != null:
@@ -73,7 +77,7 @@ func _run() -> void:
 		quit(1)
 
 
-func _new_battle(run_id: String, with_equipment_snapshot: bool = false) -> Variant:
+func _new_battle(run_id: String, with_equipment_snapshot: bool = false, with_legacy_addons: bool = false) -> Variant:
 	var item_definition: Dictionary = {
 		"id": "senda_weapon_archer",
 		"effect": {"target": "basic", "stat": "damage", "operation": "add", "value": 2}
@@ -92,7 +96,9 @@ func _new_battle(run_id: String, with_equipment_snapshot: bool = false) -> Varia
 		"seed": 42,
 		"team": ["archer", "mage", "sentinel"],
 		"roster": ROSTER.duplicate(true),
-		"equipment": {"archer": "focus", "mage": "swift", "sentinel": "balanced"}
+		"equipment": {"archer": "focus", "mage": "swift", "sentinel": "balanced"},
+		"tree_addons": with_legacy_addons,
+		"addon_loadout": ["thorn", "frost"] if with_legacy_addons else []
 	}
 	if with_equipment_snapshot:
 		config["item_definitions"] = {"senda_weapon_archer": item_definition.duplicate(true)}
@@ -140,6 +146,14 @@ func _test_contract_and_geometry(battle: Variant) -> void:
 		for right: int in range(left + 1, positions.size()):
 			_check(positions[left].distance_to(positions[right]) >= 196.0, "las anclas %d y %d conservan separación mínima" % [left, right])
 	_check(str(battle.combat_profile_data.guardian_formation.get("formation_id", "")) == "tree_guardian_ring_v1", "la geometría tiene un ID de formación propio")
+
+
+func _test_new_profile_ignores_saved_addons(battle: Variant) -> void:
+	_check(not bool(battle.get("tree_addons")), "el perfil nuevo desactiva add-ons aunque el save viejo los marque activos")
+	_check((battle.get("addon_loadout") as Array).is_empty(), "la carga de add-ons del combate nuevo queda vacía")
+	var record: Dictionary = battle.get_combat_record({"outcome": "abandoned", "won": false})
+	var saved_loadout: Dictionary = record.get("loadout", {})
+	_check(not bool(saved_loadout.get("tree_addons", true)) and saved_loadout.get("addon_loadout", ["unexpected"]).is_empty(), "el recibo no atribuye add-ons al combate 20")
 
 
 func _test_tree_basic_is_independent(battle: Variant) -> void:

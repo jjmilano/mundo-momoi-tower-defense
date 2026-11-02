@@ -47,7 +47,7 @@ La formación `tree_guardian_ring_v1` usa centro (450, 350), radio base 132 y co
 
 ## Progresión y guardado
 
-No se cambia el esquema de saves ni la identidad de las fichas. `RunProgression` sigue usando claves `upgrade_id|roster_instance_id`; el snapshot de equipo y afinidades sigue indexado por ID de guardián. La carga de combate incluye `combat_profile_id`, roster, equipo, `item_loadouts` y afinidades; el recibo incluye el estado de progresión, contadores del básico del árbol y ataques/daño útil de básicos por ID de guardián. Selección, retícula y timers de básicos son estado de combate, no progreso permanente.
+No se cambia el esquema de saves ni la identidad de las fichas. `RunProgression` sigue usando claves `upgrade_id|roster_instance_id`; el snapshot de equipo y afinidades sigue indexado por ID de guardián. La carga de combate incluye `combat_profile_id`, roster, equipo, `item_loadouts` y afinidades; el recibo incluye el estado de progresión, contadores del básico del árbol y ataques/daño útil de básicos por ID de guardián. Este perfil desactiva los add-ons de árbol y fija un loadout de combate vacío incluso si un save anterior los reporta; esa preferencia del perfil no elimina compras ni modifica el save. Selección, retícula y timers de básicos son estado de combate, no progreso permanente.
 
 Amparo de rechazo conserva su carga, cono ampliado y empuje cuando el Paladín resuelve su básico autónomo. La carga solo se consume en un ataque válido. El efecto visual del tajo expone `half_angle` y `ward_rebuff` para mantener legible la evolución.
 
