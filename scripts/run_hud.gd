@@ -215,7 +215,7 @@ func update_state(status: Dictionary) -> void:
 				_selected_instance_id = ""
 			_ensure_selection()
 			_rebuild_roster()
-	var requested_selection := str(_status.get("selected_instance_id", _status.get("selected_roster_instance_id", "")))
+	var requested_selection := str(_status.get("selected_guardian_instance_id", _status.get("selected_instance_id", _status.get("selected_roster_instance_id", ""))))
 	if not requested_selection.is_empty() and _contains_roster_id(requested_selection):
 		_selected_instance_id = requested_selection
 	_ensure_selection()
@@ -271,9 +271,9 @@ func _refresh_hint() -> void:
 		return
 	match _hint_stage:
 		0:
-			_manual_hint_label.text = "Toca o arrastra la arena para apuntar. El guardián activo dispara con su cadencia."
+			_manual_hint_label.text = "Toca/arrastra para apuntar el árbol. Los guardianes atacan solos."
 		1:
-			_manual_hint_label.text = "Cambia de guardián con los retratos o Q/E. Cada uno conserva su recarga."
+			_manual_hint_label.text = "Elige un guardián en la arena, su retrato o con Q/E para usar sus poderes."
 	_manual_hint_panel.show()
 
 
@@ -287,6 +287,10 @@ func show_banner(text: String, seconds: float = 2.2) -> void:
 
 func get_selected_instance_id() -> String:
 	return _selected_instance_id
+
+
+func select_guardian(instance_id: String) -> void:
+	_select_guardian(instance_id)
 
 
 func _build_ui() -> void:
@@ -320,7 +324,7 @@ func _build_ui() -> void:
 	hint_margin.add_theme_constant_override("margin_top", 5)
 	hint_margin.add_theme_constant_override("margin_bottom", 5)
 	_manual_hint_panel.add_child(hint_margin)
-	_manual_hint_label = _label("Toca la arena para apuntar · cambia con los retratos · poderes en sus iconos", 11, INK)
+	_manual_hint_label = _label("Toca/arrastra para apuntar el árbol · guardianes atacan solos", 11, INK)
 	_manual_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_manual_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_manual_hint_label.max_lines_visible = 2
@@ -374,10 +378,10 @@ func _build_ui() -> void:
 	_emergency_stack = VBoxContainer.new()
 	_emergency_stack.add_theme_constant_override("separation", 0)
 	_emergency_button = LeafEmergencyButton.new()
-	_emergency_button.tooltip_text = "Alivio del árbol"
+	_emergency_button.tooltip_text = "R · Emergencia del árbol"
 	_emergency_button.pressed.connect(_on_emergency_pressed)
 	_emergency_stack.add_child(_emergency_button)
-	_emergency_label = _label("ÁRBOL", 9, MUTED)
+	_emergency_label = _label("R · ÁRBOL", 9, MUTED)
 	_emergency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_emergency_stack.add_child(_emergency_label)
 	_pause_button = _round_button("II", "Pausa: continuar, opciones, ayuda o abandonar")
@@ -679,13 +683,13 @@ func _refresh_ui() -> void:
 		var leaf: LeafEmergencyButton = _emergency_button as LeafEmergencyButton
 		leaf.cooldown_ratio = clampf(emergency_cooldown / emergency_cooldown_total, 0.0, 1.0)
 		leaf.queue_redraw()
-	# "ÁRBOL" identifica la emergencia del árbol; detrás va su estado real.
+	# R distingue la emergencia del ataque básico del árbol, que se apunta en la arena.
 	if emergency_cooldown > 0.01:
-		_emergency_label.text = "ÁRBOL %ds" % ceili(emergency_cooldown)
+		_emergency_label.text = "R · %ds" % ceili(emergency_cooldown)
 	else:
-		_emergency_label.text = "ÁRBOL %d/%d" % [maxi(0, emergency_charges), emergency_charge_total]
+		_emergency_label.text = "R · %d/%d" % [maxi(0, emergency_charges), emergency_charge_total]
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
-	_emergency_button.tooltip_text = "Alivio del árbol: empuja y aturde alrededor del tronco.\n" + ("Listo para usar." if emergency_ready else ("Recargando: %d s." % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "Sin cargas disponibles."))
+	_emergency_button.tooltip_text = "R · Emergencia del árbol: empuja y aturde alrededor del tronco.\n" + ("Listo para usar." if emergency_ready else ("Recargando: %d s." % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "Sin cargas disponibles."))
 	_pause_button.text = ">" if bool(_status.get("paused", false)) else "II"
 	var choice_pending := bool(_status.get("awaiting_choice", false))
 	_pause_button.disabled = choice_pending
@@ -1049,6 +1053,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _select_guardian(instance_id: String) -> void:
 	if instance_id.is_empty() or not _contains_roster_id(instance_id):
+		return
+	if _selected_instance_id == instance_id:
 		return
 	_selected_instance_id = instance_id
 	_info_popup.visible = false

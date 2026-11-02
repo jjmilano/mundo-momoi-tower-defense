@@ -1,0 +1,18 @@
+{
+	"appdata_isolated": true,
+	"capture_sizes": [
+		"320x568",
+		"393x844",
+		"1440x900"
+	],
+	"captures": [
+		"battle-main-320x568.png",
+		"battle-main-393x844.png",
+		"battle-main-1440x900.png"
+	],
+	"checks": 39,
+	"failures": [],
+	"fixture": "UI20 sobre Main real; no es una partida humana",
+	"profile_id": "tree_command_20",
+	"selected_guardian_after_ui_checks": "legacy:archer"
+}

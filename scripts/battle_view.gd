@@ -44,6 +44,7 @@ var guardians_by_id: Dictionary = {}
 var guardian_trails: Dictionary = {}
 var guardian_previous_by_id: Dictionary = {}
 var guardian_attack_cues: Dictionary = {}
+var guardian_hit_reactions: Dictionary = {}
 var signature_target_cues: Dictionary = {}
 var impact_marks: Array[Dictionary] = []
 var attack_impact_cues: Dictionary = {}
@@ -125,13 +126,13 @@ func set_encounter_terrain(encounter: String) -> void:
 		terrain_sprite.scale = Vector2.ONE * (1600.0 / terrain_texture.get_width())
 	queue_redraw()
 
-func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE, outline: bool = false) -> bool:
+func _draw_painted_actor(key: String, feet: Vector2, height: float, identity: String = "", tint: Color = Color.WHITE, outline: bool = false, visual_scale: Vector2 = Vector2.ONE, visual_offset: Vector2 = Vector2.ZERO) -> bool:
 	if not painted_textures.has(key): return false
 	var texture: Texture2D = painted_textures[key]
 	var region: Rect2 = painted_regions[key]
 	if region.size.y <= 0: return false
-	var actor_size: Vector2 = region.size * (height / region.size.y)
-	var offset: Vector2 = Vector2.ZERO
+	var actor_size: Vector2 = region.size * (height / region.size.y) * visual_scale
+	var offset: Vector2 = visual_offset
 	if not reduced_motion and guardian_attack_cues.has(identity):
 		var cue: Dictionary = guardian_attack_cues[identity]
 		var duration: float = maxf(0.01, float(cue.get("duration", ATTACK_CUE_DURATION)))
@@ -364,7 +365,11 @@ func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, i
 func _guardian_windup_progress(guardian: Dictionary, active: bool) -> float:
 	if reduced_motion or world == null or world.paused or bool(world.get("awaiting_choice")) or not bool(world.get("running")):
 		return 0.0
-	var firing: bool = bool(world.get("manual_firing")) if active else str(guardian.get("state", "")) == "ENGAGE"
+	var firing: bool
+	if bool(world.get("manual_tree_control")):
+		firing = bool(latest_status.get("guardian_auto_attacks_enabled", false)) and str(guardian.get("state", "")) == "ENGAGE"
+	else:
+		firing = bool(world.get("manual_firing")) if active else str(guardian.get("state", "")) == "ENGAGE"
 	if not firing:
 		return 0.0
 	var timer: float = float(guardian.get("attack_timer", 0.0))
@@ -450,6 +455,7 @@ func set_reduced_motion(value: bool) -> void:
 	shake = 0.0
 	if reduced_motion:
 		flashes.clear()
+		guardian_hit_reactions.clear()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -514,6 +520,11 @@ func _process(delta: float) -> void:
 			attack_cue["life"] = maxf(0.0, float(attack_cue.get("life", 0.0)) - dt)
 			if float(attack_cue["life"]) <= 0.0: guardian_attack_cues.erase(cue_id)
 			else: guardian_attack_cues[cue_id] = attack_cue
+		for reaction_id: Variant in guardian_hit_reactions.keys():
+			var reaction: Dictionary = guardian_hit_reactions[reaction_id]
+			reaction["life"] = maxf(0.0, float(reaction.get("life", 0.0)) - dt)
+			if float(reaction["life"]) <= 0.0: guardian_hit_reactions.erase(reaction_id)
+			else: guardian_hit_reactions[reaction_id] = reaction
 		for target_id: Variant in signature_target_cues.keys():
 			var signature_cue: Dictionary = signature_target_cues[target_id]
 			signature_cue["life"] = maxf(0.0, float(signature_cue.get("life", 0.0)) - dt)
@@ -616,6 +627,36 @@ func _track_guardian_attack(kind: String, origin: Vector2, slot: int) -> void:
 	}
 
 
+func _record_guardian_hit_reaction(point: Vector2) -> void:
+	var nearest_slot: int = -1
+	var nearest_distance: float = INF
+	for slot: int in range(world.team.size()):
+		var guardian: Dictionary = _guardian_for_slot(slot)
+		var distance: float = _guardian_position(slot, guardian).distance_to(point)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_slot = slot
+	if nearest_slot < 0 or nearest_distance > 72.0:
+		return
+	var guardian: Dictionary = _guardian_for_slot(nearest_slot)
+	var origin: Vector2 = _guardian_position(nearest_slot, guardian)
+	var incoming: Vector2 = Vector2.UP
+	var nearest_enemy_distance: float = 96.0
+	for enemy: Dictionary in world.enemies:
+		if float(enemy.get("hp", 0.0)) <= 0.0:
+			continue
+		var enemy_offset: Vector2 = _enemy_world_position(enemy) - origin
+		if enemy_offset.length() <= nearest_enemy_distance:
+			nearest_enemy_distance = enemy_offset.length()
+			incoming = enemy_offset.normalized() if not enemy_offset.is_zero_approx() else Vector2.UP
+	var identity: String = _guardian_identity(guardian, nearest_slot)
+	guardian_hit_reactions[identity] = {
+		"life": 0.24,
+		"duration": 0.24,
+		"direction": incoming.normalized() if not incoming.is_zero_approx() else Vector2.UP
+	}
+
+
 func _attack_unit_for_tint(tint: Color) -> String:
 	if world == null:
 		return ""
@@ -686,13 +727,6 @@ func _record_attack_impact(kind: String, point: Vector2, tint: Color) -> void:
 
 
 func _attacker_direction(family: String, point: Vector2) -> Vector2:
-	if family == "sentinel" and bool(world.get("manual_tree_control")):
-		var controlled_slot: int = int(world.call("_controlled_guardian_slot")) if world.has_method("_controlled_guardian_slot") else -1
-		if controlled_slot >= 0 and controlled_slot < world.team.size():
-			var preview: Dictionary = world.get_manual_aim_preview(controlled_slot)
-			var manual_direction: Vector2 = preview.get("direction", Vector2.RIGHT)
-			if not manual_direction.is_zero_approx():
-				return manual_direction
 	var nearest_direction: Vector2 = Vector2.RIGHT
 	var nearest_distance: float = INF
 	for slot: int in range(world.team.size()):
@@ -734,6 +768,8 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	if kind in ["guard_break", "guard_return"]:
 		labels.append({"p": point + Vector2(-28, -50), "velocity": Vector2(0, -10), "life": 1.0, "text": "RETIRADA" if kind == "guard_break" else "GUARDIA LISTA", "color": Color("e5c27d")})
 	if kind == "guard_hit":
+		if not reduced_motion:
+			_record_guardian_hit_reaction(point)
 		pulses.append({"p": point, "life": 0.3, "color": Color("b9dcd6"), "kind": "defense", "radius": 20, "sector": 0})
 	if kind in ["interrupt", "combo"]:
 		if labels.size() >= 32:
@@ -1014,7 +1050,8 @@ func _draw_hero(slot: int) -> void:
 	var guardian: Dictionary = _guardian_for_slot(slot)
 	var identity: String = _guardian_identity(guardian, slot)
 	var base: Vector2 = _guardian_position(slot, guardian)
-	var active: bool = bool(world.get("manual_tree_control")) and identity == str(world.get("controlled_guardian_instance_id"))
+	var selected_id: String = str(latest_status.get("selected_guardian_instance_id", ""))
+	var active: bool = bool(world.get("manual_tree_control")) and not selected_id.is_empty() and identity == selected_id
 	var boosts: Array = world.get("hero_damage_boost_timers")
 	if slot < boosts.size() and float(boosts[slot]) > 0:
 		draw_arc(base, 25, 0, TAU, 24, Color("e8cf87"), 2, true)
@@ -1034,13 +1071,41 @@ func _draw_hero(slot: int) -> void:
 	var p := base + Vector2(0, roundf(bob))
 	var windup: float = _guardian_windup_progress(guardian, active)
 	var aim_direction: Vector2 = _guardian_attack_direction(guardian, base, active)
-	if painted_art and _draw_painted_actor(key, p, 67.0, identity, Color.WHITE, active):
+	var visual_scale: Vector2 = Vector2.ONE
+	var visual_offset: Vector2 = Vector2.ZERO
+	var danger_amount: float = _guardian_danger_amount(guardian)
+	var hit_reaction: Dictionary = guardian_hit_reactions.get(identity, {})
+	var hit_duration: float = maxf(0.01, float(hit_reaction.get("duration", 0.24)))
+	var hit_strength: float = clampf(float(hit_reaction.get("life", 0.0)) / hit_duration, 0.0, 1.0)
+	if not reduced_motion:
+		var breath: float = sin(clock * 2.55 + float(slot) * 1.85)
+		visual_scale = Vector2(1.0 + breath * 0.008, 1.0 + breath * 0.014)
+		visual_offset -= aim_direction.normalized() * (1.6 * windup)
+		visual_scale.y += 0.012 * windup
+		visual_scale.y -= 0.02 * danger_amount
+		visual_offset.y += danger_amount * (1.2 + sin(clock * 11.0 + float(slot)) * 0.65)
+		if hit_strength > 0.0:
+			var incoming: Vector2 = hit_reaction.get("direction", Vector2.UP)
+			visual_offset -= incoming * 3.4 * hit_strength
+			visual_scale.x += 0.014 * hit_strength
+			visual_scale.y -= 0.012 * hit_strength
+	if painted_art and _draw_painted_actor(key, p, 67.0, identity, Color.WHITE, active, visual_scale, visual_offset):
+		_draw_guardian_hit_outline(base, hit_strength)
 		if active:
 			_draw_manual_selection_ring(base)
 		_draw_guardian_windup(key, base, aim_direction, windup)
 		_draw_guardian_state_overlay(guardian, base, identity)
 		return
-	draw_set_transform(p, 0, Vector2.ONE * 1.14)
+	var vector_attack_offset: Vector2 = Vector2.ZERO
+	if not reduced_motion:
+		var attack_cue: Dictionary = guardian_attack_cues.get(identity, {})
+		if not attack_cue.is_empty():
+			var cue_duration: float = maxf(0.01, float(attack_cue.get("duration", ATTACK_CUE_DURATION)))
+			var cue_progress: float = 1.0 - clampf(float(attack_cue.get("life", 0.0)) / cue_duration, 0.0, 1.0)
+			var recoil: float = -2.6 * smoothstep(0.0, 0.22, cue_progress) if cue_progress < 0.22 else lerpf(-2.6, 0.9, smoothstep(0.22, 1.0, cue_progress))
+			vector_attack_offset = Vector2(attack_cue.get("direction", aim_direction)) * recoil
+	var body_scale: Vector2 = Vector2(1.14 * visual_scale.x, 1.14 * visual_scale.y)
+	draw_set_transform(p + visual_offset + vector_attack_offset, 0, body_scale)
 	p = Vector2.ZERO
 	draw_arc(Vector2(0, 3), 19, 0, TAU, 20, Color("d2c397"), 2, true)
 	_poly([Vector2(-13, 8), Vector2(-17, -7), Vector2(-11, -26), Vector2(-8, -34), Vector2(6, -35), Vector2(13, -25), Vector2(17, 7)], Color("26392f"))
@@ -1077,9 +1142,16 @@ func _draw_hero(slot: int) -> void:
 		_poly([p + Vector2(12, -5), p + Vector2(12, -23), p + Vector2(14, -29), p + Vector2(17, -23), p + Vector2(16, -5)], Color("dde6de"))
 		draw_line(p + Vector2(14, -24), p + Vector2(14, -6), Color("a9c9c7"), 1, true)
 
-	draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
-	draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
+	var blink_phase: float = fposmod(clock + float(slot) * 1.85 + 0.8, 4.8)
+	var blinking: bool = not reduced_motion and blink_phase < 0.12
+	if blinking:
+		draw_line(p + Vector2(-4, -22), p + Vector2(-1, -22), Color("26392f"), 1.5, true)
+		draw_line(p + Vector2(2, -22), p + Vector2(5, -22), Color("26392f"), 1.5, true)
+	else:
+		draw_rect(Rect2(p + Vector2(-3, -23), Vector2(2, 2)), Color("26392f"))
+		draw_rect(Rect2(p + Vector2(3, -23), Vector2(2, 2)), Color("26392f"))
 	draw_set_transform(Vector2.ZERO)
+	_draw_guardian_hit_outline(base, hit_strength)
 	if active:
 		_draw_manual_selection_ring(base)
 	_draw_guardian_windup(key, base, aim_direction, windup)
@@ -1088,14 +1160,29 @@ func _draw_hero(slot: int) -> void:
 
 func _guardian_attack_direction(guardian: Dictionary, base: Vector2, active: bool) -> Vector2:
 	var target: Vector2 = base + hero_motion_direction.get(_guardian_identity(guardian, int(guardian.get("slot", -1))), Vector2.UP)
-	if active and bool(world.get("manual_aim_valid")):
-		target = world.get("manual_aim_world_position")
-	else:
-		var enemy: Dictionary = _enemy_by_id(int(guardian.get("target_id", -1)))
-		if not enemy.is_empty():
-			target = _enemy_world_position(enemy)
+	var enemy: Dictionary = _enemy_by_id(int(guardian.get("target_id", -1)))
+	if not enemy.is_empty():
+		target = _enemy_world_position(enemy)
 	var direction: Vector2 = base.direction_to(target)
 	return direction if not direction.is_zero_approx() else Vector2.UP
+
+
+func _guardian_danger_amount(guardian: Dictionary) -> float:
+	var state: String = str(guardian.get("state", ""))
+	var target_threat: Variant = guardian.get("target_threat", {})
+	if bool(target_threat.get("active", false)) or state in ["STALLED", "GUARD_BROKEN"]:
+		return 1.0
+	var guard_max: float = float(guardian.get("guard_max", 0.0))
+	if guard_max <= 0.0:
+		return 0.0
+	var guard_fraction: float = clampf(float(guardian.get("guard", guard_max)) / guard_max, 0.0, 1.0)
+	return clampf((0.30 - guard_fraction) / 0.30, 0.0, 1.0)
+
+
+func _draw_guardian_hit_outline(base: Vector2, strength: float) -> void:
+	if strength <= 0.05:
+		return
+	draw_arc(base + Vector2(0, -14), 22.0, -PI * 0.92, PI * 0.92, 24, Color("f2dfb2", 0.58 * strength), 1.4, true)
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var p := CENTER + Vector2.from_angle(float(enemy.angle)) * float(enemy.distance)
@@ -1684,8 +1771,7 @@ func _draw_sanctuary_edges() -> void:
 	_poly([shrine + Vector2(0, -60), shrine + Vector2(0, -12), shrine + Vector2(-13, -35)], Color("bad8c9"))
 
 func _draw_manual_selection_ring(base: Vector2) -> void:
-	var firing: bool = bool(world.get("manual_firing"))
-	var tint: Color = Color("ffe29c") if firing else Color("a9d9be")
+	var tint: Color = Color("b9d8c0")
 	_ellipse(base + Vector2(0, 8), Vector2(29, 12), Color(tint, 0.12))
 	draw_arc(base + Vector2(0, 6), 29, 0.1, TAU - 0.1, 40, Color(tint, 0.95), 2.5, true)
 	for side: int in range(4):
@@ -1693,72 +1779,32 @@ func _draw_manual_selection_ring(base: Vector2) -> void:
 		draw_line(base + Vector2(0, 6) + direction * 31, base + Vector2(0, 6) + direction * 37, tint, 2, true)
 
 func _draw_manual_control_overlay() -> void:
-	if not bool(world.get("manual_tree_control")) or not bool(world.get("manual_aim_valid")):
+	if not bool(world.get("manual_tree_control")) or not world.has_method("get_tree_aim_preview"):
 		return
-	var selected_id: String = str(world.get("controlled_guardian_instance_id"))
-	var slot: int = -1
-	var roster: Variant = world.get("roster_instances")
-	if roster is Array:
-		for index: int in range(roster.size()):
-			if str(roster[index].get("roster_instance_id", "")) == selected_id:
-				slot = index
-				break
-	if slot < 0 or not world.has_method("_slot_position"):
-		return
-	var preview: Dictionary = world.get_manual_aim_preview(slot)
+	var preview: Dictionary = world.call("get_tree_aim_preview")
 	if preview.is_empty():
 		return
-	var attack_origin: Vector2 = preview.get("origin", world._slot_position(slot))
-	var draw_origin: Vector2 = attack_origin
-	var requested: Vector2 = preview.get("requested", world.get("manual_aim_world_position"))
-	var endpoint: Vector2 = preview.get("effective", requested)
-	var direction: Vector2 = preview.get("direction", Vector2.UP)
-	if direction.is_zero_approx():
-		direction = Vector2.UP
-	var units: Variant = world.get("unit_defs")
-	var unit_id: String = str(world.team[slot])
-	var definition: Dictionary = units.get(unit_id, {}) if units is Dictionary else {}
-	var attack_range: float = maxf(1.0, float(preview.get("range", definition.get("range", 180.0))))
+	var attack_origin: Vector2 = preview.get("origin", CENTER + Vector2(0, -36))
+	var attack_range: float = maxf(1.0, float(preview.get("range", 300.0)))
 	var in_range: bool = bool(preview.get("in_range", false))
-	var tint: Color = Color(str(definition.get("color", "f0dfaa")))
-	var active_tint: Color = tint if in_range else Color("e98576")
-	# Marcas de interfaz (no áreas de daño): conservan un tamaño legible al alejar la cámara.
+	var valid: bool = bool(preview.get("valid", false))
+	var tint: Color = Color("e3b15b")
+	# Indicadores de lectura, no hitboxes: el árbol conserva su origen y rango propios.
 	var ui: float = _ui_scale()
-	# Origen real del disparo: se distingue del punto pedido y del borde de alcance.
 	var origin_ring: float = 9.0 * ui
 	draw_circle(attack_origin, origin_ring, Color(tint, 0.16), true, -1, true)
 	draw_arc(attack_origin, origin_ring, 0, TAU, 24, Color(tint, 0.92), 1.8 * ui, true)
 	_poly([attack_origin + Vector2(0, -4.5 * ui), attack_origin + Vector2(4.5 * ui, 0), attack_origin + Vector2(0, 4.5 * ui), attack_origin + Vector2(-4.5 * ui, 0)], Color(tint, 0.95))
-	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.10), 1.2 * ui, true)
-	draw_dashed_line(draw_origin, endpoint, Color(tint, 0.62), 2.0 * ui, 10.0 * ui, 8.0 * ui)
+	draw_arc(attack_origin, attack_range, 0, TAU, 64, Color(tint, 0.18), 1.2 * ui, true)
+	if not valid:
+		return
+	var requested: Vector2 = preview.get("requested_position", world.get("manual_aim_world_position"))
+	var endpoint: Vector2 = preview.get("resolved_position", requested)
+	draw_dashed_line(attack_origin, endpoint, Color(tint, 0.72), 2.0 * ui, 10.0 * ui, 8.0 * ui)
 	if not in_range:
 		draw_dashed_line(endpoint, requested, Color("e98576", 0.72), 2.0 * ui, 7.0 * ui, 6.0 * ui)
-	if str(definition.get("attack_kind", "ranged")) == "melee":
-		var base_angle: float = direction.angle()
-		var melee_splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
-		var fallback_half_angle: float = minf(PI * 0.48, MANUAL_MELEE_HALF_ANGLE + atan2(melee_splash_radius, attack_range))
-		var half_angle: float = clampf(float(preview.get("melee_half_angle", fallback_half_angle)), 0.0, PI * 0.48)
-		var wedge := PackedVector2Array([attack_origin])
-		for index: int in range(25):
-			var angle: float = base_angle - half_angle + (half_angle * 2.0) * float(index) / 24.0
-			wedge.append(attack_origin + Vector2.from_angle(angle) * attack_range)
-		draw_colored_polygon(wedge, Color(tint, 0.10 if in_range else 0.04))
-		draw_arc(attack_origin, attack_range, base_angle - half_angle, base_angle + half_angle, 32, Color(tint, 0.72), 2 * ui, true)
-	elif unit_id == "mage":
-		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", definition.get("splash", 0.0))))
-		if splash_radius > 0.0:
-			draw_circle(endpoint, splash_radius, Color(tint, 0.12 if in_range else 0.05), true, -1, true)
-			draw_arc(endpoint, splash_radius, 0, TAU, 48, Color(tint, 0.92), 2.4 * ui, true)
-			draw_arc(endpoint, splash_radius * 0.72, 0, TAU, 40, Color(tint, 0.42), 1.2 * ui, true)
-	else:
-		var impact_width: float = (9.0 if unit_id == "archer" else 14.0) * ui
-		draw_line(endpoint - direction.orthogonal() * impact_width, endpoint + direction.orthogonal() * impact_width, active_tint, 3.0 * ui, true)
-		var splash_radius: float = maxf(0.0, float(preview.get("splash_radius", 0.0)))
-		if splash_radius > 0.0:
-			draw_circle(endpoint, splash_radius, Color(tint, 0.09 if in_range else 0.04), true, -1, true)
-			draw_arc(endpoint, splash_radius, 0.0, TAU, 32, Color(tint, 0.76), 1.8 * ui, true)
 	# Punto pedido siempre visible; si está fuera de alcance queda separado del impacto posible.
-	var reticle_color: Color = Color("fff3d0") if in_range else Color("ff9e88")
+	var reticle_color: Color = tint if in_range else Color("ff9e88")
 	var reticle_radius: float = 9.0 * ui
 	var reticle_gap: float = 7.0 * ui
 	var reticle_tip: float = 15.0 * ui

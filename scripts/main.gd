@@ -39,6 +39,7 @@ var active_sanctuary_id: String = "glade"
 var defense_mode: String = "tree"
 var deployment_mode: String = "defender"
 var runtime_profile_id: String = "squad14"
+var combat_profile_id: String = "tree_command_20"
 var guardian_capacity: int = 2
 var selected_roster: Array[Dictionary] = []
 var arena_camera: Control
@@ -832,6 +833,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	arena.custom_minimum_size.y = 240 if portrait else (0 if compact else 280)
 	stage.add_child(arena)
+	arena.connect("guardian_selected", _on_arena_guardian_selected)
 	battle = existing_battle if reuse else load("res://scripts/battle.gd").new()
 	arena.add_child(battle)
 	arena.bind_world(battle, true)
@@ -848,7 +850,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
 	_install_run_progression_ui(stage)
-	_sync_run_controlled_guardian()
+	_sync_run_selected_guardian()
 	if not reuse:
 		battle.start_battle()
 	_resize_battle.call_deferred(arena)
@@ -865,9 +867,12 @@ func _battle_config_for_run() -> Dictionary:
 		"talents": talents.duplicate(),
 		"equipment": equipment.duplicate(),
 		"defense_mode": "tree",
-		"tree_addons": tree_addons,
-		"addon_loadout": addon_loadout.duplicate(),
+		"combat_profile_id": combat_profile_id,
+		"tree_addons": false,
+		"addon_loadout": [],
 		"manual_tree_control": true,
+		"guardian_auto_attacks_enabled": true,
+		"selected_guardian_instance_id": str(selected_roster[0].get("roster_instance_id", "")) if not selected_roster.is_empty() else "",
 		"scenario_id": str(sanctuary.get("scenario_id", "iteration_16_horde")),
 		"scenario_file": _scenario_file(),
 		"runtime_profile_id": "squad14",
@@ -877,6 +882,10 @@ func _battle_config_for_run() -> Dictionary:
 		"roster": selected_roster.duplicate(true)
 	}
 	config.merge(run_item_snapshot.duplicate(true), true)
+	# Iteration 20 ignores legacy sprout loadouts for this run without rewriting the save.
+	config["combat_profile_id"] = combat_profile_id
+	config["tree_addons"] = false
+	config["addon_loadout"] = []
 	return config
 
 func _set_full_bleed(enabled: bool) -> void:
@@ -1579,16 +1588,24 @@ func _on_run_guardian_selected(instance_id: String) -> void:
 	if _roster_index_for_id(instance_id) < 0:
 		return
 	run_hud_selected_instance_id = instance_id
-	_sync_run_controlled_guardian()
+	_sync_run_selected_guardian()
 
 
-func _sync_run_controlled_guardian() -> void:
-	if not _is_defender_run() or not is_instance_valid(battle) or not battle.has_method("set_controlled_guardian"):
+func _sync_run_selected_guardian() -> void:
+	if not _is_defender_run() or not is_instance_valid(battle) or not battle.has_method("set_selected_guardian"):
 		return
 	if _roster_index_for_id(run_hud_selected_instance_id) < 0 and not selected_roster.is_empty():
 		run_hud_selected_instance_id = str(selected_roster[0].get("roster_instance_id", ""))
 	if not run_hud_selected_instance_id.is_empty():
-		battle.call("set_controlled_guardian", run_hud_selected_instance_id)
+		battle.call("set_selected_guardian", run_hud_selected_instance_id)
+		_on_status(battle.get_status())
+
+
+func _on_arena_guardian_selected(instance_id: String) -> void:
+	if not _is_defender_run() or _roster_index_for_id(instance_id) < 0 or not is_instance_valid(run_hud):
+		return
+	if run_hud.has_method("select_guardian"):
+		run_hud.call("select_guardian", instance_id)
 
 
 func _request_run_ability(instance_id: String, ability_id: String) -> void:
@@ -1660,6 +1677,7 @@ func _update_run_progression_ui(status: Dictionary) -> void:
 		composed_status["roster_instances"] = selected_roster.duplicate(true)
 		if not run_hud_selected_instance_id.is_empty():
 			composed_status["selected_instance_id"] = run_hud_selected_instance_id
+			composed_status["selected_guardian_instance_id"] = run_hud_selected_instance_id
 		run_hud.call("update_state", composed_status)
 	if is_instance_valid(run_choice_panel):
 		var choice: Variant = progression.get("current_choice", status.get("current_choice", {}))
@@ -2256,9 +2274,9 @@ func _show_help() -> void:
 	var dialog: AcceptDialog = AcceptDialog.new()
 	dialog.title = "Cómo jugar"
 	if screen == "battle":
-		dialog.dialog_text = "APUNTAR Y CAMBIAR\nToca o arrastra sobre la arena para elegir dónde atacar. El guardián activo dispara con su propio ritmo. Toca otro retrato o usa Q/E para cambiar; el foco permanece al cambiar.\n\nPODERES Y MEJORAS\nUsa 1 o 2 para activar los poderes del guardián activo. La experiencia es compartida. Cuando aparezca una carta, el combate se detiene hasta elegir una mejora u omitirla.\n\nEL ÁRBOL\nR activa la emergencia cuando está disponible. Las amenazas pueden llegar desde varios lados; cambia de guardián y mueve tu apuntado para responder.\n\nPAUSA\nLa pausa detiene combate y recargas. Desde ahí puedes ajustar sonido y movimiento, volver a esta ayuda o abandonar la defensa."
+		dialog.dialog_text = "APUNTAR Y GUARDIANES\nMueve el cursor o toca/arrastra para apuntar el básico del árbol. Los básicos de todos los guardianes atacan solos. Toca un guardián en la arena o un retrato, o usa Q/E, para elegir quién recibe tus poderes; esa elección no detiene los demás ataques.\n\nPODERES Y MEJORAS\nUsa 1 o 2 para activar los poderes del guardián elegido. La experiencia es compartida. Cuando aparezca una carta, el combate se detiene hasta elegir una mejora u omitirla.\n\nEMERGENCIA DEL ÁRBOL\nR activa el empuje de emergencia, separado del básico apuntado del árbol.\n\nPAUSA\nLa pausa detiene combate y recargas. Desde ahí puedes ajustar sonido y movimiento, volver a esta ayuda o abandonar la defensa."
 	else:
-		dialog.dialog_text = "PREPARA EL EQUIPO\nElige dos o tres guardianes y revisa qué equipo lleva cada uno. El árbol es el centro que debes proteger.\n\nDURANTE LA DEFENSA\nToca o arrastra para orientar los ataques. Cambia de guardián para responder a las amenazas y activa sus poderes cuando ayuden.\n\nMEJORAS Y RECOMPENSA\nAl subir de nivel, el combate se pausa para que elijas una mejora. Al ganar o caer, el resultado explica lo ocurrido y guarda la recompensa que corresponda."
+		dialog.dialog_text = "PREPARA EL EQUIPO\nElige dos o tres guardianes y revisa qué equipo lleva cada uno. El árbol es el centro que debes proteger.\n\nDURANTE LA DEFENSA\nOrienta el básico del árbol con cursor o dedo; los guardianes atacan solos. Seleccionar un guardián cambia sus poderes. La emergencia del árbol se activa aparte con R.\n\nMEJORAS Y RECOMPENSA\nAl subir de nivel, el combate se pausa para que elijas una mejora. Al ganar o caer, el resultado explica lo ocurrido y guarda la recompensa que corresponda."
 
 	add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
@@ -2317,7 +2335,7 @@ func _capture_aim_at_threat() -> void:
 	var best_distance: float = INF
 	for entry: Dictionary in selected_roster:
 		var instance_id: String = str(entry.get("roster_instance_id", ""))
-		if not battle.set_controlled_guardian(instance_id):
+		if not battle.set_selected_guardian(instance_id):
 			continue
 		for enemy: Dictionary in battle.enemies:
 			if float(enemy.get("hp", 0.0)) <= 0.0:
@@ -2327,7 +2345,8 @@ func _capture_aim_at_threat() -> void:
 			if distance >= best_distance:
 				continue
 			battle.set_manual_aim(point, false)
-			if bool(battle.get_manual_aim_preview().get("in_range", false)):
+			var preview: Dictionary = battle.get_tree_aim_preview() if battle.has_method("get_tree_aim_preview") else battle.get_manual_aim_preview()
+			if bool(preview.get("in_range", false)):
 				best_instance = instance_id
 				best_point = point
 				best_distance = distance
@@ -2335,7 +2354,7 @@ func _capture_aim_at_threat() -> void:
 		return
 	if best_instance != run_hud_selected_instance_id:
 		run_hud_selected_instance_id = best_instance
-		_sync_run_controlled_guardian()
+		_sync_run_selected_guardian()
 	battle.set_manual_aim(best_point, true)
 
 

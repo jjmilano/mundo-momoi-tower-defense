@@ -1,6 +1,9 @@
 extends Control
 ## Cámara de presentación. Las posiciones del combate permanecen en su mundo.
 const CENTER := Vector2(450, 350)
+const GUARDIAN_SELECT_RADIUS := 34.0
+const GESTURE_THRESHOLD := 13.0
+signal guardian_selected(instance_id: String)
 var world: Node2D
 var interactive: bool = true
 var pan := Vector2.ZERO
@@ -9,6 +12,7 @@ var pressed: bool = false
 var dragged: bool = false
 var press_point := Vector2.ZERO
 var last_point := Vector2.ZERO
+var pending_guardian_id := ""
 
 func _ready() -> void:
 	clip_contents = true
@@ -86,12 +90,38 @@ func _set_manual_aim_from_view(view_position: Vector2, firing: bool) -> void:
 	var world_point: Vector2 = world.to_local(canvas_point)
 	world.set_manual_aim(world_point, firing)
 
+
+func _guardian_at_view_position(view_position: Vector2) -> String:
+	if not is_instance_valid(world) or not world.has_method("_slot_position"):
+		return ""
+	var roster: Variant = world.get("roster_instances")
+	if not roster is Array:
+		return ""
+	var world_point: Vector2 = world.to_local(get_global_transform() * view_position)
+	var selected_id := ""
+	var nearest_distance: float = GUARDIAN_SELECT_RADIUS
+	for slot: int in range(roster.size()):
+		if not roster[slot] is Dictionary:
+			continue
+		var instance_id: String = str(roster[slot].get("roster_instance_id", ""))
+		if instance_id.is_empty():
+			continue
+		var anchor_value: Variant = world.call("_slot_position", slot)
+		if not anchor_value is Vector2:
+			continue
+		var distance: float = world_point.distance_to(anchor_value)
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			selected_id = instance_id
+	return selected_id
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if _manual_tree_control_enabled():
 			world.set_manual_aim(world.get("manual_aim_world_position"), false)
 		pressed = false
 		dragged = false
+		pending_guardian_id = ""
 
 func _gui_input(event: InputEvent) -> void:
 	# Godot emula ratón desde el toque: procesar un solo flujo evita doble ataque.
@@ -99,17 +129,31 @@ func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				pressed = true
+				dragged = false
 				press_point = event.position
 				last_point = event.position
-				_set_manual_aim_from_view(event.position, true)
+				pending_guardian_id = _guardian_at_view_position(event.position)
+				if pending_guardian_id.is_empty():
+					_set_manual_aim_from_view(event.position, true)
 			else:
 				pressed = false
-				# A tap sets a lasting aim point; the hero keeps its normal cadence there.
-				_set_manual_aim_from_view(event.position, true)
+				if not pending_guardian_id.is_empty() and event.position.distance_to(press_point) <= GESTURE_THRESHOLD:
+					# Selecting a model changes only the power recipient; it preserves the tree aim.
+					guardian_selected.emit(pending_guardian_id)
+				else:
+					# An arena tap sets a lasting tree aim; the basic keeps its own cadence.
+					_set_manual_aim_from_view(event.position, true)
+				pending_guardian_id = ""
 			accept_event()
 		elif event is InputEventMouseMotion:
-			var firing: bool = pressed or bool(world.get("manual_firing"))
-			_set_manual_aim_from_view(event.position, firing)
+			if pressed:
+				if not dragged and event.position.distance_to(press_point) > GESTURE_THRESHOLD:
+					dragged = true
+					pending_guardian_id = ""
+				if dragged:
+					_set_manual_aim_from_view(event.position, true)
+			else:
+				_set_manual_aim_from_view(event.position, bool(world.get("manual_firing")))
 			last_point = event.position
 			accept_event()
 		return
