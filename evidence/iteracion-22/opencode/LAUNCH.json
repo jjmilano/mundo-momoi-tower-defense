@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-02",
+  "process_id": 53848,
+  "session": "ses_e619eeb2fffeHKhe8EaSNdEZn6",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "cwd": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi",
+  "handoff_commit": "fd0e60e",
+  "handoff": "docs/HANDOFF_22_OPENCODE.md",
+  "state": "docs/ESTADO_HANDOFF_22.md",
+  "writers_released": true,
+  "receipt": "step_start and read/shell completed events observed",
+  "status_receipt": "running; phase A_inventory_and_audit; worker verified cwd/Git and ownership",
+  "followup_automation": "cierre-visual22-de-opencode-en-mundo-momoi",
+  "drive_handoff": "1MUMtiKtTbVv0I2yjr4skJVp69d1_vujP",
+  "publication_allowed_for_worker": false
+}
