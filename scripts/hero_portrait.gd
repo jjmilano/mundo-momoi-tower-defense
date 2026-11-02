@@ -11,6 +11,11 @@ var hero_id: String = "archer":
 		queue_redraw()
 var portrait_texture: Texture2D
 static var texture_cache: Dictionary = {}
+const PORTRAIT_PNG: Dictionary = {
+	"archer": "res://assets/iteration14/portraits/archer.png",
+	"mage": "res://assets/iteration14/portraits/mage.png",
+	"sentinel": "res://assets/iteration14/portraits/sentinel.png"
+}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -26,29 +31,24 @@ func _load_portrait() -> void:
 	if texture_cache.has(hero_id):
 		portrait_texture = texture_cache[hero_id]
 		return
-	var source: String = "res://assets/portraits/%s.svg" % hero_id
-	if ResourceLoader.exists(source):
+	# Los PNG de personaje tienen prioridad sobre el SVG provisional de la interfaz.
+	for source: String in [str(PORTRAIT_PNG.get(hero_id, "")), "res://assets/portraits/%s.svg" % hero_id]:
+		if source.is_empty() or not ResourceLoader.exists(source):
+			continue
 		var imported: Resource = load(source)
 		if imported is Texture2D:
 			portrait_texture = imported
 			texture_cache[hero_id] = portrait_texture
 			return
-	if not FileAccess.file_exists(source):
-		portrait_texture = null
-		return
-	# Rasterizar el SVG una sola vez permite usarlo antes de un import de editor.
-	var artwork: Image = Image.new()
-	var error: Error = artwork.load_svg_from_string(FileAccess.get_file_as_string(source), 2.0)
-	if error != OK:
-		portrait_texture = null
-		return
-	portrait_texture = ImageTexture.create_from_image(artwork)
-	texture_cache[hero_id] = portrait_texture
+	portrait_texture = null
+	texture_cache[hero_id] = null
 
 func _draw() -> void:
 	if portrait_texture == null or size.x <= 0 or size.y <= 0:
 		return
-	var source_size: Vector2 = Vector2(280, 320)
+	var source_size: Vector2 = portrait_texture.get_size()
+	if source_size.x <= 0.0 or source_size.y <= 0.0:
+		return
 	var ratio: float = minf(size.x / source_size.x, size.y / source_size.y)
 	var dimensions: Vector2 = source_size * ratio
 	var destination: Rect2 = Rect2((size - dimensions) * 0.5, dimensions)

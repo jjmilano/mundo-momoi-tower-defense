@@ -1,6 +1,6 @@
 # Economía 22 — chatarra segura y mercado
 
-**Estado:** implementación local del backend, pendiente de integración visual y revisión de gameplay. No cambia el esquema principal del perfil ni sustituye la economía publicada.
+**Estado:** backend local integrado en la interfaz22 de Armería. La revisión visual y humana sigue pendiente; no cambia el esquema principal del perfil ni sustituye la economía publicada.
 
 ## Chatarra
 
@@ -22,12 +22,20 @@ El precio es al menos tres veces el valor de venta de la pieza; en el catálogo 
 
 `refresh_market(transaction_id)` consume un crédito que se concede junto con el commit de cada nueva defensa aceptada por `award_run_result`. El callback llega al cerrar una defensa; abandonar usa otro flujo y no concede crédito. Repetir el mismo resultado no vuelve a dar crédito. Sin crédito, el refresh devuelve `requires_completed_defense`; consumirlo rota las ofertas y limpia las marcas de compra del ciclo. Los créditos no se compran con luz.
 
+## Integración UI 22
+
+La chatarra vive en la página Equipo como acción contextual: `Revisar` llama a `preview_junk_sale()`, muestra piezas y retorno y exige `Confirmar venta` o `Cancelar`. La confirmación usa `sell_junk_items(ids, transaction_id)` con el lote mostrado; un fallo o un cambio de inventario no vende parcialmente.
+
+El mercado es una sección plegable de la Armería. Muestra las cuatro ofertas de `market_offers()`, el precio y los estados comprado/sin saldo; `purchase_market_offer()` se llama desde el botón con un transaction_id nuevo por intento. `refresh_market()` solo aparece cuando `data.market.refresh_credits > 0`. No hay moneda premium, reloj ficticio ni tienda online.
+
+`tests/iteration_22_refuge.gd` ejerce la interfaz con clics reales y perfil temporal: 29 checks PASS. Cubre cambio de guardián y ranura, compra con descuento exacto, una sola pieza añadida, oferta marcada, propuesta de chatarra, cancelación sin cambios y confirmación con retorno y retirada exactos. No demuestra que la economía sea divertida.
+
 ## Compatibilidad y pruebas
 
 El perfil agrega un bloque `market` versionado y validado, sin incrementar `SCHEMA_VERSION`. Perfiles anteriores sin ese bloque siguen siendo válidos; `_migrate_profile()` añade cuatro ofertas iniciales y cero créditos. Los recibos de compra/refresh viven en ese bloque y los recibos de venta, en el inventario ya existente.
 
 La suite sin UI `tests/iteration_22_economy.gd` cubre duplicados y piezas protegidas, rareza alta, affixes, gem/socket, rango/mejora, venta agrupada, selección obsoleta, replays y conflictos, balance insuficiente, compras de una sola vez, refresh limitado por defensas, persistencia, guardados anteriores y rollback ante error de commit. El resultado verificado y las regresiones relevantes quedan registrados en el cierre de esta iteración.
 
-La selección segura y los precios son reglas iniciales para revisar dentro del HUD nuevo. La suite sin interfaz pasó **55/55 checks**. Las regresiones de inventario **44/44**, economía heredada **21/21** y seguridad del guardado **29/29** también pasaron; la suite de seguridad emite el error de parseo esperado al crear un fixture JSON dañado, y termina con salida 0. Total revisado: **149 checks**. No se ejecutaron pruebas de interfaz ni validación humana de balance.
+La selección segura y los precios son reglas iniciales para revisar dentro del HUD nuevo. La suite sin interfaz pasó **55/55 checks**; la QA de interfaz22 pasó **29/29**. Las regresiones de inventario **44/44**, economía heredada **21/21**, armería17 **37/37**, forja16 **61/61** y seguridad del guardado **29/29** también pasaron; la suite de seguridad emite el error de parseo esperado al crear un fixture JSON dañado, y termina con salida 0. La validación humana de balance y comodidad sigue pendiente.
 
 La suite valida consistencia e idempotencia; no demuestra que la chatarra sea fácil de entender ni que la economía sea divertida.

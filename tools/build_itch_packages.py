@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--label", choices=("19", "20", "21"), default="19")
+    parser.add_argument("--label", choices=("19", "20", "21", "22"), default="19")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8-sig"))
@@ -53,7 +53,7 @@ def main():
             for name, path in sorted(entries.items()):
                 zipped.write(path, name)
             control_text = ("El árbol dispara hacia donde apuntas; todos los guardianes atacan solos.\n"
-                            "Selecciona un guardián con su retrato o Q/E para activar sus poderes.\n") if args.label in ("20", "21") else (
+                            "Selecciona un guardián con su retrato o Q/E para activar sus poderes.\n") if args.label in ("20", "21", "22") else (
                             "Defiende el árbol: toca o arrastra para apuntar; cambia de guardián con sus retratos o Q/E.\n")
             zipped.writestr("LEEME.txt", f"Mundo Momoi — prototipo {args.label}\n" + control_text +
                 "Poderes: botones inferiores o 1/2. Emergencia: R. Pausa: espacio.\n"

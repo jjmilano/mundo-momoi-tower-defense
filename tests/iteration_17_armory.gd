@@ -82,23 +82,15 @@ func _test_grid_and_operations() -> void:
 		app.free()
 		return
 	_check(grid.get_child_count() >= 100, "el grid muestra las 100 piezas compatibles (%d)" % grid.get_child_count())
-	_check(grid.columns == 2, "el grid usa dos columnas en el ancho de fixture")
-	var compare_button: Button = _find_button(body, "Comparar")
-	_check(compare_button != null, "la comparación se ofrece antes del grid")
-	_check(compare_button != null and compare_button.custom_minimum_size.y >= 44.0, "el control de comparación conserva un blanco táctil de 44 px")
+	_check(grid.columns == 3, "el grid usa tres columnas en el ancho de escritorio de la fixture")
+	var detail_panel: Control = body.find_child("ArmoryItemDetail", true, false) as Control
+	_check(detail_panel != null, "el detalle compacto explica la comparación antes del catálogo")
 	_check(_buttons_below_min_height(body, 44.0) == 0, "todos los controles y piezas cumplen el mínimo de 44 px")
-	_check(not _tree_contains_text(body, "Comparación"), "el detalle empieza plegado para dejar sitio al inventario")
+	_check(_tree_contains_text(body, "Equipar") or _tree_contains_text(body, "Equipado"), "el detalle visible ofrece la acción de equipo")
 	var first_recent: Button = grid.get_child(0) as Button
 	_check(str(app.get_meta("refuge_item_candidate_archer_bond", "")) == "reward:bulk-grid:99", "el orden reciente empieza por la última pieza adquirida")
 
-	app.set_meta("refuge_armory_inspector_expanded", true)
-	_rebuild_armory(ui, body)
-	grid = body.find_child("ArmoryGrid", true, false) as GridContainer
-	var comparison_label: Node = _find_text_node(body, "Comparación")
-	_check(comparison_label != null, "el inspector muestra comparación al abrirlo")
-	_check(comparison_label != null and grid != null and comparison_label.get_index() < grid.get_index(), "el inspector queda antes del catálogo de 100 piezas")
-	app.set_meta("refuge_armory_inspector_expanded", false)
-	_rebuild_armory(ui, body)
+	_check(detail_panel != null and _top_level_index(body, detail_panel) < grid.get_index(), "el detalle queda antes del catálogo de 100 piezas")
 	grid = body.find_child("ArmoryGrid", true, false) as GridContainer
 	first_recent = grid.get_child(0) as Button
 
@@ -133,7 +125,7 @@ func _test_grid_and_operations() -> void:
 		app.set_meta("refuge_item_candidate_archer_weapon", mage_weapon_id)
 		app.set_meta("refuge_armory_inspector_expanded", true)
 		_rebuild_armory(ui, body)
-		_check(_tree_contains_text(body, "no puede usar esta pieza"), "el inspector explica por qué no es compatible")
+		_check(_tree_contains_text(body, "no puede usarla"), "el inspector explica por qué no es compatible")
 
 	app.set_meta("refuge_item_slot_archer", "bond")
 	app.set_meta("refuge_armory_filter", "hero")
@@ -145,12 +137,12 @@ func _test_grid_and_operations() -> void:
 	_check(bool(equip.get("accepted", false)), "la pieza seleccionada se equipa")
 	app.set_meta("refuge_armory_scroll", 123.0)
 	_rebuild_armory(ui, body)
-	_check(_tree_contains_text(body, "Ya equipado"), "el inspector refleja la pieza equipada")
+	_check(_tree_contains_text(body, "Equipado"), "el inspector refleja la pieza equipada")
 	_check(float(app.get_meta("refuge_armory_scroll", -1.0)) == 123.0 and str(app.get_meta("refuge_item_candidate_archer_bond", "")) == "reward:bulk-grid:5", "el equipado conserva scroll y selección")
 	var unequip: Dictionary = store.unequip_item("archer", "bond", "armory-grid-unequip")
 	_check(bool(unequip.get("accepted", false)), "la pieza se retira")
 	_rebuild_armory(ui, body)
-	_check(not _tree_contains_text(body, "Ya equipado") and _tree_contains_text(body, "Equipar"), "el inspector vuelve a ofrecer equipar")
+	_check(not _tree_contains_text(body, "Equipado") and _tree_contains_text(body, "Equipar"), "el inspector vuelve a ofrecer equipar")
 	_check(float(app.get_meta("refuge_armory_scroll", -1.0)) == 123.0 and str(app.get_meta("refuge_item_candidate_archer_bond", "")) == "reward:bulk-grid:5", "retirar conserva scroll y selección")
 
 	app.set_meta("refuge_item_candidate_archer_bond", "reward:bulk-grid:1")
@@ -187,8 +179,8 @@ func _test_columns() -> void:
 	_check(int(ui.call("_armory_columns_for_width", 234.0)) == 1, "320 px usa una columna")
 	_check(int(ui.call("_armory_columns_for_width", 307.0)) == 2, "393 px usa dos columnas")
 	_check(int(ui.call("_armory_columns_for_width", 506.0)) == 3, "1440 px usa tres columnas")
-	_check(is_equal_approx(float(ui.call("_information_panel_width", 1440.0, "armory")), 560.0), "la armería ensancha su panel en escritorio")
-	_check(is_equal_approx(float(ui.call("_information_panel_width", 1440.0, "team")), 368.0), "las demás páginas conservan su ancho")
+	_check(is_equal_approx(float(ui.call("_information_panel_width", 1440.0, "armory")), 470.0), "la armería ensancha su panel en escritorio")
+	_check(is_equal_approx(float(ui.call("_information_panel_width", 1440.0, "team")), 390.0), "las demás páginas conservan su ancho")
 
 
 func _test_pattern_preview() -> void:
@@ -233,6 +225,13 @@ func _find_text_node(node: Node, needle: String) -> Node:
 		if found != null:
 			return found
 	return null
+
+
+func _top_level_index(body: Node, node: Node) -> int:
+	var current: Node = node
+	while current.get_parent() != null and current.get_parent() != body:
+		current = current.get_parent()
+	return current.get_index() if current.get_parent() == body else -1
 
 
 func _buttons_below_min_height(node: Node, minimum_height: float) -> int:
