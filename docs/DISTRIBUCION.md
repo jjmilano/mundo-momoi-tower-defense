@@ -1,14 +1,14 @@
-## Build local revisado — foco circular 20 (02/11/2026)
+## Alpha20 publicada — foco circular (02/11/2026)
 
 - Runtime revisado: `a31070c`, sobre el cierre de DeepSeek `db4c199`. Se corrigió además el tap/swipe de retratos con enrutamiento real del viewport; [revisión y límites](REVISION_20_COORDINACION.md).
 - Web y Windows exportados con salida0 a `exports/v20-focus-20261102-reviewed/`; fuente rastreada limpia. El exe arrancó cinco frames en headless con APPDATA aislado y salida0: solo prueba de arranque. Manifiesto SHA256 en `evidence/iteracion-20/coordinator-review/export-manifest.json`.
-- ZIP web y Windows preparados en `exports/itch-20-reviewed-20261102/`, con fuentes/licencias y `index.html` raíz. SHA256 y CRC comprobados; aún no subidos ni publicados.
-- El espacio de Ego usado para itch dejó de existir: `taskSpace(12)` devuelve not found y `listTaskSpaces()` devuelve lista vacía. Se detuvo la operación de navegador según su skill; no se creó otro espacio para eludir ese cierre. Se requiere que José reabra el navegador y autorice retomar allí. Itch mantiene19 mientras tanto.
+- ZIP web y Windows publicados desde `exports/itch-20-reviewed-20261102/`, con fuentes/licencias y `index.html` raíz. SHA256 y CRC comprobados. [Recibo, IDs, rollback y límites](PUBLICACION_20_ITCH.md).
+- José autorizó retomar la sesión. Subidas20 exitosas,19 oculto como respaldo. Recorrido público web observado: refugio, combate, cambio de guardián, mejora de nivel y pausa.
 
 ## Alpha compartible — itch.io (02/11/2026)
 
-- URL actual: https://jjmilano.itch.io/mundo-momoi. Corte 19, web y Windows, gratuito sin pagos. Público por enlace y sin indexación en catálogo; código de GitHub permanece privado.
-- Publicación, archivos y acceso anónimo leídos de vuelta; recorrido web parcial observado. [Registro y límites](DISTRIBUCION_ITCH_20.md). El combate 20 todavía no forma parte de estos paquetes.
+- URL actual: https://jjmilano.itch.io/mundo-momoi. Corte20, web y Windows, gratuito sin pagos. Público por enlace y sin indexación en catálogo; código de GitHub permanece privado.
+- Publicación, archivos y acceso anónimo leídos de vuelta; recorrido web parcial observado. [Registro y límites](PUBLICACION_20_ITCH.md). Balance con tres guardianes y móvil físico pendientes.
 - Sites histórico se conserva en la entrega 15. No se transfieren automáticamente guardados entre dominios.
 
 ## Trabajo local — iteración 19 (01/11/2026)

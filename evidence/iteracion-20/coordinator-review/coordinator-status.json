@@ -1,5 +1,5 @@
 {
-  "status": "reviewed_local",
+  "status": "published_reviewed_20",
   "date": "2026-11-02",
   "runtime_commit": "a31070ca5948ebcfbeea35fb015290cf53f1fbd8",
   "input_routing": "failed before fix, passed actual viewport mouse/touch/swipe after fix",
@@ -10,8 +10,13 @@
   "result19_repeat": "capture timeout, not counted as pass",
   "export_manifest": "evidence/iteracion-20/coordinator-review/export-manifest.json",
   "packages": "exports/itch-20-reviewed-20261102",
-  "publication20": false,
-  "public_version": 19,
-  "block": "Ego task space disappeared; listTaskSpaces empty, user browser resumption required",
-  "next": "resume authorized itch update in new explicit browser session; retain19backup; web verify"
+  "publication20": true,
+  "public_version": 20,
+  "itch_uploads": {"web": 20235221, "windows": 20235222},
+  "backup19": "hidden uploads 20232297 and 20232296 retained",
+  "anonymous_http": 200,
+  "web_evidence": "evidence/distribucion-itch-20-reviewed-20261102",
+  "drive_receipt": "16sBguIGd5B0nmMYwvjVHT3S38MM9NOWT",
+  "block": null,
+  "next": "balance pressure with three guardians; human full-run and physical mobile validation pending"
 }

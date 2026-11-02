@@ -1,5 +1,7 @@
 # Distribución de prueba — itch.io
 
+**Estado vigente: Alpha20 publicada y cargada desde la URL pública.** Ver [recibo de publicación20](PUBLICACION_20_ITCH.md): fuente revisada, IDs de archivos, respaldo19 y comprobaciones. Las secciones de preparación y bloqueo siguientes conservan el historial anterior; ya se resolvió el bloqueo de navegador con autorización de José.
+
 Fecha: 02/11/2026. José autoriza retomar itch.io para compartir el prototipo; conserva el código privado en GitHub. Esta entrega no exige cambiar de motor ni retirar la demo anterior de Sites.
 
 ## Preparación
