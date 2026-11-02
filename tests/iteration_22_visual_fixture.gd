@@ -66,6 +66,11 @@ func _run() -> void:
 	report["requested_viewport"] = [viewport_size.x, viewport_size.y]
 	report["tag"] = tag
 	_seed_inventory(app)
+	if _option("gems", "") == "populated":
+		var award: Dictionary = app.expedition.award_run_result("fixture22-gem-grant", {"won": false, "completed_waves": 1, "sanctuary_id": "glade"})
+		report["test_only_gem_award"] = bool(award.get("accepted", false))
+		if not bool(award.get("accepted", false)):
+			problems.append("no se pudo acreditar el fixture de gemas")
 	await _frames(3)
 
 	var page: String = _option("hub-page", "armory")

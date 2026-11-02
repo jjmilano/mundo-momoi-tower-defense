@@ -1,0 +1,58 @@
+{
+  "RefugeArmoryHeroNext": [
+    245.0,
+    124.639999389648,
+    44.0,
+    86.0
+  ],
+  "RefugeArmoryHeroPrev": [
+    23.0,
+    124.639999389648,
+    44.0,
+    86.0
+  ],
+  "RefugeArmorySlot_bond": [
+    159.0,
+    216.639999389648,
+    130.0,
+    80.0
+  ],
+  "RefugeArmorySlot_weapon": [
+    23.0,
+    216.639999389648,
+    129.0,
+    80.0
+  ],
+  "armory_art_size": 68.0,
+  "armory_card_size": [
+    266.0,
+    118.0
+  ],
+  "armory_cards_total": 5,
+  "armory_grid_columns": 1,
+  "armory_mode": "equipment",
+  "armory_visible_rows": 0,
+  "captured_sizes": {
+    "hub": [
+      320,
+      568
+    ]
+  },
+  "captures": [
+    "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-22/coordinator/320/hub-coord-320.png"
+  ],
+  "fixture_source": "test-only: tests/iteration_22_visual_fixture.gd",
+  "hub_page": "armory",
+  "panel_rect": [
+    8.0,
+    59.6399993896484,
+    304.0,
+    314.359985351563
+  ],
+  "problems": [],
+  "requested_viewport": [
+    320,
+    568
+  ],
+  "tag": "coord-320"
+}

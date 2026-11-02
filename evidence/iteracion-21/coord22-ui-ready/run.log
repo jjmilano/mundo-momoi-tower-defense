@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | prepara inventario temporal variado
+PASS | armería construye el refugio
+PASS | flecha de guardián visible
+PASS | clic real cambia de guardián
+PASS | flecha anterior recupera el guardián
+PASS | ranura de vínculo es un control visual
+PASS | clic real selecciona la ranura de vínculo
+PASS | vuelve a la ranura de arma
+PASS | mercado contextual disponible en armería
+PASS | oferta comprable muestra precio
+PASS | compra descuenta el precio exacto
+PASS | compra agrega exactamente una pieza
+PASS | el estado del mercado se reconstruye
+PASS | la oferta comprada queda marcada
+PASS | chatarra contextual disponible
+PASS | la propuesta muestra piezas y retorno
+PASS | la propuesta se puede cancelar
+PASS | cancelar no vende ni cambia saldo
+PASS | la venta requiere confirmación explícita
+PASS | confirmar acredita el retorno exacto
+PASS | confirmar retira solo las piezas propuestas
+PASS | (393, 844) cabecera dentro del panel
+PASS | (393, 844) columnas de inventario correctas
+PASS | (393, 844) Defender dentro de pantalla
+PASS | (393, 844) tocar pieza muestra detalle y acciones sin buscar al final
+PASS | detalle móvil ofrece volver al inventario
+PASS | (393, 844) volver conserva inventario accesible
+PASS | (320, 568) cabecera dentro del panel
+PASS | (320, 568) columnas de inventario correctas
+PASS | (320, 568) Defender dentro de pantalla
+PASS | (320, 568) tocar pieza muestra detalle y acciones sin buscar al final
+PASS | detalle móvil ofrece volver al inventario
+PASS | (320, 568) volver conserva inventario accesible
+PASS | paisaje separa hoja y dock
+PASS | paisaje conserva objetivo Defender de 44 px
+RESULT | PASS | 35 checks

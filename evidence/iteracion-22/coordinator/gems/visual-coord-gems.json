@@ -1,0 +1,21 @@
+{
+  "armory_mode": "gems",
+  "captured_sizes": {
+    "hub": [
+      393,
+      844
+    ]
+  },
+  "captures": [
+    "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-22/coordinator/gems/hub-coord-gems.png"
+  ],
+  "fixture_source": "test-only: tests/iteration_22_visual_fixture.gd",
+  "hub_page": "armory",
+  "problems": [],
+  "requested_viewport": [
+    393,
+    844
+  ],
+  "tag": "coord-gems",
+  "test_only_gem_award": true
+}

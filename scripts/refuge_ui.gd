@@ -235,7 +235,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 		if page == "tree":
 			_place(outer, 0.0, 0.22 if short_screen else 0.34, 1.0, 0.22 if short_screen else 0.34, 8.0, 0.0, -8.0, 232.0)
 		else:
-			var top_anchor: float = 0.16 if short_screen and page == "armory" else (0.22 if short_screen else (0.265 if page == "armory" else 0.34))
+			var top_anchor: float = 0.105 if short_screen and page == "armory" else (0.22 if short_screen else (0.265 if page == "armory" else 0.34))
 			_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -194.0)
 	elif _compact_landscape:
 		var page: String = str(_read("hub_page", "tree"))
@@ -1098,17 +1098,29 @@ func _build_armory_subnav() -> void:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for entry: Array in [["equipment", "Equipo", "armory"], ["gems", "Gemas", "gem"], ["forge", "Forja", "forge"]]:
 		var mode: String = str(entry[0])
-		var button: Button = _action_button(str(entry[1]), _set_armory_mode.bind(mode), "tab_active" if _armory_mode() == mode else "tab")
+		var button: Button = _action_button("", _set_armory_mode.bind(mode), "tab_active" if _armory_mode() == mode else "tab")
 		button.name = "RefugeArmoryMode_" + mode
 		button.custom_minimum_size.y = 44.0
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
+		button.tooltip_text = str(entry[1])
+		var content := HBoxContainer.new()
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", 4)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(content, 0, 0, 1, 1, 5, 2, -5, -2)
+		button.add_child(content)
 		var icon: Control = RefugeNavIcon.new()
 		icon.set("kind", str(entry[2]))
 		icon.set("tint", GOLD if _armory_mode() == mode else MUTED)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_place(icon, 0.0, 0.5, 0.0, 0.5, 9.0, -8.0, 25.0, 8.0)
-		button.add_child(icon)
+		icon.custom_minimum_size = Vector2(14, 14)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		content.add_child(icon)
+		var caption: Label = _label(str(entry[1]), 12, INK)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		content.add_child(caption)
 		row.add_child(button)
 	_body.add_child(row)
 
@@ -1133,7 +1145,8 @@ func _build_armory_equipment_page() -> void:
 	var slot_id: String = _selected_item_slot(hero_id)
 	var current_id: String = str(expedition.call("equipped_instance_id", hero_id, slot_id))
 	var equipped_locations: Dictionary = _equipped_item_locations(expedition)
-	_build_armory_slot_select(hero_id, slot_id, expedition, current_id, equipped_locations)
+	if not _small_armory_screen() or bool(_app.get_meta("refuge_compact_build_expanded", false)):
+		_build_armory_slot_select(hero_id, slot_id, expedition, current_id, equipped_locations)
 
 	var filter_mode: String = _armory_filter_mode()
 	var sort_mode: String = _armory_sort_mode()
@@ -1174,6 +1187,9 @@ func _build_armory_equipment_page() -> void:
 		_build_armory_grid(entries, hero_id, slot_id, selected_id, current_id, equipped_locations)
 	if not selected_id.is_empty() and _mobile_sheet:
 		_build_armory_item_inspector(hero_id, slot_id, selected_id, current_id, expedition, equipped_locations)
+		var back: Button = _action_button("Volver a piezas", _reveal_armory_grid, "chip")
+		back.name = "ArmoryBackToItems"
+		_body.add_child(back)
 	_build_armory_junk_service()
 	_build_armory_market_service(expedition)
 	_restore_armory_scroll()
@@ -2408,6 +2424,9 @@ func _new_inventory_transaction_id(kind: String) -> String:
 
 
 func _build_armory_hero_select(hero_id: String) -> void:
+	if _small_armory_screen():
+		_build_compact_armory_header(hero_id)
+		return
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2481,6 +2500,49 @@ func _build_armory_hero_select(hero_id: String) -> void:
 	next.add_theme_font_size_override("font_size", 18)
 	next.tooltip_text = "Guardián siguiente"
 	row.add_child(next)
+
+
+func _small_armory_screen() -> bool:
+	return _mobile_sheet and is_instance_valid(_app) and _app.get_viewport_rect().size.y < 680.0
+
+
+func _build_compact_armory_header(hero_id: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	_body.add_child(row)
+	for step: int in [-1, 0, 1]:
+		if step != 0:
+			var arrow: Button = _action_button("<" if step < 0 else ">", _cycle_armory_hero.bind(step), "chip")
+			arrow.name = "RefugeArmoryHeroPrev" if step < 0 else "RefugeArmoryHeroNext"
+			arrow.custom_minimum_size = Vector2(44, 56)
+			arrow.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			row.add_child(arrow)
+			continue
+		var summary: Button = _action_button("", _toggle_compact_armory_build, "quiet")
+		summary.name = "ArmoryCompactBuild"
+		summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		summary.custom_minimum_size = Vector2(0, 56)
+		summary.tooltip_text = "Mostrar u ocultar las ranuras de equipo del guardián."
+		row.add_child(summary)
+		var portrait: Control = _app.call("_portrait", hero_id, Vector2(40, 48))
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(portrait, 0, 0.5, 0, 0.5, 5, -24, 45, 24)
+		summary.add_child(portrait)
+		var name_label: Label = _label(str(_hero_info(hero_id).get("name", HERO_NAMES[hero_id])), 13, INK)
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_label.clip_text = true
+		_place(name_label, 0, 0, 1, 0, 50, 6, -4, 26)
+		summary.add_child(name_label)
+		var caption: Label = _label("Cerrar equipo" if bool(_app.get_meta("refuge_compact_build_expanded", false)) else "Ver equipo", 11, GOLD)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.clip_text = true
+		_place(caption, 0, 0, 1, 0, 50, 29, -4, 47)
+		summary.add_child(caption)
+
+
+func _toggle_compact_armory_build() -> void:
+	_app.set_meta("refuge_compact_build_expanded", not bool(_app.get_meta("refuge_compact_build_expanded", false)))
+	_refresh_hub()
 
 
 func _cycle_armory_hero(step: int) -> void:
@@ -2822,6 +2884,7 @@ func _select_armory_item(hero_id: String, slot_id: String, instance_id: String) 
 	_app.set_meta("refuge_item_slot_%s" % hero_id, slot_id)
 	_app.set_meta("refuge_item_candidate_%s_%s" % [hero_id, slot_id], instance_id)
 	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
+	_app.set_meta("refuge_armory_reveal_detail", _mobile_sheet)
 	_refresh_hub()
 
 
@@ -2964,6 +3027,31 @@ func _restore_armory_scroll() -> void:
 	var parent: Node = _body.get_parent()
 	if parent is ScrollContainer:
 		parent.set_deferred("scroll_vertical", int(_app.get_meta("refuge_armory_scroll", 0.0)))
+		if _mobile_sheet and bool(_app.get_meta("refuge_armory_reveal_detail", false)):
+			_app.set_meta("refuge_armory_reveal_detail", false)
+			_reveal_armory_detail.call_deferred()
+
+
+func _reveal_armory_detail() -> void:
+	# Espera el layout real: el detalle debe aparecer tras tocar una pieza,
+	# incluso si el inventario contiene muchas filas.
+	await _app.get_tree().process_frame
+	await _app.get_tree().process_frame
+	if not is_instance_valid(_body):
+		return
+	var scroll: ScrollContainer = _body.get_parent() as ScrollContainer
+	var detail: Control = _body.find_child("ArmoryItemDetail", true, false) as Control
+	if scroll != null and detail != null:
+		scroll.ensure_control_visible(detail)
+
+
+func _reveal_armory_grid() -> void:
+	if not is_instance_valid(_body):
+		return
+	var scroll: ScrollContainer = _body.get_parent() as ScrollContainer
+	var grid: Control = _body.find_child("ArmoryGrid", true, false) as Control
+	if scroll != null and grid != null:
+		scroll.scroll_vertical = maxi(0, roundi(grid.position.y))
 
 
 func _unequip_item(hero_id: String, slot_id: String, instance_id: String) -> void:

@@ -240,6 +240,19 @@ func _run() -> void:
 		_check(grid != null and grid.columns == (2 if dimensions.x >= 360 else 1), "%s columnas de inventario correctas" % dimensions)
 		var defender: Button = _app.find_child("RefugeDefender", true, false) as Button
 		_check(defender != null and Rect2(Vector2.ZERO, Vector2(dimensions)).encloses(defender.get_global_rect()), "%s Defender dentro de pantalla" % dimensions)
+		if grid != null and grid.get_child_count() > 0:
+			await _click(grid.get_child(0) as Button)
+			await _frames(8)
+			var detail: Control = _app.find_child("ArmoryItemDetail", true, false) as Control
+			var detail_scroll: ScrollContainer = _first_scroll(_ui())
+			_check(detail != null and detail_scroll != null and detail_scroll.get_global_rect().encloses(detail.get_global_rect()), "%s tocar pieza muestra detalle y acciones sin buscar al final" % dimensions)
+			var back_to_grid: Button = _find_button(_ui(), "Volver a piezas")
+			_check(back_to_grid != null, "detalle móvil ofrece volver al inventario")
+			if back_to_grid != null:
+				await _click(back_to_grid)
+				await _frames(4)
+				grid = _app.find_child("ArmoryGrid", true, false) as GridContainer
+				_check(grid != null and detail_scroll.get_global_rect().intersects((grid.get_child(0) as Control).get_global_rect()), "%s volver conserva inventario accesible" % dimensions)
 	root.size = Vector2i(844, 393)
 	await _frames(8)
 	_app.call("_open_hub_page", "armory")
