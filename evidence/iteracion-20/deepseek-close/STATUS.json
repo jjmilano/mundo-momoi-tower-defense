@@ -1,61 +1,61 @@
 {
-  "status": "running",
-  "phase": "exportacion",
+  "status": "complete",
+  "phase": "cierre",
   "owner": "DeepSeek V4.1 Flash (unico escritor runtime)",
-  "updated_at": "2026-11-02T13:25:00-03:00",
+  "updated_at": "2026-11-02T13:35:00-03:00",
   "publish_allowed": false,
   "baseline": {
     "branch": "codex/combate-con-identidad-12",
-    "head": "181e2d4011c4019e75507039ecaac69cbfcee6c0",
+    "head_before_close": "181e2d4011c4019e75507039ecaac69cbfcee6c0",
+    "code_commit": "db4c1992368f2fc10457f1e1ad73cdcc33e68e92",
     "godot": "4.7.2.stable.official.ed1daf0bf"
   },
-  "owned_files": [
-    "scripts/battle.gd",
-    "scripts/main.gd",
-    "scripts/arena_camera.gd",
-    "scripts/run_hud.gd",
-    "scripts/battle_view.gd",
-    "scripts/refuge_ui.gd",
-    "data/tree_command_20.json",
-    "data/scenarios/iteration_20_horde.json",
-    "tests/iteration_20_combat.gd",
-    "tests/iteration_20_horde.gd",
-    "tests/iteration_20_hud.gd",
-    "tests/iteration_20_mobile_composition.gd",
-    "tests/iteration_20_pressure_probe.gd",
-    "tests/iteration_20_performance.gd",
-    "tests/iteration_16_hud_flow.gd",
-    "tests/iteration_16_flow_migration.gd",
-    "docs/COMBATE_20_DISENO.md",
-    "docs/COMBATE_20_UI.md",
-    "docs/PRESION_20.md",
-    "docs/CIERRE_20_DEEPSEEK.md",
-    "evidence/iteracion-20/deepseek-close/"
+  "abrir_primero": "docs/CIERRE_20_DEEPSEEK.md",
+  "completed": [
+    "mouse-up huerfano no apunta ni dispara",
+    "foco de ventana y pausa de aplicacion limpian gesto y disparo sostenido",
+    "Q/E, tap y swipe dejan visible el retrato elegido en portrait con tres guardianes",
+    "swipe-select de 32 px, un cambio al soltar; tap solo sin swipe; sin gastar poderes",
+    "cap mage_max_targets=4 verificado sobre el basico automatico y no sobre arbol ni poderes",
+    "probe post-cap de 12 corridas informado en docs/PRESION_20.md",
+    "capturas reales 320x568, 393x844 y 1440x900 revisadas",
+    "rendimiento nativo en dos pasadas con output-dir y APPDATA por marcador",
+    "export local web y windows con SHA256 y smoke test del exe"
   ],
-  "last_real_progress": "Bordes P0 corregidos y probados: mouse-up huerfano, limpieza por foco/pausa de aplicacion, reveal del retrato y swipe-select de 32 px. Suites 20 en verde (115/52/59/41) y regresion 16-19 en verde (51/50/44/39/44/42/69). Probe post-cap de 12 corridas completado. Dos pasadas de rendimiento y capturas nativas listas.",
   "tests_run": [
-    {"suite": "tests/iteration_20_combat.gd", "result": "PASS 115/115", "mode": "headless"},
-    {"suite": "tests/iteration_20_horde.gd", "result": "PASS 52/52", "mode": "headless"},
-    {"suite": "tests/iteration_20_hud.gd", "result": "PASS 59/59", "mode": "native --capture --capture-hold"},
-    {"suite": "tests/iteration_20_mobile_composition.gd", "result": "PASS 41/41", "mode": "native --capture --capture-hold"},
-    {"suite": "tests/iteration_20_pressure_probe.gd", "result": "PASS 12/12 runs, 0 failures", "mode": "headless post-cap"},
-    {"suite": "tests/iteration_20_performance.gd", "result": "PASS harness, 0 problems, 2 pasadas", "mode": "native"},
-    {"suite": "tests/iteration_16_combat_runtime.gd", "result": "PASS 51", "mode": "headless"},
-    {"suite": "tests/iteration_16_hud_flow.gd", "result": "PASS 50", "mode": "headless; aserciones actualizadas a HUD20"},
-    {"suite": "tests/iteration_16_item_inventory.gd", "result": "PASS 44", "mode": "headless"},
-    {"suite": "tests/iteration_17_armory.gd", "result": "PASS 39", "mode": "headless"},
-    {"suite": "tests/iteration_19_damage_summary.gd", "result": "PASS 44", "mode": "headless"},
-    {"suite": "tests/iteration_19_result_flow.gd", "result": "PASS 42 at 320x568", "mode": "native isolated APPDATA"},
-    {"suite": "tests/iteration_16_flow_migration.tscn", "result": "PASS 69", "mode": "scene, isolated APPDATA"}
+    {"suite": "tests/iteration_20_combat.gd", "result": "PASS 115/115", "log": "iteration_20_combat.log"},
+    {"suite": "tests/iteration_20_horde.gd", "result": "PASS 52/52", "log": "iteration_20_horde.log"},
+    {"suite": "tests/iteration_20_hud.gd", "result": "PASS 59/59", "log": "ui-native.log"},
+    {"suite": "tests/iteration_20_mobile_composition.gd", "result": "PASS 41/41", "log": "mobile-native.log"},
+    {"suite": "tests/iteration_20_pressure_probe.gd", "result": "PASS 12 runs, 0 failures", "log": "pressure20-final.log"},
+    {"suite": "tests/iteration_20_performance.gd", "result": "PASS 0 problems, 2 pasadas", "log": "performance-native.log; performance-native-run2.log"},
+    {"suite": "tests/iteration_16_combat_runtime.gd", "result": "PASS 51", "log": "iteration_16_combat_runtime.log"},
+    {"suite": "tests/iteration_16_hud_flow.gd", "result": "PASS 50", "log": "iteration_16_hud_flow.log"},
+    {"suite": "tests/iteration_16_item_inventory.gd", "result": "PASS 44", "log": "iteration_16_item_inventory.log"},
+    {"suite": "tests/iteration_17_armory.gd", "result": "PASS 39", "log": "iteration_17_armory.log"},
+    {"suite": "tests/iteration_19_damage_summary.gd", "result": "PASS 44", "log": "iteration_19_damage_summary.log"},
+    {"suite": "tests/iteration_19_result_flow.gd", "result": "PASS 42 at 320x568", "log": "iteration_19_result_flow.log"},
+    {"suite": "tests/iteration_16_flow_migration.tscn", "result": "PASS 69", "log": "iteration_16_flow_migration.log"}
   ],
-  "pending": [
-    "Exportar Web y Windows a exports/v20-focus-20261102 y registrar SHA256",
-    "Escribir docs/CIERRE_20_DEEPSEEK.md",
-    "Dejar STATUS final y commits locales sin push"
-  ],
+  "export": {
+    "directory": "exports/v20-focus-20261102",
+    "code_commit": "db4c1992368f2fc10457f1e1ad73cdcc33e68e92",
+    "web": {"exit_code": 0, "index_html_sha256": "ff96a3cbefd558febc1700c60da3aee94f11f0739a320f013ace30fe651d9b9a", "pck_sha256": "462a69e0d2db06d47c8bf40dfcc42926b1c39e4fb0988650915a92d63bf8bdcf"},
+    "windows": {"exit_code": 0, "exe_sha256": "897814afbd6a17884744cae2ea5cd16860673f61a7bb4c739d9e6aa88b281116"},
+    "manifest": "evidence/iteracion-20/deepseek-close/export-manifest.json",
+    "packaged_smoke": "inicio con APPDATA temporal, vivo 8 s, luego cerrado; no es una partida",
+    "published": false
+  },
   "limits": [
-    "Las pruebas tactiles son eventos inyectados; no sustituyen un telefono fisico.",
-    "La simulacion no demuestra diversion ni balance humano.",
-    "El perfil de rendimiento es esta laptop Windows; no Android ni web."
+    "Sin playtest humano: comodidad movil, mezcla de audio, diversion y balance final pendientes.",
+    "Tres guardianes AFK siguen ganando con 90,8% del arbol; el cap del Tejedor no cambio esa conclusion.",
+    "Las pruebas tactiles son eventos inyectados; no equivalen a telefono fisico.",
+    "Rendimiento solo en esta laptop Windows; p95 a 60 enemigos sube levemente (~11,8-13,5 ms vs ~10,9 baseline) sin causa aislada.",
+    "Sin push, merge ni publicacion. itch.io sigue en la version 19."
+  ],
+  "for_codex": [
+    "Revisar el commit db4c199 y este cierre.",
+    "Decidir si el export local 20 sustituye la version 19 en itch.io y generar el ZIP con tools/build_itch_packages.py --label 20 si corresponde.",
+    "Conservar Sites15 y guardados por dominio."
   ]
 }

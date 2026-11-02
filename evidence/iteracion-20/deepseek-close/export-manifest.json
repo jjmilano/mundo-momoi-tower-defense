@@ -1,0 +1,76 @@
+{
+    "generated_at":  "2026-11-02T13:26:07-03:00",
+    "head":  "db4c1992368f2fc10457f1e1ad73cdcc33e68e92",
+    "branch":  "codex/combate-con-identidad-12",
+    "dirty":  false,
+    "godot":  "4.7.2.stable.official.ed1daf0bf",
+    "exports":  {
+                    "web":  {
+                                "preset":  "Web",
+                                "command":  "--headless --path \u003crepo\u003e --export-release \"Web\" \"exports/v20-focus-20261102/web/index.html\"",
+                                "exit_code":  0
+                            },
+                    "windows":  {
+                                    "preset":  "Windows Desktop",
+                                    "command":  "--headless --path \u003crepo\u003e --export-release \"Windows Desktop\" \"exports/v20-focus-20261102/windows/MundoMomoi.exe\"",
+                                    "exit_code":  0
+                                }
+                },
+    "packaged_smoke":  {
+                           "isolated_appdata":  "evidence/iteracion-20/deepseek-close/appdata-packaged",
+                           "alive_after_s":  8,
+                           "killed_after_probe":  true
+                       },
+    "files":  [
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.apple-touch-icon.png",
+                      "bytes":  11944,
+                      "sha256":  "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.audio.position.worklet.js",
+                      "bytes":  2973,
+                      "sha256":  "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.audio.worklet.js",
+                      "bytes":  7298,
+                      "sha256":  "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.html",
+                      "bytes":  5968,
+                      "sha256":  "ff96a3cbefd558febc1700c60da3aee94f11f0739a320f013ace30fe651d9b9a"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.icon.png",
+                      "bytes":  5700,
+                      "sha256":  "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.js",
+                      "bytes":  279815,
+                      "sha256":  "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.pck",
+                      "bytes":  29442492,
+                      "sha256":  "462a69e0d2db06d47c8bf40dfcc42926b1c39e4fb0988650915a92d63bf8bdcf"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.png",
+                      "bytes":  21443,
+                      "sha256":  "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/web/index.wasm",
+                      "bytes":  39514754,
+                      "sha256":  "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+                  },
+                  {
+                      "path":  "exports/v20-focus-20261102/windows/MundoMomoi.exe",
+                      "bytes":  138710984,
+                      "sha256":  "897814afbd6a17884744cae2ea5cd16860673f61a7bb4c739d9e6aa88b281116"
+                  }
+              ]
+}
