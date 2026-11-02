@@ -1,0 +1,17 @@
+{
+  "status": "reviewed_local",
+  "date": "2026-11-02",
+  "runtime_commit": "a31070ca5948ebcfbeea35fb015290cf53f1fbd8",
+  "input_routing": "failed before fix, passed actual viewport mouse/touch/swipe after fix",
+  "repeat_checks": {
+    "hud16": 50,
+    "hud20": 60
+  },
+  "result19_repeat": "capture timeout, not counted as pass",
+  "export_manifest": "evidence/iteracion-20/coordinator-review/export-manifest.json",
+  "packages": "exports/itch-20-reviewed-20261102",
+  "publication20": false,
+  "public_version": 19,
+  "block": "Ego task space disappeared; listTaskSpaces empty, user browser resumption required",
+  "next": "resume authorized itch update in new explicit browser session; retain19backup; web verify"
+}

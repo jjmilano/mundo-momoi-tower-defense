@@ -1,0 +1,47 @@
+{
+  "source_head": "a31070ca5948ebcfbeea35fb015290cf53f1fbd8",
+  "uploaded": false,
+  "source_manifest": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-20\\coordinator-review\\export-manifest.json",
+  "packages": [
+    {
+      "platform": "web",
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\itch-20-reviewed-20261102\\MundoMomoi-20-web.zip",
+      "bytes": 39249676,
+      "sha256": "b0c54df07647f8bb5cd9cad29fdacf2be5fba6ce191b7b1c12b650f699257fd1",
+      "entries": [
+        "index.apple-touch-icon.png",
+        "index.audio.position.worklet.js",
+        "index.audio.worklet.js",
+        "index.html",
+        "index.icon.png",
+        "index.js",
+        "index.pck",
+        "index.png",
+        "index.wasm",
+        "licenses/ASSETS.md",
+        "licenses/Atkinson-Hyperlegible.txt",
+        "licenses/Godot.txt",
+        "licenses/Kenney-Tiny-Dungeon.txt",
+        "licenses/Kenney-Tiny-Town.txt",
+        "licenses/Pixelify-Sans.txt",
+        "LEEME.txt"
+      ]
+    },
+    {
+      "platform": "windows",
+      "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\itch-20-reviewed-20261102\\MundoMomoi-20-windows.zip",
+      "bytes": 67093151,
+      "sha256": "ca8264a1e9553bf5bdb2d1fb8621f6596f16e2358c9237c93cd4af913947ee80",
+      "entries": [
+        "MundoMomoi.exe",
+        "licenses/ASSETS.md",
+        "licenses/Atkinson-Hyperlegible.txt",
+        "licenses/Godot.txt",
+        "licenses/Kenney-Tiny-Dungeon.txt",
+        "licenses/Kenney-Tiny-Town.txt",
+        "licenses/Pixelify-Sans.txt",
+        "LEEME.txt"
+      ]
+    }
+  ]
+}

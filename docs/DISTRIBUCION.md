@@ -1,3 +1,10 @@
+## Build local revisado — foco circular 20 (02/11/2026)
+
+- Runtime revisado: `a31070c`, sobre el cierre de DeepSeek `db4c199`. Se corrigió además el tap/swipe de retratos con enrutamiento real del viewport; [revisión y límites](REVISION_20_COORDINACION.md).
+- Web y Windows exportados con salida0 a `exports/v20-focus-20261102-reviewed/`; fuente rastreada limpia. El exe arrancó cinco frames en headless con APPDATA aislado y salida0: solo prueba de arranque. Manifiesto SHA256 en `evidence/iteracion-20/coordinator-review/export-manifest.json`.
+- ZIP web y Windows preparados en `exports/itch-20-reviewed-20261102/`, con fuentes/licencias y `index.html` raíz. SHA256 y CRC comprobados; aún no subidos ni publicados.
+- El espacio de Ego usado para itch dejó de existir: `taskSpace(12)` devuelve not found y `listTaskSpaces()` devuelve lista vacía. Se detuvo la operación de navegador según su skill; no se creó otro espacio para eludir ese cierre. Se requiere que José reabra el navegador y autorice retomar allí. Itch mantiene19 mientras tanto.
+
 ## Alpha compartible — itch.io (02/11/2026)
 
 - URL actual: https://jjmilano.itch.io/mundo-momoi. Corte 19, web y Windows, gratuito sin pagos. Público por enlace y sin indexación en catálogo; código de GitHub permanece privado.

@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "args": [
+    "--headless",
+    "--quit-after",
+    "5"
+  ],
+  "isolated_appdata": true,
+  "stderr_empty": true,
+  "meaning": "boot only, not full played run"
+}

@@ -14,6 +14,7 @@ La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño 
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte 19. [Estado de la nueva distribución](docs/DISTRIBUCION_ITCH_20.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega 15.
 - Código privado; abrir `project.godot` en Godot 4.7.2 o usar `Jugar.cmd` para la fuente local. Las rutas y el manifiesto del último build están en [Distribución](docs/DISTRIBUCION.md); no es una distribución final certificada.
+- Corte local20 revisado: foco circular del árbol, guardianes automáticos y selección para poderes. Ejecutable en `exports/v20-focus-20261102-reviewed/windows/MundoMomoi.exe`; paquetes web/Windows listos, actualización de itch pendiente de retomar el navegador. [Cierre de coordinación](docs/REVISION_20_COORDINACION.md).
 - [Documento del equipo](https://docs.google.com/document/d/14pZSUZiE1NG-6zjCDnwcarFsnBpqseqlqJCeEjyAzQQ/edit).
 
 ## Cómo jugar a la defensa activa
@@ -22,7 +23,7 @@ Estas instrucciones describen la versión local de trabajo, no necesariamente la
 
 1. En Guardianes prepara dos o tres integrantes; en Equipo puedes comparar piezas, gemas y mejoras. Elige un santuario desbloqueado desde Árbol.
 2. Pulsa **Defender**. El árbol permanece fijo y el encuentro piloto dura aproximadamente tres minutos, con un jefe al final.
-3. Toca o arrastra en la arena para apuntar: el guardián seleccionado ataca con su cadencia. Cambia de héroe con sus retratos o Q/E y usa sus poderes con los botones inferiores o 1/2. R activa la emergencia del árbol y espacio abre la pausa.
+3. En la fuente local20, toca o arrastra en la arena para apuntar el foco circular del árbol; ataca con su cadencia cuando hay blancos dentro. Los guardianes hacen sus básicos automáticamente. Selecciona uno tocando el modelo, retrato, swipe sobre el roster o Q/E para usar sus poderes con botones o1/2. R activa la emergencia del árbol y espacio abre la pausa. La alpha pública19 todavía usa al guardián activo para el básico manual.
 4. Las bajas dan XP compartida. Al subir de nivel, el combate se pausa para elegir una mejora u omitirla; puedes consultar la build en pausa. Las evoluciones aparecen como opciones cuando se cumple su combinación.
 5. Derrota al jefe antes de que caiga el árbol. La recompensa se guarda también al perder; desde el refugio puedes preparar la siguiente defensa.
 

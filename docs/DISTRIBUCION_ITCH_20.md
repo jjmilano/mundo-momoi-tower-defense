@@ -24,6 +24,12 @@ El proyecto contiene los paquetes 19 mientras el combate 20 se implementa. La po
 
 ## Configuración prevista
 
+### Estado posterior: 20 preparado, publicación pendiente
+
+La revisión de coordinación encontró y corrigió un fallo real del tap de retratos: el fixture anterior mezclaba coordenadas globales y locales. Ver `REVISION_20_COORDINACION.md`. Se generaron paquetes nuevos, fuente `a31070c`, en `exports/itch-20-reviewed-20261102/`. No sustituirlos por el export anterior de DeepSeek al actualizar el sitio.
+
+Al retomar la subida, el espacio12 de Ego ya no existía y el inventario quedó vacío. No se creó otro espacio como recuperación, conforme a la skill. La publicación se retoma con José en una nueva sesión explícita. La URL pública sigue sirviendo19. El control20 debe describirse como árbol de foco circular, guardianes automáticos y selección para poderes; no reutilizar las instrucciones de19 que dicen que solo ataca el guardián activo.
+
 - HTML, en desarrollo, gratuito sin pagos; Windows como descarga adicional.
 - Lanzamiento al pulsar en pantalla completa, sin autoinicio ni scroll interno del iframe.
 - Sin SharedArrayBuffer: el export actual usa un solo hilo.
