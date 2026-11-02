@@ -1,0 +1,51 @@
+{
+  "status": "complete",
+  "artifact_analyzed": true,
+  "report": "APK_REPORT.md",
+  "version": "1.8.0 (versionCode 22)",
+  "package": "com.outlane.kingdiesrich",
+  "apk_analyzed": true,
+  "installed": false,
+  "executed": false,
+  "decompiled": false,
+  "network_upload": false,
+  "hashes": {
+    "xapk_sha256": "5dc80228f42545b5752ceffeb50fe0705ba96f76018f81be6cbdff8b32cccb6b",
+    "base_apk_sha256": "871c567f650e09f4c8f0716bd627956796df6888d727056e08826a7ecba3f1ef"
+  },
+  "paths": {
+    "source": "C:/Users/jjmil/Downloads/King+Dies+Rich_1.8.0_APKPure.xapk",
+    "scratch": "C:/Users/jjmil/AppData/Local/CodexTools/research-kdr-20261102/scratch_xapk",
+    "game_bundle": "scratch_xapk/com.outlane.kingdiesrich.apk!/assets/www/bundle/main-CCS9BKh0.js",
+    "index": "scratch_xapk/com.outlane.kingdiesrich.apk!/assets/www/index.html"
+  },
+  "stack": {
+    "engine": "none (Android WebView container)",
+    "runtime": "JavaScript ES modules",
+    "render": "Canvas 2D (59 getContext('2d'), 0 webgl)",
+    "native_bridge": "KDRNative JavascriptInterface",
+    "native_libs": "none (no lib/ directory)"
+  },
+  "confirmed_rules": [
+    "strike only when attackClock == 0 and a reachable enemy or lit candle is inside build.radius + target.radius",
+    "strike hits every target inside the circle; no distance falloff",
+    "attack interval = 1 / (attackSpeed * attackSpeedMultiplier); base attackSpeed 1.05",
+    "base stats: damage 18, radius 42 (18..110), crit 8% (cap 80%), crit x2 (cap x6), hp 180, armor 0, regen 0.35/s",
+    "crit rolled once per strike and applied to all targets in the circle",
+    "incoming damage reduction = 50 / (50 + armor)",
+    "enemy scaling: hp *4, damage *1.8, speed *1.22, each scaled by circle depth; boss 960 hp, x2.4 damage, x1.5 speed",
+    "elites: max 3, from 45s, 3% rising to 10% by 180s",
+    "Mastery at 3 school pieces, Dominion at 5; school params scale with piece count and build radius/attack speed",
+    "per-kind maxAlive caps, crowdCap up to x6, arrivalsCap 180, totalAlive 250 for wretches",
+    "persistence keys kdr-device-v1, kdr-cloud-v1, kdr-stats-v1, kdr-alive-v1, kdr-language, etc."
+  ],
+  "limits": [
+    "Static reading only; no runtime execution, so effective clamps, hook order and performance are unverified",
+    "classes.dex not decompiled; only string evidence for WebView/JavascriptInterface",
+    "APK signature not verified (no apksigner available); authenticity not asserted beyond hash match",
+    "No boids/separation code found; enemy push behaviour remains unconfirmed",
+    "Minified identifiers; references are file/key/function names, not stable class names",
+    "No assets, text or code copied; scratch stays local and is not redistributed"
+  ],
+  "momoi_changes": false
+}

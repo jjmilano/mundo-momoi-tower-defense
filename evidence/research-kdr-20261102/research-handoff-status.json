@@ -1,0 +1,27 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "session": "ses_e633246b5ffeUB3HjMjLLNU7f5",
+  "status": "complete",
+  "date": "2026-11-02",
+  "source_package": "King+Dies+Rich_1.8.0_APKPure.xapk",
+  "xapk_sha256": "5dc80228f42545b5752ceffeb50fe0705ba96f76018f81be6cbdff8b32cccb6b",
+  "report": "docs/RESEARCH_20_KDR_APK.md",
+  "review_metadata": "evidence/research-kdr-20261102/apk-review-metadata.json",
+  "independently_checked": [
+    "base APK hash",
+    "bundle byte count and hash",
+    "59 Canvas2D calls",
+    "strike method filters all enemies by aim circle",
+    "native library in arm64 split"
+  ],
+  "corrections": [
+    "bundle is1685513bytes",
+    "arm64 split contains native datastore support library",
+    "HP scaling isnotexponentialx4percircle",
+    "HTML of website doesnotprove game engine"
+  ],
+  "installed": false,
+  "executed": false,
+  "apk_in_repository": false,
+  "proprietary_assets_in_momoi": false
+}

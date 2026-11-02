@@ -1,0 +1,15 @@
+{
+  "base_apk_sha256": "871c567f650e09f4c8f0716bd627956796df6888d727056e08826a7ecba3f1ef",
+  "bundle_bytes": 1685513,
+  "bundle_sha256": "354bd4409eb48117b168a1a980a60c9f0d3949461b4b2519548355e2855abbc8",
+  "canvas_2d_calls": 59,
+  "strike_method_found": true,
+  "split_libraries": {
+    "com.outlane.kingdiesrich.apk": [],
+    "config.arm64_v8a.apk": [
+      "lib/arm64-v8a/libdatastore_shared_counter.so"
+    ],
+    "config.en.apk": [],
+    "config.mdpi.apk": []
+  }
+}
