@@ -11,7 +11,8 @@ del refugio; no se copiaron cadenas, arte ni sonido de KDR.
 2. **Volumen aplicado al motor de audio** existente (síntesis en memoria, sin archivos).
 3. **Exportar/importar progreso** completo (expediente + perfil) con validación y escritura
    atómica, para poder guardar el refugio fuera del dispositivo.
-4. **i18n ES/EN**: evaluada y **diferida** de forma explícita (ver «Límites y gaps»).
+4. **i18n ES/EN**: evaluada en esta fase y **diferida** entonces; completada después como
+   fase F6 (ver `ITERACION_23_KDR_I18N.md`).
 
 Criterio de aceptación usado: los ajustes sobreviven al cierre y reapertura, el volumen se
 escucha (o se silencia) de verdad, un archivo exportado se puede volver a importar sin pérdida
@@ -141,11 +142,9 @@ PASS:
 
 ## Límites y gaps
 
-- **i18n ES/EN diferida**: la UI tiene ~800 cadenas repartidas en `refuge_ui`, `main` y
-  `run_hud`. Traducir solo una parte dejaría el juego medio en inglés y medio en español, lo
-  que es peor que un idioma consistente. Es una fase propia (extraer cadenas → archivos de
-  locale → selector de idioma → test de paridad de claves). Se documenta aquí para que no se
-  lea como implementada.
+- **i18n ES/EN**: en F5 se evaluó y difirió; la fase F6 la completó (núcleo `L10n`,
+  catálogo de UI de 622 mensajes, overlay de contenido y pruebas propias). Se deja esta nota
+  como historia de la decisión; el estado vigente está en `ITERACION_23_KDR_I18N.md`.
 - **FileDialog en web**: exportar/importar requiere escritorio; la web muestra aviso. Un
   export por descarga/subida del navegador es trabajo aparte.
 - **Volumen**: el audio es sintetizado; no hay música de fondo, solo efectos. El control de

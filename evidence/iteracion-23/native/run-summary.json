@@ -1,0 +1,142 @@
+{
+  "task": "task-5 — evidencia nativa iteration_20_hud / iteration_20_performance / iteration_20_real_input",
+  "generated_at_local": "2026-11-10T16:19:30-03:00",
+  "repo": {
+    "path": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi",
+    "branch": "codex/kdr-f0-contratos",
+    "head_commit": "ffc512d0445a21fa64c5a78c3704565210bec525",
+    "head_short": "ffc512d",
+    "head_subject": "docs: add iteration 23 KDR application index",
+    "working_tree_note": "Estado probado: código trackeado de HEAD ffc512d; al inicio de la ventana no había modificaciones trackeadas. Cambios ajenos preparados durante la franja (docs/ITERACION_23_KDR_QA.md, tests/iteration_18_paladin_defender_route.gd) no los carga ninguna de las tres suites. Después de las corridas otros agentes modificaron scripts/main.gd y scripts/expedition_store.gd (mtime 16:19:11) y scripts/refuge_ui.gd (mtime 16:21:28): NO cubiertos por esta evidencia. No se editó código del juego ni tests.",
+    "source_hashes_sha256": {
+      "tests/iteration_20_hud.gd": "363534cc29ebb8b433a0e21b29014f282c00bb74af24e0ea994d97846e334c62",
+      "tests/iteration_20_performance.gd": "e56cd76325abeb2395603e324e93fb7a0831cdda7d2b41a9655bb3434c63e99f",
+      "tests/iteration_20_real_input.gd": "87f392f5c810304ff02df8fdbf9ed536144c82b39b5ae202e2f3a37fa960965a",
+      "project.godot": "b57254c3b1faff47449c1a77ed91fa7951d0eeac7510e3e70c3cb07448d2a60b",
+      "scenes/main.tscn": "6bd2f609351bccda3f0ecfbb87c2667a3feafe6f1498ad78389a0d50dac88334"
+    }
+  },
+  "godot": {
+    "console_exe": "C:/Users/jjmil/AppData/Local/CodexTools/Godot/Godot_v4.7.2-stable_win64_console.exe",
+    "console_exe_bytes": 198152,
+    "console_exe_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+    "engine_version_banner": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+    "render_banner": "OpenGL API 3.3.0 NVIDIA 595.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU",
+    "gui_exe": "C:/Users/jjmil/AppData/Local/CodexTools/Godot/Godot_v4.7.2-stable_win64.exe",
+    "note_exit_codes": "El .exe de consola es un lanzador pequeño que delega en el .exe GUI y propaga el código de salida; verificado con una corrida de control con script inexistente (EXIT=1)."
+  },
+  "machine": {
+    "os": "Microsoft Windows 11 Home Insider Preview 10.0.26220",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics, 16 hilos lógicos",
+    "ram_gb": 31.9,
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, driver 32.0.15.9597",
+    "extra_adapter": "LuminonCore IDDCX Adapter (monitor virtual, no usado para medir)",
+    "display_server": "Windows",
+    "window_mode": "windowed",
+    "session": "sesión interactiva 1; ventanas nativas visibles"
+  },
+  "isolation": {
+    "appdata_root": "C:/Users/jjmil/AppData/Local/Temp/momoi_native_evidence",
+    "policy": "APPDATA = MOMOI_TEST_APPDATA = <appdata_root>/<suite>; la carpeta se recrea vacía antes de cada suite salvo -ReuseProfile.",
+    "per_suite": {
+      "iteration_20_hud": "C:/Users/jjmil/AppData/Local/Temp/momoi_native_evidence/iteration_20_hud",
+      "iteration_20_performance": "C:/Users/jjmil/AppData/Local/Temp/momoi_native_evidence/iteration_20_performance",
+      "iteration_20_real_input": "C:/Users/jjmil/AppData/Local/Temp/momoi_native_evidence/iteration_20_real_input"
+    },
+    "real_profile": "C:/Users/jjmil/AppData/Roaming/Godot/app_userdata/Mundo Momoi — Defensa del árbol; LastWriteTime 2026-11-10 15:33:43, anterior al inicio de las corridas (16:15:50); no fue usado por estos procesos.",
+    "proof": [
+      "TEMP_PROFILE impreso por iteration_20_hud apunta a la carpeta temporal",
+      "ui20-manifest.json -> appdata_isolated=true",
+      "frame-time.json -> appdata_isolated=true y user_data_isolated=true",
+      "los perfiles temporales solo contienen preview_lab_profile.json / lab_profile.json dentro de la carpeta temporal"
+    ]
+  },
+  "runner": {
+    "script": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/run_native_suite.ps1",
+    "behavior": "Start-Process sin --headless, redirección de stdout/stderr a logs, WaitForExit con timeout duro; en timeout mata el proceso y sale 124.",
+    "logs_root": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native"
+  },
+  "suites": [
+    {
+      "suite": "iteration_20_hud",
+      "mode": "nativo, ventana real, capturas",
+      "invocation": "Godot_v4.7.2-stable_win64_console.exe --path \"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi\" --script \"res://tests/iteration_20_hud.gd\" -- --capture --capture-hold --output-dir=res://evidence/iteracion-23/native/hud",
+      "started_local": "2026-11-10T16:16:05-03:00",
+      "elapsed_sec": 6.2,
+      "exit_code": 0,
+      "timeout_sec": 300,
+      "timed_out": false,
+      "result": "PASS",
+      "checks_passed": 60,
+      "checks_total": 60,
+      "result_line": "RESULT | PASS | 60 UI20 checks",
+      "stderr_bytes": 0,
+      "stdout_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_hud.log",
+      "stderr_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_hud.log.err",
+      "evidence_dir": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-23/native/hud",
+      "evidence_files": [
+        {"path": "hud/battle-main-320x568.png", "bytes": 414524, "sha256": "eb5bdbee7fd15325d3a5bf87248207805407913b54fc2fcb8ddfb63256d0151e", "pixels": "320x568"},
+        {"path": "hud/battle-main-393x844.png", "bytes": 723634, "sha256": "b7517a7c2dbe5b507a7367a57d5a851cd72f6a74a9c611f87815beb0ad4aa14e", "pixels": "393x844"},
+        {"path": "hud/battle-main-1440x900.png", "bytes": 2515375, "sha256": "094c65c6b559b822a639ed1055be161d53605c74f2f442cf909839eb0c1e6224", "pixels": "1440x900"},
+        {"path": "hud/portrait-third-selected-393x844.png", "bytes": 733340, "sha256": "1ae01b2884e12122ae9ddc3ff807b9b7cb33da344ab5ed5c9f3d8d74cf850295", "pixels": "393x844"},
+        {"path": "hud/ui20-manifest.json", "bytes": 381, "sha256": "3f7473ec5782f0f7d8dd426c1cc8caaa61101ad505c171e57582059117f59675"}
+      ]
+    },
+    {
+      "suite": "iteration_20_performance",
+      "mode": "nativo, render real, ventana real",
+      "invocation": "Godot_v4.7.2-stable_win64_console.exe --path \"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi\" --script \"res://tests/iteration_20_performance.gd\" -- --capture --capture-hold --output-dir=res://evidence/iteracion-23/native/performance",
+      "started_local": "2026-11-10T16:16:25-03:00",
+      "elapsed_sec": 31.2,
+      "exit_code": 0,
+      "timeout_sec": 420,
+      "timed_out": false,
+      "result": "PASS",
+      "rows_expected": 8,
+      "rows_measured": 8,
+      "problems": [],
+      "result_json_date_local": "2026-11-10T16:16:56",
+      "stderr_bytes": 0,
+      "stdout_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_performance.log",
+      "stderr_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_performance.log.err",
+      "evidence_dir": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-23/native/performance",
+      "evidence_files": [
+        {"path": "performance/frame-time.json", "bytes": 6018, "sha256": "40672ec63d108e29ac003142b9db0b829221e616820173e0fdb443328f00a955"},
+        {"path": "performance/fixture-carga-1440x900-18-enemigos.png", "bytes": 2529648, "sha256": "dae83bacb8ca73ebb248f506876a7db5c158417ef56e460fb1ab24737f8ff927", "pixels": "1440x900"},
+        {"path": "performance/fixture-carga-1440x900-60-enemigos.png", "bytes": 2567734, "sha256": "e278803aa6c96a4600effcafce8ed59cb74fe4b2b8e449c48f760f575610f9e9", "pixels": "1440x900"},
+        {"path": "performance/fixture-carga-393x844-18-enemigos.png", "bytes": 727210, "sha256": "ae910c8f561de224e7d7554a7d1d512a113ab592e9a05556cbdfec3fc2ee737e", "pixels": "393x844"},
+        {"path": "performance/fixture-carga-393x844-60-enemigos.png", "bytes": 734545, "sha256": "0ed7203dba7283367090111bb29c97379b5fc64d7c45d2791e8f8990dde48be9", "pixels": "393x844"}
+      ]
+    },
+    {
+      "suite": "iteration_20_real_input",
+      "mode": "nativo, input por viewport real",
+      "invocation": "Godot_v4.7.2-stable_win64_console.exe --path \"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi\" --script \"res://tests/iteration_20_real_input.gd\"",
+      "started_local": "2026-11-10T16:15:50-03:00",
+      "elapsed_sec": 4.8,
+      "exit_code": 0,
+      "timeout_sec": 180,
+      "timed_out": false,
+      "result": "PASS",
+      "input_case_line": "INPUT_CASE | start=legacy:archer target=legacy:mage viewport_point=(140.5, 797.0)",
+      "result_line": "RESULT | PASS | real viewport portrait input",
+      "stderr_bytes": 0,
+      "stdout_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_real_input.log",
+      "stderr_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/f6native_iteration_20_real_input.log.err",
+      "evidence_dir": "C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-23/native/real_input",
+      "evidence_files": [],
+      "note": "La suite no genera PNG ni JSON por diseño; su evidencia es el stdout (RESULT | PASS) y el exit code 0."
+    }
+  ],
+  "diagnostics": {
+    "exit_code_propagation": {
+      "command": "--script res://tests/__suite_inexistente_diag__.gd",
+      "exit_code": 1,
+      "log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/diagnostics/missing_script.log",
+      "stderr_log": "C:/Users/jjmil/Documents/King dies rich KDR/work/momoi_f6/native/diagnostics/missing_script.log.err",
+      "conclusion": "El lanzador de consola no enmascara el código de salida del motor; EXIT=0 de las suites es un PASS real y EXIT≠0 sería detectable."
+    },
+    "no_timeouts": "Ninguna suite agotó su timeout; no hubo procesos Godot residuales tras las corridas."
+  },
+  "limitations_ref": "docs/ITERACION_23_KDR_NATIVE_EVIDENCE.md"
+}

@@ -1,0 +1,19 @@
+{
+	"captured_sizes": {
+		"hub": [
+			1440,
+			900
+		]
+	},
+	"captures": [
+		"C:/Users/jjmil/Documents/ChatGPT/Mundo Momoi/evidence/iteracion-23/f4/hub-f4d-1440x900-home.png"
+	],
+	"fixture_source": "test-only: tests/iteration_16_visual_fixture.gd",
+	"hub_page": "tree",
+	"problems": [],
+	"requested_viewport": [
+		1440,
+		900
+	],
+	"tag": "f4d-1440x900-home"
+}

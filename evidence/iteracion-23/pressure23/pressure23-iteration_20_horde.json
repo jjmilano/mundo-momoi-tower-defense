@@ -1,0 +1,1476 @@
+{
+	"acceptance": {
+		"checks": [
+			{
+				"detail": "0/3 victorias",
+				"id": "afk3_wins_le_1_of_3",
+				"pass": true
+			},
+			{
+				"detail": "victorias AFK n3: 0; máx daño al núcleo 100.00 % (solo aplica si gana)",
+				"id": "afk3_core_damage_le_60pct",
+				"pass": true
+			},
+			{
+				"detail": "3/3 victorias",
+				"id": "aim3_wins_2_or_3",
+				"pass": true
+			},
+			{
+				"detail": "3/3 victorias",
+				"id": "aim2_wins_at_least_1",
+				"pass": true
+			},
+			{
+				"detail": "tempranos: []",
+				"id": "first_tree_damage_ge_60s",
+				"pass": true
+			},
+			{
+				"detail": "excedidos: []",
+				"id": "starvation_seconds_le_5s",
+				"pass": true
+			},
+			{
+				"detail": "sin balance: []",
+				"id": "balance_loaded",
+				"pass": true
+			},
+			{
+				"detail": "19 élites variantes",
+				"id": "elite_variants_seen",
+				"pass": true
+			}
+		],
+		"pass": true
+	},
+	"combat_profile_id": "tree_command_20",
+	"experiment_id": "pressure23-f1-acceptance",
+	"failures": [],
+	"godot_version": "4.7.2-stable (official)",
+	"runs": [
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 15.95
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 40.2
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 68.85
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 0,
+				"elite_variants_spawned": 0,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 19,
+				"role_deferred_total": 45,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 23,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 91.833,
+			"elite_kills": 0,
+			"elite_variants_spawned": 0,
+			"empty_seconds": 9.5,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2353.38,
+			"kills": 55,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"max_alive_enemies": 19,
+			"max_queued_enemies": 22,
+			"outcome": "defeat",
+			"role_deferred_total": 45,
+			"roster_size": 2,
+			"run_id": "pressure23-afk-n2-s17",
+			"run_level": 4,
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 65,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 0,
+				"elite_variants_spawned": 0,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"peak_alive": 19,
+				"role_deferred_total": 45,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 5510,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 12.033
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 30.0
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 51.817
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 87.283
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 122.283
+				},
+				{
+					"choice_id": "run:17:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 44.75,
+			"core_remaining_pct": 55.25,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 49.1,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 212.45,
+			"elite_kills": 3,
+			"elite_variants_spawned": 3,
+			"empty_seconds": 49.1,
+			"first_core_damage_s": 131.7,
+			"guardian_basic_damage": 3744.164,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 2,
+			"run_id": "pressure23-aim_circle-n2-s17",
+			"run_level": 7,
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 49.1,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 12747,
+			"tree_basic_attacks": 231,
+			"tree_basic_damage": 9182.036,
+			"tree_basic_hits": 231,
+			"tree_emergency_uses": 0,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 15.95
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 40.2
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 68.883
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 2,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 19,
+				"role_deferred_total": 43,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 23,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 96.067,
+			"elite_kills": 1,
+			"elite_variants_spawned": 2,
+			"empty_seconds": 9.5,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2536.76,
+			"kills": 57,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"max_alive_enemies": 19,
+			"max_queued_enemies": 22,
+			"outcome": "defeat",
+			"role_deferred_total": 43,
+			"roster_size": 2,
+			"run_id": "pressure23-afk-n2-s42",
+			"run_level": 4,
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 66,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 2,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"peak_alive": 19,
+				"role_deferred_total": 43,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 5764,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 12.033
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 30.0
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 51.817
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 87.983
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 122.283
+				},
+				{
+					"choice_id": "run:42:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 33.36,
+			"core_remaining_pct": 66.64,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 49.1,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 214.117,
+			"elite_kills": 1,
+			"elite_variants_spawned": 1,
+			"empty_seconds": 49.1,
+			"first_core_damage_s": 131.7,
+			"guardian_basic_damage": 3728.76,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 2,
+			"run_id": "pressure23-aim_circle-n2-s42",
+			"run_level": 7,
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 49.1,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 12847,
+			"tree_basic_attacks": 234,
+			"tree_basic_damage": 9064.72,
+			"tree_basic_hits": 234,
+			"tree_emergency_uses": 0,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 15.95
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 40.2
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 68.85
+				}
+			],
+			"completed_chapters": [
+				1
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 0,
+				"elite_variants_spawned": 0,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 19,
+				"role_deferred_total": 45,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 23,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 91.833,
+			"elite_kills": 0,
+			"elite_variants_spawned": 0,
+			"empty_seconds": 9.5,
+			"first_core_damage_s": 21.183,
+			"guardian_basic_damage": 2353.38,
+			"kills": 55,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 1,
+			"max_alive_enemies": 19,
+			"max_queued_enemies": 22,
+			"outcome": "defeat",
+			"role_deferred_total": 45,
+			"roster_size": 2,
+			"run_id": "pressure23-afk-n2-s73",
+			"run_level": 4,
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 65,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 0,
+				"elite_variants_spawned": 0,
+				"empty_seconds": 9.5,
+				"first_tree_damage_s": 21.2,
+				"live_enemy_cap": 25,
+				"longest_empty_streak_s": 7.0,
+				"peak_alive": 19,
+				"role_deferred_total": 45,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 5510,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 12.033
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 30.0
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 51.817
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 87.283
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 122.283
+				},
+				{
+					"choice_id": "run:73:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 37.02,
+			"core_remaining_pct": 62.98,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 48.8,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 212.45,
+			"elite_kills": 3,
+			"elite_variants_spawned": 3,
+			"empty_seconds": 48.8,
+			"first_core_damage_s": 131.7,
+			"guardian_basic_damage": 3704.8,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 18,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 2,
+			"run_id": "pressure23-aim_circle-n2-s73",
+			"run_level": 7,
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 48.8,
+				"first_tree_damage_s": 131.7,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.0,
+				"peak_alive": 18,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 12747,
+			"tree_basic_attacks": 230,
+			"tree_basic_damage": 9203.04,
+			"tree_basic_hits": 230,
+			"tree_emergency_uses": 0,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 12.583
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 36.967
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 62.183
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 88.267
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 130.9
+				}
+			],
+			"completed_chapters": [
+				1,
+				2
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.3,
+				"first_tree_damage_s": 131.4,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"max_deferred_s": 0.0,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 24,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 144.35,
+			"elite_kills": 1,
+			"elite_variants_spawned": 1,
+			"empty_seconds": 27.3,
+			"first_core_damage_s": 131.433,
+			"guardian_basic_damage": 6472.44,
+			"kills": 101,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 22,
+			"max_queued_enemies": 23,
+			"outcome": "defeat",
+			"role_deferred_total": 59,
+			"roster_size": 3,
+			"run_id": "pressure23-afk-n3-s17",
+			"run_level": 6,
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 121,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.3,
+				"first_tree_damage_s": 131.4,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 8661,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:17:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:17:decision:0002",
+					"time_s": 29.5
+				},
+				{
+					"choice_id": "run:17:decision:0003",
+					"time_s": 51.117
+				},
+				{
+					"choice_id": "run:17:decision:0004",
+					"time_s": 85.883
+				},
+				{
+					"choice_id": "run:17:decision:0005",
+					"time_s": 118.083
+				},
+				{
+					"choice_id": "run:17:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:17:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 0.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 62.5,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 13.0,
+				"max_deferred_s": 0.0,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 198.383,
+			"elite_kills": 3,
+			"elite_variants_spawned": 3,
+			"empty_seconds": 62.5,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 5120.4,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 3,
+			"run_id": "pressure23-aim_circle-n3-s17",
+			"run_level": 7,
+			"seed": 17,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 62.5,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 13.0,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 11903,
+			"tree_basic_attacks": 191,
+			"tree_basic_damage": 7805.8,
+			"tree_basic_hits": 191,
+			"tree_emergency_uses": 0,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 12.583
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 36.967
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 62.183
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 90.5
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 130.917
+				}
+			],
+			"completed_chapters": [
+				1,
+				2
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.3,
+				"first_tree_damage_s": 130.8,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"max_deferred_s": 0.0,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 24,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 142.433,
+			"elite_kills": 1,
+			"elite_variants_spawned": 1,
+			"empty_seconds": 27.3,
+			"first_core_damage_s": 130.767,
+			"guardian_basic_damage": 6132.28,
+			"kills": 99,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 22,
+			"max_queued_enemies": 23,
+			"outcome": "defeat",
+			"role_deferred_total": 59,
+			"roster_size": 3,
+			"run_id": "pressure23-afk-n3-s42",
+			"run_level": 6,
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 120,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.3,
+				"first_tree_damage_s": 130.8,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 8546,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:42:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:42:decision:0002",
+					"time_s": 29.5
+				},
+				{
+					"choice_id": "run:42:decision:0003",
+					"time_s": 51.117
+				},
+				{
+					"choice_id": "run:42:decision:0004",
+					"time_s": 86.583
+				},
+				{
+					"choice_id": "run:42:decision:0005",
+					"time_s": 118.783
+				},
+				{
+					"choice_id": "run:42:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:42:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 0.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 63.2,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 13.7,
+				"max_deferred_s": 0.0,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 195.85,
+			"elite_kills": 1,
+			"elite_variants_spawned": 1,
+			"empty_seconds": 63.2,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 5069.2,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 3,
+			"run_id": "pressure23-aim_circle-n3-s42",
+			"run_level": 7,
+			"seed": 42,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 63.2,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 13.7,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 11751,
+			"tree_basic_attacks": 187,
+			"tree_basic_damage": 7724.28,
+			"tree_basic_hits": 187,
+			"tree_emergency_uses": 0,
+			"won": true
+		},
+		{
+			"abilities_used": 0,
+			"arm": "afk",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": false,
+			"boss_spawned": false,
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 12.583
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 36.967
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 62.183
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 89.633
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 130.9
+				}
+			],
+			"completed_chapters": [
+				1,
+				2
+			],
+			"core_damage_pct": 100.0,
+			"core_remaining_pct": 0.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.1,
+				"first_tree_damage_s": 131.4,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"max_deferred_s": 0.0,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 24,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 144.35,
+			"elite_kills": 1,
+			"elite_variants_spawned": 1,
+			"empty_seconds": 27.1,
+			"first_core_damage_s": 131.433,
+			"guardian_basic_damage": 6505.92,
+			"kills": 101,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 22,
+			"max_queued_enemies": 23,
+			"outcome": "defeat",
+			"role_deferred_total": 59,
+			"roster_size": 3,
+			"run_id": "pressure23-afk-n3-s73",
+			"run_level": 6,
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 121,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 1,
+				"elite_variants_spawned": 1,
+				"empty_seconds": 27.1,
+				"first_tree_damage_s": 131.4,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 10.2,
+				"peak_alive": 22,
+				"role_deferred_total": 59,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 8661,
+			"tree_basic_attacks": 0,
+			"tree_basic_damage": 0.0,
+			"tree_basic_hits": 0,
+			"tree_emergency_uses": 0,
+			"won": false
+		},
+		{
+			"abilities_used": 0,
+			"arm": "aim_circle",
+			"balance_available": true,
+			"balance_errors": [],
+			"boss_defeated": true,
+			"boss_spawned": true,
+			"choices_skipped": [
+				{
+					"choice_id": "run:73:decision:0001",
+					"time_s": 9.933
+				},
+				{
+					"choice_id": "run:73:decision:0002",
+					"time_s": 29.5
+				},
+				{
+					"choice_id": "run:73:decision:0003",
+					"time_s": 51.117
+				},
+				{
+					"choice_id": "run:73:decision:0004",
+					"time_s": 85.933
+				},
+				{
+					"choice_id": "run:73:decision:0005",
+					"time_s": 118.783
+				},
+				{
+					"choice_id": "run:73:decision:0006",
+					"time_s": 120.017
+				},
+				{
+					"choice_id": "run:73:decision:0007",
+					"time_s": 155.467
+				}
+			],
+			"completed_chapters": [
+				1,
+				2,
+				3
+			],
+			"core_damage_pct": 0.0,
+			"core_remaining_pct": 100.0,
+			"director": {
+				"deferred_events": 0,
+				"discarded_events": 0,
+				"elite_variant_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 63.8,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.6,
+				"max_deferred_s": 0.0,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"spawn_queue_current": 0,
+				"spawn_queue_limit": 40,
+				"spawn_queue_overflow_policy": "defer_entire_event",
+				"spawn_queue_peak": 18,
+				"starvation_seconds": 0.0,
+				"suppressed_enemies": 0
+			},
+			"elapsed_s": 197.883,
+			"elite_kills": 3,
+			"elite_variants_spawned": 3,
+			"empty_seconds": 63.8,
+			"first_core_damage_s": null,
+			"guardian_basic_damage": 5140.08,
+			"kills": 162,
+			"live_cap_changes": [
+				{
+					"chapter": 2,
+					"chapter_id": "crossing",
+					"live_enemy_cap": 25,
+					"previous_cap": 18,
+					"tick": 3601,
+					"time_s": 60.017,
+					"type": "director_live_cap_changed"
+				},
+				{
+					"chapter": 3,
+					"chapter_id": "root_guardian",
+					"live_enemy_cap": 40,
+					"previous_cap": 25,
+					"tick": 7201,
+					"time_s": 120.017,
+					"type": "director_live_cap_changed"
+				}
+			],
+			"loot_applied": 2,
+			"max_alive_enemies": 17,
+			"max_queued_enemies": 17,
+			"outcome": "victory",
+			"role_deferred_total": 79,
+			"roster_size": 3,
+			"run_id": "pressure23-aim_circle-n3-s73",
+			"run_level": 7,
+			"seed": 73,
+			"selected_progression_choices": [],
+			"simulation_completed": true,
+			"spawned": 162,
+			"starvation_seconds": 0.0,
+			"telemetry": {
+				"elite_kills": 3,
+				"elite_variants_spawned": 3,
+				"empty_seconds": 63.8,
+				"first_tree_damage_s": -1.0,
+				"live_enemy_cap": 40,
+				"longest_empty_streak_s": 12.6,
+				"peak_alive": 17,
+				"role_deferred_total": 79,
+				"starvation_seconds": 0.0
+			},
+			"ticks": 11873,
+			"tree_basic_attacks": 188,
+			"tree_basic_damage": 7767.76,
+			"tree_basic_hits": 188,
+			"tree_emergency_uses": 0,
+			"won": true
+		}
+	],
+	"scenario_file": "res://data/scenarios/iteration_20_horde.json",
+	"scenario_id": "iteration_20_horde",
+	"schema_version": 1,
+	"scope": "Battle directo; no es una partida humana. Sin poderes, latencia ni error de cursor.",
+	"simulation": {
+		"fixed_dt_s": 0.0166666666666667,
+		"max_ticks": 18000,
+		"roster_sizes": [
+			2,
+			3
+		],
+		"seeds": [
+			17,
+			42,
+			73
+		]
+	},
+	"summary": {
+		"2": {
+			"afk": {
+				"earliest_first_core_damage_s": 21.183,
+				"elite_variants_spawned_total": 2,
+				"max_core_damage_pct": 100.0,
+				"max_empty_seconds": 9.5,
+				"max_starvation_seconds": 0.0,
+				"role_deferred_total": 133,
+				"runs": 3,
+				"wins": 0,
+				"wins_of_runs": "0/3"
+			},
+			"aim_circle": {
+				"earliest_first_core_damage_s": 131.7,
+				"elite_variants_spawned_total": 7,
+				"max_core_damage_pct": 44.75,
+				"max_empty_seconds": 49.1,
+				"max_starvation_seconds": 0.0,
+				"role_deferred_total": 237,
+				"runs": 3,
+				"wins": 3,
+				"wins_of_runs": "3/3"
+			}
+		},
+		"3": {
+			"afk": {
+				"earliest_first_core_damage_s": 130.767,
+				"elite_variants_spawned_total": 3,
+				"max_core_damage_pct": 100.0,
+				"max_empty_seconds": 27.3,
+				"max_starvation_seconds": 0.0,
+				"role_deferred_total": 177,
+				"runs": 3,
+				"wins": 0,
+				"wins_of_runs": "0/3"
+			},
+			"aim_circle": {
+				"earliest_first_core_damage_s": null,
+				"elite_variants_spawned_total": 7,
+				"max_core_damage_pct": 0.0,
+				"max_empty_seconds": 63.8,
+				"max_starvation_seconds": 0.0,
+				"role_deferred_total": 237,
+				"runs": 3,
+				"wins": 3,
+				"wins_of_runs": "3/3"
+			}
+		}
+	}
+}
