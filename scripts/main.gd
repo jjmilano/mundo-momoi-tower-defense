@@ -2,6 +2,7 @@ extends Control
 ## UI, navegación y coordinación. Las reglas del combate viven en battle.gd.
 
 const ProfileStore = preload("res://scripts/profile_store.gd")
+const L10nScript = preload("res://scripts/l10n.gd")
 const INK: Color = Color("f2ecd9")
 const MUTED: Color = Color("c2b59b")
 const MINT: Color = Color("8fb69c")
@@ -30,6 +31,7 @@ const SANCTUARY_CATALOG: Dictionary = {
 	}
 }
 var unit_info: Dictionary = {}
+var unit_info_source: Dictionary = {}
 var expedition: RefCounted
 var equipment: Dictionary = {"archer": "balanced", "mage": "balanced", "sentinel": "balanced"}
 var hub_page: String = "tree"
@@ -112,6 +114,7 @@ var hub_world: Variant = null
 var muted: bool = false
 var reduced_motion: bool = false
 var sfx_volume: int = 80
+var language: String = "es"
 var sound_button: Button
 var motion_button: Button
 var objective_label: Label
@@ -155,6 +158,7 @@ func _ready() -> void:
 	var capture: bool = "--capture" in OS.get_cmdline_user_args()
 	var seed_option: Dictionary = _command_line_seed_option()
 	unit_info = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
+	unit_info_source = unit_info.duplicate(true)
 	expedition = load("res://scripts/expedition_store.gd").new("user://preview_expedition_profile.json" if capture else "user://expedition_profile.json")
 	if expedition.has_method("finalize_migration") and bool(expedition.get("migration_pending")):
 		if not expedition.finalize_migration():
@@ -201,6 +205,9 @@ func _ready() -> void:
 	muted = bool(hub_settings.get("muted", false))
 	reduced_motion = bool(hub_settings.get("reduced_motion", false))
 	sfx_volume = int(hub_settings.get("sfx_volume", 80))
+	language = L10nScript.normalize(str(hub_settings.get("language", "es")))
+	L10nScript.install(language)
+	_localize_content()
 	if capture:
 		muted = true
 	audio.set_muted(muted)
@@ -367,6 +374,7 @@ func _populate_menu(popup: PopupMenu, in_battle: bool) -> void:
 		popup.add_separator()
 		popup.add_item("Exportar progreso…", 8)
 		popup.add_item("Importar progreso…", 9)
+		popup.add_item(_language_menu_text(), 10)
 	if in_battle:
 		popup.add_separator()
 		popup.add_item("Centrar arena", 6)
@@ -387,6 +395,7 @@ func _menu_action(id: int) -> void:
 		7: _cycle_sfx_volume()
 		8: _export_progress_dialog()
 		9: _import_progress_dialog()
+		10: _cycle_language()
 
 func _narrow_portrait() -> bool:
 	return compact and portrait and get_viewport_rect().size.x < 380.0
@@ -506,7 +515,7 @@ func _clear_screen() -> void:
 	skill_meters.clear()
 
 func _refresh_wallet() -> void:
-	balance_label.text = "%d LUZ" % int(expedition.data.get("light", 0))
+	balance_label.text = L10nScript.t("%d LUZ") % int(expedition.data.get("light", 0))
 
 func set_notice(message: String) -> void:
 	notice_label.text = message
@@ -589,7 +598,7 @@ func select_sanctuary(sanctuary_id: String) -> bool:
 	selected_sanctuary_id = sanctuary_id
 	if screen == "hub":
 		var title: String = str(_sanctuary_definition(sanctuary_id).get("title", "Santuario"))
-		show_hub("Santuario seleccionado: %s." % title)
+		show_hub(L10nScript.t("Santuario seleccionado: %s.") % title)
 	return true
 
 
@@ -658,7 +667,7 @@ func _sell_item(instance_id: String) -> void:
 	if not bool(response.get("accepted", false)):
 		show_hub(str(expedition.get("last_error")))
 		return
-	show_hub("Pieza vendida · +%d luz." % int(response.get("proceeds", 0)))
+	show_hub(L10nScript.t("Pieza vendida · +%d luz.") % int(response.get("proceeds", 0)))
 
 func _inspect_input(event: InputEvent, hero_id: String) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -692,7 +701,7 @@ func _set_talent(index: int, unit_id: String) -> void:
 	talents[unit_id] = str(TALENT_OPTIONS[unit_id][index][0])
 	var hero_talents: Array = unit_info[unit_id].get("talents", [])
 	var talent_name: String = str(hero_talents[index].get("name", TALENT_OPTIONS[unit_id][index][1])) if index < hero_talents.size() else str(TALENT_OPTIONS[unit_id][index][1])
-	show_hub("Talento elegido: %s. Compara su efecto en la próxima defensa." % talent_name)
+	show_hub(L10nScript.t("Talento elegido: %s. Compara su efecto en la próxima defensa.") % talent_name)
 
 func _toggle_sound() -> void:
 	muted = not muted
@@ -727,6 +736,7 @@ func _persist_hub_settings() -> void:
 	expedition.set_hub_setting("muted", muted)
 	expedition.set_hub_setting("reduced_motion", reduced_motion)
 	expedition.set_hub_setting("sfx_volume", sfx_volume)
+	expedition.set_hub_setting("language", language)
 
 
 func _cycle_sfx_volume() -> void:
@@ -738,7 +748,22 @@ func _set_sfx_volume(value: int) -> void:
 	if is_instance_valid(audio):
 		audio.set_sfx_volume(sfx_volume)
 	_persist_hub_settings()
-	set_notice("Volumen de efectos: %d%%" % sfx_volume)
+	set_notice(L10nScript.t("Volumen de efectos: %d%%") % sfx_volume)
+
+
+func _language_menu_text() -> String:
+	return L10nScript.t("Idioma: %s") % L10nScript.language_name(language)
+
+
+func _cycle_language() -> void:
+	language = "en" if language == "es" else "es"
+	L10nScript.install(language)
+	_localize_content()
+	_persist_hub_settings()
+	if screen == "hub":
+		show_hub()
+	else:
+		set_notice(L10nScript.t("Idioma aplicado: %s. Se verá completo al volver al refugio.") % L10nScript.language_name(language))
 
 
 func build_progress_payload() -> Dictionary:
@@ -788,6 +813,9 @@ func import_progress_from(path: String) -> Dictionary:
 	muted = bool(imported_hub.get("muted", muted))
 	reduced_motion = bool(imported_hub.get("reduced_motion", reduced_motion))
 	sfx_volume = int(imported_hub.get("sfx_volume", sfx_volume))
+	language = L10nScript.normalize(str(imported_hub.get("language", language)))
+	L10nScript.install(language)
+	_localize_content()
 	if is_instance_valid(audio):
 		audio.set_muted(muted)
 		audio.set_sfx_volume(sfx_volume)
@@ -881,7 +909,7 @@ func _toggle_unit(unit_id: String) -> void:
 		set_notice("Defender requiere al menos dos guardianes preparados.")
 		return
 	if next_team.size() > capacity:
-		set_notice("Puedes preparar hasta %d guardian%s." % [capacity, "es" if capacity != 1 else ""])
+		set_notice(L10nScript.t("Puedes preparar hasta %d guardian%s.") % [capacity, "es" if capacity != 1 else ""])
 		return
 	selected_team = next_team
 	if not _persist_roster_configuration():
@@ -979,7 +1007,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		battle.connect("evolution_unlocked", _on_evolution_unlocked)
 		battle.setup(_battle_config_for_run())
 		if not battle.content_valid:
-			show_hub("No se pudo iniciar la defensa: " + "; ".join(battle.content_errors))
+			show_hub(L10nScript.t("No se pudo iniciar la defensa: ") + "; ".join(battle.content_errors))
 			return
 		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
@@ -1133,7 +1161,7 @@ func _toggle_pause_build() -> void:
 		for event: Dictionary in run_upgrade_events:
 			if str(event.get("type", "")) == "choice_skipped": continue
 			var rank: int = int(event.get("rank_after", 0))
-			var rank_text: String = " · rango %d" % rank if rank > 0 else ""
+			var rank_text: String = L10nScript.t(" · rango %d") % rank if rank > 0 else ""
 			run_pause_build_content.add_child(_paragraph("%s · %s%s" % [str(event.get("name", event.get("upgrade_id", "Mejora"))), _run_event_recipient_name(event), rank_text], 13, INK))
 			count += 1
 		if count == 0:
@@ -1228,7 +1256,7 @@ func _update_loot_panel(status: Dictionary) -> void:
 	if drops.is_empty(): return
 	var drop: Dictionary = drops[0]
 	shown_loot_id = int(drop.id)
-	loot_label.text = "Botín · " + str(drop.name) + " · asigna u omite"
+	loot_label.text = L10nScript.t("Botín · ") + str(drop.name) + L10nScript.t(" · asigna u omite")
 	loot_label.tooltip_text = str(drop.description)
 	for target_index: int in range(loot_target_buttons.size()):
 		var is_hero: bool = target_index < selected_team.size()
@@ -1428,7 +1456,7 @@ func _build_assigned_signature_dock(panel: PanelContainer) -> void:
 		action.custom_minimum_size = Vector2(tile_width, action_height)
 		action.focus_mode = Control.FOCUS_ALL
 		action.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		action.tooltip_text = "%s · %s · firma" % [str(definition.get("name", definition_id)), str(skill.get("name", "Habilidad"))]
+		action.tooltip_text = L10nScript.t("%s · %s · firma") % [str(definition.get("name", definition_id)), str(skill.get("name", "Habilidad"))]
 		action.add_theme_stylebox_override("normal", _box(Color("26382e"), Color("81734c"), 14, 2))
 		action.add_theme_stylebox_override("hover", _box(Color("3b543b"), GOLD, 14, 2))
 		action.add_theme_stylebox_override("pressed", _box(Color("1b2e25"), GOLD, 14, 2))
@@ -1542,7 +1570,7 @@ func _activate_signature(instance_id: String) -> void:
 		return
 	var guardian: Dictionary = _guardian_status(instance_id, battle.get_status())
 	var cooldown: float = float(guardian.get("signature_cooldown", 0.0))
-	set_notice("La firma recarga por %.1f s." % cooldown if cooldown > 0.0 else "No hay un objetivo útil para esa firma; no gastaste la recarga.")
+	set_notice(L10nScript.t("La firma recarga por %.1f s.") % cooldown if cooldown > 0.0 else L10nScript.t("No hay un objetivo útil para esa firma; no gastaste la recarga."))
 
 
 func _preview_signature(instance_id: String) -> void:
@@ -1590,16 +1618,16 @@ func _update_assigned_signature_hud(status: Dictionary) -> void:
 		var ready: bool = bool(guardian.get("signature_ready", cooldown <= 0.0))
 		var target_id: int = int(guardian.get("target_id", -1))
 		var post_id: String = str(entry.get("post_id", guardian.get("post_id", "")))
-		var cooldown_text: String = ("LISTO" if ready else "SIN BLANCO") if cooldown <= 0.0 else "%ds" % ceili(cooldown)
+		var cooldown_text: String = ("LISTO" if ready else L10nScript.t("SIN BLANCO")) if cooldown <= 0.0 else "%ds" % ceili(cooldown)
 		var short_post: String = {"north": "N", "east": "E", "south": "S", "west": "O"}.get(post_id, str(post_names.get(post_id, post_id)))
 		var hero_short_name: String = hero_name
-		roster_signature_details[index].text = "%s · %s" % [hero_short_name, short_post]
+		roster_signature_details[index].text = L10nScript.t("%s · %s") % [hero_short_name, short_post]
 		roster_signature_labels[index].text = cooldown_text
 		roster_signature_badges[index].text = _guardian_state_marker(state)
 		var badge_tint: Color = GOLD if state in ["GUARD", "ENGAGE"] else (Color("e08063") if state in ["STALLED", "GUARD_BROKEN"] else MINT)
 		roster_signature_badges[index].add_theme_color_override("font_color", badge_tint)
 		roster_signature_buttons[index].disabled = paused or bool(status.get("paused", false)) or not bool(status.get("running", false))
-		roster_signature_buttons[index].tooltip_text = "%s · %s\nPuesto %s · %s\n%s%s" % [hero_name, str(skill.get("name", "Firma")), str(post_names.get(post_id, post_id)), _guardian_state_label(state), "Blanco #%d. " % target_id if target_id >= 0 else "Sin blanco fijado. ", "Lista para activar." if ready else ("Recarga: %.1f s." % cooldown if cooldown > 0.0 else "El objetivo automático todavía no es útil.")]
+		roster_signature_buttons[index].tooltip_text = L10nScript.t("%s · %s\nPuesto %s · %s\n%s%s") % [hero_name, str(skill.get("name", "Firma")), str(post_names.get(post_id, post_id)), _guardian_state_label(state), L10nScript.t("Blanco #%d. ") % target_id if target_id >= 0 else L10nScript.t("Sin blanco fijado. "), L10nScript.t("Lista para activar.") if ready else (L10nScript.t("Recarga: %.1f s.") % cooldown if cooldown > 0.0 else L10nScript.t("El objetivo automático todavía no es útil."))]
 		roster_signature_labels[index].add_theme_color_override("font_color", GOLD if ready else MUTED)
 		roster_signature_meters[index].max_value = maximum
 		roster_signature_meters[index].value = clampf(maximum - cooldown, 0.0, maximum)
@@ -1685,7 +1713,7 @@ func _update_selected_hero() -> void:
 	if is_instance_valid(companion_portrait):
 		companion_portrait.set_hero(companion_id)
 	companion_name.text = str(unit_info[companion_id]["name"]) + "  >"
-	companion_portrait.tooltip_text = "Ver poderes de " + str(unit_info[companion_id]["name"])
+	companion_portrait.tooltip_text = L10nScript.t("Ver poderes de ") + str(unit_info[companion_id]["name"])
 
 func _dock_input(event: InputEvent) -> void:
 	# Godot emulates the same mouse stream for touch. Handling both would double-switch.
@@ -1838,15 +1866,15 @@ func _on_status(status: Dictionary) -> void:
 		_update_run_progression_ui(status)
 		return
 	if deployment_mode != "assigned_posts" and is_instance_valid(dock_role) and selected_slot < selected_team.size() and str(selected_team[selected_slot]) == "sentinel":
-		dock_role.text = "Guardia recuperándose" if bool(status.get("paladin_retreat", false)) else "Guardia %d %% · retiene %d/2" % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
+		dock_role.text = L10nScript.t("Guardia recuperándose") if bool(status.get("paladin_retreat", false)) else L10nScript.t("Guardia %d %% · retiene %d/2") % [roundi(float(status.get("paladin_guard", 120)) / maxf(1.0, float(status.get("paladin_guard_max", 120))) * 100.0), int(status.get("blocked_enemies", 0))]
 	var wave_name: String = str(status.get("wave_name", "Ritual"))
 	var wave_index: int = int(status.get("wave", 1))
 	var wave_total: int = int(status.get("wave_total", 3))
-	wave_label.tooltip_text = "%s · Oleada %d/%d" % [wave_name, wave_index, wave_total]
+	wave_label.tooltip_text = L10nScript.t("%s · Oleada %d/%d") % [wave_name, wave_index, wave_total]
 	if _narrow_portrait():
-		wave_label.text = "Ola %d/%d" % [wave_index, wave_total]
+		wave_label.text = L10nScript.t("Ola %d/%d") % [wave_index, wave_total]
 	else:
-		wave_label.text = "Oleada %d/%d" % [wave_index, wave_total] if compact else "%s · %d/%d" % [wave_name, wave_index, wave_total]
+		wave_label.text = L10nScript.t("Oleada %d/%d") % [wave_index, wave_total] if compact else "%s · %d/%d" % [wave_name, wave_index, wave_total]
 	if is_instance_valid(tree_attack_label):
 		tree_attack_label.text = ""
 		tree_attack_label.hide()
@@ -1854,7 +1882,7 @@ func _on_status(status: Dictionary) -> void:
 		if not buffs.is_empty():
 			var buff: Dictionary = buffs[0]
 			var target_name: String = str(unit_info[str(selected_team[int(buff.target_slot)])]["name"]) if str(buff.target_kind) == "hero" else ("Brote N" if int(buff.target_slot) == 0 else "Brote S")
-			tree_attack_label.text = "Botín activo · " + target_name + (" · %ds" % ceili(float(buff.remaining)) if buff.has("remaining") else " · %d disparos" % int(buff.get("shots_remaining", 0)))
+			tree_attack_label.text = L10nScript.t("Botín activo · ") + target_name + (L10nScript.t(" · %ds") % ceili(float(buff.remaining)) if buff.has("remaining") else L10nScript.t(" · %d disparos") % int(buff.get("shots_remaining", 0)))
 			tree_attack_label.show()
 	if is_instance_valid(emergency_button):
 		var charges: int = int(status.get("tree_emergency_charges", 0))
@@ -1869,7 +1897,7 @@ func _on_status(status: Dictionary) -> void:
 	var remaining: int = ceili(float(status.get("ritual_remaining", 120)))
 	timer_label.text = "%02d:%02d" % [remaining / 60, remaining % 60] if compact else "%02d:%02d  ·  ×%d" % [remaining / 60, remaining % 60, int(speed)]
 	if bool(status.get("cleanup_phase", false)):
-		timer_label.text = "Final" if compact else "Final · ×%d" % int(speed)
+		timer_label.text = "Final" if compact else L10nScript.t("Final · ×%d") % int(speed)
 	var next_sector: int = int(status.get("next_sector", -1))
 	var next_kind: String = str(status.get("next_kind", ""))
 	var kind_names: Dictionary = {"sprout": "Brote", "runner": "Corredor", "brute": "Demoledor", "shaman": "Chamán"}
@@ -1877,19 +1905,19 @@ func _on_status(status: Dictionary) -> void:
 	var opportunity: String = str(status.get("opportunity", ""))
 	if not priority_threat.is_empty():
 		if str(priority_threat.get("action", "")) == "heal":
-			objective_label.text = ("Chamán cura · %.1f s · corta" % float(priority_threat.get("remaining_s", 0.0))) if compact else ("Chamán · cura en %.1f s · interrumpe" % float(priority_threat.get("remaining_s", 0.0)))
+			objective_label.text = (L10nScript.t("Chamán cura · %.1f s · corta") % float(priority_threat.get("remaining_s", 0.0))) if compact else (L10nScript.t("Chamán · cura en %.1f s · interrumpe") % float(priority_threat.get("remaining_s", 0.0)))
 		else:
 			var counter: String = "corta / Amparo" if "sentinel" in selected_team else "interrumpe"
-			objective_label.text = ("Demoledor · %.1f s · corta" % float(priority_threat.get("remaining_s", 0.0))) if compact else ("Demoledor · golpe en %.1f s · %s" % [float(priority_threat.get("remaining_s", 0.0)), counter])
+			objective_label.text = (L10nScript.t("Demoledor · %.1f s · corta") % float(priority_threat.get("remaining_s", 0.0))) if compact else (L10nScript.t("Demoledor · golpe en %.1f s · %s") % [float(priority_threat.get("remaining_s", 0.0)), counter])
 	elif opportunity.begins_with("Demoledor expuesto"):
 		objective_label.text = opportunity
 	elif next_sector >= 0 and next_sector < 4 and not next_kind.is_empty():
 		var upcoming: Dictionary = status.get("next_encounter", {})
 		var next_label: String = str(upcoming.get("label", kind_names.get(next_kind, next_kind)))
 		var sector_label: String = ["Norte", "Este", "Sur", "Oeste"][next_sector]
-		objective_label.text = ("%s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), sector_label]) if compact else ("Próximo: %s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), sector_label])
+		objective_label.text = ("%s · %.0f s · %s" % [next_label, float(status.get("next_spawn", 0)), sector_label]) if compact else (L10nScript.t("Próximo: %s · %.0f s · %s") % [next_label, float(status.get("next_spawn", 0)), sector_label])
 	else:
-		objective_label.text = ("Amenazas · %d" % int(status.get("enemies", 0))) if compact else ("Elimina las %d amenazas restantes" % int(status.get("enemies", 0)))
+		objective_label.text = (L10nScript.t("Amenazas · %d") % int(status.get("enemies", 0))) if compact else (L10nScript.t("Elimina las %d amenazas restantes") % int(status.get("enemies", 0)))
 	opportunity_label.hide()
 	var rings: Array = status.get("rings", [1.0, 1.0, 1.0, 1.0])
 	for i: int in range(mini(ring_bars.size(), rings.size())):
@@ -1911,11 +1939,11 @@ func _on_status(status: Dictionary) -> void:
 		var cd: float = float(cooldowns[index]) if index < cooldowns.size() else 0.0
 		var target: Dictionary = targets[index] if index < targets.size() else {}
 		var valid: bool = bool(target.get("valid", false))
-		var ready_text: String = ("LISTO" if valid else "Sin blanco") if cd <= 0 else "%.1f s" % cd
+		var ready_text: String = ("LISTO" if valid else L10nScript.t("Sin blanco")) if cd <= 0 else "%.1f s" % cd
 		var target_text: String = str(target.get("label", "Sin objetivo útil"))
 		var name_text: String = str(definition.get("name", "Poder"))
 		var disabled: bool = paused or cd > 0 or not bool(status.get("running", false))
-		var tooltip: String = "%s: %s\n%s · Objetivo: %s" % [str(unit_info[hero_id]["name"]), str(definition.get("description", "")), "Recarga lista" if cd <= 0 else "Recargando", target_text]
+		var tooltip: String = L10nScript.t("%s: %s\n%s · Objetivo: %s") % [str(unit_info[hero_id]["name"]), str(definition.get("description", "")), L10nScript.t("Recarga lista") if cd <= 0 else "Recargando", target_text]
 		if index / 2 == selected_slot:
 			var ability: int = index % 2
 			main_skill_labels[ability].text = "[%d] %s\n%s" % [index + 1, name_text, ready_text]
@@ -1958,7 +1986,7 @@ func activate_skill(slot: int) -> bool:
 		var status: Dictionary = battle.get_status()
 		var cooldowns: Array = status.get("cooldowns", [])
 		if slot >= 0 and slot < cooldowns.size() and float(cooldowns[slot]) > 0.0:
-			set_notice("Ese poder está recargando: faltan %.1f segundos." % float(cooldowns[slot]))
+			set_notice(L10nScript.t("Ese poder está recargando: faltan %.1f segundos.") % float(cooldowns[slot]))
 		elif slot >= 0 and slot < selected_team.size() * 2 and bool(status.get("running", false)):
 			var skills: Array = unit_info[str(selected_team[slot / 2])].get("skills", [])
 			var kind: String = str(skills[slot % 2].get("kind", "")) if slot % 2 < skills.size() else ""
@@ -2042,11 +2070,11 @@ func _on_result(result: Dictionary) -> void:
 		var item_reward: Dictionary = reward_result.get("item_reward", {})
 		var item_message: String = ""
 		if str(item_reward.get("kind", "")) == "item":
-			item_message = " · Pieza nueva: %s." % str(item_reward.get("name", "Equipo"))
+			item_message = L10nScript.t(" · Pieza nueva: %s.") % str(item_reward.get("name", "Equipo"))
 			last_reward_lines.append("Pieza nueva: " + str(item_reward.get("name", "Equipo")))
 		elif str(item_reward.get("kind", "")) == "duplicate":
-			item_message = " · La pieza repetida se convirtió en %d luz." % int(item_reward.get("duplicate_light", 0))
-			last_reward_lines.append("Pieza repetida convertida: +%d luz" % int(item_reward.get("duplicate_light", 0)))
+			item_message = L10nScript.t(" · La pieza repetida se convirtió en %d luz.") % int(item_reward.get("duplicate_light", 0))
+			last_reward_lines.append(L10nScript.t("Pieza repetida convertida: +%d luz") % int(item_reward.get("duplicate_light", 0)))
 		var loot_drops: Variant = reward_result.get("loot_drops", [])
 		if loot_drops is Array:
 			for drop_value: Variant in loot_drops:
@@ -2054,20 +2082,20 @@ func _on_result(result: Dictionary) -> void:
 					continue
 				var drop: Dictionary = (drop_value as Dictionary).duplicate(true)
 				last_loot_drops.append(drop)
-				last_reward_lines.append("Botín: %s · %s · nivel %d" % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1))])
+				last_reward_lines.append(L10nScript.t("Botín: %s · %s · nivel %d") % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1))])
 		var gem_message: String = _gem_reward_message(reward_result.get("gem_reward", {}))
 		var base_light: int = int(reward_result.get("base_light", reward_result.get("light", 0)))
-		last_reward_lines.insert(0, ("Victoria" if bool(result.get("won", false)) else "Avance conservado") + ": +%d luz" % base_light)
+		last_reward_lines.insert(0, ("Victoria" if bool(result.get("won", false)) else L10nScript.t("Avance conservado")) + L10nScript.t(": +%d luz") % base_light)
 		if not gem_message.is_empty():
 			last_reward_lines.append("Gemas: " + gem_message.trim_prefix(" · "))
 		if not str(reward_result.get("newly_unlocked_sanctuary_id", "")).is_empty():
-			last_reward_lines.append("Santuario desbloqueado: " + str(_sanctuary_definition(str(reward_result.get("newly_unlocked_sanctuary_id", ""))).get("title", "Otoño")))
-		last_reward_lines.append("Saldo: %d luz" % int(reward_result.get("total_light", expedition.data.get("light", 0))))
-		reward_message = "%s · +%d luz · saldo %d%s%s" % ["Victoria" if bool(result.get("won", false)) else "Avance conservado", int(reward_result.get("light", 0)), int(reward_result.get("total_light", expedition.data.get("light", 0))), item_message, gem_message]
+			last_reward_lines.append(L10nScript.t("Santuario desbloqueado: ") + str(_sanctuary_definition(str(reward_result.get("newly_unlocked_sanctuary_id", ""))).get("title", L10nScript.t("Otoño"))))
+		last_reward_lines.append(L10nScript.t("Saldo: %d luz") % int(reward_result.get("total_light", expedition.data.get("light", 0))))
+		reward_message = L10nScript.t("%s · +%d luz · saldo %d%s%s") % ["Victoria" if bool(result.get("won", false)) else L10nScript.t("Avance conservado"), int(reward_result.get("light", 0)), int(reward_result.get("total_light", expedition.data.get("light", 0))), item_message, gem_message]
 	elif bool(reward_result.get("already_claimed", false)):
 		reward_message = "La recompensa de esta partida ya estaba registrada." + _gem_reward_message(reward_result.get("gem_reward", {}))
 	else:
-		reward_message = "La partida se guardó, pero no se pudo confirmar la recompensa: " + expedition.last_error
+		reward_message = L10nScript.t("La partida se guardó, pero no se pudo confirmar la recompensa: ") + expedition.last_error
 	if _is_defender_run() and is_instance_valid(battle):
 		_update_run_progression_ui(battle.get_status())
 	last_result = result.duplicate(true)
@@ -2150,19 +2178,19 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	var won: bool = bool(result.get("won", false))
 	var sanctuary_title: String = str(_sanctuary_definition(str(result.get("sanctuary_id", active_sanctuary_id))).get("title", "Santuario"))
 	card.add_child(_label("DEFENSA COMPLETADA" if won else "EL ÁRBOL CAYÓ", 13, MINT if won else GOLD))
-	card.add_child(_paragraph(("%s resistió." % sanctuary_title) if won else sanctuary_title, 19 if compact else 28, INK))
+	card.add_child(_paragraph((L10nScript.t("%s resistió.") % sanctuary_title) if won else sanctuary_title, 19 if compact else 28, INK))
 	var elapsed: int = int(result.get("elapsed", 0.0))
-	card.add_child(_paragraph("%d amenazas vencidas · %02d:%02d · árbol al %d%%" % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60, roundi(float(result.get("core", 1.0)) * 100.0)], 14 if compact else 17, MINT))
+	card.add_child(_paragraph(L10nScript.t("%d amenazas vencidas · %02d:%02d · árbol al %d%%") % [int(result.get("kills", 0)), elapsed / 60, elapsed % 60, roundi(float(result.get("core", 1.0)) * 100.0)], 14 if compact else 17, MINT))
 	_add_result_defense_summary(card, result)
 	var run_progression: Variant = result.get("run_progression", {})
 	var concise_reward: String = reward_message
 	if last_reward_total >= 0:
-		concise_reward = ("Victoria" if won else "Avance conservado") + " · +%d luz" % last_reward_total
+		concise_reward = ("Victoria" if won else L10nScript.t("Avance conservado")) + L10nScript.t(" · +%d luz") % last_reward_total
 	card.add_child(_paragraph(concise_reward, 15 if compact else 16, GOLD))
 	if not last_loot_drops.is_empty():
 		card.add_child(_label("BOTÍN DE LA DEFENSA", 12, GOLD))
 		for drop: Dictionary in last_loot_drops:
-			card.add_child(_paragraph("%s · %s · nivel %d · venta %d luz" % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1)), int(drop.get("sell_value", 0))], 13, INK))
+			card.add_child(_paragraph(L10nScript.t("%s · %s · nivel %d · venta %d luz") % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1)), int(drop.get("sell_value", 0))], 13, INK))
 		var review_loot: Button = _button("Revisar chatarra", _open_junk_from_result)
 		review_loot.name = "ResultReviewJunk"
 		card.add_child(review_loot)
@@ -2203,7 +2231,7 @@ func _add_result_defense_summary(card: VBoxContainer, result: Dictionary) -> voi
 	var source: Dictionary = summary["top"]
 	var kind: String = str(source.get("kind", "")).strip_edges().to_lower()
 	var source_name: String = _result_source_name(source)
-	damage_section.add_child(_paragraph("Mayor daño recibido · %s — %s puntos" % [source_name, _format_result_damage(float(source.get("damage", 0.0)))], 15, INK))
+	damage_section.add_child(_paragraph(L10nScript.t("Mayor daño recibido · %s — %s puntos") % [source_name, _format_result_damage(float(source.get("damage", 0.0)))], 15, INK))
 	var last_hit: Dictionary = summary.get("last", {})
 	var last_pattern: String = str(last_hit.get("attack_pattern_name", "")).strip_edges()
 	var distinct_last_source: bool = not last_hit.is_empty() and _result_source_identity(source) != _result_source_identity(last_hit)
@@ -2211,13 +2239,13 @@ func _add_result_defense_summary(card: VBoxContainer, result: Dictionary) -> voi
 	if distinct_last_source or lethal_pattern:
 		var last_name: String = _result_source_name(last_hit)
 		var elapsed: int = maxi(0, floori(float(last_hit.get("elapsed", 0.0))))
-		var last_line: String = "Último golpe · %s — %s puntos · %02d:%02d" % [last_name, _format_result_damage(float(last_hit.get("damage", 0.0))), elapsed / 60, elapsed % 60]
+		var last_line: String = L10nScript.t("Último golpe · %s — %s puntos · %02d:%02d") % [last_name, _format_result_damage(float(last_hit.get("damage", 0.0))), elapsed / 60, elapsed % 60]
 		if lethal_pattern:
 			last_line += " · " + last_pattern
 		damage_section.add_child(_paragraph(last_line, 13, MUTED))
 	var suggestion: String = _result_damage_suggestion(kind)
 	if not suggestion.is_empty():
-		damage_section.add_child(_paragraph("Sugerencia: " + suggestion, 13, MINT))
+		damage_section.add_child(_paragraph(L10nScript.t("Sugerencia: ") + suggestion, 13, MINT))
 	card.add_child(damage_section)
 
 
@@ -2358,7 +2386,7 @@ func _add_result_build(card: VBoxContainer, progression: Dictionary) -> void:
 	card.add_child(toggle)
 	card.add_child(details)
 	if _is_integer_number(progression.get("run_level")) and _is_integer_number(progression.get("xp_total")):
-		details.add_child(_paragraph("Nivel %d · %d XP" % [int(progression["run_level"]), int(progression["xp_total"])], 15, GOLD))
+		details.add_child(_paragraph(L10nScript.t("Nivel %d · %d XP") % [int(progression["run_level"]), int(progression["xp_total"])], 15, GOLD))
 	else:
 		details.add_child(_paragraph("Nivel y XP no registrados en este resultado.", 14, MUTED))
 	var raw_events: Variant = progression.get("upgrade_events", [])
@@ -2388,7 +2416,7 @@ func _add_result_build(card: VBoxContainer, progression: Dictionary) -> void:
 	if listed == 0:
 		details.add_child(_paragraph("No se eligieron mejoras en esta defensa.", 14, MUTED))
 	if skipped > 0:
-		details.add_child(_paragraph("Elecciones omitidas: %d" % skipped, 13, MUTED))
+		details.add_child(_paragraph(L10nScript.t("Elecciones omitidas: %d") % skipped, 13, MUTED))
 
 
 func _toggle_result_fold(state: Dictionary) -> void:
@@ -2603,7 +2631,7 @@ func _set_difficulty(difficulty_id: String) -> void:
 	if not is_instance_valid(expedition) or not expedition.has_method("set_difficulty"):
 		return
 	if bool(expedition.call("set_difficulty", difficulty_id)):
-		show_hub("Dificultad: %s." % _difficulty_label(difficulty_id))
+		show_hub(L10nScript.t("Dificultad: %s.") % _difficulty_label(difficulty_id))
 	else:
 		show_hub(str(expedition.get("last_error")))
 
@@ -2619,7 +2647,7 @@ func _save_kit(slot: int) -> void:
 		return
 	var result: Dictionary = expedition.call("save_kit", slot, selected_team)
 	if bool(result.get("accepted", false)):
-		show_hub("Kit %d guardado." % slot)
+		show_hub(L10nScript.t("Kit %d guardado.") % slot)
 	else:
 		show_hub(str(expedition.get("last_error")))
 
@@ -2655,4 +2683,46 @@ func _apply_kit(slot: int) -> void:
 				if bool(response.get("accepted", false)):
 					applied += 1
 	selected_team = team
-	show_hub("Kit %d aplicado · %d piezas." % [slot, applied])
+	show_hub(L10nScript.t("Kit %d aplicado · %d piezas.") % [slot, applied])
+
+
+func _localize_content() -> void:
+	if not unit_info_source is Dictionary or unit_info_source.is_empty():
+		return
+	unit_info = unit_info_source.duplicate(true)
+	for hero_id: String in unit_info.keys():
+		var unit: Variant = unit_info[hero_id]
+		if not unit is Dictionary:
+			continue
+		unit["name"] = L10nScript.content("units", hero_id, "name", str(unit.get("name", "")))
+		unit["tag"] = L10nScript.content("units", hero_id, "tag", str(unit.get("tag", "")))
+		unit["description"] = L10nScript.content("units", hero_id, "description", str(unit.get("description", "")))
+		unit["ability_name"] = L10nScript.content("units", hero_id, "ability_name", str(unit.get("ability_name", "")))
+		unit["ability_description"] = L10nScript.content("units", hero_id, "ability_description", str(unit.get("ability_description", "")))
+		var skills: Variant = unit.get("skills", [])
+		if skills is Array:
+			for skill: Variant in skills:
+				if not skill is Dictionary:
+					continue
+				var ability_id: String = str(skill.get("ability_id", ""))
+				if ability_id.is_empty():
+					continue
+				skill["name"] = L10nScript.content_field("units", hero_id, "skills", ability_id, str(skill.get("name", "")))
+				skill["description"] = L10nScript.content_field("units", hero_id, "skill_descriptions", ability_id, str(skill.get("description", "")))
+		var talents: Variant = unit.get("talents", [])
+		var options: Array = TALENT_OPTIONS.get(hero_id, [])
+		if talents is Array:
+			for index: int in range(talents.size()):
+				var talent: Variant = talents[index]
+				if not talent is Dictionary or index >= options.size():
+					continue
+				var talent_id: String = str(options[index][0])
+				talent["name"] = L10nScript.content_field("units", hero_id, "talents", talent_id, str(talent.get("name", "")))
+				talent["description"] = L10nScript.content_field("units", hero_id, "talent_descriptions", talent_id, str(talent.get("description", "")))
+	var addons: Variant = unit_info.get("addons", {})
+	if addons is Dictionary:
+		for addon_id: String in addons.keys():
+			var addon: Variant = addons[addon_id]
+			if addon is Dictionary:
+				addon["name"] = L10nScript.content("units_addons", addon_id, "name", str(addon.get("name", "")))
+				addon["description"] = L10nScript.content("units_addons", addon_id, "description", str(addon.get("description", "")))

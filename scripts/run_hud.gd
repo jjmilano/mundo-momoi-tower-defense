@@ -1,5 +1,7 @@
 class_name RunHUD
 extends Control
+
+const L10nScript = preload("res://scripts/l10n.gd")
 ## HUD desacoplado para una defensa. Seleccionar un retrato solo cambia foco;
 ## los poderes se solicitan desde sus propios controles o con 1/2.
 
@@ -672,7 +674,7 @@ func _refresh_ui() -> void:
 	var tree_health := _tree_health_fraction()
 	var narrow_header := size.x < 380.0
 	_tree_label.text = "ÁRBOL · CRÍTICO" if tree_health < 0.3 else "ÁRBOL"
-	_tree_label.tooltip_text = "Vida del árbol: %d%%" % roundi(tree_health * 100.0)
+	_tree_label.tooltip_text = L10nScript.t("Vida del árbol: %d%%") % roundi(tree_health * 100.0)
 	_tree_label.add_theme_font_size_override("font_size", 9 if narrow_header else 10)
 	_tree_bar.value = tree_health * 100.0
 	_tree_bar.add_theme_stylebox_override("fill", _meter_fill(Color("d77d66") if tree_health < 0.3 else Color("88c58c")))
@@ -688,12 +690,12 @@ func _refresh_ui() -> void:
 	var xp_current := _progress_value(["xp_current"], 0)
 	var xp_to_next := _progress_value(["xp_to_next"], 0)
 	if xp_to_next > 0:
-		_xp_label.text = "N%d · %d/%d" % [run_level, xp_current, xp_to_next]
+		_xp_label.text = L10nScript.t("N%d · %d/%d") % [run_level, xp_current, xp_to_next]
 		_xp_bar.value = clampf(float(xp_current) / float(xp_to_next), 0.0, 1.0) * 100.0
 		_xp_bar.visible = true
 	else:
 		var total_xp := _progress_value(["xp_total"], 0)
-		_xp_label.text = "N%d · %d XP" % [run_level, total_xp]
+		_xp_label.text = L10nScript.t("N%d · %d XP") % [run_level, total_xp]
 		_xp_bar.value = 0.0
 		_xp_bar.visible = false
 	_xp_label.add_theme_font_size_override("font_size", 9 if narrow_header else 10)
@@ -716,7 +718,7 @@ func _refresh_ui() -> void:
 	if _portrait_inline_layout():
 		_emergency_label.text = "R"
 	_emergency_label.add_theme_color_override("font_color", GOLD if emergency_ready else MUTED)
-	_emergency_button.tooltip_text = "R · Emergencia del árbol: empuja y aturde alrededor del tronco.\n" + ("Listo para usar." if emergency_ready else ("Recargando: %d s." % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else "Sin cargas disponibles."))
+	_emergency_button.tooltip_text = L10nScript.t("R · Emergencia del árbol: empuja y aturde alrededor del tronco.\n") + (L10nScript.t("Listo para usar.") if emergency_ready else (L10nScript.t("Recargando: %d s.") % ceili(emergency_cooldown) if emergency_cooldown > 0.01 else L10nScript.t("Sin cargas disponibles.")))
 	_pause_button.text = ">" if bool(_status.get("paused", false)) else "II"
 	var choice_pending := bool(_status.get("awaiting_choice", false))
 	_pause_button.disabled = choice_pending
@@ -786,7 +788,7 @@ func _update_abilities() -> void:
 		_ability_cooldown_labels[index].text = "%ds" % ceili(remaining) if remaining > 0.01 else ""
 		var tooltip := str(ability.get("description", ""))
 		if not bool(ability.get("valid", true)):
-			tooltip += "\nAhora no hay un objetivo válido."
+			tooltip += L10nScript.t("\nAhora no hay un objetivo válido.")
 		_ability_controls[index].tooltip_text = tooltip
 		_ability_controls[index].modulate = Color.WHITE if usable or remaining > 0.01 else Color(0.78, 0.74, 0.66, 0.82)
 	_ability_hint.hide()
@@ -1173,7 +1175,7 @@ func _show_ability_info(index: int) -> void:
 	var text := str(ability.get("description", "Descripción no disponible."))
 	var remaining := float(ability.get("cooldown_remaining", 0.0))
 	if remaining > 0.01:
-		text += "\nEnfriamiento: %d s." % ceili(remaining)
+		text += L10nScript.t("\nEnfriamiento: %d s.") % ceili(remaining)
 	_info_description.text = text
 	_info_popup.visible = true
 	_info_popup.custom_minimum_size = Vector2(minf(280.0, size.x - 24.0), 0.0)
@@ -1194,7 +1196,7 @@ func _show_guardian_info(instance_id: String) -> void:
 		lines.append(description)
 	for ability: Dictionary in _abilities_for_entry(entry):
 		var remaining := maxf(0.0, float(ability.get("cooldown_remaining", 0.0)))
-		lines.append("%s: %s" % [str(ability.get("name", "Poder")), "lista" if remaining <= 0.01 else "%d s" % ceili(remaining)])
+		lines.append("%s: %s" % [str(ability.get("name", "Poder")), L10nScript.t("lista") if remaining <= 0.01 else "%d s" % ceili(remaining)])
 	_info_title.text = _unit_name(entry)
 	_info_description.text = "\n".join(lines)
 	_info_popup.visible = true
@@ -1252,7 +1254,7 @@ func _abilities_for_entry(entry: Dictionary) -> Array[Dictionary]:
 		var ability: Dictionary = raw.duplicate(true)
 		var ability_id := str(ability.get("ability_id", ability.get("id", "")))
 		ability["ability_id"] = ability_id
-		ability["name"] = str(ability.get("name", "Poder %d" % (index + 1)))
+		ability["name"] = str(ability.get("name", L10nScript.t("Poder %d") % (index + 1)))
 		ability["description"] = str(ability.get("description", "Descripción no disponible."))
 		var cooldown_state := _cooldown_record(ability_id, instance_id)
 		var cooldown_total := maxf(0.01, float(cooldown_state.get("cooldown_max", ability.get("cooldown", 0.01))))

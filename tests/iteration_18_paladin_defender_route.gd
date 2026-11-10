@@ -114,6 +114,10 @@ func _run() -> void:
 	old_config["scenario_file"] = "res://data/scenarios/iteration_14_quick_2.json"
 	old_config["manual_tree_control"] = false
 	old_config["deployment_mode"] = "legacy_static"
+	# El perfil tree_command_20 es opt-in y exige apuntado manual (COMBATE_20_DISENO):
+	# una carga legacy anterior a la iteración 20 no declara perfil ni defensa de árbol.
+	old_config["combat_profile_id"] = ""
+	old_config["defense_mode"] = "wall"
 	old_mode.setup(old_config)
 	if bool(old_mode.get("content_valid")): old_mode.start_battle()
 	_check(bool(old_mode.get("run_progression_enabled")) and not bool(old_mode.get("manual_tree_control")), "se prepara el control de compatibilidad legacy antiguo")

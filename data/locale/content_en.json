@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "locale": "en",
+  "source_locale": "es",
+  "entries": {
+    "items16": {
+      "senda_weapon_archer": {
+        "name": "Path Bow",
+        "description": "Adds 2 damage to the Watcher's basic attack."
+      },
+      "senda_weapon_mage": {
+        "name": "Path Staff",
+        "description": "Adds 2 damage to the Weaver's basic attack."
+      },
+      "senda_weapon_sentinel": {
+        "name": "Path Blade",
+        "description": "Adds 2 damage to the Paladin's basic attack."
+      },
+      "senda_bond_all": {
+        "name": "Path Bond",
+        "description": "Extends basic attack range by 12 units."
+      },
+      "raiz_weapon_archer": {
+        "name": "Root Bow",
+        "description": "Extends Volley's radius by 8 units."
+      },
+      "raiz_weapon_mage": {
+        "name": "Root Staff",
+        "description": "Extends the Weaver's basic impact radius by 8 units."
+      },
+      "raiz_weapon_sentinel": {
+        "name": "Root Blade",
+        "description": "Extends the Paladin's basic attack impact radius by 6 units."
+      },
+      "raiz_bond_all": {
+        "name": "Root Bond",
+        "description": "Extends basic attack impact radius by 4 units."
+      },
+      "amparo_weapon_archer": {
+        "name": "Ward Bow",
+        "description": "Extends Penetrating Shot's interrupt by 0.2 s."
+      },
+      "amparo_weapon_mage": {
+        "name": "Ward Staff",
+        "description": "Extends Roots' slow by 0.3 s."
+      },
+      "amparo_weapon_sentinel": {
+        "name": "Ward Blade",
+        "description": "Extends Ward by 0.4 s."
+      },
+      "amparo_bond_all": {
+        "name": "Ward Bond",
+        "description": "Adds 12 points to the tree's barriers."
+      }
+    },
+    "items16_families": {
+      "senda": {
+        "name": "Path of Precision",
+        "labels": {
+          "2": "Piercing Shot",
+          "4": "Side Branch",
+          "6": "Path Dominion"
+        },
+        "descriptions": {
+          "2": "Basic attacks pierce one additional enemy.",
+          "4": "Every third basic attack fires a side projectile that deals 40% damage.",
+          "6": "Every third basic attack pierces up to three enemies; extra hits keep 60% of the damage."
+        }
+      },
+      "raiz": {
+        "name": "Root",
+        "labels": {
+          "2": "Living Grip",
+          "4": "Spreading Root",
+          "6": "Root Dominion"
+        },
+        "descriptions": {
+          "2": "Basic attacks apply a brief root on hit.",
+          "4": "When a rooted enemy dies, the root reaches a nearby enemy.",
+          "6": "The basic attack's burst roots the enemies it hits for 0.35 s."
+        }
+      },
+      "amparo": {
+        "name": "Ward",
+        "labels": {
+          "2": "Interrupting Blow",
+          "4": "Protective Barrier",
+          "6": "Ward Dominion"
+        },
+        "descriptions": {
+          "2": "The Paladin's first basic hit can interrupt an enemy windup.",
+          "4": "A confirmed interrupt grants the tree a temporary barrier.",
+          "6": "The tree's barrier grows by 50% and never drops below 6 while a guardian holds the line."
+        }
+      }
+    },
+    "items16_legacy_presets": {
+      "balanced": {
+        "name": "Balanced Loadout"
+      },
+      "swift": {
+        "name": "Light Loadout"
+      },
+      "focus": {
+        "name": "Heavy Loadout"
+      }
+    },
+    "gems": {
+      "gema_filo": {
+        "name": "Edge Gem",
+        "description": "Reinforces the impact of basic attacks."
+      },
+      "gema_raiz": {
+        "name": "Root Gem",
+        "description": "Extends the control applied by basic attacks."
+      },
+      "gema_savia": {
+        "name": "Sap Gem",
+        "description": "Increases the tree's maximum health."
+      }
+    },
+    "gems_families": {
+      "impacto": {
+        "name": "Edge"
+      },
+      "control": {
+        "name": "Root"
+      },
+      "savia": {
+        "name": "Sap"
+      }
+    },
+    "units": {
+      "archer": {
+        "name": "Watcher",
+        "tag": "PRECISION",
+        "description": "Precise, piercing shots at long range. Volley covers groups.",
+        "ability_name": "Volley",
+        "ability_description": "When activated, it automatically picks a nearby group.",
+        "skills": {
+          "ability:archer:volley": "Volley",
+          "ability:archer:piercing": "Penetrating Shot"
+        },
+        "skill_descriptions": {
+          "ability:archer:volley": "40 damage in a radius-75 circle around the highest-value group. The target is chosen automatically.",
+          "ability:archer:piercing": "100 damage to the priority threat: dangerous actions, proximity to the crystal, and resilience."
+        },
+        "talents": {
+          "precision": "Breaking Shot",
+          "volley": "Marked Targets"
+        },
+        "talent_descriptions": {
+          "precision": "Penetrating Shot interrupts the target's action and stuns it for 0.8 s.",
+          "volley": "Volley marks targets for 6 s: both guardians' automatic attacks deal 25% more damage."
+        }
+      },
+      "mage": {
+        "name": "Weaver",
+        "tag": "AREA & CONTROL",
+        "description": "Area hits and control. Less effective against an isolated target.",
+        "ability_name": "Roots",
+        "ability_description": "When Roots or Burst is activated, the target is selected automatically.",
+        "skills": {
+          "ability:mage:roots": "Roots",
+          "ability:mage:burst": "Burst"
+        },
+        "skill_descriptions": {
+          "ability:mage:roots": "18 damage and a 55% slow for 4 s in a radius of 75. Prioritizes groups winding up attacks or heals, and interrupts.",
+          "ability:mage:burst": "50 damage in a radius of 75; 80 against slowed enemies. Picks the group where it can deal the most useful damage."
+        },
+        "talents": {
+          "roots": "Deep Roots",
+          "burst": "Rebuff Wave"
+        },
+        "talent_descriptions": {
+          "roots": "Roots last 2 s longer: more time to control or set up Burst.",
+          "burst": "Burst pushes outward and briefly interrupts the enemies it hits."
+        }
+      },
+      "sentinel": {
+        "name": "Paladin",
+        "tag": "MELEE & CASTING",
+        "description": "Strikes in an arc at short range and reaches threats already surrounding the tree.",
+        "ability_name": "Ward",
+        "ability_description": "When Ward is activated, it protects the paladin's guard and the most pressured sector.",
+        "skills": {
+          "ability:sentinel:ward": "Ward",
+          "ability:sentinel:mend": "Sap"
+        },
+        "skill_descriptions": {
+          "ability:sentinel:ward": "Reduces damage in one sector by 75% and also protects the guard if it is attacked for 4 s. Automatically picks the most urgent pressure.",
+          "ability:sentinel:mend": "Prioritizes healing 38 to the wounded tree or crystal. If healthy, it restores damaged guard; in wall defense it can also repair the most damaged living section. It does not rebuild breaches."
+        },
+        "talents": {
+          "shield": "Extended Guard",
+          "repair": "Emergency Sap"
+        },
+        "talent_descriptions": {
+          "shield": "Ward lasts 2 s longer to cover consecutive hits.",
+          "repair": "Sap restores 57 instead of 38 to the guard or damaged section when it is below half health."
+        }
+      }
+    },
+    "units_addons": {
+      "thorn": {
+        "name": "Thorn",
+        "description": "Fires a 10-damage projectile every 1.8 s."
+      },
+      "frost": {
+        "name": "Frost",
+        "description": "Deals 5 damage and slows for 1.8 s."
+      },
+      "empty": {
+        "name": "Empty",
+        "description": "This sprout slot is not equipped."
+      }
+    },
+    "enemies": {
+      "sprout": {
+        "name": "Sprout",
+        "role": "Basic pressure"
+      },
+      "runner": {
+        "name": "Runner",
+        "role": "Urgency and breaches"
+      },
+      "brute": {
+        "name": "Demolisher",
+        "role": "Telegraphed and interruptible"
+      },
+      "shaman": {
+        "name": "Shaman",
+        "role": "Support with visible channeling"
+      },
+      "elite": {
+        "name": "Bark Demolisher",
+        "role": "Interruptible elite"
+      },
+      "boss": {
+        "name": "Root Guardian",
+        "role": "Final boss with telegraphed attacks",
+        "attacks": {
+          "raiz_martillo": "Root Strike",
+          "pulso_de_copa": "Canopy Pulse"
+        }
+      },
+      "boss_autumn": {
+        "name": "Ash Stag",
+        "role": "Final boss with telegraphed attacks",
+        "attacks": {
+          "embestida_ceniza": "Ash Charge",
+          "bramido_otonio": "Autumn Bellow"
+        }
+      }
+    },
+    "run_upgrades": {
+      "archer_damage": {
+        "name": "Tuned Shot",
+        "effect_text": "+15% basic damage per rank."
+      },
+      "archer_branch": {
+        "name": "Forked Branch",
+        "effect_text": "Every third basic attack fires an extra projectile that deals 60%/80% of the damage."
+      },
+      "archer_volley_radius": {
+        "name": "Volley Pulse",
+        "effect_text": "+20% to Volley radius per rank."
+      },
+      "mage_splash": {
+        "name": "Spell Area",
+        "effect_text": "+20% to basic attack area radius per rank."
+      },
+      "mage_roots_duration": {
+        "name": "Enduring Roots",
+        "effect_text": "+1 s to Roots duration per rank."
+      },
+      "mage_slow_damage": {
+        "name": "Sap Cut",
+        "effect_text": "+15% damage against slowed enemies per rank."
+      },
+      "sentinel_cleave": {
+        "name": "Guard Arc",
+        "effect_text": "+1 extra target on the arc strike per rank."
+      },
+      "sentinel_impact": {
+        "name": "Root Cut",
+        "effect_text": "+12% Paladin basic damage per rank."
+      },
+      "sentinel_ward_cooldown": {
+        "name": "Ready Ward",
+        "effect_text": "−10% Ward cooldown per rank."
+      },
+      "thorn_third_shot": {
+        "name": "Double Thorn",
+        "effect_text": "Every third Thorn shot adds bonus damage equal to 60% of a basic shot."
+      },
+      "frost_slow_duration": {
+        "name": "Lasting Frost",
+        "effect_text": "+0.6 s to the slow per rank."
+      },
+      "squad_basic_interval": {
+        "name": "Coordinated Rhythm",
+        "effect_text": "−5% squad basic attack interval per rank."
+      },
+      "evolution_archer_triple_volley": {
+        "name": "Triple Volley",
+        "effect_text": "Volley can hit with up to 3 arrows; each projectile deals 40% of the damage."
+      },
+      "evolution_roots_death_slow": {
+        "name": "Expanding Roots",
+        "effect_text": "When a rooted enemy dies, it slows one enemy within 60 px for 2 s. It does not chain."
+      },
+      "evolution_sentinel_ward_rebuff": {
+        "name": "Rebuffing Ward",
+        "effect_text": "After casting Ward, the next basic attack within 4 s sweeps a wider arc and pushes common enemies back."
+      },
+      "fallback_heal_tree": {
+        "name": "Restoring Sap",
+        "effect_text": "Restores 10% of the tree's maximum health."
+      },
+      "fallback_barrier_guardian": {
+        "name": "Sap Barrier",
+        "effect_text": "Shields the tree with a barrier worth 10% of its maximum health for 10 s."
+      },
+      "fallback_barrier_squad": {
+        "name": "Squad Barrier",
+        "effect_text": "The squad shields the tree with a barrier worth 10% of its maximum health for 10 s."
+      }
+    },
+    "tree_progress16": {
+      "vitalidad": {
+        "name": "Vital Roots",
+        "description": "+5% tree maximum health per rank."
+      },
+      "precision": {
+        "name": "Awakened Sap",
+        "description": "+3% basic damage per rank."
+      },
+      "renuevo": {
+        "name": "Renewal Cycle",
+        "description": "Reduces ability cooldown by 3% per rank."
+      }
+    },
+    "equipment": {
+      "balanced": {
+        "name": "Balanced Loadout",
+        "description": "No modifiers: keeps automatic attack damage and interval unchanged. Abilities are unaffected."
+      },
+      "swift": {
+        "name": "Light Loadout",
+        "description": "Hits are 20% weaker with 20% shorter intervals. Less damage wasted on finishing blows; each hit weighs less. Abilities are unaffected."
+      },
+      "focus": {
+        "name": "Heavy Loadout",
+        "description": "Hits are 40% stronger with 40% longer intervals. Can fell a threat with fewer hits, but responds more slowly. Abilities are unaffected."
+      }
+    },
+    "forge_reforge": {
+      "eco_firme": {
+        "label": "Steady Echo",
+        "description": "Adds damage to the basic attack."
+      },
+      "paso_vivo": {
+        "label": "Living Step",
+        "description": "Extends basic attack range."
+      },
+      "savia_retenida": {
+        "label": "Held Sap",
+        "description": "Increases the barrier granted to the tree."
+      }
+    },
+    "waves": {
+      "learning": {
+        "name": "Learning to Cut"
+      },
+      "cross_pressure": {
+        "name": "Cross Pressure"
+      },
+      "final_break": {
+        "name": "Final Break"
+      }
+    },
+    "chapters": {
+      "1": {
+        "name": "Approach"
+      },
+      "2": {
+        "name": "Crossing"
+      },
+      "3": {
+        "name": "Root"
+      }
+    }
+  }
+}

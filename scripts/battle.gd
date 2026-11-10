@@ -1,5 +1,7 @@
 extends Node2D
 
+const L10nScript = preload("res://scripts/l10n.gd")
+
 signal battle_finished(result: Dictionary)
 signal status_changed(status: Dictionary)
 signal feedback(kind: String, position: Vector2, amount: float, tint: Color)
@@ -736,6 +738,7 @@ func setup(config: Dictionary) -> void:
 	unit_defs = _load_json("res://data/units.json")
 	equipment_defs = _load_json("res://data/equipment.json")
 	wave_defs = _load_json("res://data/waves.json")
+	_localize_content_defs()
 	var scenario_file: String = str(config.get("scenario_file", ""))
 	if not scenario_file.is_empty():
 		wave_defs = _load_json(scenario_file)
@@ -2714,7 +2717,7 @@ func _begin_boss_attack(enemy: Dictionary, definition: Dictionary) -> void:
 	var pattern: Dictionary = attacks[attack_index]
 	var phase_multiplier: float = maxf(1.0, float(definition.get("phase_two_damage_multiplier", 1.15))) if int(enemy.get("boss_phase", 1)) >= 2 else 1.0
 	enemy["attack_pattern_id"] = str(pattern.get("id", "boss_attack_%d" % attack_index))
-	enemy["attack_pattern_name"] = str(pattern.get("name", "Golpe anunciado"))
+	enemy["attack_pattern_name"] = str(pattern.get("name", L10nScript.t("Golpe anunciado")))
 	enemy["damage"] = float(pattern.get("damage", definition.get("damage", 48.0))) * phase_multiplier
 	enemy["attack_recovery"] = float(pattern.get("recovery", definition.get("recovery", 2.0)))
 	enemy["boss_attack_index"] = attack_index + 1
@@ -2801,7 +2804,7 @@ func _enemy_impact(enemy: Dictionary) -> void:
 		core_damage += actual
 		if actual > 0.0 and first_tree_damage_s < 0.0: first_tree_damage_s = elapsed
 		var enemy_kind: String = str(enemy.get("kind", "unknown"))
-		var enemy_name: String = ("Élite · " + _enemy_display_name(enemy_kind)) if bool(enemy.get("elite_variant", false)) else _enemy_display_name(enemy_kind)
+		var enemy_name: String = (L10nScript.t("Élite · ") + _enemy_display_name(enemy_kind)) if bool(enemy.get("elite_variant", false)) else _enemy_display_name(enemy_kind)
 		if actual > 0.0:
 			var source: Dictionary = _defense_damage_sources.get(enemy_kind, {})
 			if source.is_empty(): source = {"kind": enemy_kind, "name": enemy_name, "damage": 0.0, "hits": 0}
@@ -3649,18 +3652,18 @@ func _select_skill_target(index: int) -> Dictionary:
 	selection["kind"] = kind
 	if kind == "mend":
 		if core < core_max:
-			selection.merge({"position": CENTER, "label": "Árbol herido" if defense_mode == "tree" else "Cristal herido", "valid": true}, true)
+			selection.merge({"position": CENTER, "label": L10nScript.t("Árbol herido") if defense_mode == "tree" else L10nScript.t("Cristal herido"), "valid": true}, true)
 			return selection
 		var paladin_slot: int = team.find("sentinel")
 		if paladin_slot >= 0 and not _guardian_is_retreating(paladin_slot) and guardian_guard[paladin_slot] < _paladin_guard_max(paladin_slot):
-			selection.merge({"position": _slot_position(paladin_slot), "label": "Guardia del paladín", "valid": true, "guardian_slot": paladin_slot}, true)
+			selection.merge({"position": _slot_position(paladin_slot), "label": L10nScript.t("Guardia del paladín"), "valid": true, "guardian_slot": paladin_slot}, true)
 			return selection
 		var most_missing: float = 0.0
 		for side: int in range(4):
 			var missing: float = ring_max[side] - rings[side]
 			if rings[side] > 0.0 and missing > most_missing:
 				most_missing = missing
-				selection.merge({"sector": side, "position": CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * RING_RADIUS, "label": "Muralla más dañada", "valid": true}, true)
+				selection.merge({"sector": side, "position": CENTER + Vector2.from_angle(side * PI / 2.0 - PI / 2.0) * RING_RADIUS, "label": L10nScript.t("Muralla más dañada"), "valid": true}, true)
 		return selection
 	if kind == "ward":
 		var pressure: Array[float] = [0.0, 0.0, 0.0, 0.0]
@@ -3692,10 +3695,10 @@ func _select_skill_target(index: int) -> Dictionary:
 				highest = pressure[side]
 				highest_sector = side
 		if highest_sector >= 0:
-			selection.merge({"sector": highest_sector, "position": CENTER + Vector2.from_angle(highest_sector * PI / 2.0 - PI / 2.0) * (RING_RADIUS if rings[highest_sector] > 0.0 else 38.0), "label": "Impacto inminente", "valid": true}, true)
+			selection.merge({"sector": highest_sector, "position": CENTER + Vector2.from_angle(highest_sector * PI / 2.0 - PI / 2.0) * (RING_RADIUS if rings[highest_sector] > 0.0 else 38.0), "label": L10nScript.t("Impacto inminente"), "valid": true}, true)
 			var perfect_target: Dictionary = _perfect_ward_target(highest_sector)
 			if not perfect_target.is_empty():
-				selection["label"] = "Golpe listo · Amparo perfecto"
+				selection["label"] = L10nScript.t("Golpe listo · Amparo perfecto")
 				selection["perfect_enemy_id"] = int(perfect_target["id"])
 		return selection
 	var best_score: float = -INF
@@ -3734,14 +3737,14 @@ func _select_skill_target(index: int) -> Dictionary:
 		if score > best_score + 0.0001 or (is_equal_approx(score, best_score) and candidate_id < best_id):
 			best_score = score
 			best_id = candidate_id
-			var label: String = "%s · amenaza prioritaria" % str(enemy_defs[str(candidate["kind"])].get("name", candidate["kind"])) if kind == "piercing" else ("1 enemigo" if ids.size() == 1 else "%d enemigos agrupados" % ids.size())
+			var label: String = L10nScript.t("%s · amenaza prioritaria") % str(enemy_defs[str(candidate["kind"])].get("name", candidate["kind"])) if kind == "piercing" else (L10nScript.t("1 enemigo") if ids.size() == 1 else L10nScript.t("%d enemigos agrupados") % ids.size())
 			if kind in ["roots", "piercing"]:
 				for affected: Dictionary in enemies:
 					if int(affected["id"]) not in ids or float(affected["hp"]) <= 0.0 or float(affected["stun_time"]) > 0.0: continue
 					if str(affected["action"]) == "heal":
-						label = "Chamán canaliza · interrumpe"
+						label = L10nScript.t("Chamán canaliza · interrumpe")
 						break
-					if str(affected["action"]) == "windup" and str(affected["kind"]) == "brute": label = "Demoledor prepara golpe · corta o protege"
+					if str(affected["action"]) == "windup" and str(affected["kind"]) == "brute": label = L10nScript.t("Demoledor prepara golpe · corta o protege")
 			selection.merge({"position": point, "label": label, "valid": true, "radius": 0.0 if kind == "piercing" else area_radius, "target_ids": ids}, true)
 	return selection
 
@@ -3849,7 +3852,7 @@ func choose_run_upgrade(choice_id: String, option_id: String) -> Dictionary:
 	_record_event("run_choice_selected", event)
 	feedback.emit("upgrade", CENTER, 1.0, Color("e6c36b"))
 	if str(event.get("type", "")) == "evolution_selected":
-		evolution_unlocked.emit(str(event.get("name", "Evolución")))
+		evolution_unlocked.emit(str(event.get("name", L10nScript.t("Evolución"))))
 		feedback.emit("evolution", CENTER, 1.0, Color("e6c36b"))
 	_sync_progression_pause()
 	_refresh_skill_targets(0.0, true)
@@ -4087,26 +4090,26 @@ func get_status() -> Dictionary:
 	var next_kind: String = ""
 	var next_sector: int = -1
 	var next_encounter: Dictionary = {}
-	var next_encounter_alert: String = "Últimas amenazas · completa el ritual"
+	var next_encounter_alert: String = L10nScript.t("Últimas amenazas · completa el ritual")
 	if run_progression_enabled and not run_spawn_queue.is_empty():
-		next_encounter_alert = "%d enemigos esperan sitio" % run_spawn_queue.size()
+		next_encounter_alert = L10nScript.t("%d enemigos esperan sitio") % run_spawn_queue.size()
 	elif run_progression_enabled and run_wave_cleared:
-		next_encounter_alert = "Elección de oleada" if awaiting_choice else "Preparando la siguiente oleada"
+		next_encounter_alert = L10nScript.t("Elección de oleada") if awaiting_choice else L10nScript.t("Preparando la siguiente oleada")
 	elif encounter_cursor < encounter_schedule.size() and (continuous_encounter or not run_progression_enabled or int(encounter_schedule[encounter_cursor].get("wave_id", 0)) == run_wave_index):
 		var upcoming: Dictionary = encounter_schedule[encounter_cursor]
 		var kinds: Array = upcoming.get("enemies", [])
 		next_kind = str(kinds[0]) if not kinds.is_empty() else ""
 		next_sector = int(upcoming.get("sector", 0))
-		var label: String = "Grupo de %d enemigos" % kinds.size()
+		var label: String = L10nScript.t("Grupo de %d enemigos") % kinds.size()
 		if encounter_boss_id in kinds: label = str(enemy_defs.get(encounter_boss_id, {}).get("name", "Jefe"))
-		elif "elite" in kinds: label = "Élite anunciado"
-		elif "shaman" in kinds: label = "Chamán con escolta"
-		elif "brute" in kinds: label = "Demoledor con escolta"
+		elif "elite" in kinds: label = L10nScript.t("Élite anunciado")
+		elif "shaman" in kinds: label = L10nScript.t("Chamán con escolta")
+		elif "brute" in kinds: label = L10nScript.t("Demoledor con escolta")
 		var spawn_clock: float = run_wave_elapsed if run_progression_enabled else elapsed
 		var spawn_in: float = maxf(0.0, float(upcoming.get("at", spawn_clock)) - spawn_clock)
-		next_encounter_alert = "%s en %d s" % [label, ceili(spawn_in)]
+		next_encounter_alert = L10nScript.t("%s en %d s") % [label, ceili(spawn_in)]
 		next_encounter = {"at": upcoming.get("at", 0.0), "in": spawn_in, "sector": next_sector, "enemies": kinds.duplicate(), "count": kinds.size(), "label": label}
-	var opportunity: String = "Reserva poderes para la próxima amenaza"
+	var opportunity: String = L10nScript.t("Reserva poderes para la próxima amenaza")
 	var priority_threat: Dictionary = _priority_threat_status()
 	var cleanup_phase: bool = encounter_cursor >= encounter_schedule.size()
 	if continuous_encounter:
@@ -4121,23 +4124,23 @@ func get_status() -> Dictionary:
 		if float(enemy["hp"]) <= 0.0 or float(enemy["stun_time"]) > 0.0: continue
 		if str(enemy["action"]) == "heal" and float(enemy["windup"]) < urgent_time:
 			urgent_time = float(enemy["windup"])
-			opportunity = "Chamán canaliza · interrumpe"
+			opportunity = L10nScript.t("Chamán canaliza · interrumpe")
 		elif str(enemy["kind"]) in ["brute", "elite", encounter_boss_id] and str(enemy["action"]) == "windup" and float(enemy["windup"]) < urgent_time:
 			urgent_time = float(enemy["windup"])
-			opportunity = str(enemy.get("attack_pattern_name", "Golpe anunciado")) + " · corta o protege" if str(enemy.get("kind", "")) == encounter_boss_id else "Demoledor prepara golpe · corta o protege"
+			opportunity = str(enemy.get("attack_pattern_name", L10nScript.t("Golpe anunciado"))) + " · corta o protege" if str(enemy.get("kind", "")) == encounter_boss_id else L10nScript.t("Demoledor prepara golpe · corta o protege")
 	if urgent_time == INF:
 		for enemy: Dictionary in enemies:
 			if str(enemy.get("kind", "")) in ["brute", "elite", encounter_boss_id] and float(enemy.get("exposed_time", 0.0)) > 0.0:
-				opportunity = ("Jefe expuesto" if str(enemy.get("kind", "")) == encounter_boss_id else "Demoledor expuesto") + " · %.1f s" % float(enemy["exposed_time"])
+				opportunity = (L10nScript.t("Jefe expuesto") if str(enemy.get("kind", "")) == encounter_boss_id else L10nScript.t("Demoledor expuesto")) + " · %.1f s" % float(enemy["exposed_time"])
 				break
 	if urgent_time == INF and opportunity == "Reserva poderes para la próxima amenaza":
 		for target: Dictionary in skill_targets:
 			if target["kind"] in ["volley", "roots", "burst"] and target["target_ids"].size() >= 3:
-				opportunity = "Grupo de %d · combina control y daño de área" % target["target_ids"].size()
+				opportunity = L10nScript.t("Grupo de %d · combina control y daño de área") % target["target_ids"].size()
 				break
 	var pending_loot_status: Array[Dictionary] = []
 	for drop: Dictionary in pending_loot: pending_loot_status.append(drop.duplicate())
-	var status: Dictionary = {"contract_version": CONTRACT_VERSION, "wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_max_charges": TREE_EMERGENCY_MAX_CHARGES, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
+	var status: Dictionary = {"contract_version": CONTRACT_VERSION, "wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", L10nScript.t("Preparación"))), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_max_charges": TREE_EMERGENCY_MAX_CHARGES, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
 	status["director"] = _director_summary()
 	status["balance"] = _balance_status()
 	status["difficulty"] = _difficulty_status()
@@ -4176,7 +4179,7 @@ func get_status() -> Dictionary:
 		status["chapter_rewards"] = completed_encounter_rewards.duplicate()
 		status["completed_chapter_ids"] = _completed_chapter_ids()
 		status["completed_chapter_numbers"] = completed_wave_ids.duplicate()
-		status["next_encounter_alert"] = "Guardián derrotado" if boss_defeated else ("Guardián de la Raíz · %d%%" % roundi(float(status["boss_hp_ratio"]) * 100.0) if not boss_state.is_empty() else ("El guardián se acerca · mantén el foco" if run_wave_elapsed >= encounter_duration_s and run_spawn_queue.is_empty() else next_encounter_alert))
+		status["next_encounter_alert"] = L10nScript.t("Guardián derrotado") if boss_defeated else (L10nScript.t("Guardián de la Raíz · %d%%") % roundi(float(status["boss_hp_ratio"]) * 100.0) if not boss_state.is_empty() else (L10nScript.t("El guardián se acerca · mantén el foco") if run_wave_elapsed >= encounter_duration_s and run_spawn_queue.is_empty() else next_encounter_alert))
 		status["wave_progress"] = chapter_fraction
 		status["ritual_progress"] = clampf(run_wave_elapsed / maxf(1.0, encounter_duration_s), 0.0, 1.0)
 		status["ritual_remaining"] = maxf(0.0, encounter_duration_s - run_wave_elapsed)
@@ -4536,3 +4539,32 @@ func _apply_difficulty(requested: String) -> void:
 	difficulty_hp_mult = maxf(0.5, float(row_dict.get("enemy_hp_mult", 1.0)))
 	difficulty_damage_mult = maxf(0.5, float(row_dict.get("enemy_damage_mult", 1.0)))
 	difficulty_elite_bonus = clampf(float(row_dict.get("elite_chance_bonus", 0.0)), 0.0, 0.5)
+
+
+func _localize_content_defs() -> void:
+	if enemy_defs is Dictionary:
+		for kind: String in enemy_defs.keys():
+			var enemy: Variant = enemy_defs[kind]
+			if enemy is Dictionary:
+				enemy["name"] = L10nScript.content("enemies", kind, "name", str(enemy.get("name", "")))
+				enemy["role"] = L10nScript.content("enemies", kind, "role", str(enemy.get("role", "")))
+	if equipment_defs is Dictionary:
+		for equipment_id: String in equipment_defs.keys():
+			var gear: Variant = equipment_defs[equipment_id]
+			if gear is Dictionary:
+				gear["name"] = L10nScript.content("equipment", equipment_id, "name", str(gear.get("name", "")))
+				gear["description"] = L10nScript.content("equipment", equipment_id, "description", str(gear.get("description", "")))
+	if unit_defs is Dictionary:
+		for hero_id: String in unit_defs.keys():
+			var unit: Variant = unit_defs[hero_id]
+			if unit is Dictionary and unit.has("name"):
+				unit["name"] = L10nScript.content("units", hero_id, "name", str(unit.get("name", "")))
+				unit["tag"] = L10nScript.content("units", hero_id, "tag", str(unit.get("tag", "")))
+				unit["description"] = L10nScript.content("units", hero_id, "description", str(unit.get("description", "")))
+	if wave_defs is Dictionary:
+		var scenarios: Variant = wave_defs.get("diagnostic_scenarios", [])
+		if scenarios is Array:
+			for scenario: Variant in scenarios:
+				if scenario is Dictionary:
+					var wave_id: String = str(scenario.get("id", ""))
+					scenario["name"] = L10nScript.content("waves", wave_id, "name", str(scenario.get("name", "")))

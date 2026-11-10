@@ -1,4 +1,6 @@
 extends RefCounted
+
+const L10nScript = preload("res://scripts/l10n.gd")
 ## Fuente única de luz, equipo, historial y recompensas persistentes.
 ## Las migraciones guardan recibos y conservan intactos sus archivos de origen.
 
@@ -28,7 +30,7 @@ const HUB_STATE_VERSION: int = 1
 const DIFFICULTIES: Array[String] = ["calma", "marcha", "asedio"]
 const DIFFICULTY_DEFAULT: String = "marcha"
 const KIT_SLOT_COUNT: int = 3
-const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "sfx_volume": 80}
+const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "sfx_volume": 80, "language": "es"}
 
 var save_path: String
 var data: Dictionary = {}
@@ -122,6 +124,9 @@ func _valid_hub_state(value: Variant) -> bool:
 					return false
 				var volume: int = int((settings as Dictionary)[key])
 				if volume < 0 or volume > 100:
+					return false
+			if typeof(example) == TYPE_STRING:
+				if not (settings as Dictionary)[key] is String or str((settings as Dictionary)[key]) not in ["es", "en"]:
 					return false
 	return true
 
@@ -244,7 +249,10 @@ func _market_state() -> Dictionary:
 func _market_definition(definition_id: String) -> Dictionary:
 	for value: Variant in item_catalog.get("definitions", []):
 		if value is Dictionary and str(value.get("id", "")) == definition_id:
-			return value.duplicate(true)
+			var copy: Dictionary = value.duplicate(true)
+			copy["name"] = L10nScript.content("items16", definition_id, "name", str(copy.get("name", "")))
+			copy["description"] = L10nScript.content("items16", definition_id, "description", str(copy.get("description", "")))
+			return copy
 	return {}
 
 
@@ -782,7 +790,11 @@ func gem_definitions() -> Array[Dictionary]:
 		return result
 	for definition: Variant in raw_definitions:
 		if definition is Dictionary:
-			result.append(definition.duplicate(true))
+			var copy: Dictionary = definition.duplicate(true)
+			var gem_id: String = str(copy.get("id", ""))
+			copy["name"] = L10nScript.content("gems", gem_id, "name", str(copy.get("name", "")))
+			copy["description"] = L10nScript.content("gems", gem_id, "description", str(copy.get("description", "")))
+			result.append(copy)
 	return result
 
 func gem_definition(definition_id: String) -> Dictionary:
@@ -932,7 +944,11 @@ func reforge_item(instance_id: String, affix_index: int, option_id: String, tran
 
 func item_definition(definition_id: String) -> Dictionary:
 	var model: RefCounted = _new_item_inventory(data.get("items", {}))
-	return model.call("get_definition", definition_id)
+	var definition: Dictionary = model.call("get_definition", definition_id)
+	if not definition.is_empty():
+		definition["name"] = L10nScript.content("items16", definition_id, "name", str(definition.get("name", "")))
+		definition["description"] = L10nScript.content("items16", definition_id, "description", str(definition.get("description", "")))
+	return definition
 
 func item_instance(instance_id: String) -> Dictionary:
 	var model: RefCounted = _new_item_inventory(data.get("items", {}))
@@ -953,6 +969,9 @@ func available_items(hero_id: String, slot_id: String) -> Array[Dictionary]:
 		var definition: Dictionary = model.call("get_definition", str(instance.get("definition_id", "")))
 		if definition.is_empty() or str(definition.get("slot", "")) != slot_id or hero_id not in definition.get("compatible_heroes", []):
 			continue
+		var definition_id: String = str(instance.get("definition_id", ""))
+		definition["name"] = L10nScript.content("items16", definition_id, "name", str(definition.get("name", "")))
+		definition["description"] = L10nScript.content("items16", definition_id, "description", str(definition.get("description", "")))
 		items.append({"instance": instance.duplicate(true), "definition": definition})
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_name: String = str(a.get("definition", {}).get("name", ""))
@@ -1444,6 +1463,9 @@ func set_hub_setting(key: String, value: Variant) -> bool:
 		return false
 	if typeof(example) == TYPE_INT and (not _is_integer(value) or int(value) < 0 or int(value) > 100):
 		last_error = "El volumen necesita un entero entre 0 y 100."
+		return false
+	if typeof(example) == TYPE_STRING and (not value is String or str(value) not in ["es", "en"]):
+		last_error = "El idioma necesita ser es o en."
 		return false
 	var hub: Dictionary = hub_state()
 	var settings: Dictionary = hub.get("settings", HUB_SETTINGS_DEFAULTS.duplicate(true))

@@ -1,5 +1,7 @@
 extends Node2D
 
+const L10nScript = preload("res://scripts/l10n.gd")
+
 const MANUAL_MELEE_HALF_ANGLE: float = 0.62
 const ATTACK_CUE_DURATION: float = 0.28
 const ATTACK_WINDUP_WINDOW: float = 0.18
@@ -742,11 +744,11 @@ func _attacker_direction(family: String, point: Vector2) -> Vector2:
 func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void:
 	var encounter_toast: String = ""
 	match kind:
-		"boss_warning": encounter_toast = "JEFE · %.0f s" % maxf(1.0, amount)
-		"elite_warning": encounter_toast = "ÉLITE · %.0f s" % maxf(1.0, amount)
-		"threat_warning": encounter_toast = "AMENAZA · %.0f s" % maxf(1.0, amount)
-		"truce": encounter_toast = "LA HORDA SE REPLIEGA · %.0f s" % maxf(1.0, amount)
-		"boss_telegraph": encounter_toast = "JEFE · " + ("PULSO DE COPA" if amount >= 2.2 else "GOLPE DE RAÍZ")
+		"boss_warning": encounter_toast = L10nScript.t("JEFE · %.0f s") % maxf(1.0, amount)
+		"elite_warning": encounter_toast = L10nScript.t("ÉLITE · %.0f s") % maxf(1.0, amount)
+		"threat_warning": encounter_toast = L10nScript.t("AMENAZA · %.0f s") % maxf(1.0, amount)
+		"truce": encounter_toast = L10nScript.t("LA HORDA SE REPLIEGA · %.0f s") % maxf(1.0, amount)
+		"boss_telegraph": encounter_toast = L10nScript.t("JEFE · ") + (L10nScript.t("PULSO DE COPA") if amount >= 2.2 else L10nScript.t("GOLPE DE RAÍZ"))
 		"boss_phase": encounter_toast = "JEFE · FASE 2"
 		"resist": encounter_toast = "RESISTE · CONTROL REDUCIDO"
 		"boss_defeated": encounter_toast = "JEFE DERROTADO"
@@ -952,7 +954,7 @@ func _draw_wall(index: int) -> void:
 			draw_rect(Rect2(pillar + Vector2(-8, -12), Vector2(16, 6)), Color("c2c4ab"))
 	if not preview_mode:
 		var marker: Vector2 = (CENTER + Vector2.from_angle(middle) * (WALL_RADIUS - 30)).round()
-		var caption: String = ["N", "E", "S", "O"][index] + (" BRECHA" if not alive else "")
+		var caption: String = ["N", "E", "S", "O"][index] + (L10nScript.t(" BRECHA") if not alive else "")
 		var tint: Color = Color("e7b08b") if not alive else Color("d5d6ad")
 		draw_string(ThemeDB.fallback_font, marker + Vector2(-8 if alive else -30, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
 
@@ -1359,7 +1361,7 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			caption_point = p + away_from_tree * (86.0 if brute else 70.0) + Vector2(0, -6)
 		var caption: String = "CURA" if healer else "GOLPE"
 		if is_boss:
-			caption = str(enemy.get("attack_pattern_name", "Golpe de raíz")).to_upper()
+			caption = str(enemy.get("attack_pattern_name", L10nScript.t("Golpe de raíz"))).to_upper()
 		elif kind == "elite":
 			caption = "GOLPE DE ÉLITE"
 		_intent_caption(caption, caption_point, tint)

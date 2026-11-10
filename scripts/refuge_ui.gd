@@ -2,6 +2,7 @@ extends RefCounted
 ## Presentación del refugio superpuesta al claro. El mundo y la cámara los aporta main.gd.
 
 const SkillIcon = preload("res://scripts/skill_icon.gd")
+const L10nScript = preload("res://scripts/l10n.gd")
 const RefugeNavIcon = preload("res://scripts/refuge_nav_icon.gd")
 const ITEMS_ATLAS_PATH: String = "res://assets/iteration22/ui/items-atlas.png"
 const HEROES: Array[String] = ["archer", "mage", "sentinel"]
@@ -205,7 +206,7 @@ func _build_top_bar(viewport: Vector2) -> void:
 	var wallet_stack: VBoxContainer = VBoxContainer.new()
 	wallet_stack.add_theme_constant_override("separation", 0)
 	wallet_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wallet_stack.add_child(_label("%d luz" % _light_total(), 16, GOLD))
+	wallet_stack.add_child(_label(L10nScript.t("%d luz") % _light_total(), 16, GOLD))
 	wallet_stack.add_child(_label("DISPONIBLE", 9, PAPER_LIGHT))
 	wallet_panel.add_child(wallet_stack)
 	if _mobile_sheet:
@@ -332,7 +333,7 @@ func _build_squad_dock(viewport: Vector2) -> void:
 		squad.add_theme_constant_override("separation", 4)
 		stack.add_child(squad)
 		var team: Array = _team()
-		var heading: Label = _label("Escuadrón %d/%d" % [team.size(), _capacity()], 10, GOLD)
+		var heading: Label = _label(L10nScript.t("Escuadrón %d/%d") % [team.size(), _capacity()], 10, GOLD)
 		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		squad.add_child(heading)
@@ -388,7 +389,7 @@ func _add_squad_portraits(parent: HBoxContainer, team: Array, size: float, compa
 		card.name = "RefugeGuardian_" + hero_id
 		card.custom_minimum_size = Vector2(size, size if compact else size + 16.0)
 		card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		card.tooltip_text = "Editar %s" % str(info.get("name", HERO_NAMES[hero_id]))
+		card.tooltip_text = L10nScript.t("Editar %s") % str(info.get("name", HERO_NAMES[hero_id]))
 		var portrait_size: float = size - 8.0
 		var portrait: Control = _app.call("_portrait", hero_id, Vector2(portrait_size, portrait_size)) if is_instance_valid(_app) and _app.has_method("_portrait") else RefugeNavIcon.new()
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -452,7 +453,7 @@ func _build_home_team_summary() -> void:
 		card.name = "RefugeGuardian_" + hero_id
 		card.custom_minimum_size = Vector2(70.0, 76.0)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.tooltip_text = "Ver %s y editar el escuadrón." % str(hero_info.get("name", HERO_NAMES[hero_id]))
+		card.tooltip_text = L10nScript.t("Ver %s y editar el escuadrón.") % str(hero_info.get("name", HERO_NAMES[hero_id]))
 		var portrait: Control
 		if is_instance_valid(_app) and _app.has_method("_portrait"):
 			portrait = _app.call("_portrait", hero_id, Vector2(42.0, 47.0))
@@ -496,7 +497,7 @@ func _build_tree_upgrades() -> void:
 		button.name = "RefugeUpgrade_" + branch_id
 		button.custom_minimum_size.y = 72.0
 		button.disabled = _is_read_only() or not bool(offer.get("ok", false)) or not bool(offer.get("affordable", false))
-		button.tooltip_text = "%s · Rango %d de 3 · %s · Coste: %s · Saldo: %d luz" % [str(branch[1]), rank, str(branch[2]), price, _light_total()]
+		button.tooltip_text = L10nScript.t("%s · Rango %d de 3 · %s · Coste: %s · Saldo: %d luz") % [L10nScript.content("tree_progress16", branch_id, "name", str(branch[1])), rank, L10nScript.content("tree_progress16", branch_id, "description", str(branch[2])), price, _light_total()]
 		var contents: HBoxContainer = HBoxContainer.new()
 		contents.add_theme_constant_override("separation", 8)
 		contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -548,9 +549,9 @@ func _purchase_tree_upgrade(branch_id: String) -> void:
 		return
 	var result: Dictionary = expedition.call("purchase_tree_upgrade", branch_id, _new_inventory_transaction_id("tree-upgrade"))
 	if not bool(result.get("accepted", false)):
-		_refresh_hub("No se pudo guardar la mejora: %s." % str(result.get("reason", "error")))
+		_refresh_hub(L10nScript.t("No se pudo guardar la mejora: %s.") % str(result.get("reason", "error")))
 		return
-	_refresh_hub("La raíz creció al rango %d. Te quedan %d de luz." % [int(result.get("rank", 0)), int(result.get("total_light", 0))])
+	_refresh_hub(L10nScript.t("La raíz creció al rango %d. Te quedan %d de luz.") % [int(result.get("rank", 0)), int(result.get("total_light", 0))])
 
 
 func _build_sanctuary_selector() -> void:
@@ -659,7 +660,7 @@ func _build_collection_page() -> void:
 	var collection: Dictionary = expedition.call("collection_state")
 	var discovered_count: int = int(collection.get("discovered_count", 0))
 	var total_count: int = int(collection.get("total_count", 0))
-	var count_label: Label = _label("%d / %d piezas" % [discovered_count, total_count], 13, GOLD)
+	var count_label: Label = _label(L10nScript.t("%d / %d piezas") % [discovered_count, total_count], 13, GOLD)
 	header.add_child(count_label)
 
 	var milestones: GridContainer = GridContainer.new()
@@ -672,13 +673,13 @@ func _build_collection_page() -> void:
 		var milestone_id: String = milestone[0]
 		var claimed: bool = milestone_id in collection.get("claimed_milestones", [])
 		var unlocked: bool = discovered_count >= int(milestone_id)
-		var status: String = "✓" if claimed else ("+%d luz" % int(milestone[1]) if unlocked else "%s pzs" % milestone_id)
+		var status: String = "✓" if claimed else (L10nScript.t("+%d luz") % int(milestone[1]) if unlocked else L10nScript.t("%s pzs") % milestone_id)
 		var milestone_button: Button = _action_button(status, _claim_collection_milestone.bind(milestone_id), "chip_active" if unlocked and not claimed else "chip")
 		milestone_button.custom_minimum_size = Vector2(0.0, 44.0)
 		milestone_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		milestone_button.add_theme_font_size_override("font_size", 10)
 		milestone_button.disabled = claimed or not unlocked or _is_read_only()
-		milestone_button.tooltip_text = "%s piezas · %d luz%s" % [milestone_id, int(milestone[1]), " · ya reclamado" if claimed else (" · disponible" if unlocked else " · requiere más piezas")]
+		milestone_button.tooltip_text = L10nScript.t("%s piezas · %d luz%s") % [milestone_id, int(milestone[1]), L10nScript.t(" · ya reclamado") if claimed else (L10nScript.t(" · disponible") if unlocked else L10nScript.t(" · requiere más piezas"))]
 		milestones.add_child(milestone_button)
 
 	_add_hairline(_body)
@@ -742,7 +743,7 @@ func _claim_collection_milestone(milestone_id: String) -> void:
 	var expedition: Variant = _read("expedition")
 	if not is_instance_valid(expedition): return
 	var result: Dictionary = expedition.call("claim_collection_milestone", milestone_id)
-	_refresh_hub("Colección: +%d luz." % int(result.get("light", 0)) if bool(result.get("accepted", false)) else "No se pudo reclamar el premio de colección.")
+	_refresh_hub(L10nScript.t("Colección: +%d luz.") % int(result.get("light", 0)) if bool(result.get("accepted", false)) else L10nScript.t("No se pudo reclamar el premio de colección."))
 
 
 func _build_guardians_page() -> void:
@@ -903,7 +904,7 @@ func _build_hero_picker() -> void:
 func _build_team_slots() -> void:
 	var team: Array = _team()
 	var capacity: int = _capacity()
-	_body.add_child(_label("Equipo preparado · %d/%d" % [team.size(), capacity], 17, INK))
+	_body.add_child(_label(L10nScript.t("Equipo preparado · %d/%d") % [team.size(), capacity], 17, INK))
 	var row: GridContainer = GridContainer.new()
 	row.columns = 2 if _mobile_sheet else 3
 	row.add_theme_constant_override("h_separation", 7)
@@ -962,7 +963,7 @@ func _build_skill_cards(hero_id: String, info: Dictionary) -> void:
 		detail.add_theme_constant_override("separation", 3)
 		row.add_child(detail)
 		var title: String = "%s · %d s" % [str(skill.get("name", "Poder")), int(skill.get("cooldown", 0))]
-		var disclosure: Button = _action_button(title + (" · Cerrar" if expanded else " · Ver"), _toggle_skill_detail.bind(hero_id, index), "quiet")
+		var disclosure: Button = _action_button(title + (L10nScript.t(" · Cerrar") if expanded else L10nScript.t(" · Ver")), _toggle_skill_detail.bind(hero_id, index), "quiet")
 		disclosure.custom_minimum_size.y = 44
 		disclosure.add_theme_font_size_override("font_size", 12)
 		disclosure.tooltip_text = description
@@ -1227,7 +1228,7 @@ func _build_armory_slot_select(hero_id: String, slot_id: String, expedition: Var
 		var icon: Control
 		if not definition.is_empty():
 			icon = _item_atlas_icon(definition, candidate_slot, Vector2(icon_side, icon_side))
-			card.tooltip_text = "%s · rango %d" % [_visible_item_name(definition), int(instance.get("rank", 1))]
+			card.tooltip_text = L10nScript.t("%s · rango %d") % [_visible_item_name(definition), int(instance.get("rank", 1))]
 		else:
 			var glyph: Control = RefugeNavIcon.new()
 			glyph.set("kind", "armory" if candidate_slot == "weapon" else "gem")
@@ -1235,7 +1236,7 @@ func _build_armory_slot_select(hero_id: String, slot_id: String, expedition: Var
 			glyph.custom_minimum_size = Vector2(icon_side - 8.0, icon_side - 8.0)
 			glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			icon = glyph
-			card.tooltip_text = "Ranura %s vacía." % str(SLOT_NAMES[candidate_slot]).to_lower()
+			card.tooltip_text = L10nScript.t("Ranura %s vacía.") % str(SLOT_NAMES[candidate_slot]).to_lower()
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_place(icon, 0.0, 0.5, 0.0, 0.5, 8.0, -icon_side * 0.5, 8.0 + icon_side, icon_side * 0.5)
 		card.add_child(icon)
@@ -1311,7 +1312,7 @@ func _build_armory_item_inspector(hero_id: String, slot_id: String, selected_id:
 			var owner_id: String = str(comparison.get("equipped_hero_id", ""))
 			var owner_name: String = str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id)))
 			var owner_slot: String = str(SLOT_NAMES.get(str(comparison.get("equipped_slot_id", "")), "ranura"))
-			message = "En uso por %s en %s. Retírala allí para equiparla aquí." % [owner_name, owner_slot.to_lower()]
+			message = L10nScript.t("En uso por %s en %s. Retírala allí para equiparla aquí.") % [owner_name, owner_slot.to_lower()]
 		_body.add_child(_paragraph(message, 11, MUTED))
 		return
 
@@ -1348,7 +1349,7 @@ func _build_armory_item_inspector(hero_id: String, slot_id: String, selected_id:
 	effect_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	effect_label.tooltip_text = selected_effect
 	details.add_child(effect_label)
-	var compare_text: String = ("Ahora · %s" % current_effect) if current_exists else "Ranura vacía ahora"
+	var compare_text: String = (L10nScript.t("Ahora · %s") % current_effect) if current_exists else L10nScript.t("Ranura vacía ahora")
 	var compare_label: Label = _label(compare_text, 10, MUTED)
 	compare_label.clip_text = true
 	compare_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1381,7 +1382,7 @@ func _build_armory_item_inspector(hero_id: String, slot_id: String, selected_id:
 		equip_button.disabled = _is_read_only()
 		actions.add_child(equip_button)
 		if bool(selected_definition.get("sellable", true)):
-			var sell_button: Button = _action_button("Vender %d" % (int(selected_definition.get("sell_value", 0)) * int(selected_entry.get("rank", 1))), _confirm_sell_item.bind(selected_id, selected_definition), "chip")
+			var sell_button: Button = _action_button(L10nScript.t("Vender %d") % (int(selected_definition.get("sell_value", 0)) * int(selected_entry.get("rank", 1))), _confirm_sell_item.bind(selected_id, selected_definition), "chip")
 			sell_button.custom_minimum_size = Vector2(action_width, 44.0)
 			sell_button.add_theme_font_size_override("font_size", 10)
 			sell_button.tooltip_text = "Vender esta pieza por luz."
@@ -1425,7 +1426,7 @@ func _build_armory_junk_service() -> void:
 			stack.add_child(_label("Sin duplicados que vender", 12, INK))
 			stack.add_child(_paragraph("Se conserva todo el equipo en uso, las piezas con gemas y las rarezas altas.", 10, MUTED))
 		else:
-			stack.add_child(_label("%d piezas · +%d luz" % [ids.size(), proceeds], 13, GOLD))
+			stack.add_child(_label(L10nScript.t("%d piezas · +%d luz") % [ids.size(), proceeds], 13, GOLD))
 			var names: Array[String] = []
 			for item_value: Variant in preview.get("items", []):
 				if item_value is Dictionary:
@@ -1490,7 +1491,7 @@ func _confirm_junk_sale() -> void:
 	_app.set_meta("refuge_junk_tx", "")
 	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
 	if bool(result.get("accepted", false)):
-		_refresh_hub("Chatarra: +%d luz por %d piezas." % [int(result.get("proceeds", 0)), ids.size()])
+		_refresh_hub(L10nScript.t("Chatarra: +%d luz por %d piezas.") % [int(result.get("proceeds", 0)), ids.size()])
 	else:
 		var error: String = str(expedition.get("last_error"))
 		_refresh_hub(error if not error.is_empty() else "No se pudo completar la venta segura.")
@@ -1563,8 +1564,8 @@ func _make_market_card(offer: Dictionary) -> PanelContainer:
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	details.add_child(name_label)
-	details.add_child(_label("R%d · %d luz" % [int(offer.get("rank", 1)), int(offer.get("price", 0))], 10, GOLD if affordable else MUTED))
-	var buy_text: String = "Comprado" if purchased else ("Comprar %d" % int(offer.get("price", 0)) if affordable else "Faltan %d" % maxi(int(offer.get("price", 0)) - _light_total(), 0))
+	details.add_child(_label(L10nScript.t("R%d · %d luz") % [int(offer.get("rank", 1)), int(offer.get("price", 0))], 10, GOLD if affordable else MUTED))
+	var buy_text: String = "Comprado" if purchased else (L10nScript.t("Comprar %d") % int(offer.get("price", 0)) if affordable else L10nScript.t("Faltan %d") % maxi(int(offer.get("price", 0)) - _light_total(), 0))
 	var buy: Button = _action_button(buy_text, _purchase_market_offer.bind(str(offer.get("offer_id", ""))), "chip" if (purchased or not affordable) else "primary")
 	buy.custom_minimum_size = Vector2(0.0, 44.0)
 	buy.add_theme_font_size_override("font_size", 10)
@@ -1590,7 +1591,7 @@ func _purchase_market_offer(offer_id: String) -> void:
 	var result: Dictionary = expedition.call("purchase_market_offer", offer_id, _new_inventory_transaction_id("market"))
 	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
 	if bool(result.get("accepted", false)):
-		_refresh_hub("Compra registrada. Saldo: %d luz." % int(result.get("total_light", _light_total())))
+		_refresh_hub(L10nScript.t("Compra registrada. Saldo: %d luz.") % int(result.get("total_light", _light_total())))
 	else:
 		var error: String = str(expedition.get("last_error"))
 		_refresh_hub(error if not error.is_empty() else "No se pudo comprar la oferta.")
@@ -1646,7 +1647,7 @@ func _build_armory_controls(hero_id: String, slot_id: String, filter_mode: Strin
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	_body.add_child(row)
-	var pieces_label: Label = _label("Piezas · %d" % count, 12, INK)
+	var pieces_label: Label = _label(L10nScript.t("Piezas · %d") % count, 12, INK)
 	pieces_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pieces_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	pieces_label.tooltip_text = "Piezas disponibles para la ranura elegida."
@@ -1805,7 +1806,7 @@ func _make_armory_card(entry: Dictionary, hero_id: String, slot_id: String, sele
 	card.custom_minimum_size = Vector2(0, 118)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
-	card.tooltip_text = "%s · R%d · %s%s\n%s" % [_visible_item_name(definition), int(instance.get("rank", 1)), _affinity_name(str(definition.get("affinity", ""))), suffix, str(definition.get("description", ""))]
+	card.tooltip_text = L10nScript.t("%s · R%d · %s%s\n%s") % [_visible_item_name(definition), int(instance.get("rank", 1)), _affinity_name(str(definition.get("affinity", ""))), suffix, str(definition.get("description", ""))]
 	var plinth: PanelContainer = PanelContainer.new()
 	plinth.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plinth.add_theme_stylebox_override("panel", _frame_style(SLOT_HOLE, Color("33403f"), 7, 0))
@@ -1927,11 +1928,11 @@ func _build_incompatible_item_inspector(hero_id: String, selected_id: String, se
 	details.add_theme_constant_override("separation", 1)
 	layout.add_child(details)
 	details.add_child(_label(_visible_item_name(selected_definition), 13, INK))
-	details.add_child(_label("%s no puede usarla · otra clase" % hero_name, 10, MUTED))
+	details.add_child(_label(L10nScript.t("%s no puede usarla · otra clase") % hero_name, 10, MUTED))
 	var location: Dictionary = equipped_locations.get(selected_id, {})
 	if not location.is_empty():
 		var owner_id: String = str(location.get("hero_id", ""))
-		details.add_child(_label("La lleva %s" % str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id))), 10, BRASS))
+		details.add_child(_label(L10nScript.t("La lleva %s") % str(_hero_info(owner_id).get("name", HERO_NAMES.get(owner_id, owner_id))), 10, BRASS))
 	if selected_id != current_id and bool(selected_definition.get("sellable", true)) and not _is_read_only():
 		var sell_button: Button = _action_button("Vender %d" % (int(selected_definition.get("sell_value", 0)) * int(selected_entry.get("rank", 1))), _confirm_sell_item.bind(selected_id, selected_definition), "chip")
 		sell_button.custom_minimum_size = Vector2(84.0, 44.0)
@@ -1980,12 +1981,12 @@ func _build_gem_section(hero_id: String) -> void:
 	socket_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if current_gem.is_empty():
 		var hero_name: String = str(_hero_info(hero_id).get("name", HERO_NAMES.get(hero_id, hero_id)))
-		socket_details.add_child(_label("Ranura vacía · %s" % hero_name, 12, INK))
+		socket_details.add_child(_label(L10nScript.t("Ranura vacía · %s") % hero_name, 12, INK))
 	else:
 		var current_instance: Dictionary = current_gem.get("instance", {})
 		var current_definition: Dictionary = current_gem.get("definition", {})
 		var current_effect: String = _item_effect_text(current_gem.get("effect", {}))
-		socket_details.add_child(_label("%s · Rango %d" % [str(current_definition.get("name", "Gema")), int(current_instance.get("rank", 1))], 12, INK))
+		socket_details.add_child(_label(L10nScript.t("%s · Rango %d") % [str(current_definition.get("name", "Gema")), int(current_instance.get("rank", 1))], 12, INK))
 		var current_effect_label: Label = _label(current_effect, 10, MOSS_DARK)
 		current_effect_label.clip_text = true
 		current_effect_label.tooltip_text = current_effect
@@ -2018,12 +2019,12 @@ func _build_gem_section(hero_id: String) -> void:
 			continue
 		if gem_id == selected_id and socketed_hero.is_empty():
 			selected_available = true
-		var status: String = "Engastada en %s" % str(_hero_info(socketed_hero).get("name", HERO_NAMES.get(socketed_hero, socketed_hero))) if not socketed_hero.is_empty() else "En inventario"
+		var status: String = L10nScript.t("Engastada en %s") % str(_hero_info(socketed_hero).get("name", HERO_NAMES.get(socketed_hero, socketed_hero))) if not socketed_hero.is_empty() else L10nScript.t("En inventario")
 		var effect_text: String = _item_effect_text(entry.get("effect", {}))
 		var button: Button = _action_button("", _select_gem_candidate.bind(hero_id, gem_id), "selected" if gem_id == selected_id else "quiet")
 		button.custom_minimum_size.y = 56.0
 		button.disabled = _is_read_only() or not socketed_hero.is_empty()
-		button.tooltip_text = "%s · Rango %d · %s · %s" % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, str(definition.get("description", effect_text))]
+		button.tooltip_text = L10nScript.t("%s · Rango %d · %s · %s") % [str(definition.get("name", "Gema")), int(instance.get("rank", 1)), status, str(definition.get("description", effect_text))]
 		var gem_row: HBoxContainer = HBoxContainer.new()
 		gem_row.add_theme_constant_override("separation", 7)
 		gem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2091,7 +2092,7 @@ func _build_gem_section(hero_id: String) -> void:
 			preview_details.add_theme_constant_override("separation", 0)
 			preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			preview_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			preview_details.add_child(_label("Engastar · %s R%d" % [str(preview_definition.get("name", "Gema")), int(preview_instance.get("rank", 1))], 12, MOSS_DARK))
+			preview_details.add_child(_label(L10nScript.t("Engastar · %s R%d") % [str(preview_definition.get("name", "Gema")), int(preview_instance.get("rank", 1))], 12, MOSS_DARK))
 			var preview_effect: String = _item_effect_text(preview_gem.get("effect", {}))
 			var preview_effect_label: Label = _label(preview_effect, 10, MUTED)
 			preview_effect_label.clip_text = true
@@ -2187,7 +2188,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 		if gem_id.is_empty():
 			continue
 		var picked: bool = gem_id in selected_ids
-		var status: String = "Engastada" if not socketed_hero.is_empty() else ("Elegida · %d/3" % selected_ids.size() if picked else "Disponible")
+		var status: String = "Engastada" if not socketed_hero.is_empty() else (L10nScript.t("Elegida · %d/3") % selected_ids.size() if picked else "Disponible")
 		var effect_text: String = _item_effect_text(entry.get("effect", {}))
 		var gem_button: Button = _action_button("", _toggle_fusion_gem.bind(gem_id), "selected" if picked else "quiet")
 		gem_button.custom_minimum_size.y = 56.0
@@ -2236,17 +2237,17 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 	var result_definition: Dictionary = result_gem.get("definition", {})
 	var fusion_preview: PanelContainer = PanelContainer.new()
 	fusion_preview.add_theme_stylebox_override("panel", _frame_style(Color("3a3024") if bool(preview.get("can_afford", false)) else PAPER_SHADE, GOLD if bool(preview.get("can_afford", false)) else ERROR_INK, 7, 6))
-	fusion_preview.tooltip_text = "%d gemas de rango %d se convierten en %s de rango %d. Costo: %d luz · saldo: %d." % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))]
+	fusion_preview.tooltip_text = L10nScript.t("%d gemas de rango %d se convierten en %s de rango %d. Costo: %d luz · saldo: %d.") % [materials.size(), int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))]
 	var fusion_details: VBoxContainer = VBoxContainer.new()
 	fusion_details.add_theme_constant_override("separation", 0)
 	fusion_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fusion_result_label: Label = _label("3 × R%d → %s R%d" % [int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1))], 12, MOSS_DARK)
+	var fusion_result_label: Label = _label(L10nScript.t("3 × R%d → %s R%d") % [int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1))], 12, MOSS_DARK)
 	fusion_details.add_child(fusion_result_label)
 	var fusion_effect: Label = _label(_item_effect_text(result_gem.get("effect", {})), 10, MUTED)
 	fusion_effect.clip_text = true
 	fusion_effect.tooltip_text = _item_effect_text(result_gem.get("effect", {}))
 	fusion_details.add_child(fusion_effect)
-	var fusion_cost: Label = _label("Costo: %d luz · Saldo: %d" % [int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 11, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK)
+	var fusion_cost: Label = _label(L10nScript.t("Costo: %d luz · Saldo: %d") % [int(preview.get("cost_light", 0)), int(preview.get("total_light", 0))], 11, MOSS_DARK if bool(preview.get("can_afford", false)) else ERROR_INK)
 	fusion_details.add_child(fusion_cost)
 	fusion_preview.add_child(fusion_details)
 	_body.add_child(fusion_preview)
@@ -2275,7 +2276,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		var next_level: int = int(upgrade_preview.get("next_level", current_level))
 		var before_text: String = _item_effect_text(upgrade_preview.get("current_effect", {}))
 		var after_text: String = _item_effect_text(upgrade_preview.get("resulting_effect", {}))
-		var item_heading: Label = _label("%s · +%d → +%d" % [_visible_item_name(definition), current_level, next_level], 12, INK)
+		var item_heading: Label = _label(L10nScript.t("%s · +%d → +%d") % [_visible_item_name(definition), current_level, next_level], 12, INK)
 		item_heading.tooltip_text = "%s · %s → %s" % [_visible_item_name(definition), before_text, after_text]
 		_body.add_child(item_heading)
 		var comparison: HBoxContainer = HBoxContainer.new()
@@ -2318,7 +2319,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		if upgrade_transaction_id.is_empty():
 			upgrade_transaction_id = _new_inventory_transaction_id("item-upgrade")
 			_app.set_meta(upgrade_tx_key, upgrade_transaction_id)
-		var upgrade_button: Button = _action_button("Confirmar mejora · %d luz" % int(upgrade_preview.get("cost_light", 0)), _confirm_item_upgrade.bind(instance_id, next_level, upgrade_transaction_id), "primary")
+		var upgrade_button: Button = _action_button(L10nScript.t("Confirmar mejora · %d luz") % int(upgrade_preview.get("cost_light", 0)), _confirm_item_upgrade.bind(instance_id, next_level, upgrade_transaction_id), "primary")
 		upgrade_button.disabled = _is_read_only() or not bool(upgrade_preview.get("ready_to_confirm", false))
 		_body.add_child(upgrade_button)
 	else:
@@ -2342,9 +2343,9 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 			continue
 		var current_affix: Dictionary = preview.get("current_affix", {})
 		var affix_effect: String = _item_effect_text(current_affix.get("effect", {}))
-		var affix_heading: Label = _label("Reforjar · %s · %s" % [str(current_affix.get("label", "Atributo %d" % (affix_index + 1))), affix_effect], 12, INK)
+		var affix_heading: Label = _label(L10nScript.t("Reforjar · %s · %s") % [str(current_affix.get("label", L10nScript.t("Atributo %d") % (affix_index + 1))), affix_effect], 12, INK)
 		affix_heading.clip_text = true
-		affix_heading.tooltip_text = "Actual: %s" % affix_effect
+		affix_heading.tooltip_text = L10nScript.t("Actual: %s") % affix_effect
 		_body.add_child(affix_heading)
 		for option_value: Variant in preview.get("options", []):
 			if not option_value is Dictionary:
@@ -2412,7 +2413,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 			if reforge_transaction_id.is_empty():
 				reforge_transaction_id = _new_inventory_transaction_id("item-reforge")
 				_app.set_meta(reforge_tx_key, reforge_transaction_id)
-			var reforge_button: Button = _action_button("Confirmar reforja · %d luz" % int(preview.get("cost_light", 0)), _confirm_item_reforge.bind(instance_id, affix_index, option_id, reforge_transaction_id), "primary")
+			var reforge_button: Button = _action_button(L10nScript.t("Confirmar reforja · %d luz") % int(preview.get("cost_light", 0)), _confirm_item_reforge.bind(instance_id, affix_index, option_id, reforge_transaction_id), "primary")
 			reforge_button.disabled = _is_read_only() or not bool(preview.get("ready_to_confirm", false))
 			_body.add_child(reforge_button)
 
@@ -2570,6 +2571,7 @@ func _add_settings() -> void:
 	_settings_menu.add_check_item("Sonido", 0)
 	_settings_menu.add_check_item("Reducir movimiento", 1)
 	_settings_menu.add_item("Volumen: %d%%" % int(_read("sfx_volume", 80)), 3)
+	_settings_menu.add_item(_language_menu_text(), 6)
 	_settings_menu.add_separator()
 	_settings_menu.add_item("Cómo jugar", 2)
 	_settings_menu.add_separator()
@@ -2594,6 +2596,7 @@ func _add_settings() -> void:
 		_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
 		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
 		_settings_menu.set_item_text(2, "Volumen: %d%%" % int(_read("sfx_volume", 80)))
+		_settings_menu.set_item_text(3, _language_menu_text())
 		var rect: Rect2 = settings.get_global_rect()
 		var viewport_width: float = _app.get_viewport_rect().size.x
 		var popup_left: float = clampf(rect.position.x + rect.size.x - 180.0, 8.0, viewport_width - 188.0)
@@ -2618,6 +2621,12 @@ func _on_settings_menu_action(item_id: int) -> void:
 			_invoke("_export_progress_dialog", [])
 		5:
 			_invoke("_import_progress_dialog", [])
+		6:
+			_invoke("_cycle_language", [])
+
+
+func _language_menu_text() -> String:
+	return L10nScript.t("Idioma: %s") % L10nScript.language_name(str(_read("language", "es")))
 
 
 func _page_heading(title: String, subtitle: String) -> void:
@@ -2762,26 +2771,26 @@ func _hero_equipment_summary(hero_id: String) -> String:
 
 func _visible_item_name(definition: Dictionary) -> String:
 	if bool(definition.get("legacy", false)):
-		return "Arma conservada"
+		return L10nScript.t("Arma conservada")
 	return str(definition.get("name", "Pieza de equipo"))
 
 
 func _affinity_name(affinity: String) -> String:
 	match affinity:
-		"senda": return "Senda"
-		"raiz": return "Raíz"
-		"amparo": return "Amparo"
-		_: return "Sin afinidad"
+		"senda": return L10nScript.t("Senda")
+		"raiz": return L10nScript.t("Raíz")
+		"amparo": return L10nScript.t("Amparo")
+		_: return L10nScript.t("Sin afinidad")
 
 
 func _rarity_name(rarity: String) -> String:
 	match rarity:
-		"common": return "Común"
-		"uncommon": return "Poco común"
-		"rare": return "Rara"
-		"epic": return "Épica"
-		"legacy": return "Conservada"
-		_: return "Pieza"
+		"common": return L10nScript.t("Común")
+		"uncommon": return L10nScript.t("Poco común")
+		"rare": return L10nScript.t("Rara")
+		"epic": return L10nScript.t("Épica")
+		"legacy": return L10nScript.t("Conservada")
+		_: return L10nScript.t("Pieza")
 
 
 func _item_effect_text(effect_value: Variant) -> String:
@@ -2798,7 +2807,7 @@ func _item_effect_text(effect_value: Variant) -> String:
 	var stat: String = str(effect.get("stat", ""))
 	var value: Variant = effect.get("value")
 	if stat == "legacy_preset" and value is Dictionary:
-		return "Conserva fuerza ×%0.2f y ritmo ×%0.2f" % [float(value.get("damage_multiplier", 1.0)), 1.0 / maxf(float(value.get("interval_multiplier", 1.0)), 0.01)]
+		return L10nScript.t("Conserva fuerza ×%0.2f y ritmo ×%0.2f") % [float(value.get("damage_multiplier", 1.0)), 1.0 / maxf(float(value.get("interval_multiplier", 1.0)), 0.01)]
 	var amount: String = str(value)
 	if value is int or value is float:
 		amount = "%0.2f" % float(value)
@@ -2809,18 +2818,18 @@ func _item_effect_text(effect_value: Variant) -> String:
 		if float(value) > 0.0:
 			amount = "+" + amount
 	match stat:
-		"damage": return "Ataque básico: %s daño" % amount
-		"range": return "Alcance básico: %s" % amount
-		"splash_radius": return "Radio de impacto: %s" % amount
-		"pierce_targets": return "Atraviesa %s objetivo(s) adicional(es)" % amount
-		"radius": return "Radio del poder: %s" % amount
-		"duration": return "Duración del poder: %s s" % amount
-		"barrier": return "Barrera del árbol: %s" % amount
+		"damage": return L10nScript.t("Ataque básico: %s daño") % amount
+		"range": return L10nScript.t("Alcance básico: %s") % amount
+		"splash_radius": return L10nScript.t("Radio de impacto: %s") % amount
+		"pierce_targets": return L10nScript.t("Atraviesa %s objetivo(s) adicional(es)") % amount
+		"radius": return L10nScript.t("Radio del poder: %s") % amount
+		"duration": return L10nScript.t("Duración del poder: %s s") % amount
+		"barrier": return L10nScript.t("Barrera del árbol: %s") % amount
 		"interrupt_windup": return "Puede interrumpir una preparación enemiga"
 		"dominion_pierce": return "Dominio: cada tercer básico atraviesa hasta tres enemigos al 60 %"
 		"dominion_root_splash": return "Dominio: el estallido del básico enraíza 0,35 s"
 		"dominion_barrier": return "Dominio: barrera ×1,5 y suelo de 6 con guardián en guardia"
-		_: return "Efecto: %s" % stat.replace("_", " ")
+		_: return L10nScript.t("Efecto: %s") % stat.replace("_", " ")
 
 
 func _affinity_summary(state: Dictionary) -> String:
@@ -2836,7 +2845,7 @@ func _affinity_summary(state: Dictionary) -> String:
 			tier_note = " · efecto ampliado"
 		elif 2 in active_tiers:
 			tier_note = " · efecto activo"
-		labels.append("%s %d/6%s" % [_affinity_name(affinity), int(counts.get(affinity, 0)), tier_note])
+		labels.append(L10nScript.t("%s %d/6%s") % [_affinity_name(affinity), int(counts.get(affinity, 0)), tier_note])
 	return " · ".join(labels)
 
 
@@ -2940,7 +2949,7 @@ func _confirm_gem_socket(hero_id: String, instance_id: String, transaction_id: S
 	_app.set_meta("refuge_gem_socket_transaction_%s_%s" % [hero_id, instance_id.sha256_text()], "")
 	var gem: Dictionary = response.get("gem", {})
 	var definition: Dictionary = gem.get("definition", {})
-	_refresh_hub("Engastaste %s · Rango %d." % [str(definition.get("name", "la gema")), int(gem.get("instance", {}).get("rank", 1))])
+	_refresh_hub(L10nScript.t("Engastaste %s · Rango %d.") % [str(definition.get("name", L10nScript.t("la gema"))), int(gem.get("instance", {}).get("rank", 1))])
 
 
 func _confirm_gem_unsocket(hero_id: String, transaction_id: String) -> void:
@@ -2955,7 +2964,7 @@ func _confirm_gem_unsocket(hero_id: String, transaction_id: String) -> void:
 	var gem: Dictionary = response.get("gem", {})
 	var instance_id: String = str(gem.get("instance", {}).get("instance_id", ""))
 	_app.set_meta("refuge_gem_unsocket_transaction_%s_%s" % [hero_id, instance_id.sha256_text()], "")
-	_refresh_hub("Retiraste %s · Rango %d. La gema vuelve al inventario." % [str(gem.get("definition", {}).get("name", "la gema")), int(gem.get("instance", {}).get("rank", 1))])
+	_refresh_hub(L10nScript.t("Retiraste %s · Rango %d. La gema vuelve al inventario.") % [str(gem.get("definition", {}).get("name", L10nScript.t("la gema"))), int(gem.get("instance", {}).get("rank", 1))])
 
 
 func _toggle_fusion_gem(instance_id: String) -> void:
@@ -2987,7 +2996,7 @@ func _confirm_gem_fusion(instance_ids: Array, transaction_id: String) -> void:
 	var result_gem: Dictionary = response.get("resulting_gem", {})
 	var result_instance: Dictionary = result_gem.get("instance", {})
 	var result_definition: Dictionary = result_gem.get("definition", {})
-	_refresh_hub("Fusión completada: %s · Rango %d. Saldo: %d luz." % [str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(response.get("total_light", _light_total()))])
+	_refresh_hub(L10nScript.t("Fusión completada: %s · Rango %d. Saldo: %d luz.") % [str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1)), int(response.get("total_light", _light_total()))])
 
 
 func _confirm_item_upgrade(instance_id: String, next_level: int, transaction_id: String) -> void:
@@ -3003,7 +3012,7 @@ func _confirm_item_upgrade(instance_id: String, next_level: int, transaction_id:
 		next_level = int(response.get("next_level", next_level))
 	var tx_key: String = "refuge_upgrade_transaction_%s_%d" % [instance_id.sha256_text(), next_level]
 	_app.set_meta(tx_key, "")
-	_refresh_hub("Pieza mejorada a +%d. Saldo: %d luz." % [next_level, int(response.get("total_light", _light_total()))])
+	_refresh_hub(L10nScript.t("Pieza mejorada a +%d. Saldo: %d luz.") % [next_level, int(response.get("total_light", _light_total()))])
 
 
 func _select_reforge_option(instance_id: String, affix_index: int, option_id: String) -> void:
@@ -3026,7 +3035,7 @@ func _confirm_item_reforge(instance_id: String, affix_index: int, option_id: Str
 		return
 	_app.set_meta("refuge_reforge_option_%s_%d" % [instance_id.sha256_text(), affix_index], "")
 	_app.set_meta("refuge_reforge_transaction_%s_%d" % [instance_id.sha256_text(), affix_index], "")
-	_refresh_hub("Atributo reforjado: %s. Saldo: %d luz." % [str(response.get("selected_option", {}).get("label", "opción elegida")), int(response.get("total_light", _light_total()))])
+	_refresh_hub(L10nScript.t("Atributo reforjado: %s. Saldo: %d luz.") % [str(response.get("selected_option", {}).get("label", L10nScript.t("opción elegida"))), int(response.get("total_light", _light_total()))])
 
 
 func _confirm_sell_item(instance_id: String, definition: Dictionary) -> void:
@@ -3036,7 +3045,7 @@ func _confirm_sell_item(instance_id: String, definition: Dictionary) -> void:
 	var amount: int = int(definition.get("sell_value", 0)) * int(instance.get("rank", 1))
 	var dialog: ConfirmationDialog = ConfirmationDialog.new()
 	dialog.title = "Vender pieza"
-	dialog.dialog_text = "¿Vender %s por %d luz? La venta no se puede deshacer." % [_visible_item_name(definition), amount]
+	dialog.dialog_text = L10nScript.t("¿Vender %s por %d luz? La venta no se puede deshacer.") % [_visible_item_name(definition), amount]
 	_root.add_child(dialog)
 	dialog.confirmed.connect(func() -> void:
 		_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
@@ -3458,5 +3467,5 @@ func _focus_initial() -> void:
 	var target: Control = _root.find_child("RefugeDefender" if page == "tree" else "RefugeNav_" + page, true, false) as Control
 	if target is Button and (target as Button).disabled:
 		target = _root.find_child("RefugeNav_tree", true, false) as Control
-	if target != null:
+	if target != null and target.is_inside_tree() and target.is_visible_in_tree():
 		target.grab_focus()
