@@ -106,10 +106,12 @@ var last_result: Dictionary = {}
 var last_result_saved: bool = false
 var last_reward_lines: Array[String] = []
 var last_reward_total: int = -1
+var last_loot_drops: Array[Dictionary] = []
 var audio: Variant = null
 var hub_world: Variant = null
 var muted: bool = false
 var reduced_motion: bool = false
+var sfx_volume: int = 80
 var sound_button: Button
 var motion_button: Button
 var objective_label: Label
@@ -195,13 +197,18 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0c1728"))
 	audio = load("res://scripts/game_audio.gd").new()
 	add_child(audio)
+	var hub_settings: Dictionary = expedition.hub_settings()
+	muted = bool(hub_settings.get("muted", false))
+	reduced_motion = bool(hub_settings.get("reduced_motion", false))
+	sfx_volume = int(hub_settings.get("sfx_volume", 80))
 	if capture:
 		muted = true
-		audio.set_muted(true)
+	audio.set_muted(muted)
+	audio.set_sfx_volume(sfx_volume)
 	viewport_adapter = load("res://scripts/viewport_adapter.gd").new()
 	add_child(viewport_adapter)
-	if OS.has_feature("web"):
-		reduced_motion = bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true))
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true)):
+		reduced_motion = true
 	_detect_layout()
 	_build_theme()
 	_build_shell()
@@ -354,7 +361,12 @@ func _populate_menu(popup: PopupMenu, in_battle: bool) -> void:
 		popup.add_item("Velocidad ×1" if speed > 1 else "Velocidad ×2", 1)
 	popup.add_item("Sonido: no" if muted else "Sonido: sí", 2)
 	popup.add_item("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", 3)
+	popup.add_item("Volumen: %d%%" % sfx_volume, 7)
 	popup.add_item("Cómo jugar", 4)
+	if not in_battle:
+		popup.add_separator()
+		popup.add_item("Exportar progreso…", 8)
+		popup.add_item("Importar progreso…", 9)
 	if in_battle:
 		popup.add_separator()
 		popup.add_item("Centrar arena", 6)
@@ -372,6 +384,9 @@ func _menu_action(id: int) -> void:
 		5: _ask_abandon()
 		6:
 			if is_instance_valid(arena_camera): arena_camera.center_view()
+		7: _cycle_sfx_volume()
+		8: _export_progress_dialog()
+		9: _import_progress_dialog()
 
 func _narrow_portrait() -> bool:
 	return compact and portrait and get_viewport_rect().size.x < 380.0
@@ -417,6 +432,8 @@ func _button(text: String, callback: Callable, primary: bool = false) -> Button:
 	if primary:
 		button.add_theme_color_override("font_color", Color("132136"))
 		button.add_theme_color_override("font_hover_color", Color("132136"))
+		button.add_theme_color_override("font_pressed_color", Color("132136"))
+		button.add_theme_color_override("font_focus_color", Color("132136"))
 		button.add_theme_stylebox_override("normal", _box(GOLD, GOLD, 5, 12))
 		button.add_theme_stylebox_override("hover", _box(Color("ebd3a7"), GOLD, 5, 12))
 	button.pressed.connect(callback)
@@ -684,6 +701,7 @@ func _toggle_sound() -> void:
 		sound_button.text = "Sonido: no" if muted else "Sonido: sí"
 	if is_instance_valid(run_pause_sound_button):
 		run_pause_sound_button.text = "Sonido: no" if muted else "Sonido: sí"
+	_persist_hub_settings()
 
 func _toggle_motion() -> void:
 	if transition_tween != null and transition_tween.is_running():
@@ -701,6 +719,122 @@ func _toggle_motion() -> void:
 		if is_instance_valid(world):
 			world.set_reduced_motion(reduced_motion)
 	content.modulate = Color.WHITE
+	_persist_hub_settings()
+
+func _persist_hub_settings() -> void:
+	if expedition == null or not expedition.has_method("set_hub_setting"):
+		return
+	expedition.set_hub_setting("muted", muted)
+	expedition.set_hub_setting("reduced_motion", reduced_motion)
+	expedition.set_hub_setting("sfx_volume", sfx_volume)
+
+
+func _cycle_sfx_volume() -> void:
+	_set_sfx_volume((sfx_volume + 10) % 110)
+
+
+func _set_sfx_volume(value: int) -> void:
+	sfx_volume = clampi(value, 0, 100)
+	if is_instance_valid(audio):
+		audio.set_sfx_volume(sfx_volume)
+	_persist_hub_settings()
+	set_notice("Volumen de efectos: %d%%" % sfx_volume)
+
+
+func build_progress_payload() -> Dictionary:
+	return {"format": "momoi-progress", "format_version": 1, "exported_at": int(Time.get_unix_time_from_system()), "expedition": expedition.export_payload(), "profile": profile.export_payload()}
+
+
+func export_progress_to(path: String) -> Dictionary:
+	if path.strip_edges().is_empty():
+		return {"accepted": false, "reason": "Ruta vacía."}
+	var payload: Dictionary = build_progress_payload()
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return {"accepted": false, "reason": "No se pudo escribir el archivo."}
+	file.store_string(JSON.stringify(payload, "\t"))
+	file.flush()
+	var write_error: Error = file.get_error()
+	file.close()
+	if write_error != OK:
+		return {"accepted": false, "reason": "No se pudo completar el archivo."}
+	return {"accepted": true, "path": path}
+
+
+func validate_progress_payload(payload: Variant) -> bool:
+	if not payload is Dictionary:
+		return false
+	if str((payload as Dictionary).get("format", "")) != "momoi-progress" or int((payload as Dictionary).get("format_version", -1)) != 1:
+		return false
+	if not expedition.validate_payload((payload as Dictionary).get("expedition", null)):
+		return false
+	return profile.validate_payload((payload as Dictionary).get("profile", null))
+
+
+func import_progress_from(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"accepted": false, "reason": "El archivo no existe."}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not validate_progress_payload(parsed):
+		return {"accepted": false, "reason": "El archivo no es un progreso Momoi válido."}
+	var payload: Dictionary = parsed
+	if not expedition.import_payload(payload.get("expedition", null)):
+		return {"accepted": false, "reason": expedition.last_error}
+	if not profile.import_payload(payload.get("profile", null)):
+		return {"accepted": false, "reason": profile.last_error}
+	selected_team = profile.data["team"].duplicate()
+	_sync_sanctuary_selection()
+	var imported_hub: Dictionary = expedition.hub_settings()
+	muted = bool(imported_hub.get("muted", muted))
+	reduced_motion = bool(imported_hub.get("reduced_motion", reduced_motion))
+	sfx_volume = int(imported_hub.get("sfx_volume", sfx_volume))
+	if is_instance_valid(audio):
+		audio.set_muted(muted)
+		audio.set_sfx_volume(sfx_volume)
+	return {"accepted": true, "path": path}
+
+
+func _export_progress_dialog() -> void:
+	if OS.has_feature("web"):
+		set_notice("La exportación de progreso está disponible en la versión de escritorio.")
+		return
+	var dialog: FileDialog = FileDialog.new()
+	dialog.title = "Exportar progreso"
+	dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.json;Progreso de Mundo Momoi"])
+	dialog.current_file = "momoi-progreso.json"
+	dialog.file_selected.connect(_on_export_file_selected)
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.6)
+
+
+func _on_export_file_selected(path: String) -> void:
+	var response: Dictionary = export_progress_to(path)
+	set_notice("Progreso exportado." if bool(response.get("accepted", false)) else "No se exportó el progreso: " + str(response.get("reason", "")))
+
+
+func _import_progress_dialog() -> void:
+	if OS.has_feature("web"):
+		set_notice("La importación de progreso está disponible en la versión de escritorio.")
+		return
+	var dialog: FileDialog = FileDialog.new()
+	dialog.title = "Importar progreso"
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.json;Progreso de Mundo Momoi"])
+	dialog.file_selected.connect(_on_import_file_selected)
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.6)
+
+
+func _on_import_file_selected(path: String) -> void:
+	var response: Dictionary = import_progress_from(path)
+	if bool(response.get("accepted", false)):
+		show_hub("Progreso importado. Revisa el refugio antes de defender.")
+	else:
+		set_notice("No se importó el progreso: " + str(response.get("reason", "")))
+
 
 func _on_evolution_unlocked(evolution_name: String) -> void:
 	if is_instance_valid(run_hud) and run_hud.has_method("show_banner"):
@@ -879,7 +1013,8 @@ func _battle_config_for_run() -> Dictionary:
 		"guardian_capacity": maxi(2, selected_roster.size()),
 		"eligible_guardian_count": maxi(selected_roster.size(), get_eligible_guardian_count()),
 		"tree_progress_modifiers": run_item_snapshot.get("tree_progress_modifiers", {}),
-		"roster": selected_roster.duplicate(true)
+		"roster": selected_roster.duplicate(true),
+		"difficulty": str(expedition.call("hub_state").get("difficulty", "marcha")) if is_instance_valid(expedition) and expedition.has_method("hub_state") else "marcha"
 	}
 	config.merge(run_item_snapshot.duplicate(true), true)
 	# Iteration 20 ignores legacy sprout loadouts for this run without rewriting the save.
@@ -1899,6 +2034,7 @@ func _on_result(result: Dictionary) -> void:
 	award_payload["scenario_id"] = scenario_id
 	var reward_result: Dictionary = expedition.award_run_result(run_id, award_payload)
 	last_reward_lines.clear()
+	last_loot_drops.clear()
 	if bool(reward_result.get("accepted", false)):
 		var raw_reward_total: Variant = reward_result.get("light")
 		if _is_integer_number(raw_reward_total) and int(raw_reward_total) >= 0:
@@ -1911,6 +2047,14 @@ func _on_result(result: Dictionary) -> void:
 		elif str(item_reward.get("kind", "")) == "duplicate":
 			item_message = " · La pieza repetida se convirtió en %d luz." % int(item_reward.get("duplicate_light", 0))
 			last_reward_lines.append("Pieza repetida convertida: +%d luz" % int(item_reward.get("duplicate_light", 0)))
+		var loot_drops: Variant = reward_result.get("loot_drops", [])
+		if loot_drops is Array:
+			for drop_value: Variant in loot_drops:
+				if not drop_value is Dictionary:
+					continue
+				var drop: Dictionary = (drop_value as Dictionary).duplicate(true)
+				last_loot_drops.append(drop)
+				last_reward_lines.append("Botín: %s · %s · nivel %d" % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1))])
 		var gem_message: String = _gem_reward_message(reward_result.get("gem_reward", {}))
 		var base_light: int = int(reward_result.get("base_light", reward_result.get("light", 0)))
 		last_reward_lines.insert(0, ("Victoria" if bool(result.get("won", false)) else "Avance conservado") + ": +%d luz" % base_light)
@@ -2015,6 +2159,13 @@ func show_result(result: Dictionary, recorded: bool) -> void:
 	if last_reward_total >= 0:
 		concise_reward = ("Victoria" if won else "Avance conservado") + " · +%d luz" % last_reward_total
 	card.add_child(_paragraph(concise_reward, 15 if compact else 16, GOLD))
+	if not last_loot_drops.is_empty():
+		card.add_child(_label("BOTÍN DE LA DEFENSA", 12, GOLD))
+		for drop: Dictionary in last_loot_drops:
+			card.add_child(_paragraph("%s · %s · nivel %d · venta %d luz" % [str(drop.get("name", "Pieza")), _rarity_label(str(drop.get("rarity", "common"))), int(drop.get("item_level", 1)), int(drop.get("sell_value", 0))], 13, INK))
+		var review_loot: Button = _button("Revisar chatarra", _open_junk_from_result)
+		review_loot.name = "ResultReviewJunk"
+		card.add_child(review_loot)
 	if not recorded:
 		card.add_child(_paragraph("No se pudo guardar el registro completo de esta defensa.", 13, GOLD))
 	var defend_again: Button = _button("Defender otra vez", start_run, true)
@@ -2288,6 +2439,11 @@ func _show_help() -> void:
 		dialog.popup_centered(Vector2i(810, 620))
 
 func _input(event: InputEvent) -> void:
+	if screen == "hub" and event is InputEventKey and event.pressed and not event.echo:
+		if is_instance_valid(hub_ui) and hub_ui.has_method("on_back_requested"):
+			if bool(hub_ui.call("on_back_requested")):
+				get_viewport().set_input_as_handled()
+		return
 	if screen != "battle" or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if _is_defender_run():
@@ -2419,3 +2575,84 @@ func _capture_previews() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(folder.path_join("result.png"))
 	get_tree().quit()
+
+
+func _rarity_label(rarity: String) -> String:
+	match rarity:
+		"uncommon": return "poco común"
+		"rare": return "rara"
+		"unique": return "única"
+		_: return "común"
+
+
+func _open_junk_from_result() -> void:
+	hub_page = "armory"
+	set_meta("refuge_armory_mode", "equipment")
+	set_meta("refuge_open_junk", true)
+	show_hub("Revisa la chatarra segura: solo se venderán duplicados comunes o poco comunes.")
+
+
+func _difficulty_label(difficulty_id: String) -> String:
+	match difficulty_id:
+		"calma": return "Calma"
+		"asedio": return "Asedio"
+		_: return "Marcha"
+
+
+func _set_difficulty(difficulty_id: String) -> void:
+	if not is_instance_valid(expedition) or not expedition.has_method("set_difficulty"):
+		return
+	if bool(expedition.call("set_difficulty", difficulty_id)):
+		show_hub("Dificultad: %s." % _difficulty_label(difficulty_id))
+	else:
+		show_hub(str(expedition.get("last_error")))
+
+
+func _dismiss_hub_hint(key: String) -> void:
+	if is_instance_valid(expedition) and expedition.has_method("set_hub_hint"):
+		expedition.call("set_hub_hint", key, true)
+	show_hub()
+
+
+func _save_kit(slot: int) -> void:
+	if not is_instance_valid(expedition) or not expedition.has_method("save_kit"):
+		return
+	var result: Dictionary = expedition.call("save_kit", slot, selected_team)
+	if bool(result.get("accepted", false)):
+		show_hub("Kit %d guardado." % slot)
+	else:
+		show_hub(str(expedition.get("last_error")))
+
+
+func _apply_kit(slot: int) -> void:
+	if not is_instance_valid(expedition) or not expedition.has_method("kit"):
+		return
+	var kit: Dictionary = expedition.call("kit", slot)
+	if kit.is_empty():
+		show_hub("Ese kit todavía está vacío.")
+		return
+	var team: Array = []
+	for hero_value: Variant in kit.get("team", []):
+		var hero: String = str(hero_value)
+		if hero in ["archer", "mage", "sentinel"] and hero not in team:
+			team.append(hero)
+	if team.size() < 2:
+		show_hub("El kit guardado no tiene guardianes suficientes.")
+		return
+	var equipment_snapshot: Variant = kit.get("equipment", {})
+	var applied: int = 0
+	if equipment_snapshot is Dictionary:
+		for hero_value: Variant in (equipment_snapshot as Dictionary).keys():
+			var hero: String = str(hero_value)
+			var slots: Variant = (equipment_snapshot as Dictionary)[hero_value]
+			if not slots is Dictionary:
+				continue
+			for slot_id: String in ["weapon", "bond"]:
+				var instance_id: String = str((slots as Dictionary).get(slot_id, ""))
+				if instance_id.is_empty():
+					continue
+				var response: Dictionary = expedition.call("equip_item", hero, slot_id, instance_id, _inventory_transaction_id("kit"))
+				if bool(response.get("accepted", false)):
+					applied += 1
+	selected_team = team
+	show_hub("Kit %d aplicado · %d piezas." % [slot, applied])

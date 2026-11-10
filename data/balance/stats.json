@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "source": {
+    "reference": "King Dies Rich 1.8.0 (APK, main bundle)",
+    "knowledge_pack": "KDR_GAME_KNOWLEDGE/09_APLICACION_A_MUNDO_MOMOI.md §5.1",
+    "certainty": "B (forma A; magnitudes adaptadas a Momoi, a calibrar en F1)"
+  },
+  "hero": {
+    "damage_base": [
+      19,
+      16,
+      30
+    ],
+    "damage_bonus_max_pct": 200.0,
+    "clamps": {
+      "attack_interval_s": [
+        0.35,
+        2.0
+      ],
+      "splash_radius": [
+        20.0,
+        120.0
+      ],
+      "range": [
+        60.0,
+        320.0
+      ]
+    }
+  },
+  "crit": {
+    "enabled": false,
+    "chance_range": [
+      0.0,
+      0.25
+    ],
+    "multiplier": 1.75
+  },
+  "items": {
+    "level_min": 1,
+    "level_max": 12,
+    "level_gain_per_level": 0.22,
+    "range_gain_per_level": 0.1
+  },
+  "tree": {
+    "core_hp_reference": 600.0,
+    "regen_per_s": 0.0
+  },
+  "difficulties": {
+    "calma": {
+      "enemy_hp_mult": 0.85,
+      "enemy_damage_mult": 0.85,
+      "elite_chance_bonus": 0.0
+    },
+    "marcha": {
+      "enemy_hp_mult": 1.0,
+      "enemy_damage_mult": 1.0,
+      "elite_chance_bonus": 0.0
+    },
+    "asedio": {
+      "enemy_hp_mult": 1.15,
+      "enemy_damage_mult": 1.15,
+      "elite_chance_bonus": 0.1
+    }
+  }
+}

@@ -11,6 +11,7 @@ var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _last_limited_play: Dictionary = {}
 var played_count: int = 0
+var _volume_percent: int = 80
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 		player.volume_db = PLAYER_VOLUME_DB
 		add_child(player)
 		_voices.append(player)
+	_apply_volume()
 
 
 func set_muted(muted: bool) -> void:
@@ -34,6 +36,23 @@ func is_muted() -> bool:
 	return _muted
 
 
+func set_sfx_volume(percent: int) -> void:
+	_volume_percent = clampi(percent, 0, 100)
+	_apply_volume()
+
+
+func sfx_volume() -> int:
+	return _volume_percent
+
+
+func _apply_volume() -> void:
+	var linear: float = float(_volume_percent) / 100.0
+	var gain: float = PLAYER_VOLUME_DB + linear_to_db(maxf(linear, 0.001))
+	for player: AudioStreamPlayer in _voices:
+		if is_instance_valid(player):
+			player.volume_db = gain
+
+
 func _exit_tree() -> void:
 	for player: AudioStreamPlayer in _voices:
 		if is_instance_valid(player):
@@ -44,7 +63,7 @@ func _exit_tree() -> void:
 
 
 func play_cue(kind: String) -> void:
-	if _muted or not _sounds.has(kind) or _voices.is_empty():
+	if _muted or _volume_percent <= 0 or not _sounds.has(kind) or _voices.is_empty():
 		return
 
 	if kind in ["shot", "hit", "miss", "warning", "wall_hit", "combo"]:

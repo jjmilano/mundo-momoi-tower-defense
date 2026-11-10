@@ -105,6 +105,8 @@ func build(app: Control) -> void:
 	_build_information_panel(viewport)
 	_build_squad_dock(viewport)
 	_add_settings()
+	_apply_safe_insets()
+	_focus_initial.call_deferred()
 
 
 func _build_top_bar(viewport: Vector2) -> void:
@@ -196,6 +198,7 @@ func _build_top_bar(viewport: Vector2) -> void:
 		_place(nav_panel, 0.0, 0.0, 0.0, 1.0, 10.0, 84.0, 94.0, -104.0)
 
 	var wallet_panel: PanelContainer = PanelContainer.new()
+	wallet_panel.name = "RefugeWallet"
 	wallet_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wallet_panel.add_theme_stylebox_override("panel", _frame_style(WOOD, BRASS, 9, 4 if _mobile_sheet else 7))
 	_root.add_child(wallet_panel)
@@ -233,7 +236,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 		var page: String = str(_read("hub_page", "tree"))
 		var short_screen: bool = viewport.y < 680.0
 		if page == "tree":
-			_place(outer, 0.0, 0.22 if short_screen else 0.34, 1.0, 0.22 if short_screen else 0.34, 8.0, 0.0, -8.0, 232.0)
+			_place(outer, 0.0, 0.22 if short_screen else 0.34, 1.0, 1.0, 8.0, 0.0, -8.0, -160.0 if short_screen else -194.0)
 		else:
 			var top_anchor: float = 0.105 if short_screen and page == "armory" else (0.22 if short_screen else (0.265 if page == "armory" else 0.34))
 			_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -194.0)
@@ -241,14 +244,14 @@ func _build_information_panel(viewport: Vector2) -> void:
 		var page: String = str(_read("hub_page", "tree"))
 		var panel_width: float = minf(430.0, viewport.x * 0.5)
 		if page == "tree":
-			_place(outer, 0.0, 0.0, 0.0, 0.0, 78.0, 56.0, 78.0 + panel_width, 290.0)
+			_place(outer, 0.0, 0.0, 0.0, 0.0, 78.0, 56.0, 78.0 + panel_width, maxf(290.0, minf(430.0, viewport.y - 96.0)))
 		else:
 			_place(outer, 0.0, 0.0, 0.0, 1.0, 78.0, 56.0, 78.0 + panel_width, -8.0)
 	else:
 		var page: String = str(_read("hub_page", "tree"))
 		var panel_width: float = _information_panel_width(viewport.x, page)
 		if page == "tree":
-			_place(outer, 0.0, 0.0, 0.0, 0.0, 110.0, 112.0, 110.0 + panel_width, 332.0)
+			_place(outer, 0.0, 0.0, 0.0, 0.0, 110.0, 112.0, 110.0 + panel_width, 470.0)
 		else:
 			_place(outer, 0.0, 0.0, 0.0, 1.0, 110.0, 96.0, 110.0 + panel_width, -116.0)
 
@@ -416,6 +419,8 @@ func _build_tree_page() -> void:
 		objective_label.clip_text = true
 		objective_label.tooltip_text = "Gana una defensa en el Claro del Guardián para abrir el Bosque otoñal."
 		_body.add_child(objective_label)
+	_build_home_hint()
+	_build_difficulty_selector()
 	_build_sanctuary_selector()
 
 
@@ -755,6 +760,8 @@ func _build_guardians_page() -> void:
 	if not _is_tree_command20_experience():
 		_add_divider(_body)
 		_build_addon_slots()
+	_add_divider(_body)
+	_build_kit_presets()
 
 
 func _build_hero_profile(hero_id: String, info: Dictionary) -> void:
@@ -1076,6 +1083,10 @@ func _addon_icon_tint(kind: String) -> Color:
 
 func _build_armory_page() -> void:
 	_body.add_theme_constant_override("separation", 6)
+	if bool(_app.get_meta("refuge_open_junk", false)):
+		_app.set_meta("refuge_open_junk", false)
+		_app.set_meta("refuge_armory_mode", "equipment")
+		_prepare_junk_from_result()
 	if not _mobile_sheet and not _compact_landscape:
 		var title: Label = _label("Armería", 20, INK)
 		title.tooltip_text = "Equipa y prepara a tus guardianes."
@@ -2558,8 +2569,12 @@ func _add_settings() -> void:
 	_settings_menu = PopupMenu.new()
 	_settings_menu.add_check_item("Sonido", 0)
 	_settings_menu.add_check_item("Reducir movimiento", 1)
+	_settings_menu.add_item("Volumen: %d%%" % int(_read("sfx_volume", 80)), 3)
 	_settings_menu.add_separator()
 	_settings_menu.add_item("Cómo jugar", 2)
+	_settings_menu.add_separator()
+	_settings_menu.add_item("Exportar progreso…", 4)
+	_settings_menu.add_item("Importar progreso…", 5)
 	_settings_menu.id_pressed.connect(_on_settings_menu_action)
 	_root.add_child(_settings_menu)
 	var settings: Button = _action_button("", Callable(), "quiet")
@@ -2578,6 +2593,7 @@ func _add_settings() -> void:
 	settings.pressed.connect(func() -> void:
 		_settings_menu.set_item_checked(0, not bool(_read("muted", false)))
 		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
+		_settings_menu.set_item_text(2, "Volumen: %d%%" % int(_read("sfx_volume", 80)))
 		var rect: Rect2 = settings.get_global_rect()
 		var viewport_width: float = _app.get_viewport_rect().size.x
 		var popup_left: float = clampf(rect.position.x + rect.size.x - 180.0, 8.0, viewport_width - 188.0)
@@ -2595,6 +2611,13 @@ func _on_settings_menu_action(item_id: int) -> void:
 			_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
 		2:
 			_invoke("_show_help", [])
+		3:
+			_invoke("_cycle_sfx_volume", [])
+			_settings_menu.set_item_text(2, "Volumen: %d%%" % int(_read("sfx_volume", 80)))
+		4:
+			_invoke("_export_progress_dialog", [])
+		5:
+			_invoke("_import_progress_dialog", [])
 
 
 func _page_heading(title: String, subtitle: String) -> void:
@@ -2794,6 +2817,9 @@ func _item_effect_text(effect_value: Variant) -> String:
 		"duration": return "Duración del poder: %s s" % amount
 		"barrier": return "Barrera del árbol: %s" % amount
 		"interrupt_windup": return "Puede interrumpir una preparación enemiga"
+		"dominion_pierce": return "Dominio: cada tercer básico atraviesa hasta tres enemigos al 60 %"
+		"dominion_root_splash": return "Dominio: el estallido del básico enraíza 0,35 s"
+		"dominion_barrier": return "Dominio: barrera ×1,5 y suelo de 6 con guardián en guardia"
 		_: return "Efecto: %s" % stat.replace("_", " ")
 
 
@@ -2803,8 +2829,14 @@ func _affinity_summary(state: Dictionary) -> String:
 	var labels: Array[String] = []
 	for affinity: String in ["senda", "raiz", "amparo"]:
 		var active_tiers: Array = tiers.get(affinity, [])
-		var tier_note: String = " · efectos 2/4 activos" if 4 in active_tiers else (" · efecto activo" if 2 in active_tiers else "")
-		labels.append("%s %d piezas%s" % [_affinity_name(affinity), int(counts.get(affinity, 0)), tier_note])
+		var tier_note: String = ""
+		if 6 in active_tiers:
+			tier_note = " · dominio"
+		elif 4 in active_tiers:
+			tier_note = " · efecto ampliado"
+		elif 2 in active_tiers:
+			tier_note = " · efecto activo"
+		labels.append("%s %d/6%s" % [_affinity_name(affinity), int(counts.get(affinity, 0)), tier_note])
 	return " · ".join(labels)
 
 
@@ -3172,6 +3204,7 @@ func _action_button(text: String, callback: Callable, kind: String = "quiet") ->
 	button.add_theme_color_override("font_color", text_color)
 	button.add_theme_color_override("font_hover_color", text_color)
 	button.add_theme_color_override("font_pressed_color", text_color)
+	button.add_theme_color_override("font_focus_color", text_color)
 	button.add_theme_color_override("font_disabled_color", Color("b9b4a5"))
 	button.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, radius, 0))
 	if callback.is_valid():
@@ -3245,3 +3278,185 @@ func _hover_color(color: Color) -> Color:
 func _looks_like_error(message: String) -> bool:
 	var lowered: String = message.to_lower()
 	return lowered.contains("error") or lowered.contains("no se pudo") or lowered.contains("protegido") or lowered.contains("faltan") or lowered.contains("suspendid") or lowered.contains("suficiente") or lowered.contains("no tienes")
+
+
+func _hub_state() -> Dictionary:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("hub_state"):
+		return {}
+	var value: Variant = expedition.call("hub_state")
+	return value if value is Dictionary else {}
+
+
+func _hub_victories() -> int:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition):
+		return 0
+	return int(expedition.data.get("victories", 0))
+
+
+func _build_difficulty_selector() -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	var title: Label = _label("Dificultad", 11, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.tooltip_text = "Calma reduce el empuje enemigo; Asedio lo aumenta. La recompensa en luz no cambia."
+	row.add_child(title)
+	var hub: Dictionary = _hub_state()
+	var current: String = str(hub.get("difficulty", "marcha"))
+	var victories: int = _hub_victories()
+	for entry: Array in [["calma", "Calma"], ["marcha", "Marcha"], ["asedio", "Asedio"]]:
+		var difficulty_id: String = str(entry[0])
+		var chip: Button = _action_button(str(entry[1]), _on_difficulty_pressed.bind(difficulty_id), "tab_active" if current == difficulty_id else "tab")
+		chip.name = "RefugeDifficulty_" + difficulty_id
+		chip.custom_minimum_size = Vector2(0.0, 40.0)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.add_theme_font_size_override("font_size", 11)
+		chip.disabled = victories < 1 or _is_read_only()
+		chip.tooltip_text = "Disponible tras la primera defensa ganada." if victories < 1 else "Elige la presión de la próxima defensa."
+		row.add_child(chip)
+	_body.add_child(row)
+
+
+func _on_difficulty_pressed(difficulty_id: String) -> void:
+	if is_instance_valid(_app) and _app.has_method("_set_difficulty"):
+		_app.call("_set_difficulty", difficulty_id)
+
+
+func _build_home_hint() -> void:
+	var hub: Dictionary = _hub_state()
+	var hints_value: Variant = hub.get("hints", {})
+	var hints: Dictionary = hints_value if hints_value is Dictionary else {}
+	if bool(hints.get("hub_tips_v1", false)):
+		return
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "RefugeHomeHint"
+	panel.add_theme_stylebox_override("panel", _frame_style(SLOT_HOLE, BRASS, 7, 5))
+	_body.add_child(panel)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	panel.add_child(row)
+	var tip: Label = _label("CONSEJO · La dificultad se elige aquí y el botín nuevo se revisa en Armería → Equipo → Chatarra segura.", 10, INK)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tip.custom_minimum_size = Vector2(0.0, 40.0)
+	tip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(tip)
+	var dismiss: Button = _action_button("Entendido", _on_hint_dismissed.bind("hub_tips_v1"), "chip")
+	dismiss.name = "RefugeHintDismiss"
+	dismiss.custom_minimum_size = Vector2(84.0, 40.0)
+	dismiss.size_flags_horizontal = Control.SIZE_SHRINK_END
+	dismiss.add_theme_font_size_override("font_size", 10)
+	row.add_child(dismiss)
+
+
+func _on_hint_dismissed(key: String) -> void:
+	if is_instance_valid(_app) and _app.has_method("_dismiss_hub_hint"):
+		_app.call("_dismiss_hub_hint", key)
+
+
+func _build_kit_presets() -> void:
+	var heading: Label = _label("Kits guardados", 13, INK)
+	heading.tooltip_text = "Guarda la formación y el equipo actuales para cambiarlos en un toque."
+	_body.add_child(heading)
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("kit"):
+		return
+	for slot: int in range(1, 4):
+		var panel: PanelContainer = PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _frame_style(SLOT_HOLE, Color("554330"), 7, 6))
+		_body.add_child(panel)
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		panel.add_child(row)
+		var kit_value: Variant = expedition.call("kit", slot)
+		var kit: Dictionary = kit_value if kit_value is Dictionary else {}
+		var summary: Array[String] = ["Kit %d" % slot]
+		if not kit.is_empty():
+			var names: Array[String] = []
+			for hero_value: Variant in kit.get("team", []):
+				names.append(str(HERO_NAMES.get(str(hero_value), str(hero_value))))
+			summary.append(", ".join(names))
+		else:
+			summary.append("vacío")
+		var caption: Label = _label(" · ".join(summary), 11, INK)
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		caption.clip_text = true
+		row.add_child(caption)
+		var save_button: Button = _action_button("Guardar", _on_kit_save.bind(slot), "chip")
+		save_button.name = "RefugeKitSave_%d" % slot
+		save_button.custom_minimum_size = Vector2(74.0, 40.0)
+		save_button.add_theme_font_size_override("font_size", 10)
+		save_button.disabled = _is_read_only()
+		row.add_child(save_button)
+		var use_button: Button = _action_button("Usar", _on_kit_use.bind(slot), "chip")
+		use_button.name = "RefugeKitUse_%d" % slot
+		use_button.custom_minimum_size = Vector2(60.0, 40.0)
+		use_button.add_theme_font_size_override("font_size", 10)
+		use_button.disabled = kit.is_empty()
+		row.add_child(use_button)
+
+
+func _on_kit_save(slot: int) -> void:
+	if is_instance_valid(_app) and _app.has_method("_save_kit"):
+		_app.call("_save_kit", slot)
+
+
+func _on_kit_use(slot: int) -> void:
+	if is_instance_valid(_app) and _app.has_method("_apply_kit"):
+		_app.call("_apply_kit", slot)
+
+
+func _prepare_junk_from_result() -> void:
+	var expedition: Variant = _read("expedition")
+	if not is_instance_valid(expedition) or not expedition.has_method("preview_junk_sale"):
+		return
+	var preview: Dictionary = expedition.call("preview_junk_sale")
+	_app.set_meta("refuge_junk_preview", preview)
+	_app.set_meta("refuge_junk_tx", _new_inventory_transaction_id("junk-sale"))
+	_app.set_meta("refuge_armory_scroll", 0.0)
+
+
+func on_back_requested() -> bool:
+	if is_instance_valid(_settings_menu) and _settings_menu.visible:
+		_settings_menu.hide()
+		return true
+	var page: String = str(_read("hub_page", "tree"))
+	if page != "tree":
+		if is_instance_valid(_app) and _app.has_method("_open_hub_page"):
+			_app.call("_open_hub_page", "tree")
+		return true
+	return false
+
+
+func _apply_safe_insets() -> void:
+	var adapter: Variant = _read("viewport_adapter")
+	if not is_instance_valid(adapter) or not adapter.has_method("safe_insets"):
+		return
+	var safe: Vector4i = adapter.call("safe_insets")
+	if safe == Vector4i.ZERO:
+		return
+	for node_name: String in ["RefugeTitle", "RefugeWallet"]:
+		var control: Control = _root.find_child(node_name, true, false) as Control
+		if control != null:
+			control.position += Vector2(float(safe.x), float(safe.y))
+	for node_name: String in ["RefugeNavigation", "RefugeSquadDock"]:
+		var control: Control = _root.find_child(node_name, true, false) as Control
+		if control == null:
+			continue
+		control.offset_left += float(safe.x)
+		control.offset_right -= float(safe.z)
+		control.offset_bottom -= float(safe.w)
+		if node_name == "RefugeNavigation":
+			control.offset_top += float(safe.y)
+
+
+func _focus_initial() -> void:
+	if not is_instance_valid(_root):
+		return
+	var page: String = str(_read("hub_page", "tree"))
+	var target: Control = _root.find_child("RefugeDefender" if page == "tree" else "RefugeNav_" + page, true, false) as Control
+	if target is Button and (target as Button).disabled:
+		target = _root.find_child("RefugeNav_tree", true, false) as Control
+	if target != null:
+		target.grab_focus()

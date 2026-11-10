@@ -102,14 +102,15 @@ func _valid_family(family: Dictionary) -> bool:
 	var family_id: String = str(family.get("id", ""))
 	if family_id not in FAMILY_IDS or not family.get("name") is String or str(family["name"]).strip_edges().is_empty():
 		return false
-	if not family.get("thresholds") is Array or family["thresholds"].size() != 2:
+	var raw_thresholds: Variant = family.get("thresholds")
+	if not raw_thresholds is Array or raw_thresholds.size() < 2 or raw_thresholds.size() > 3:
 		return false
 	var thresholds: Dictionary = {}
 	for threshold: Variant in family["thresholds"]:
 		if not threshold is Dictionary or not _is_integer_between(threshold.get("pieces"), 1, 6):
 			return false
 		var pieces: int = int(threshold["pieces"])
-		if pieces not in [2, 4] or thresholds.has(pieces):
+		if pieces not in [2, 4, 6] or thresholds.has(pieces):
 			return false
 		for key: String in ["label", "description"]:
 			if not threshold.get(key) is String or str(threshold[key]).strip_edges().is_empty():
@@ -258,8 +259,8 @@ func _legacy_definition(preset_id: String) -> Dictionary:
 	}
 
 
-func _make_instance(instance_id: String, definition_id: String, rank: int, affixes: Array, acquired_run_id: String) -> Dictionary:
-	return {
+func _make_instance(instance_id: String, definition_id: String, rank: int, affixes: Array, acquired_run_id: String, extras: Dictionary = {}) -> Dictionary:
+	var instance: Dictionary = {
 		"instance_id": instance_id,
 		"definition_id": definition_id,
 		"rank": rank,
@@ -267,6 +268,10 @@ func _make_instance(instance_id: String, definition_id: String, rank: int, affix
 		"acquired_run_id": acquired_run_id,
 		"version": 1
 	}
+	for key: String in ["rarity", "item_level", "sell_value"]:
+		if extras.has(key):
+			instance[key] = extras[key]
+	return instance
 
 
 func _normalize_import(source: Variant) -> Dictionary:
@@ -444,8 +449,22 @@ func add_loot(reward_id: String, loot: Dictionary) -> Dictionary:
 		var affixes_value: Variant = raw_item.get("affixes", [])
 		if not _valid_affixes(affixes_value):
 			return _reject("invalid_affixes")
+		var extras: Dictionary = {}
+		var rarity_value: Variant = raw_item.get("rarity", "")
+		if rarity_value is String and not str(rarity_value).strip_edges().is_empty():
+			extras["rarity"] = str(rarity_value).strip_edges()
+		if raw_item.has("item_level"):
+			var level_value: Variant = raw_item.get("item_level")
+			if not _is_integer_between(level_value, 1, 12):
+				return _reject("invalid_loot_meta")
+			extras["item_level"] = int(level_value)
+		if raw_item.has("sell_value"):
+			var forged_sale: Variant = raw_item.get("sell_value")
+			if not _is_integer_between(forged_sale, 0, MAX_SAFE_INTEGER):
+				return _reject("invalid_loot_meta")
+			extras["sell_value"] = int(forged_sale)
 		var instance_id: String = "reward:%s:%d" % [stable_reward_id, index]
-		prepared.append(_make_instance(instance_id, definition_id, int(rank_value), affixes_value, run_id))
+		prepared.append(_make_instance(instance_id, definition_id, int(rank_value), affixes_value, run_id, extras))
 	var next: Dictionary = state.duplicate(true)
 	for instance: Dictionary in prepared:
 		if _inventory_index(str(instance["instance_id"]), next["inventory"]) >= 0:
@@ -732,6 +751,9 @@ func _is_junk_plain(instance: Dictionary, definition: Dictionary) -> bool:
 		return false
 	if str(definition.get("rarity", "")) not in ["common", "uncommon"]:
 		return false
+	var instance_rarity: String = str(instance.get("rarity", ""))
+	if not instance_rarity.is_empty() and instance_rarity not in ["common", "uncommon"]:
+		return false
 	var affixes_value: Variant = instance.get("affixes", [])
 	if not affixes_value is Array or not affixes_value.is_empty():
 		return false
@@ -782,6 +804,9 @@ func _upgrade_level(instance: Dictionary) -> int:
 func _sale_value(instance: Dictionary, definition: Dictionary) -> int:
 	if definition.is_empty():
 		return -1
+	var stored_value: Variant = instance.get("sell_value", null)
+	if _is_integer_between(stored_value, 0, MAX_SAFE_INTEGER):
+		return int(stored_value)
 	var base_value: int = int(definition.get("sell_value", 0))
 	var rank: int = int(instance.get("rank", 1))
 	if base_value < 0 or rank < 1 or base_value > MAX_SAFE_INTEGER / rank:
@@ -791,6 +816,18 @@ func _sale_value(instance: Dictionary, definition: Dictionary) -> int:
 
 func resolve_affinities(deployed_hero_ids: Array = HERO_IDS) -> Dictionary:
 	return _resolve_affinities_for_equipment(state["equipment"], _normalize_hero_list(deployed_hero_ids))
+
+
+func affinity_tier(family_id: String, count: int) -> int:
+	if not families.has(family_id): return 0
+	var best: int = 0
+	var raw_thresholds: Variant = families[family_id].get("thresholds", [])
+	if raw_thresholds is Array:
+		for threshold: Variant in raw_thresholds:
+			if not threshold is Dictionary: continue
+			var pieces: int = int(threshold.get("pieces", 0))
+			if pieces > 0 and count >= pieces: best = maxi(best, pieces)
+	return best
 
 
 func build_run_snapshot(roster: Array) -> Dictionary:
@@ -968,6 +1005,14 @@ func _valid_instance(instance: Dictionary) -> bool:
 	if get_definition(definition_id).is_empty():
 		return false
 	if definition_id.begins_with("legacy:") and not bool(instance.get("legacy", false)):
+		return false
+	if instance.has("rarity"):
+		var rarity_value: Variant = instance["rarity"]
+		if not rarity_value is String or str(rarity_value) not in ["common", "uncommon", "rare", "unique"]:
+			return false
+	if instance.has("item_level") and not _is_integer_between(instance["item_level"], 1, 12):
+		return false
+	if instance.has("sell_value") and not _is_integer_between(instance["sell_value"], 0, MAX_SAFE_INTEGER):
 		return false
 	return true
 

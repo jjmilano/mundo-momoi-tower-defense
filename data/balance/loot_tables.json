@@ -1,0 +1,75 @@
+{
+	"schema_version": 1,
+	"source": {
+		"reference": "King Dies Rich 1.8.0 (inventario, mercado, forja)",
+		"knowledge_pack": "09_APLICACION_A_MUNDO_MOMOI.md §5 F2",
+		"adapted_for": "Mundo Momoi",
+		"certainty": "B",
+		"notes": "Calidad, nivel de pieza y reparto por fuente se adaptan al modelo de 12 definiciones y 3 familias de Momoi; los números son una propuesta determinista, no una copia de KDR."
+	},
+	"item_level": {
+		"min": 1,
+		"max": 12,
+		"stat_gain_per_level": 0.22,
+		"radius_gain_per_level": 0.1,
+		"max_forge_gain": 6
+	},
+	"run_drops": {
+		"reference_duration_s": 180,
+		"min_drops": 1,
+		"max_drops": 2
+	},
+	"rarities": {
+		"common": {
+			"quality": 1.0,
+			"sell_base": 2,
+			"affix_count": 0
+		},
+		"uncommon": {
+			"quality": 1.08,
+			"sell_base": 3,
+			"affix_count": 1
+		},
+		"rare": {
+			"quality": 1.16,
+			"sell_base": 5,
+			"affix_count": 2
+		},
+		"unique": {
+			"quality": 1.25,
+			"sell_base": 8,
+			"affix_count": 1
+		}
+	},
+	"sources": {
+		"normal": {
+			"common": 65,
+			"uncommon": 28,
+			"rare": 7,
+			"unique": 0
+		},
+		"elite": {
+			"common": 0,
+			"uncommon": 55,
+			"rare": 38,
+			"unique": 7
+		},
+		"boss": {
+			"common": 0,
+			"uncommon": 20,
+			"rare": 62,
+			"unique": 18
+		},
+		"market": {
+			"common": 0,
+			"uncommon": 89,
+			"rare": 11,
+			"unique": 0
+		}
+	},
+	"market_deal": {
+		"every_restocks": 3,
+		"discount_percent": 50,
+		"applies_to": "primera oferta del ciclo de descuento"
+	}
+}

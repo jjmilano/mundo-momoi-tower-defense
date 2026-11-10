@@ -47,6 +47,8 @@ const BRUTE_EXPOSED_DURATION: float = 2.5
 const BRUTE_EXPOSED_DAMAGE_MULTIPLIER: float = 1.25
 const COMBAT_LOG_SCHEMA_VERSION: int = 1
 const RUNTIME_VERSION: String = "16.0-pilot"
+## Versión del contrato status/result del combate (F0). Las claves solo se agregan.
+const CONTRACT_VERSION: int = 1
 const MANUAL_TREE_RING_RADIUS: float = 88.0
 const MANUAL_PALADIN_RADIUS: float = 50.0
 const MANUAL_PROJECTILE_SPEED: float = 650.0
@@ -63,6 +65,7 @@ const GUARDIAN_INACCESSIBLE_DURATION: float = 1.5
 const GUARDIAN_DETOUR_DISTANCE: float = 46.0
 const DEFAULT_GUARDIAN_POSTS: Array[String] = ["north", "east", "south", "west"]
 const RunProgression = preload("res://scripts/run_progression.gd")
+const BalanceDBScript = preload("res://scripts/data/balance_db.gd")
 var enemy_defs: Dictionary = {}
 var unit_defs: Dictionary = {}
 var equipment_defs: Dictionary = {}
@@ -142,6 +145,9 @@ var item_loadouts: Dictionary = {}
 var item_definitions: Dictionary = {}
 var affinity_modifiers: Dictionary = {}
 var affinity_effects: Array[Dictionary] = []
+var dominion_pierce_hits: int = 0
+var dominion_root_applications: int = 0
+var dominion_barrier_grants: int = 0
 var item_effects_by_instance: Dictionary = {}
 var tree_progress_modifiers: Dictionary = {}
 var affinity_barrier_cooldown_remaining: float = 0.0
@@ -234,6 +240,26 @@ var basic_attack_counts: Array[int] = []
 var addon_attack_counts: Array[int] = []
 var paladin_ward_rebuff_remaining: Array[float] = []
 var paladin_ward_rebuff_announce_remaining: Array[float] = []
+
+var balance_db: Variant = null
+var balance_available: bool = false
+var balance_chapters: Array[Dictionary] = []
+var balance_errors: Array[String] = []
+var peak_alive: int = 0
+var empty_seconds: float = 0.0
+var starvation_seconds: float = 0.0
+var longest_empty_streak_s: float = 0.0
+var first_tree_damage_s: float = -1.0
+var elite_variants_spawned: int = 0
+var elite_variant_kills: int = 0
+var role_deferred_total: int = 0
+var _role_deferred_events: Dictionary = {}
+var _elite_variant_events: Dictionary = {}
+var _empty_streak_s: float = 0.0
+var difficulty_id: String = "marcha"
+var difficulty_hp_mult: float = 1.0
+var difficulty_damage_mult: float = 1.0
+var difficulty_elite_bonus: float = 0.0
 
 func _ready() -> void:
 	visual = load("res://scripts/battle_view.gd").new()
@@ -701,6 +727,9 @@ func setup(config: Dictionary) -> void:
 	item_definitions.clear()
 	affinity_modifiers.clear()
 	affinity_effects.clear()
+	dominion_pierce_hits = 0
+	dominion_root_applications = 0
+	dominion_barrier_grants = 0
 	item_effects_by_instance.clear()
 	affinity_barrier_cooldown_remaining = 0.0
 	enemy_defs = _load_json("res://data/enemies.json")
@@ -727,6 +756,8 @@ func setup(config: Dictionary) -> void:
 		return
 	content_version = str(wave_defs.get("content_version", "unknown"))
 	run_progression_enabled = bool(wave_defs.get("run_progression", false))
+	_balance_init()
+	_apply_difficulty(str(config.get("difficulty", "marcha")))
 	combat_run_id = str(config.get("run_id", ""))
 	encounter_id = str(wave_defs.get("scenario_id", config.get("scenario_id", "campaign")))
 	if is_instance_valid(visual) and visual.has_method("set_encounter_terrain"):
@@ -1017,7 +1048,15 @@ func _director_summary() -> Dictionary:
 		"deferred_events": run_deferred_total,
 		"discarded_events": run_discarded_total,
 		"suppressed_enemies": run_spawn_suppressed_total,
-		"max_deferred_s": snappedf(run_max_deferred_s, 0.1)
+		"max_deferred_s": snappedf(run_max_deferred_s, 0.1),
+		"peak_alive": peak_alive,
+		"empty_seconds": snappedf(empty_seconds, 0.1),
+		"starvation_seconds": snappedf(starvation_seconds, 0.1),
+		"longest_empty_streak_s": snappedf(longest_empty_streak_s, 0.1),
+		"first_tree_damage_s": snappedf(first_tree_damage_s, 0.1),
+		"elite_variants_spawned": elite_variants_spawned,
+		"elite_variant_kills": elite_variant_kills,
+		"role_deferred_total": role_deferred_total
 	}
 
 func _scenario_name() -> String:
@@ -1089,6 +1128,9 @@ func get_combat_record(result: Dictionary = {}) -> Dictionary:
 			"chapter_rewards": completed_encounter_rewards.duplicate(),
 			"affinity_counts": affinity_modifiers.get("counts", {}).duplicate(true) if affinity_modifiers.get("counts", {}) is Dictionary else {},
 			"affinity_tiers": affinity_modifiers.get("tiers", {}).duplicate(true) if affinity_modifiers.get("tiers", {}) is Dictionary else {},
+			"dominion_pierce_hits": dominion_pierce_hits,
+			"dominion_root_applications": dominion_root_applications,
+			"dominion_barrier_grants": dominion_barrier_grants,
 			"loot_consumed": loot_applied + loot_skipped,
 			"loot_skipped": loot_skipped,
 			"core_remaining": snappedf(core, 0.001)
@@ -1552,6 +1594,7 @@ func step(dt: float) -> void:
 	for enemy: Dictionary in enemies:
 		if float(enemy["hp"]) > 0.0: _update_enemy(enemy, dt)
 	_remove_dead()
+	_record_director_telemetry(dt)
 	_refresh_skill_targets(dt)
 	_update_completed_waves()
 	_sync_progression_pause()
@@ -1610,7 +1653,7 @@ func _advance_run_waves() -> void:
 			break
 		var kinds: Array = event.get("enemies", [])
 		for member: int in range(kinds.size()):
-			run_spawn_queue.append({"kind": str(kinds[member]), "sector": int(event.get("sector", 0)), "wave_id": event_wave, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075})
+			run_spawn_queue.append({"kind": str(kinds[member]), "sector": int(event.get("sector", 0)), "wave_id": event_wave, "role": str(event.get("role", "")), "elite_variant": false, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075})
 		phase_spawned += 1
 		if event_wave > 0 and event_wave <= wave_events_spawned.size(): wave_events_spawned[event_wave - 1] += 1
 		encounter_cursor += 1
@@ -1626,6 +1669,9 @@ func _apply_chapter_live_enemy_cap(chapter_index: int) -> void:
 		return
 	var chapter: Dictionary = active_waves[chapter_index - 1]
 	var requested_cap: int = maxi(1, int(chapter.get("live_enemy_cap", wave_defs.get("live_enemy_cap", 60))))
+	var balance_cap: int = _chapter_live_cap(chapter_index) if balance_available else -1
+	if balance_cap > 0:
+		requested_cap = balance_cap
 	if requested_cap == run_live_enemy_cap:
 		return
 	var previous_cap: int = run_live_enemy_cap
@@ -1689,9 +1735,12 @@ func _advance_continuous_encounter() -> void:
 		run_max_deferred_s = maxf(run_max_deferred_s, deferred_s)
 		run_deferred_events.erase(event_id)
 		_record_event("director_event", {"event_id": event_id, "role": role, "pressure": int(event.get("pressure", 1)), "priority": str(event.get("priority", "")), "response_s": float(event.get("response_s", 0.0)), "chapter": run_wave_index, "at_s": snappedf(run_wave_elapsed, 0.1), "deferred_s": snappedf(deferred_s, 0.1), "enemies": kinds.duplicate()})
+		var elite_member: int = -1
+		if not boss_member:
+			elite_member = _pick_elite_variant_member(run_wave_index, kinds, event_id)
 		for member: int in range(kinds.size()):
 			var enemy_kind: String = str(kinds[member])
-			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
+			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "role": role, "elite_variant": member == elite_member, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
 			if spawn_queue_overflow_policy != "defer_entire_event" and run_spawn_queue.size() >= spawn_queue_limit and enemy_kind == encounter_boss_id:
 				for queue_index: int in range(run_spawn_queue.size() - 1, -1, -1):
 					if str(run_spawn_queue[queue_index].get("kind", "")) == encounter_boss_id:
@@ -1786,13 +1835,31 @@ func _drain_run_spawn_queue() -> void:
 	if run_truce_remaining > 0.0:
 		return
 	var spawned_now: int = 0
-	while not run_spawn_queue.is_empty() and enemies.size() < run_live_enemy_cap and spawned_now < 2 and run_spawn_cooldown <= 0.0:
+	var attempts: int = run_spawn_queue.size()
+	while not run_spawn_queue.is_empty() and enemies.size() < run_live_enemy_cap and spawned_now < 2 and run_spawn_cooldown <= 0.0 and attempts > 0:
+		attempts -= 1
 		var entry: Dictionary = run_spawn_queue.pop_front()
-		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), int(entry.get("wave_id", run_wave_index)), str(entry.get("event_id", "")))
+		var role: String = str(entry.get("role", ""))
+		var entry_wave: int = int(entry.get("wave_id", run_wave_index))
+		if run_progression_enabled and continuous_encounter and role in BalanceDBScript.ROLE_KEYS:
+			var role_cap: int = _chapter_role_cap(entry_wave, role)
+			var role_alive: int = _alive_role_count(role)
+			if role_alive >= role_cap:
+				run_spawn_queue.append(entry)
+				if not bool(entry.get("role_deferred", false)):
+					entry["role_deferred"] = true
+					role_deferred_total += 1
+					var deferred_event_id: String = str(entry.get("event_id", ""))
+					if not _role_deferred_events.has(deferred_event_id):
+						_role_deferred_events[deferred_event_id] = true
+						_record_event("director_role_deferred", {"event_id": deferred_event_id, "role": role, "cap": role_cap, "alive": role_alive, "chapter": entry_wave})
+				continue
+		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), entry_wave, str(entry.get("event_id", "")), bool(entry.get("elite_variant", false)), role)
 		enemies[-1]["angle"] = int(entry.get("sector", 0)) * PI / 2.0 - PI / 2.0 + float(entry.get("angle_offset", 0.0))
 		spawned += 1
 		spawned_now += 1
 		run_spawn_cooldown = run_spawn_interval
+
 
 func _update_completed_waves() -> void:
 	if run_progression_enabled:
@@ -1979,16 +2046,37 @@ func _tree_emergency_is_ready() -> bool:
 func choose_blessing(_choice: String) -> bool: return false
 func reduce_cooldown(_index: int) -> bool: return false
 
-func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1, wave_id: int = -1, encounter_event_id: String = "") -> void:
+func _spawn_enemy(brute: bool, chosen_kind: String = "", entry: int = -1, wave_id: int = -1, encounter_event_id: String = "", elite_variant: bool = false, role: String = "") -> void:
 	var kind: String = chosen_kind if enemy_defs.has(chosen_kind) else ("brute" if brute else "sprout")
 	var definition: Dictionary = enemy_defs[kind]
 	var entry_sector: int = entry if entry >= 0 and entry < 4 else rng.randi_range(0, 3)
-	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "encounter_event_id": encounter_event_id, "kind": kind, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": float(definition["health"]), "max_hp": float(definition["health"]), "speed": float(definition["speed"]), "damage": float(definition["damage"]), "radius": float(definition["radius"]), "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "attack_recovery": float(definition.get("recovery", 0.0)), "boss_phase": 1, "boss_attack_index": 0, "control_stacks": 0, "control_resistance": 0.0, "control_reset_timer": 0.0, "basic_interrupt_immunity": 0.0, "attack_pattern_id": "", "attack_pattern_name": "", "heal_timer": float(definition.get("heal_interval", 6.0)), "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
+	var chapter_number: int = wave_id
+	var scales_applied: bool = run_progression_enabled and continuous_encounter and chapter_number >= 1 and chapter_number <= active_waves.size() and kind != encounter_boss_id
+	var max_hp: float = float(definition["health"])
+	var damage_value: float = float(definition["damage"])
+	var speed_value: float = float(definition["speed"])
+	var radius_value: float = float(definition["radius"])
+	if scales_applied:
+		max_hp *= _chapter_scale_value(chapter_number, "hp_mult", 1.0) * difficulty_hp_mult
+		damage_value *= _chapter_scale_value(chapter_number, "damage_mult", 1.0) * difficulty_damage_mult
+		speed_value *= _chapter_scale_value(chapter_number, "speed_mult", 1.0)
+	var xp_mult: float = 1.0
+	if elite_variant:
+		var elite_rules: Dictionary = _elite_variant_rules(chapter_number)
+		max_hp *= float(elite_rules.get("hp_mult", 2.2))
+		damage_value *= float(elite_rules.get("damage_mult", 1.2))
+		speed_value *= float(elite_rules.get("speed_mult", 0.92))
+		radius_value *= float(elite_rules.get("radius_mult", 1.18))
+		xp_mult = float(elite_rules.get("xp_mult", 2.0))
+		elite_variants_spawned += 1
+		_record_event("elite_variant_spawned", {"enemy_id": next_enemy_id, "kind": kind, "chapter": chapter_number, "event_id": encounter_event_id, "max_hp": snappedf(max_hp, 0.1)})
+	enemies.append({"id": next_enemy_id, "wave_id": wave_id, "encounter_event_id": encounter_event_id, "kind": kind, "chapter": chapter_number, "role": role, "elite_variant": elite_variant, "xp_mult": xp_mult, "sector": entry_sector, "angle": float(entry_sector) * PI / 2.0 - PI / 2.0 + rng.randf_range(-0.44, 0.44), "distance": 315.0, "hp": max_hp, "max_hp": max_hp, "speed": speed_value, "damage": damage_value, "radius": radius_value, "color": Color(str(definition["color"])), "hit": 0.0, "slow_time": 0.0, "slow_factor": 1.0, "rooted_time": 0.0, "rooted_by_instance_id": "", "stun_time": 0.0, "marked": 0.0, "exposed_time": 0.0, "exposed_duration": float(definition.get("exposed_duration", BRUTE_EXPOSED_DURATION)), "exposed_source": "", "action": "move", "windup": 0.0, "action_duration": 1.0, "recover": 0.0, "attack_recovery": float(definition.get("recovery", 0.0)), "boss_phase": 1, "boss_attack_index": 0, "control_stacks": 0, "control_resistance": 0.0, "control_reset_timer": 0.0, "basic_interrupt_immunity": 0.0, "attack_pattern_id": "", "attack_pattern_name": "", "heal_timer": float(definition.get("heal_interval", 6.0)), "threat_active": false, "threat_kind": "", "blocked_by": -1, "block_index": -1})
 	if kind == encounter_boss_id:
 		boss_spawned = true
 		_record_event("boss_spawned", {"enemy_id": next_enemy_id, "kind": kind, "event_id": encounter_event_id, "chapter": wave_id})
-	_record_event("spawn", {"enemy_id": next_enemy_id, "kind": kind, "sector": entry_sector, "wave": wave_id, "event_id": encounter_event_id})
+	_record_event("spawn", {"enemy_id": next_enemy_id, "kind": kind, "sector": entry_sector, "wave": wave_id, "chapter": chapter_number, "role": role, "elite_variant": elite_variant, "event_id": encounter_event_id})
 	next_enemy_id += 1
+
 
 func _enemy_position(enemy: Dictionary) -> Vector2:
 	return CENTER + Vector2.from_angle(float(enemy["angle"])) * float(enemy["distance"])
@@ -2702,14 +2790,18 @@ func _enemy_impact(enemy: Dictionary) -> void:
 			run_barrier_hp = maxf(0.0, run_barrier_hp - barrier_absorbed)
 			damage = maxf(0.0, damage - barrier_absorbed)
 			damage_prevented += barrier_absorbed
+			var dominion_floor: float = _affinity_barrier_floor()
+			if dominion_floor > 0.0 and _any_guardian_guarding():
+				run_barrier_hp = maxf(run_barrier_hp, dominion_floor)
 			if run_barrier_hp <= 0.0: run_barrier_remaining = 0.0
 		var before: float = core
 		core = maxf(0.0, core - damage)
 		var actual: float = before - core
 		damage_by_sector[side] += actual
 		core_damage += actual
+		if actual > 0.0 and first_tree_damage_s < 0.0: first_tree_damage_s = elapsed
 		var enemy_kind: String = str(enemy.get("kind", "unknown"))
-		var enemy_name: String = _enemy_display_name(enemy_kind)
+		var enemy_name: String = ("Élite · " + _enemy_display_name(enemy_kind)) if bool(enemy.get("elite_variant", false)) else _enemy_display_name(enemy_kind)
 		if actual > 0.0:
 			var source: Dictionary = _defense_damage_sources.get(enemy_kind, {})
 			if source.is_empty(): source = {"kind": enemy_kind, "name": enemy_name, "damage": 0.0, "hits": 0}
@@ -2741,6 +2833,8 @@ func _equipment_modifier(slot: int, modifier: String) -> float:
 func _tree_command_target_class(enemy: Dictionary) -> int:
 	if bool(enemy.get("threat_active", false)) and str(enemy.get("threat_kind", enemy.get("action", ""))) in ["windup", "heal"]:
 		return 0
+	if bool(enemy.get("elite_variant", false)) and _enemy_impact_eta(enemy) <= 4.0:
+		return 1
 	var policy: Dictionary = _tree_targeting_definition()
 	return 1 if _enemy_impact_eta(enemy) <= float(policy.get("urgent_eta_s", 3.0)) else 2
 
@@ -2766,6 +2860,7 @@ func _tree_command_target_score(slot: int, enemy: Dictionary) -> float:
 	if kind == "runner": score += 20.0
 	elif kind == "shaman": score += 14.0
 	elif kind in ["brute", "elite", encounter_boss_id]: score += 8.0
+	if bool(enemy.get("elite_variant", false)): score += 12.0
 	if float(enemy.get("hp", INF)) <= _basic_damage(slot) * 1.25:
 		score += 6.0
 	score -= distance * 0.08
@@ -2960,7 +3055,24 @@ func _spawn_manual_projectile(slot: int, origin: Vector2, direction: Vector2, di
 	var duration: float = maxf(0.08, distance / MANUAL_PROJECTILE_SPEED)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
 	var pierce_targets: int = maxi(0, int(_combat_effect_value(slot, "basic", "pierce_targets", 0))) if not impact_zone else 0
+	var dominion_pierce: Variant = _combat_effect_value(slot, "basic", "dominion_pierce", {})
+	var dominion_pierce_active: bool = false
+	var dominion_pierce_ratio: float = 1.0
+	if dominion_pierce is Dictionary and not dominion_pierce.is_empty() and slot >= 0 and slot < basic_attack_counts.size():
+		var dominion_every: int = int(dominion_pierce.get("every_nth", 0))
+		if dominion_every > 0 and basic_attack_counts[slot] % dominion_every == 0:
+			pierce_targets = maxi(pierce_targets, maxi(0, int(dominion_pierce.get("max_targets", 3)) - 1))
+			dominion_pierce_active = true
+			dominion_pierce_ratio = clampf(float(dominion_pierce.get("damage_ratio", 0.6)), 0.0, 1.0)
 	effects.append({"from": origin, "to": endpoint, "life": duration, "duration": duration, "kind": kind, "color": tint, "manual_projectile": true, "manual_direction": direction.normalized(), "manual_distance": distance, "manual_travelled": 0.0, "manual_damage": damage, "manual_radius": MANUAL_PROJECTILE_RADIUS, "manual_splash": splash, "manual_impact_zone": impact_zone, "manual_secondary": secondary, "manual_hits_remaining": 1 + pierce_targets, "manual_hit_count": 0, "manual_hit_enemy_ids": [], "source_slot": slot})
+	var projectile_effect: Dictionary = effects[effects.size() - 1]
+	if dominion_pierce_active:
+		projectile_effect["manual_dominion_pierce"] = true
+		projectile_effect["manual_pierce_ratio"] = dominion_pierce_ratio
+	var dominion_root: Variant = _combat_effect_value(slot, "basic", "dominion_root_splash", {})
+	if dominion_root is Dictionary and not dominion_root.is_empty():
+		projectile_effect["manual_dominion_root"] = true
+		projectile_effect["manual_root_duration"] = maxf(0.0, float(dominion_root.get("root_duration_s", 0.35)))
 	_record_event("manual_shot_fired", {"roster_instance_id": str(roster_instances[slot].get("roster_instance_id", "")), "unit": team[slot], "target_position": endpoint, "secondary_projectile": secondary, "impact_zone": impact_zone})
 
 func _maybe_fire_affinity_branch(slot: int, origin: Vector2, direction: Vector2, distance: float, damage: float, tint: Color, manual: bool, primary: Dictionary) -> void:
@@ -3264,9 +3376,21 @@ func _resolve_manual_projectile_impact(effect: Dictionary, impact: Vector2, dire
 		var in_splash: bool = splash > 0.0 and impact.distance_to(_enemy_position(enemy)) <= splash + float(enemy.get("radius", 0.0))
 		if not in_direct_hit and not in_impact_zone and not in_splash: continue
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
+		var pierce_multiplier: float = 1.0
+		if bool(effect.get("manual_dominion_pierce", false)) and int(effect.get("manual_hit_count", 0)) > 0:
+			pierce_multiplier = clampf(float(effect.get("manual_pierce_ratio", 1.0)), 0.0, 1.0)
 		var hp_before: float = float(enemy.get("hp", 0.0))
 		_apply_basic_hit_effects(enemy, source_slot)
-		_deal_damage(enemy, float(effect.get("manual_damage", 0.0)) * marked_multiplier, effect.get("color", Color.WHITE), source_slot)
+		if pierce_multiplier < 1.0:
+			dominion_pierce_hits += 1
+		_deal_damage(enemy, float(effect.get("manual_damage", 0.0)) * marked_multiplier * pierce_multiplier, effect.get("color", Color.WHITE), source_slot)
+		if bool(effect.get("manual_dominion_root", false)) and (in_splash or in_impact_zone):
+			var dominion_root_duration: float = maxf(0.0, float(effect.get("manual_root_duration", 0.0)))
+			if dominion_root_duration > 0.0 and float(enemy.get("hp", 0.0)) > 0.0:
+				enemy["rooted_time"] = maxf(float(enemy.get("rooted_time", 0.0)), dominion_root_duration)
+				enemy["slow_time"] = maxf(float(enemy.get("slow_time", 0.0)), dominion_root_duration)
+				enemy["slow_factor"] = minf(float(enemy.get("slow_factor", 1.0)), 0.45)
+				dominion_root_applications += 1
 		if bool(effect.get("tree_basic_attack", false)):
 			tree_basic_damage_real += maxf(0.0, hp_before - float(enemy.get("hp", 0.0)))
 		hit_enemy_ids.append(enemy_id)
@@ -3366,14 +3490,42 @@ func _apply_affinity_tree_barrier() -> void:
 	var effect: Variant = _combat_effect_value(0, "interrupt", "tree_barrier", {})
 	if not effect is Dictionary or effect.is_empty(): return
 	var amount: float = maxf(0.0, float(effect.get("amount", 0.0))) + float(_combat_effect_value_for_squad("tree", "barrier", 0.0))
+	var dominion: Dictionary = _affinity_dominion_effect("dominion_barrier")
+	if not dominion.is_empty():
+		amount *= maxf(1.0, float(dominion.get("barrier_multiplier", 1.0)))
 	if amount <= 0.0: return
 	var duration: float = maxf(0.1, float(effect.get("duration_s", 4.0)))
 	var cooldown: float = maxf(0.1, float(effect.get("cooldown_s", 12.0)))
 	run_barrier_hp = maxf(run_barrier_hp, amount)
+	if not dominion.is_empty() and _any_guardian_guarding():
+		run_barrier_hp = maxf(run_barrier_hp, maxf(0.0, float(dominion.get("barrier_floor", 0.0))))
 	run_barrier_remaining = maxf(run_barrier_remaining, duration)
 	affinity_barrier_cooldown_remaining = cooldown
+	if not dominion.is_empty():
+		dominion_barrier_grants += 1
 	feedback.emit("skill", CENTER, run_barrier_hp, Color("9ed5b1"))
 	_record_event("affinity_tree_barrier", {"barrier_hp": snappedf(run_barrier_hp, 0.001), "remaining_s": snappedf(run_barrier_remaining, 0.001), "cooldown_s": cooldown})
+
+func _affinity_dominion_effect(stat: String) -> Dictionary:
+	for effect: Dictionary in affinity_effects:
+		if int(effect.get("threshold", 0)) < 6: continue
+		if str(effect.get("stat", "")) != stat: continue
+		var value: Variant = effect.get("value", {})
+		if value is Dictionary: return value
+	return {}
+
+func _affinity_barrier_floor() -> float:
+	var dominion: Dictionary = _affinity_dominion_effect("dominion_barrier")
+	if dominion.is_empty(): return 0.0
+	return maxf(0.0, float(dominion.get("barrier_floor", 0.0)))
+
+func _any_guardian_guarding() -> bool:
+	for slot: int in range(roster_instances.size()):
+		if slot >= team.size() or team[slot] != "sentinel": continue
+		if slot >= guardian_guard.size() or guardian_guard[slot] <= 0.0: continue
+		if _guardian_is_retreating(slot): continue
+		return true
+	return false
 
 func _remove_dead() -> void:
 	for index: int in range(enemies.size() - 1, -1, -1):
@@ -3383,7 +3535,7 @@ func _remove_dead() -> void:
 			var dead_id: int = int(enemies[index]["id"])
 			var death_position: Vector2 = _enemy_position(dead_enemy)
 			if run_progression_enabled and progression != null:
-				var xp_amount: int = _xp_for_enemy_kind(str(dead_enemy.get("kind", "")))
+				var xp_amount: int = int(round(float(_xp_for_enemy_kind(str(dead_enemy.get("kind", "")))) * float(dead_enemy.get("xp_mult", 1.0))))
 				if progression.gain_xp(dead_id, xp_amount):
 					feedback.emit("xp", death_position, float(xp_amount), Color("d9df8c"))
 					_record_event("run_xp_gained", {"enemy_id": dead_id, "kind": str(dead_enemy.get("kind", "")), "amount": xp_amount})
@@ -3405,6 +3557,7 @@ func _remove_dead() -> void:
 				for block_index: int in range(guardian_block_ids[slot].size()):
 					if int(guardian_block_ids[slot][block_index]) == dead_id: guardian_block_ids[slot][block_index] = -1
 			kills += 1
+			if bool(dead_enemy.get("elite_variant", false)): elite_variant_kills += 1
 			if continuous_encounter and str(dead_enemy.get("kind", "")) == encounter_boss_id:
 				boss_defeated = true
 				boss_kills += 1
@@ -3984,8 +4137,13 @@ func get_status() -> Dictionary:
 				break
 	var pending_loot_status: Array[Dictionary] = []
 	for drop: Dictionary in pending_loot: pending_loot_status.append(drop.duplicate())
-	var status: Dictionary = {"wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_max_charges": TREE_EMERGENCY_MAX_CHARGES, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
+	var status: Dictionary = {"contract_version": CONTRACT_VERSION, "wave": wave, "wave_index": run_wave_index if run_progression_enabled else wave, "wave_total": phases.size(), "completed_waves": completed_waves, "completed_wave_ids": completed_wave_ids.duplicate(), "wave_name": str(definition.get("name", "Preparación")), "scenario_id": _scenario_name(), "content_version": content_version, "runtime_version": RUNTIME_VERSION, "seed": combat_seed, "content_valid": content_valid, "enemies": enemies.size(), "rings": fractions, "shields": shields.duplicate(), "core": core / core_max, "defense_mode": defense_mode, "deployment_mode": deployment_mode, "assigned_movement_enabled": assigned_movement_enabled, "guardian_capacity": guardian_capacity, "runtime_profile_id": runtime_profile_id, "simulation_tick": simulation_tick, "elapsed": elapsed, "sector": sector, "cooldowns": cooldowns.duplicate(), "cooldown_max": cooldown_max.duplicate(), "running": running, "paused": paused or awaiting_choice, "threats": threats, "priority_threat": priority_threat, "wave_progress": minf(1.0, run_wave_elapsed / phase_duration) if run_progression_enabled else fmod(elapsed, phase_duration) / phase_duration, "wave_remaining": enemies.size(), "next_spawn": maxf(0.0, spawn_timer), "wave_banner": wave_banner_timer, "abilities_used": abilities_used, "skill_kills": skill_kills, "awaiting_choice": awaiting_choice, "composition": definition.get("composition", []), "entries": definition.get("sectors", []), "blessings": [], "ritual_progress": clampf(((run_wave_index - 1) + minf(1.0, run_wave_elapsed / phase_duration)) / maxf(1.0, float(phases.size())), 0.0, 1.0) if run_progression_enabled else clampf(elapsed / ritual_duration, 0.0, 1.0), "ritual_remaining": maxf(0.0, phase_duration - run_wave_elapsed) if run_progression_enabled else maxf(0.0, ritual_duration - elapsed), "damage_by_sector": damage_by_sector.duplicate(), "next_kind": next_kind, "next_sector": next_sector, "skill_targets": skill_targets, "next_encounter": next_encounter, "next_encounter_alert": next_encounter_alert, "opportunity": opportunity, "interrupts_confirmed": interrupts_confirmed, "combo_hits": combo_hits, "tree_cooldown": tree_emergency_cooldown, "tree_cooldown_max": TREE_EMERGENCY_COOLDOWN, "tree_shots": tree_shots, "tree_damage_real": tree_damage_real, "tree_emergency_charges": tree_emergency_charges, "tree_emergency_max_charges": TREE_EMERGENCY_MAX_CHARGES, "tree_emergency_uses": tree_emergency_uses, "tree_emergency_cooldown": tree_emergency_cooldown, "tree_emergency_ready": _tree_emergency_is_ready(), "cleanup_phase": cleanup_phase, "total_spawned": spawned, "spawned_remaining": enemies.size(), "encounters_remaining": encounter_schedule.size() - encounter_cursor, "queued_spawns": run_spawn_queue.size(), "mobile_defenders": mobile_defenders, "defender_positions": defender_positions.duplicate(), "tree_addons": tree_addons, "addons_active": tree_addons, "addon_loadout": addon_loadout.duplicate(), "addon_positions": get_addon_positions(), "addon_cooldowns": addon_timers.duplicate(), "addon_shots": addon_shots, "addon_damage_real": addon_damage_real, "pending_loot": pending_loot_status, "active_buffs": _get_active_loot_buffs(), "loot_applied": loot_applied, "loot_skipped": loot_skipped, "run_progression_enabled": run_progression_enabled, "roster_instances": roster_instances.duplicate(true), "ability_cooldowns": _get_ability_cooldowns()}
 	status["director"] = _director_summary()
+	status["balance"] = _balance_status()
+	status["difficulty"] = _difficulty_status()
+	status["director_telemetry"] = _telemetry_summary()
+	status["elite_alive"] = _elite_variant_alive_count()
+	status["role_pressure"] = _role_pressure_status()
 	if continuous_encounter:
 		var chapter_elapsed: float = clampf(run_wave_elapsed - float(run_wave_index - 1) * phase_duration, 0.0, phase_duration)
 		var chapter_fraction: float = chapter_elapsed / phase_duration
@@ -4160,6 +4318,7 @@ func _finish(won: bool) -> void:
 		result["progression_state"] = progression.get_state()
 	result["scenario_id"] = _scenario_name()
 	result["runtime_version"] = RUNTIME_VERSION
+	result["contract_version"] = CONTRACT_VERSION
 	result["experiment_id"] = _experiment_id()
 	result["encounter_id"] = encounter_id
 	result["encounter_duration_s"] = encounter_duration_s
@@ -4172,9 +4331,208 @@ func _finish(won: bool) -> void:
 	result["victory_condition"] = "boss_defeated" if won and continuous_encounter else ("tree_destroyed" if not won and continuous_encounter else "legacy")
 	result["perfect_blocks"] = perfect_blocks
 	result["director"] = _director_summary()
+	result["elite_variants_spawned"] = elite_variants_spawned
+	result["elite_kills"] = elite_variant_kills
+	result["balance_available"] = balance_available
+	result["difficulty"] = _difficulty_status()
+	result["telemetry"] = _telemetry_summary()
 	battle_finished.emit(result)
 
 func debug_win() -> void: _finish(true)
 func debug_lose() -> void:
 	core = 0.0
 	_finish(false)
+
+
+func _balance_init() -> void:
+	balance_db = null
+	balance_available = false
+	balance_chapters.clear()
+	balance_errors.clear()
+	peak_alive = 0
+	empty_seconds = 0.0
+	starvation_seconds = 0.0
+	longest_empty_streak_s = 0.0
+	first_tree_damage_s = -1.0
+	elite_variants_spawned = 0
+	elite_variant_kills = 0
+	role_deferred_total = 0
+	_role_deferred_events.clear()
+	_elite_variant_events.clear()
+	_empty_streak_s = 0.0
+	var db: Variant = BalanceDBScript.new()
+	if db == null:
+		balance_errors.append("BalanceDB no disponible.")
+		return
+	if not bool(db.load_all()):
+		var load_errors: Variant = db.errors
+		if load_errors is Array:
+			for message: Variant in load_errors:
+				balance_errors.append(str(message))
+		return
+	balance_db = db
+	var rows: Variant = db.chapter_rows()
+	if rows is Array:
+		for row: Variant in rows:
+			if row is Dictionary:
+				balance_chapters.append(row as Dictionary)
+	balance_available = not balance_chapters.is_empty()
+	if not balance_available:
+		balance_errors.append("Sin filas de capítulo utilizables en %s." % BalanceDBScript.DEFAULT_DIR)
+
+
+func _balance_chapter_row(chapter_number: int) -> Dictionary:
+	for row: Dictionary in balance_chapters:
+		if int(row.get("chapter", 0)) == chapter_number:
+			return row
+	return {}
+
+
+func _chapter_scale_value(chapter_number: int, field: String, fallback: float = 1.0) -> float:
+	var row: Dictionary = _balance_chapter_row(chapter_number)
+	var value: Variant = row.get(field, fallback)
+	if value is int or value is float:
+		return float(value)
+	return fallback
+
+
+func _chapter_live_cap(chapter_number: int) -> int:
+	var row: Dictionary = _balance_chapter_row(chapter_number)
+	var value: Variant = row.get("live_cap", -1)
+	if value is int or value is float:
+		return int(value)
+	return -1
+
+
+func _chapter_role_cap(chapter_number: int, role: String) -> int:
+	var row: Dictionary = _balance_chapter_row(chapter_number)
+	var budget: Variant = row.get("role_budget", {})
+	if budget is Dictionary and (budget as Dictionary).has(role):
+		var value: Variant = (budget as Dictionary)[role]
+		if value is int or value is float:
+			return maxi(0, int(value))
+	return 999
+
+
+func _elite_variant_rules(chapter_number: int) -> Dictionary:
+	var row: Dictionary = _balance_chapter_row(chapter_number)
+	var rules: Variant = row.get("elite_variant", {})
+	if rules is Dictionary:
+		return rules as Dictionary
+	return {}
+
+
+func _pick_elite_variant_member(chapter_number: int, kinds: Array, event_id: String) -> int:
+	if not run_progression_enabled or not continuous_encounter or not balance_available:
+		return -1
+	var rules: Dictionary = _elite_variant_rules(chapter_number)
+	if not bool(rules.get("enabled", false)):
+		return -1
+	if _elite_variant_alive_count() >= int(rules.get("max_alive", 1)):
+		return -1
+	var elite_chance: float = clampf(float(rules.get("chance", 0.0)) + difficulty_elite_bonus, 0.0, 1.0)
+	if rng.randf() >= elite_chance:
+		return -1
+	var candidates: Array[int] = []
+	for index: int in range(kinds.size()):
+		var candidate_kind: String = str(kinds[index])
+		if candidate_kind == encounter_boss_id or candidate_kind in ["shaman", "elite"]:
+			continue
+		candidates.append(index)
+	if candidates.is_empty():
+		return -1
+	var chosen_member: int = candidates[rng.randi_range(0, candidates.size() - 1)]
+	_elite_variant_events[event_id] = chosen_member
+	_record_event("elite_variant_queued", {"event_id": event_id, "member": chosen_member, "kind": str(kinds[chosen_member]), "chapter": chapter_number})
+	return chosen_member
+
+
+func _alive_role_count(role: String) -> int:
+	var count: int = 0
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) > 0.0 and str(enemy.get("role", "")) == role:
+			count += 1
+	return count
+
+
+func _elite_variant_alive_count() -> int:
+	var count: int = 0
+	for enemy: Dictionary in enemies:
+		if float(enemy.get("hp", 0.0)) > 0.0 and bool(enemy.get("elite_variant", false)):
+			count += 1
+	return count
+
+
+func _record_director_telemetry(dt: float) -> void:
+	if not run_progression_enabled or not continuous_encounter:
+		return
+	peak_alive = maxi(peak_alive, enemies.size())
+	var schedule_drained: bool = encounter_cursor >= encounter_schedule.size()
+	var gap: bool = running and not paused and not finished and not awaiting_choice and run_truce_remaining <= 0.0 and enemies.is_empty() and run_spawn_queue.is_empty() and not schedule_drained
+	if gap:
+		empty_seconds += dt
+		_empty_streak_s += dt
+		longest_empty_streak_s = maxf(longest_empty_streak_s, _empty_streak_s)
+	else:
+		_empty_streak_s = 0.0
+	if running and not finished and not awaiting_choice and enemies.is_empty() and not run_spawn_queue.is_empty():
+		starvation_seconds += dt
+
+
+func _telemetry_summary() -> Dictionary:
+	return {
+		"peak_alive": peak_alive,
+		"empty_seconds": snappedf(empty_seconds, 0.1),
+		"starvation_seconds": snappedf(starvation_seconds, 0.1),
+		"longest_empty_streak_s": snappedf(longest_empty_streak_s, 0.1),
+		"first_tree_damage_s": snappedf(first_tree_damage_s, 0.1),
+		"elite_variants_spawned": elite_variants_spawned,
+		"elite_kills": elite_variant_kills,
+		"role_deferred_total": role_deferred_total,
+		"live_enemy_cap": run_live_enemy_cap
+	}
+
+
+func _role_pressure_status() -> Dictionary:
+	var result: Dictionary = {}
+	for role: String in BalanceDBScript.ROLE_KEYS:
+		result[role] = {"alive": _alive_role_count(role), "cap": _chapter_role_cap(run_wave_index, role)}
+	return result
+
+
+func _balance_status() -> Dictionary:
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in balance_chapters:
+		var budget: Variant = row.get("role_budget", {})
+		var elite_rules: Variant = row.get("elite_variant", {})
+		rows.append({
+			"chapter": int(row.get("chapter", 0)),
+			"name": str(row.get("name", "")),
+			"hp_mult": float(row.get("hp_mult", 1.0)),
+			"damage_mult": float(row.get("damage_mult", 1.0)),
+			"speed_mult": float(row.get("speed_mult", 1.0)),
+			"live_cap": int(row.get("live_cap", 0)),
+			"role_budget": (budget as Dictionary).duplicate() if budget is Dictionary else {},
+			"elite_variant": (elite_rules as Dictionary).duplicate() if elite_rules is Dictionary else {}
+		})
+	return {"available": balance_available, "directory": BalanceDBScript.DEFAULT_DIR, "chapters": rows, "errors": balance_errors.duplicate()}
+
+
+func _difficulty_status() -> Dictionary:
+	return {"id": difficulty_id, "enemy_hp_mult": difficulty_hp_mult, "enemy_damage_mult": difficulty_damage_mult, "elite_chance_bonus": difficulty_elite_bonus}
+
+
+func _apply_difficulty(requested: String) -> void:
+	difficulty_id = requested if requested in ["calma", "marcha", "asedio"] else "marcha"
+	difficulty_hp_mult = 1.0
+	difficulty_damage_mult = 1.0
+	difficulty_elite_bonus = 0.0
+	if not balance_available:
+		return
+	var row: Variant = balance_db.call("difficulty_row", difficulty_id)
+	if not row is Dictionary:
+		return
+	var row_dict: Dictionary = row
+	difficulty_hp_mult = maxf(0.5, float(row_dict.get("enemy_hp_mult", 1.0)))
+	difficulty_damage_mult = maxf(0.5, float(row_dict.get("enemy_damage_mult", 1.0)))
+	difficulty_elite_bonus = clampf(float(row_dict.get("elite_chance_bonus", 0.0)), 0.0, 0.5)

@@ -377,6 +377,30 @@ func commit(next_data: Dictionary) -> bool:
 	data = previous
 	return false
 
+
+func export_payload() -> Dictionary:
+	return {"format": "momoi-profile", "format_version": 1, "data": data.duplicate(true)}
+
+
+func validate_payload(payload: Variant) -> bool:
+	if not payload is Dictionary:
+		return false
+	if str((payload as Dictionary).get("format", "")) != "momoi-profile" or int((payload as Dictionary).get("format_version", -1)) != 1:
+		return false
+	var incoming: Variant = (payload as Dictionary).get("data", null)
+	if not incoming is Dictionary:
+		return false
+	if int((incoming as Dictionary).get("version", -1)) != SCHEMA_VERSION:
+		return false
+	return valid_profile(incoming)
+
+
+func import_payload(payload: Variant) -> bool:
+	if not validate_payload(payload):
+		last_error = "El perfil importado no es válido o usa otro esquema."
+		return false
+	return commit(((payload as Dictionary)["data"] as Dictionary).duplicate(true))
+
 func spend(amount: int) -> bool:
 	last_error = "La luz se administra en la tienda de expedición."
 	return false

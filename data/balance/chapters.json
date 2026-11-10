@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "source": {
+    "reference": "King Dies Rich 1.8.0 (APK, main bundle: MS.scale)",
+    "knowledge_pack": "KDR_GAME_KNOWLEDGE/09_APLICACION_A_MUNDO_MOMOI.md §5.2",
+    "certainty": "B (estructura A; multiplicadores propuestos para 3 capítulos de 60 s)"
+  },
+  "chapters": [
+    {
+      "chapter": 1,
+      "name": "aproximación",
+      "hp_mult": 1.0,
+      "damage_mult": 1.0,
+      "speed_mult": 1.0,
+      "live_cap": 18,
+      "role_budget": {"swarm": 11, "threat": 4, "front": 2, "support": 1},
+      "elite_variant": {
+        "enabled": false,
+        "chance": 0.0,
+        "max_alive": 0,
+        "hp_mult": 2.2,
+        "damage_mult": 1.2,
+        "speed_mult": 0.92,
+        "radius_mult": 1.18,
+        "xp_mult": 2.0
+      }
+    },
+    {
+      "chapter": 2,
+      "name": "cruce",
+      "hp_mult": 1.55,
+      "damage_mult": 1.28,
+      "speed_mult": 1.06,
+      "live_cap": 25,
+      "role_budget": {"swarm": 15, "threat": 6, "front": 3, "support": 1},
+      "elite_variant": {
+        "enabled": true,
+        "chance": 0.4,
+        "max_alive": 1,
+        "hp_mult": 2.2,
+        "damage_mult": 1.2,
+        "speed_mult": 0.92,
+        "radius_mult": 1.18,
+        "xp_mult": 2.0
+      }
+    },
+    {
+      "chapter": 3,
+      "name": "raíz",
+      "hp_mult": 2.4,
+      "damage_mult": 1.64,
+      "speed_mult": 1.12,
+      "live_cap": 40,
+      "role_budget": {"swarm": 24, "threat": 10, "front": 4, "support": 2},
+      "elite_variant": {
+        "enabled": true,
+        "chance": 0.55,
+        "max_alive": 1,
+        "hp_mult": 2.2,
+        "damage_mult": 1.2,
+        "speed_mult": 0.92,
+        "radius_mult": 1.18,
+        "xp_mult": 2.0
+      }
+    }
+  ]
+}

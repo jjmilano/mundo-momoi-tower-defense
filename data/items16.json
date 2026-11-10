@@ -17,6 +17,12 @@
           "label": "Rama lateral",
           "effect": {"target": "basic", "stat": "every_nth_branch_shot", "operation": "set", "value": {"interval": 3, "damage_ratio": 0.4}},
           "description": "Cada tercer ataque básico lanza un proyectil lateral que inflige 40 % de daño."
+        },
+        {
+          "pieces": 6,
+          "label": "Dominio de la Senda",
+          "effect": {"target": "basic", "stat": "dominion_pierce", "operation": "set", "value": {"every_nth": 3, "max_targets": 3, "damage_ratio": 0.6}},
+          "description": "Cada tercer ataque básico atraviesa hasta tres enemigos; los impactos extra conservan el 60 % del daño."
         }
       ]
     },
@@ -35,6 +41,12 @@
           "label": "Raíz expansiva",
           "effect": {"target": "enemy_death", "stat": "root_spread", "operation": "set", "value": {"root_duration_s": 0.6, "max_targets": 1, "recursive": false}},
           "description": "Al morir un enemigo enraizado, la raíz alcanza a un enemigo cercano."
+        },
+        {
+          "pieces": 6,
+          "label": "Dominio de la Raíz",
+          "effect": {"target": "basic", "stat": "dominion_root_splash", "operation": "set", "value": {"root_duration_s": 0.35}},
+          "description": "El estallido del ataque básico enraíza durante 0,35 s a los enemigos alcanzados."
         }
       ]
     },
@@ -53,6 +65,12 @@
           "label": "Barrera protectora",
           "effect": {"target": "interrupt", "stat": "tree_barrier", "operation": "set", "value": {"amount": 18, "duration_s": 4, "cooldown_s": 12}},
           "description": "Una interrupción confirmada concede una barrera temporal al árbol."
+        },
+        {
+          "pieces": 6,
+          "label": "Dominio del Amparo",
+          "effect": {"target": "interrupt", "stat": "dominion_barrier", "operation": "set", "value": {"barrier_multiplier": 1.5, "barrier_floor": 6.0}},
+          "description": "La barrera del árbol crece un 50 % y no baja de 6 mientras un guardián mantenga la guardia."
         }
       ]
     }

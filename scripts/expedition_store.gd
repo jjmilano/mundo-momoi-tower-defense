@@ -5,9 +5,12 @@ extends RefCounted
 const ItemInventoryScript = preload("res://scripts/item_inventory.gd")
 const Forge16Script = preload("res://scripts/forge16.gd")
 const TreeProgressionScript = preload("res://scripts/tree_progression16.gd")
-const SCHEMA_VERSION: int = 3
+const LootTablesScript = preload("res://scripts/data/loot_tables.gd")
+const SCHEMA_VERSION: int = 4
+const ITEMS_SCHEMA_VERSION: int = 3
 const LEGACY_SCHEMA_VERSION: int = 1
 const PREVIOUS_SCHEMA_VERSION: int = 2
+const LOOT_STATE_VERSION: int = 1
 const STARTING_LIGHT: int = 30
 const VICTORY_LIGHT: int = 15
 const MAX_SAFE_INTEGER: int = 9007199254740991
@@ -19,6 +22,13 @@ const RUN_ID_MAX_LENGTH: int = 96
 const MARKET_STATE_VERSION: int = 1
 const MARKET_OFFER_COUNT: int = 4
 const MARKET_MIN_PRICE: int = 6
+const MARKET_DEAL_EVERY_CYCLES: int = 3
+const MARKET_DEAL_DISCOUNT_PERCENT: int = 50
+const HUB_STATE_VERSION: int = 1
+const DIFFICULTIES: Array[String] = ["calma", "marcha", "asedio"]
+const DIFFICULTY_DEFAULT: String = "marcha"
+const KIT_SLOT_COUNT: int = 3
+const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "sfx_volume": 80}
 
 var save_path: String
 var data: Dictionary = {}
@@ -60,11 +70,74 @@ func default_profile() -> Dictionary:
 		"sanctuary_progress": _default_sanctuary_progress(),
 		"tree_progress": {"ranks": {}, "receipts": {}},
 		"collection": _collection_for_items(item_state),
-		"market": _default_market_state()
+		"market": _default_market_state(),
+		"loot": _default_loot_state(),
+		"hub": _default_hub_state()
 	}
+
+
+func _default_loot_state() -> Dictionary:
+	return {"version": LOOT_STATE_VERSION, "drops_awarded": 0}
+
+
+func _default_hub_state() -> Dictionary:
+	return {"version": HUB_STATE_VERSION, "difficulty": DIFFICULTY_DEFAULT, "hints": {}, "kits": [], "settings": HUB_SETTINGS_DEFAULTS.duplicate(true)}
+
+
+func _valid_hub_state(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var hub: Dictionary = value
+	if not _is_integer(hub.get("version")) or int(hub["version"]) != HUB_STATE_VERSION:
+		return false
+	if str(hub.get("difficulty", "")) not in DIFFICULTIES:
+		return false
+	var hints: Variant = hub.get("hints", {})
+	if not hints is Dictionary:
+		return false
+	for key: Variant in (hints as Dictionary).keys():
+		if not key is String or not (hints as Dictionary)[key] is bool:
+			return false
+	var kits: Variant = hub.get("kits", [])
+	if not kits is Array or (kits as Array).size() > KIT_SLOT_COUNT:
+		return false
+	for entry: Variant in kits:
+		if entry is Dictionary and not (entry as Dictionary).is_empty():
+			if not (entry as Dictionary).get("team") is Array:
+				return false
+			if not (entry as Dictionary).get("equipment") is Dictionary:
+				return false
+	if hub.has("settings"):
+		var settings: Variant = hub.get("settings")
+		if not settings is Dictionary:
+			return false
+		for key: Variant in (settings as Dictionary).keys():
+			if not HUB_SETTINGS_DEFAULTS.has(key):
+				return false
+			var example: Variant = HUB_SETTINGS_DEFAULTS[key]
+			if typeof(example) == TYPE_BOOL and not (settings as Dictionary)[key] is bool:
+				return false
+			if typeof(example) == TYPE_INT:
+				if not _is_integer((settings as Dictionary)[key]):
+					return false
+				var volume: int = int((settings as Dictionary)[key])
+				if volume < 0 or volume > 100:
+					return false
+	return true
 
 func _default_sanctuary_progress() -> Dictionary:
 	return {"selected_id": DEFAULT_SANCTUARY_ID, "unlocked_ids": [DEFAULT_SANCTUARY_ID], "completed_ids": []}
+
+
+func _valid_loot_state(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var loot: Dictionary = value
+	if not _is_integer(loot.get("version")) or int(loot["version"]) != LOOT_STATE_VERSION:
+		return false
+	if not _is_integer(loot.get("drops_awarded")):
+		return false
+	return true
 
 func _known_item_definition_ids() -> Dictionary:
 	var known: Dictionary = {}
@@ -175,6 +248,12 @@ func _market_definition(definition_id: String) -> Dictionary:
 	return {}
 
 
+func _market_deal_price(base_price: int) -> int:
+	var discount: int = clampi(MARKET_DEAL_DISCOUNT_PERCENT, 1, 99)
+	var discounted: int = int(floor(float(base_price) * float(100 - discount) / 100.0))
+	return maxi(1, discounted)
+
+
 func _market_price(definition: Dictionary, rank: int) -> int:
 	if definition.is_empty() or rank < 1:
 		return -1
@@ -192,18 +271,26 @@ func market_offers() -> Array[Dictionary]:
 	var purchased: Dictionary = {}
 	for offer_id: Variant in market["purchased_offer_ids"]:
 		purchased[str(offer_id)] = true
-	for definition_id: String in market["offer_definition_ids"]:
+	var cycle: int = int(market["cycle"])
+	var deal_active: bool = cycle > 0 and MARKET_DEAL_EVERY_CYCLES > 0 and cycle % MARKET_DEAL_EVERY_CYCLES == 0
+	var definition_ids: Array = market["offer_definition_ids"]
+	for index: int in range(definition_ids.size()):
+		var definition_id: String = str(definition_ids[index])
 		var definition: Dictionary = _market_definition(definition_id)
 		var rank: int = int(definition.get("rank_base", 1))
-		var price: int = _market_price(definition, rank)
-		if definition.is_empty() or price < 0:
+		var base_price: int = _market_price(definition, rank)
+		if definition.is_empty() or base_price < 0:
 			return []
-		var offer_id: String = _market_offer_id(int(market["cycle"]), definition_id)
+		var is_deal: bool = deal_active and index == 0
+		var price: int = _market_deal_price(base_price) if is_deal else base_price
+		var offer_id: String = _market_offer_id(cycle, definition_id)
 		offers.append({
 			"offer_id": offer_id,
 			"definition_id": definition_id,
 			"name": str(definition.get("name", "Pieza")),
 			"price": price,
+			"base_price": base_price,
+			"deal": is_deal,
 			"rank": rank,
 			"purchased": purchased.has(offer_id),
 			"affordable": int(data.get("light", 0)) >= price,
@@ -260,7 +347,7 @@ func _is_integer(value: Variant) -> bool:
 	return false
 
 func valid_profile(value: Dictionary) -> bool:
-	if not _is_integer(value.get("version")) or int(value["version"]) not in [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, SCHEMA_VERSION]:
+	if not _is_integer(value.get("version")) or int(value["version"]) not in [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, ITEMS_SCHEMA_VERSION, SCHEMA_VERSION]:
 		return false
 	for key: String in ["light", "attempts", "victories"]:
 		if not _is_integer(value.get(key)):
@@ -275,7 +362,7 @@ func valid_profile(value: Dictionary) -> bool:
 			return false
 		seen_runs[run_id] = true
 	var version: int = int(value["version"])
-	if version < SCHEMA_VERSION:
+	if version < ITEMS_SCHEMA_VERSION:
 		if not value.get("owned") is Array or not value.get("equipment") is Dictionary:
 			return false
 		var owned: Array = value["owned"]
@@ -300,6 +387,8 @@ func valid_profile(value: Dictionary) -> bool:
 			return false
 	if int(value["attempts"]) < seen_runs.size():
 		return false
+	if version >= SCHEMA_VERSION and not _valid_loot_state(value.get("loot")):
+		return false
 	if value.has("sanctuary_progress") and not _valid_sanctuary_progress(value.get("sanctuary_progress")):
 		return false
 	if value.has("collection") and not _valid_collection(value.get("collection")):
@@ -309,6 +398,8 @@ func valid_profile(value: Dictionary) -> bool:
 		if not tree is Dictionary or not tree.get("receipts") is Dictionary or not TreeProgressionScript.new().validate_ranks(tree.get("ranks", {})):
 			return false
 	if value.has("market") and not _market_state_valid(value.get("market"), value):
+		return false
+	if value.has("hub") and not _valid_hub_state(value.get("hub")):
 		return false
 	if version >= PREVIOUS_SCHEMA_VERSION:
 		if not _valid_migration_records(value):
@@ -382,29 +473,34 @@ func _valid_migration_records(value: Dictionary) -> bool:
 func _migrate_profile(value: Dictionary) -> Dictionary:
 	var migrated: Dictionary = value.duplicate(true)
 	var old_version: int = int(migrated.get("version", -1))
-	if old_version == SCHEMA_VERSION:
-		if not migrated.has("sanctuary_progress"):
-			migrated["sanctuary_progress"] = _default_sanctuary_progress()
-		if not migrated.has("collection"):
-			migrated["collection"] = _collection_for_items(migrated.get("items", {}))
-		if not migrated.has("market"):
-			migrated["market"] = _default_market_state()
-		return migrated
-	var item_model: RefCounted = _new_item_inventory(ItemInventoryScript.new(item_catalog).call("create_empty_state"))
-	var item_migration: Dictionary = item_model.call("import_legacy_equipment", migrated.get("equipment", {}), migrated.get("owned", []), "expedition:v%d" % old_version)
-	if not bool(item_migration.get("accepted", false)):
-		return {}
-	migrated["items"] = item_model.call("export_state")
-	migrated.erase("owned")
-	migrated.erase("equipment")
-	migrated["version"] = SCHEMA_VERSION
-	migrated["sanctuary_progress"] = _default_sanctuary_progress()
-	migrated["collection"] = _collection_for_items(migrated.get("items", {}))
-	if old_version == LEGACY_SCHEMA_VERSION:
-		migrated["migration_sources"] = []
-		migrated["legacy_progress"] = []
+	if old_version < ITEMS_SCHEMA_VERSION:
+		var item_model: RefCounted = _new_item_inventory(ItemInventoryScript.new(item_catalog).call("create_empty_state"))
+		var item_migration: Dictionary = item_model.call("import_legacy_equipment", migrated.get("equipment", {}), migrated.get("owned", []), "expedition:v%d" % old_version)
+		if not bool(item_migration.get("accepted", false)):
+			return {}
+		migrated["items"] = item_model.call("export_state")
+		migrated.erase("owned")
+		migrated.erase("equipment")
+		migrated["sanctuary_progress"] = _default_sanctuary_progress()
+		migrated["collection"] = _collection_for_items(migrated.get("items", {}))
+		if old_version == LEGACY_SCHEMA_VERSION:
+			migrated["migration_sources"] = []
+			migrated["legacy_progress"] = []
+	if not migrated.has("sanctuary_progress"):
+		migrated["sanctuary_progress"] = _default_sanctuary_progress()
+	if not migrated.has("collection"):
+		migrated["collection"] = _collection_for_items(migrated.get("items", {}))
 	if not migrated.has("market"):
 		migrated["market"] = _default_market_state()
+	if not migrated.has("tree_progress"):
+		migrated["tree_progress"] = {"ranks": {}, "receipts": {}}
+	if not migrated.has("loot"):
+		migrated["loot"] = _default_loot_state()
+	if not migrated.has("hub") or not _valid_hub_state(migrated.get("hub")):
+		migrated["hub"] = _default_hub_state()
+	else:
+		migrated["hub"] = _normalize_hub_state((migrated["hub"] as Dictionary).duplicate(true))
+	migrated["version"] = SCHEMA_VERSION
 	return migrated
 
 func load_profile() -> bool:
@@ -873,6 +969,11 @@ func item_affinity_state(deployed_hero_ids: Array = HEROES) -> Dictionary:
 	var model: RefCounted = _new_item_inventory(data.get("items", {}))
 	return model.call("resolve_affinities", deployed_hero_ids)
 
+func affinity_tier(family_id: String, count: int) -> int:
+	var model: RefCounted = _new_item_inventory(data.get("items", {}))
+	return int(model.call("affinity_tier", family_id, count))
+
+
 func build_run_snapshot(roster: Array) -> Dictionary:
 	var model: RefCounted = _new_item_inventory(data.get("items", {}))
 	var snapshot: Dictionary = model.call("build_run_snapshot", roster)
@@ -1230,6 +1331,150 @@ func select_sanctuary(sanctuary_id: String) -> bool:
 	next["sanctuary_progress"] = progress
 	return _commit(next)
 
+
+func _normalize_hub_state(hub: Dictionary) -> Dictionary:
+	var normalized: Dictionary = hub.duplicate(true)
+	var settings: Dictionary = HUB_SETTINGS_DEFAULTS.duplicate(true)
+	var raw_settings: Variant = normalized.get("settings", null)
+	if raw_settings is Dictionary:
+		for key: Variant in (raw_settings as Dictionary).keys():
+			if key in HUB_SETTINGS_DEFAULTS:
+				settings[key] = (raw_settings as Dictionary)[key]
+	normalized["settings"] = settings
+	return normalized
+
+
+func hub_state() -> Dictionary:
+	var raw: Variant = data.get("hub", null)
+	if not _valid_hub_state(raw):
+		return _default_hub_state()
+	return _normalize_hub_state((raw as Dictionary).duplicate(true))
+
+
+func set_difficulty(difficulty_id: String) -> bool:
+	if read_only:
+		last_error = "El guardado está protegido; no se cambió la dificultad."
+		return false
+	if difficulty_id not in DIFFICULTIES:
+		last_error = "Dificultad desconocida."
+		return false
+	var hub: Dictionary = hub_state()
+	if str(hub.get("difficulty", "")) == difficulty_id:
+		last_error = ""
+		return true
+	hub["difficulty"] = difficulty_id
+	var next: Dictionary = data.duplicate(true)
+	next["hub"] = hub
+	return _commit(next)
+
+
+func set_hub_hint(key: String, seen: bool = true) -> bool:
+	if read_only or key.strip_edges().is_empty():
+		return false
+	var hub: Dictionary = hub_state()
+	var hints: Dictionary = hub.get("hints", {})
+	hints[key] = seen
+	hub["hints"] = hints
+	var next: Dictionary = data.duplicate(true)
+	next["hub"] = hub
+	return _commit(next)
+
+
+func save_kit(slot: int, team: Array, kit_name: String = "") -> Dictionary:
+	if read_only:
+		last_error = "El guardado está protegido; no se guardó el kit."
+		return {"accepted": false, "reason": "read_only"}
+	if slot < 1 or slot > KIT_SLOT_COUNT:
+		last_error = "El espacio de kit no existe."
+		return {"accepted": false, "reason": "invalid_slot"}
+	var clean_team: Array[String] = []
+	for hero_value: Variant in team:
+		var hero: String = str(hero_value)
+		if hero in HEROES and hero not in clean_team:
+			clean_team.append(hero)
+	if clean_team.size() < 2:
+		last_error = "El kit necesita al menos dos guardianes."
+		return {"accepted": false, "reason": "invalid_team"}
+	var raw_equipment: Variant = data.get("items", {}).get("equipment", {})
+	var equipment_snapshot: Dictionary = {}
+	for hero: String in clean_team:
+		if raw_equipment is Dictionary and (raw_equipment as Dictionary).get(hero) is Dictionary:
+			equipment_snapshot[hero] = ((raw_equipment as Dictionary)[hero] as Dictionary).duplicate(true)
+	var kit: Dictionary = {"name": kit_name if not kit_name.strip_edges().is_empty() else "Kit %d" % slot, "team": clean_team, "equipment": equipment_snapshot}
+	var hub: Dictionary = hub_state()
+	var kits: Array = hub.get("kits", [])
+	while kits.size() < KIT_SLOT_COUNT:
+		kits.append({})
+	kits[slot - 1] = kit
+	hub["kits"] = kits
+	var next: Dictionary = data.duplicate(true)
+	next["hub"] = hub
+	if not _commit(next):
+		return {"accepted": false, "reason": "save_failed"}
+	return {"accepted": true, "kit": kit.duplicate(true)}
+
+
+func kit(slot: int) -> Dictionary:
+	if slot < 1 or slot > KIT_SLOT_COUNT:
+		return {}
+	var hub: Dictionary = hub_state()
+	var kits: Variant = hub.get("kits", [])
+	if not kits is Array or slot - 1 >= (kits as Array).size():
+		return {}
+	var entry: Variant = (kits as Array)[slot - 1]
+	return (entry as Dictionary).duplicate(true) if entry is Dictionary else {}
+
+
+func hub_settings() -> Dictionary:
+	var hub: Dictionary = hub_state()
+	var settings: Variant = hub.get("settings", null)
+	return (settings as Dictionary).duplicate(true) if settings is Dictionary else HUB_SETTINGS_DEFAULTS.duplicate(true)
+
+
+func set_hub_setting(key: String, value: Variant) -> bool:
+	if read_only:
+		last_error = "El guardado está protegido; no se cambió el ajuste."
+		return false
+	if not HUB_SETTINGS_DEFAULTS.has(key):
+		last_error = "Ajuste desconocido."
+		return false
+	var example: Variant = HUB_SETTINGS_DEFAULTS[key]
+	if typeof(example) == TYPE_BOOL and not value is bool:
+		last_error = "El ajuste necesita verdadero o falso."
+		return false
+	if typeof(example) == TYPE_INT and (not _is_integer(value) or int(value) < 0 or int(value) > 100):
+		last_error = "El volumen necesita un entero entre 0 y 100."
+		return false
+	var hub: Dictionary = hub_state()
+	var settings: Dictionary = hub.get("settings", HUB_SETTINGS_DEFAULTS.duplicate(true))
+	settings[key] = value
+	hub["settings"] = settings
+	var next: Dictionary = data.duplicate(true)
+	next["hub"] = hub
+	return _commit(next)
+
+
+func export_payload() -> Dictionary:
+	return {"format": "momoi-expedition", "format_version": 1, "data": data.duplicate(true)}
+
+
+func validate_payload(payload: Variant) -> bool:
+	if not payload is Dictionary:
+		return false
+	if str((payload as Dictionary).get("format", "")) != "momoi-expedition" or int((payload as Dictionary).get("format_version", -1)) != 1:
+		return false
+	var incoming: Variant = (payload as Dictionary).get("data", null)
+	if not incoming is Dictionary:
+		return false
+	return int((incoming as Dictionary).get("version", -1)) == SCHEMA_VERSION and valid_profile(incoming)
+
+
+func import_payload(payload: Variant) -> bool:
+	if not validate_payload(payload):
+		last_error = "El progreso importado no es válido o usa otro esquema."
+		return false
+	return _commit(((payload as Dictionary)["data"] as Dictionary).duplicate(true))
+
 func collection_state() -> Dictionary:
 	var collection: Variant = data.get("collection", _collection_for_items(data.get("items", {})))
 	var raw_discovered: Variant = collection.get("discovered_item_ids", []) if collection is Dictionary else []
@@ -1367,10 +1612,20 @@ func _run_item_reward(run_id: String, result: Dictionary, model: RefCounted) -> 
 			last_error = "No hay piezas compatibles para registrar el avance de esta partida."
 			return {"accepted": false}
 		duplicate_light = int(selected.get("sell_value", 0)) * int(selected.get("rank_base", 1))
+	var extra_drops: Array[Dictionary] = []
+	if reward_kind == "item" and bool(result.get("won", false)):
+		extra_drops = _roll_extra_loot(run_id, result, definitions, owned_definitions, allowed_heroes, loot_payload)
 	var loot_result: Dictionary = model.call("add_loot", reward_id, loot_payload)
 	if not bool(loot_result.get("accepted", false)):
 		last_error = _item_error_message(str(loot_result.get("reason", "invalid_reward")))
 		return {"accepted": false}
+	var instance_ids: Array = loot_result.get("instance_ids", [])
+	for index: int in range(extra_drops.size()):
+		var instance_index: int = index + 1
+		if instance_index < instance_ids.size():
+			extra_drops[index]["instance_id"] = str(instance_ids[instance_index])
+	var primary_instance_id: String = str(instance_ids[0]) if reward_kind == "item" and not instance_ids.is_empty() else ""
+	var loot_source: String = str(extra_drops[0].get("loot_source", "")) if not extra_drops.is_empty() else ""
 	return {
 		"accepted": true,
 		"reward_id": reward_id,
@@ -1380,10 +1635,68 @@ func _run_item_reward(run_id: String, result: Dictionary, model: RefCounted) -> 
 		"description": str(selected.get("description", "")),
 		"affinity": str(selected.get("affinity", "")),
 		"slot": str(selected.get("slot", "")),
-		"instance_id": str(loot_result.get("instance_ids", [""])[0]) if reward_kind == "item" and not loot_result.get("instance_ids", []).is_empty() else "",
+		"instance_id": primary_instance_id,
 		"duplicate_light": duplicate_light,
-		"already_claimed": bool(loot_result.get("already_claimed", false))
+		"already_claimed": bool(loot_result.get("already_claimed", false)),
+		"loot_source": loot_source,
+		"loot_drop_count": loot_payload.get("items", []).size(),
+		"loot_drops": extra_drops
 	}
+
+func _roll_extra_loot(run_id: String, result: Dictionary, definitions: Array, owned_definitions: Dictionary, allowed_heroes: Dictionary, loot_payload: Dictionary) -> Array[Dictionary]:
+	var drops: Array[Dictionary] = []
+	var loot_db: RefCounted = LootTablesScript.new()
+	if not bool(loot_db.call("load_all")):
+		return drops
+	var won: bool = bool(result.get("won", false))
+	var boss_defeated: bool = bool(result.get("boss_defeated", false))
+	var source: String = "boss" if won and boss_defeated else ("elite" if won else "normal")
+	var chapter: int = 3 if boss_defeated else clampi(1 + maxi(int(result.get("completed_chapters", 0)), int(result.get("completed_waves", 0))), 1, 3)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = absi(int(hash("loot:%s:%d" % [run_id, int(result.get("seed", 0))])))
+	var rarity: String = str(loot_db.call("roll_rarity", source, rng))
+	var item_level: int = int(loot_db.call("item_level_for", chapter, rng))
+	var candidates: Array[Dictionary] = []
+	for definition_value: Variant in definitions:
+		if not definition_value is Dictionary:
+			continue
+		var definition: Dictionary = definition_value
+		if owned_definitions.has(str(definition.get("id", ""))):
+			continue
+		var compatible: bool = allowed_heroes.is_empty()
+		for hero_value: Variant in definition.get("compatible_heroes", []):
+			if allowed_heroes.has(hero_value):
+				compatible = true
+				break
+		if compatible:
+			candidates.append(definition)
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("id", "")) < str(b.get("id", "")))
+	if candidates.is_empty():
+		return drops
+	var pick: int = rng.randi_range(0, candidates.size() - 1)
+	var chosen: Dictionary = candidates[pick]
+	var rank: int = int(chosen.get("rank_base", 1))
+	var sale_value: int = int(loot_db.call("sell_value", rarity, item_level, rank))
+	loot_payload["items"].append({
+		"definition_id": str(chosen.get("id", "")),
+		"rank": rank,
+		"affixes": [],
+		"rarity": rarity,
+		"item_level": item_level,
+		"sell_value": sale_value
+	})
+	drops.append({
+		"definition_id": str(chosen.get("id", "")),
+		"name": str(chosen.get("name", "")),
+		"rarity": rarity,
+		"item_level": item_level,
+		"sell_value": sale_value,
+		"rank": rank,
+		"instance_id": "",
+		"loot_source": source
+	})
+	return drops
+
 
 func _valid_run_id(run_id: String) -> bool:
 	if run_id.is_empty() or run_id.length() > RUN_ID_MAX_LENGTH:
@@ -1475,11 +1788,21 @@ func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
 	next["sanctuary_progress"] = next_sanctuary_progress
 	var next_collection: Dictionary = next.get("collection", _collection_for_items(next["items"])).duplicate(true)
 	var discovered_item_ids: Array = next_collection.get("discovered_item_ids", []).duplicate()
+	var known_definitions: Dictionary = _known_item_definition_ids()
 	var reward_definition_id: String = str(item_reward.get("definition_id", ""))
-	if _known_item_definition_ids().has(reward_definition_id) and reward_definition_id not in discovered_item_ids:
+	if known_definitions.has(reward_definition_id) and reward_definition_id not in discovered_item_ids:
 		discovered_item_ids.append(reward_definition_id)
+	for drop_value: Variant in item_reward.get("loot_drops", []):
+		if not drop_value is Dictionary:
+			continue
+		var drop_definition_id: String = str(drop_value.get("definition_id", ""))
+		if known_definitions.has(drop_definition_id) and drop_definition_id not in discovered_item_ids:
+			discovered_item_ids.append(drop_definition_id)
 	next_collection["discovered_item_ids"] = discovered_item_ids
 	next["collection"] = next_collection
+	var next_loot: Dictionary = next.get("loot", _default_loot_state()).duplicate(true)
+	next_loot["drops_awarded"] = int(next_loot.get("drops_awarded", 0)) + int(item_reward.get("loot_drop_count", 0))
+	next["loot"] = next_loot
 	if not _commit(next):
 		return {"accepted": false, "already_claimed": false}
 	_clear_pending_reward(run_id)
