@@ -1,0 +1,220 @@
+{
+  "name": "web-battle-en-320x568",
+  "prefix": "battle-en-320",
+  "url": "http://127.0.0.1:57560/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T22:02:35.786Z",
+  "finished_at": "2026-11-11T22:02:51.676Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T22:02:40.117Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T22:02:42.627Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T22:02:42.822Z",
+      "type": "shot",
+      "name": "es-320x568-00-hub",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T22:02:42.856Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T22:02:43.562Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T22:02:43.708Z",
+      "type": "shot",
+      "name": "es-320x568-01-ajustes",
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T22:02:44.051Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T22:02:45.257Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T22:02:45.404Z",
+      "type": "shot",
+      "name": "en-320x568-02-ajustes-en",
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T22:02:45.440Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 10,
+      "at": "2026-11-11T22:02:46.155Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 11,
+      "at": "2026-11-11T22:02:46.301Z",
+      "type": "shot",
+      "name": "en-320x568-03-hub-en",
+      "ok": true
+    },
+    {
+      "index": 12,
+      "at": "2026-11-11T22:02:46.714Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 13,
+      "at": "2026-11-11T22:02:48.227Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 14,
+      "at": "2026-11-11T22:02:48.410Z",
+      "type": "shot",
+      "name": "en-320x568-04-combate-en",
+      "ok": true
+    },
+    {
+      "index": 15,
+      "at": "2026-11-11T22:02:51.427Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 16,
+      "at": "2026-11-11T22:02:51.633Z",
+      "type": "shot",
+      "name": "en-320x568-05-combate-en-tarde",
+      "ok": true
+    },
+    {
+      "index": 17,
+      "at": "2026-11-11T22:02:51.652Z",
+      "type": "eval",
+      "name": "canvas",
+      "ok": true
+    },
+    {
+      "index": 18,
+      "at": "2026-11-11T22:02:51.676Z",
+      "type": "assert",
+      "name": "canvas-vivo",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x6e2c01ede800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x6e2c01ede800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x6e2c01ede800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x6e2c01ede800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [],
+  "screenshots": [
+    {
+      "name": "es-320x568-00-hub",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-es-320x568-00-hub.png"
+    },
+    {
+      "name": "es-320x568-01-ajustes",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-es-320x568-01-ajustes.png"
+    },
+    {
+      "name": "en-320x568-02-ajustes-en",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-en-320x568-02-ajustes-en.png"
+    },
+    {
+      "name": "en-320x568-03-hub-en",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-en-320x568-03-hub-en.png"
+    },
+    {
+      "name": "en-320x568-04-combate-en",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-en-320x568-04-combate-en.png"
+    },
+    {
+      "name": "en-320x568-05-combate-en-tarde",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\battle-en\\battle-en-320-en-320x568-05-combate-en-tarde.png"
+    }
+  ],
+  "evals": {
+    "canvas": "320x568",
+    "canvas-vivo": true
+  }
+}

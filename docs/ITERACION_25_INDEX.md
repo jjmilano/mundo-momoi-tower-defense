@@ -24,7 +24,7 @@ El plan vive en `docs/ITERACION_25_ROADMAP.md`; este documento es el índice de 
 | R5 · i18n dibujado | 9 literales ES del combate por `L10nScript.t`; lint con sección D | `docs/ITERACION_25_I18N_RESIDUAL.md` | `iteration_24_i18n_lint` (44), `iteration_24_i18n_battleview` (71) | `evidence/iteracion-25/i18n/` |
 | R6 · pulido UX | sheet 320 sin recorte y sobre el dock; Héroes sin cortar; jerarquía 1440 | — (nota en roadmap) | `iteration_24_ux` (93) | `evidence/iteracion-25/ux/` |
 | R7 · entrega/docs | este índice, distribución, nota de continuidad y README | `docs/DISTRIBUCION.md`, `docs/ITERACION_24_INDEX.md` | `tools/verify_all.ps1` | `work/iter25/R7/verify2/summary.json` |
-| R8 · cierre | batería completa, build final, fast-forward de `main` y push | este índice | `verify_all`, `run_native_suite`, QA web | pendiente de ejecución |
+| R8 · cierre | batería final, build/paquete rehechos y fast-forward de `main` | este índice | `verify_all` (1.849), 3 nativas, QA web | `work/iter25/R8/` |
 
 Commits: `9bba0fa`/`17f00b4` (R1), `f76b9eb` (R2), `cea847d` (R3), `25f8f3f` (R4),
 `8f0b6a9`/`1676627` (R5), `aba22ec`/`baca02a` (R6). R7 agrega el commit documental.
@@ -73,13 +73,13 @@ documentado cómo repetirlo.
 
 | Paquete | Tamaño | SHA256 |
 |---|---|---|
-| `mundo-momoi-web-iter25.zip` | 36.715.112 B | `c3659204…7bbf6` |
-| `mundo-momoi-windows-iter25.zip` | 65.590.266 B | `2f47983c…4a54d` |
+| `mundo-momoi-web-iter25.zip` | 36.715.913 B | `e91c8155…6f1b` |
+| `mundo-momoi-windows-iter25.zip` | 65.591.139 B | `2c72c908…3279` |
 
 `exports/iter25-release/` contiene además `SHA256SUMS.txt` (9 entradas), `MANIFEST.json` y
 `PACKAGES.json`. La extracción coincide con el manifiesto (16 y 8 entradas) y `-VerifyOnly` recalcula
-11 hashes PASS. El corte corresponde al build `17f00b4`; R8 rehace el build final con el árbol
-definitivo y actualiza esta tabla y `docs/ITERACION_25_PUBLICACION.md` si cambian los hashes.
+11 hashes PASS. El corte corresponde al build final `2b87395` (el paquete se rehízo en R8 para
+incluir R5–R7); el smoke se repitió sobre ese build con `probe-393` y `web-battle-en-320`.
 
 ## 5. Cómo reproducir
 
@@ -128,5 +128,5 @@ node tools\web_qa\run_qa.mjs --url http://127.0.0.1:18725/ --scenario tools\web_
 - Dispositivo físico, audio real y playtest humano: no disponibles; la QA web es Chromium
   programático.
 - El catálogo EN se mantiene a mano; el lint detecta huecos, no estilo de traducción.
-- R8 pendiente: batería final (headless + 3 nativas + smoke web), build/paquete definitivo y
-  fast-forward de `main`.
+- R8 ejecutado: batería final (38 suites + 3 nativas), build/paquete definitivo desde `2b87395` y
+  fast-forward de `main`; el paquete final reemplaza al corte de R2 con los mismos nombres.

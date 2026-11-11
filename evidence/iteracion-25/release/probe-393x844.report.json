@@ -1,7 +1,7 @@
 {
   "name": "probe-393",
   "prefix": "probe-393x844",
-  "url": "http://127.0.0.1:54978/",
+  "url": "http://127.0.0.1:57560/",
   "viewport": {
     "width": 393,
     "height": 844,
@@ -10,76 +10,76 @@
     "hasTouch": true
   },
   "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
-  "started_at": "2026-11-11T20:30:18.388Z",
-  "finished_at": "2026-11-11T20:30:27.338Z",
+  "started_at": "2026-11-11T22:02:26.513Z",
+  "finished_at": "2026-11-11T22:02:34.914Z",
   "ok": true,
   "steps": [
     {
       "index": 0,
-      "at": "2026-11-11T20:30:23.367Z",
+      "at": "2026-11-11T22:02:30.977Z",
       "type": "wait_godot",
       "name": null,
       "ok": true
     },
     {
       "index": 1,
-      "at": "2026-11-11T20:30:24.877Z",
+      "at": "2026-11-11T22:02:32.485Z",
       "type": "wait_ms",
       "name": null,
       "ok": true
     },
     {
       "index": 2,
-      "at": "2026-11-11T20:30:24.916Z",
+      "at": "2026-11-11T22:02:32.493Z",
       "type": "eval",
       "name": "canvas",
       "ok": true
     },
     {
       "index": 3,
-      "at": "2026-11-11T20:30:25.196Z",
+      "at": "2026-11-11T22:02:32.755Z",
       "type": "shot",
       "name": "00-hub",
       "ok": true
     },
     {
       "index": 4,
-      "at": "2026-11-11T20:30:25.221Z",
+      "at": "2026-11-11T22:02:32.807Z",
       "type": "click",
       "name": null,
       "ok": true
     },
     {
       "index": 5,
-      "at": "2026-11-11T20:30:25.938Z",
+      "at": "2026-11-11T22:02:33.522Z",
       "type": "wait_ms",
       "name": null,
       "ok": true
     },
     {
       "index": 6,
-      "at": "2026-11-11T20:30:26.175Z",
+      "at": "2026-11-11T22:02:33.731Z",
       "type": "shot",
       "name": "01-settings",
       "ok": true
     },
     {
       "index": 7,
-      "at": "2026-11-11T20:30:26.190Z",
+      "at": "2026-11-11T22:02:33.756Z",
       "type": "click",
       "name": null,
       "ok": true
     },
     {
       "index": 8,
-      "at": "2026-11-11T20:30:27.101Z",
+      "at": "2026-11-11T22:02:34.667Z",
       "type": "wait_ms",
       "name": null,
       "ok": true
     },
     {
       "index": 9,
-      "at": "2026-11-11T20:30:27.338Z",
+      "at": "2026-11-11T22:02:34.913Z",
       "type": "shot",
       "name": "02-after-menu-click",
       "ok": true
@@ -104,22 +104,22 @@
     {
       "seq": 3,
       "type": "warning",
-      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0xfbc04dca800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "seq": 4,
       "type": "warning",
-      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0xfbc04dca800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "seq": 5,
       "type": "warning",
-      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0xfbc04dca800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "seq": 6,
       "type": "warning",
-      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0xfbc04dca800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     }
   ],
   "pageerrors": [],
@@ -127,15 +127,15 @@
   "screenshots": [
     {
       "name": "00-hub",
-      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-00-hub.png"
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\probe\\probe-393x844-00-hub.png"
     },
     {
       "name": "01-settings",
-      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-01-settings.png"
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\probe\\probe-393x844-01-settings.png"
     },
     {
       "name": "02-after-menu-click",
-      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-02-after-menu-click.png"
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\qa\\probe\\probe-393x844-02-after-menu-click.png"
     }
   ],
   "evals": {

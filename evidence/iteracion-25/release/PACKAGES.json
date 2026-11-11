@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-11T17:29:54-03:00",
+  "generated_at": "2026-11-11T19:02:06-03:00",
   "label": "iter25",
-  "source_commit": "17f00b4dccd07edbb7c8db2eb0d4756bcc32d5c0",
+  "source_commit": "2b87395739acc2b1d78032b61018cd6d37a64311",
   "source_branch": "codex/iter25-continuo",
-  "source_subject": "iter25(R1): registrar higiene de .import en roadmap y evidencia",
+  "source_subject": "iter25(R7): documentar el cierre y actualizar la distribucion",
   "release_root": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter25-release",
   "uploaded": false,
   "packages": [
     {
       "platform": "web",
       "path": "mundo-momoi-web-iter25.zip",
-      "bytes": 36715112,
-      "sha256": "c3659204bfe941be472b38e9e68d97aeec35378aafd72e4486e83de777e7bbf6",
+      "bytes": 36715913,
+      "sha256": "e91c81556f86370c71386d889a71585426ce5a73337de6670c66c0ead26b6f1b",
       "entries": 16,
       "entry_names": [
         "index.apple-touch-icon.png",
@@ -36,8 +36,8 @@
     {
       "platform": "windows",
       "path": "mundo-momoi-windows-iter25.zip",
-      "bytes": 65590266,
-      "sha256": "2f47983c82a3b2151c7cc4a9afb3d1a06246d9e886ab18a4bef7aa985a54a54d",
+      "bytes": 65591139,
+      "sha256": "2c72c9086a6efc0479af87540f736b0f76007d754e0c113b3f05cb06fedc3279",
       "entries": 8,
       "entry_names": [
         "licenses/ASSETS.md",
@@ -53,12 +53,12 @@
   ],
   "extract_check": {
     "web": {
-      "dir": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\package\\extract\\web",
+      "dir": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\package\\extract\\web",
       "files": 16,
       "mismatches": 0
     },
     "windows": {
-      "dir": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\package\\extract\\windows",
+      "dir": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\package\\extract\\windows",
       "files": 8,
       "mismatches": 0
     }

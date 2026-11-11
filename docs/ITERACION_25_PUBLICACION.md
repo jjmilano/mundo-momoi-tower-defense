@@ -1,7 +1,8 @@
 # Iteración 25 — Paquete de publicación listo (sin publicar)
 
-Fecha: 2026-11-11. Rama `codex/iter25-continuo`, fuente `17f00b4`
-(`17f00b4dccd07edbb7c8db2eb0d4756bcc32d5c0`), árbol tracked limpio al momento del build.
+Fecha: 2026-11-11. Rama `codex/iter25-continuo`, fuente final `2b87395`
+(`2b87395739acc2b1d78032b61018cd6d37a64311`), árbol tracked limpio al momento del build
+(`tracked_dirty_count = 0`). El corte se rehízo al cierre (R8) para incluir los cambios de R5–R7.
 **Estado: paquete generado y verificado en local; no se subió a itch.io ni a Drive.**
 La página pública https://jjmilano.itch.io/mundo-momoi sigue sirviendo el corte 22 hasta que
 José suba estos archivos.
@@ -15,14 +16,14 @@ como pendiente de acción externa.
 ```powershell
 # 1) Export reproducible (Windows + Web) con perfil de Godot aislado
 pwsh -NoProfile -File tools/build_release.ps1 `
-  -WorkRoot 'C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R2\release' `
+  -WorkRoot 'C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R8\release2' `
   -OutputRoot 'C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi\exports\iter25-release' `
   -BaselineExe 'C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi\exports\iteracion-23\windows\MundoMomoi.exe'
 
 # 2) Empaquetado + verificación de integridad (ZIP, CRC, extracción, SHA256SUMS)
 pwsh -NoProfile -File tools/package_release.ps1 `
   -ReleaseRoot 'C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi\exports\iter25-release' `
-  -Label iter25 -WorkRoot 'C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R2\package'
+  -Label iter25 -WorkRoot 'C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R8\package'
 
 # 3) Recomprobación independiente de hashes declarados
 pwsh -NoProfile -File tools/package_release.ps1 `
@@ -38,23 +39,23 @@ cada ZIP en un temporal y escribe `SHA256SUMS.txt` + `PACKAGES.json`. No publica
 
 | Paquete | Archivo en `exports/iter25-release/` | Bytes | SHA256 |
 |---|---|---|---|
-| Web | `mundo-momoi-web-iter25.zip` | 36.715.112 (35,01 MiB) | `c3659204bfe941be472b38e9e68d97aeec35378aafd72e4486e83de777e7bbf6` |
-| Windows | `mundo-momoi-windows-iter25.zip` | 65.590.266 (62,55 MiB) | `2f47983c82a3b2151c7cc4a9afb3d1a06246d9e886ab18a4bef7aa985a54a54d` |
+| Web | `mundo-momoi-web-iter25.zip` | 36.715.913 (35,02 MiB) | `e91c81556f86370c71386d889a71585426ce5a73337de6670c66c0ead26b6f1b` |
+| Windows | `mundo-momoi-windows-iter25.zip` | 65.591.139 (62,55 MiB) | `2c72c9086a6efc0479af87540f736b0f76007d754e0c113b3f05cb06fedc3279` |
 
 Artefactos crudos del export:
 
 | Artefacto | Bytes | SHA256 |
 |---|---|---|
-| `windows/MundoMomoi.exe` (pck embebido) | 135.913.648 | `ee1061b5192d2316e284344f6d02a7db02834f58a9addc42ac1b43dbcc334517` |
+| `windows/MundoMomoi.exe` (pck embebido) | 135.914.640 | `faf71dafb9687fa78dd66d2508df3f6f7cbf49d2b73881a3caebc6fdd40fbd34` |
 | `web/index.wasm` | 39.514.754 | `fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0` |
-| `web/index.pck` | 26.645.156 | `002a54cab47faeef62f7567f92d17893393f21cfa35eea600d5ab31adb60759e` |
+| `web/index.pck` | 26.645.156 | `321b23b0e879b7dcd47756dcab9040d19d34eaa21de7edd0622157061a3c82ba` |
 | `web/index.js` | 279.815 | `33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba` |
-| `web/index.html` | 5.968 | `9ffb2b036931f70ef8840f31f9181e616e84dc357beb29235b6d419654f774ae` |
+| `web/index.html` | 5.968 | `5a1fd974f5410bcd6266f4701376e004ec5ce9879295466b4d730555080b0178` |
 
-Export web total: 66.495.051 B en 9 archivos. Salidas del export: Windows exit 0 en 37,0 s,
-Web exit 0 en 17,3 s, `forbidden_clean=true` (sin `tmp/`, `output/`, `tools/`, `CLAUDE.md`,
-`AGENTS.md`, `Jugar.cmd` ni `.playwright-cli/` empaquetados). El exe quedó 4.761.120 B
-(−3,38 %) por debajo del baseline de iteración 23.
+Export web total: 66.496.043 B en 9 archivos. Salidas del export: Windows exit 0 en 18,4 s,
+Web exit 0 en 18,0 s, `forbidden_clean=true` (sin `tmp/`, `output/`, `tools/`, `CLAUDE.md`,
+`AGENTS.md`, `Jugar.cmd` ni `.playwright-cli/` empaquetados). El exe quedó 4.760.128 B
+(−3,38 %) por debajo del baseline de iteración 23 (140.674.768 B).
 
 ## Contenido de cada ZIP (medido)
 
@@ -80,8 +81,11 @@ Web exit 0 en 17,3 s, `forbidden_clean=true` (sin `tmp/`, `output/`, `tools/`, `
    **0 pageerrors**, **0 requestfailures**, `crossOriginIsolated=true`, canvas 393×844 y
    capturas del refugio y de Ajustes. Reporte y capturas:
    `evidence/iteracion-25/release/probe-393x844*.png` y `...report.json`.
-   This smoke acredita que el paquete arranca, dibuja el refugio y responde a clics; no es un
-   playtest humano ni cubre una partida completa.
+   Se repitió el smoke sobre el build final (commit `2b87395`) y se sumó `web-battle-en-320`
+   (320×568, ES→EN, combate): `ok=true`, 0 pageerrors, 0 requestfailures, canvas 320×568,
+   hub EN y combate con «TREE»/«Watcher». Reporte y capturas en `evidence/iteracion-25/release/
+   battle-en-320*`. Esto acredita que el paquete arranca, dibuja el refugio y responde a clics;
+   no es un playtest humano ni cubre una partida completa.
 
 ## Qué se entrega en este corte
 
@@ -158,8 +162,9 @@ navegadores.
 - `evidence/iteracion-25/release/MANIFEST.json` — manifiesto del export (commit, hashes, checks).
 - `evidence/iteracion-25/release/PACKAGES.json` — recibos de los ZIP (entradas, hashes, extracción).
 - `evidence/iteracion-25/release/SHA256SUMS.txt` — hashes publicables.
-- `evidence/iteracion-25/release/probe-393x844*.png` + `.report.json` — smoke web.
-- Logs del bucle: `C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R2\`.
+- `evidence/iteracion-25/release/probe-393x844*.png` + `.report.json` — smoke del build final.
+- `evidence/iteracion-25/release/battle-en-320*` — captura EN del build final (combate).
+- Logs del bucle: `C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R8\` (R2 en `R2`).
 
 ## Referencias
 

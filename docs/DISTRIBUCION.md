@@ -10,12 +10,12 @@ rollback y checklist de 10 pasos) está en
   extendida a 320×568 y 844×393 más teclado y recarga (R3), gate de performance con 5 pasadas de
   ventana nativa (R4), i18n del texto **dibujado** en combate con lint ampliado (R5) y pulido UX del
   refugio en 320 y 1440 (R6). El detalle vive en [ITERACION_25_INDEX](ITERACION_25_INDEX.md).
-- **Paquetes:** `mundo-momoi-web-iter25.zip` 36.715.112 B (sha256 `c3659204…7bbf6`) y
-  `mundo-momoi-windows-iter25.zip` 65.590.266 B (sha256 `2f47983c…4a54d`), con licencias y `LEEME.txt`.
+- **Paquetes:** `mundo-momoi-web-iter25.zip` 36.715.913 B (sha256 `e91c8155…6f1b`) y
+  `mundo-momoi-windows-iter25.zip` 65.591.139 B (sha256 `2c72c908…3279`), con licencias y `LEEME.txt`.
   `SHA256SUMS.txt` tiene 9 entradas y `tools/package_release.ps1 -VerifyOnly` recalcula 11 hashes
   PASS; la extracción de ambos ZIP coincide con el manifiesto (16 y 8 entradas).
 - **Artefactos crudos:** web de 9 archivos (66.495.307 B; `index.pck` 26.645.156 B, `index.wasm`
-  39.514.754 B) y un único `MundoMomoi.exe` de 135.913.648 B con el PCK embebido (129,62 MiB,
+  39.514.754 B) y un único `MundoMomoi.exe` de 135.914.640 B con el PCK embebido (129,62 MiB,
   3,38 % menos que el corte de la iteración 23).
 - **Verificación:** 38 suites headless PASS, 3 suites nativas PASS y smoke web `probe-393` con
   `ok=true`, 0 pageerrors y 0 requestfailures sobre el build empaquetado servido por HTTP

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-11T17:29:19-03:00",
-  "started_at": "2026-11-11T17:28:24-03:00",
+  "generated_at": "2026-11-11T19:01:35-03:00",
+  "started_at": "2026-11-11T19:00:58-03:00",
   "repo": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi",
   "branch": "codex/iter25-continuo",
-  "commit": "17f00b4dccd07edbb7c8db2eb0d4756bcc32d5c0",
-  "commit_subject": "iter25(R1): registrar higiene de .import en roadmap y evidencia",
+  "commit": "2b87395739acc2b1d78032b61018cd6d37a64311",
+  "commit_subject": "iter25(R7): documentar el cierre y actualizar la distribucion",
   "tracked_dirty_count": 0,
   "tracked_dirty_files": [],
   "export_presets": {
@@ -18,8 +18,8 @@
     "version": "Godot Engine v4.7.2.stable.official.ed1daf0bf"
   },
   "isolation": {
-    "profile": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\profile_export",
-    "templates_link": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\profile_export\\Godot\\export_templates",
+    "profile": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\profile_export",
+    "templates_link": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\profile_export\\Godot\\export_templates",
     "templates_source": "C:\\Users\\jjmil\\AppData\\Roaming\\Godot\\export_templates",
     "junction_created": true
   },
@@ -28,12 +28,12 @@
       "preset": "Windows Desktop",
       "invocation": "\"C:\\Users\\jjmil\\AppData\\Local\\CodexTools\\Godot\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path \"C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\" --export-release \"Windows Desktop\" \"C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter25-release\\windows\\MundoMomoi.exe\"",
       "output": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter25-release\\windows\\MundoMomoi.exe",
-      "bytes": 135913648,
-      "sha256": "ee1061b5192d2316e284344f6d02a7db02834f58a9addc42ac1b43dbcc334517",
+      "bytes": 135914640,
+      "sha256": "faf71dafb9687fa78dd66d2508df3f6f7cbf49d2b73881a3caebc6fdd40fbd34",
       "exit": 0,
-      "elapsed_sec": 37.0,
-      "log": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\build\\windows-20261111-172824.log",
-      "log_err": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\build\\windows-20261111-172824.log.err",
+      "elapsed_sec": 18.4,
+      "log": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\build\\windows-20261111-190058.log",
+      "log_err": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\build\\windows-20261111-190058.log.err",
       "forbidden_hits": {
         "res://tmp/": 0,
         "res://output/": 0,
@@ -47,7 +47,7 @@
       "forbidden_total": 0.0,
       "baseline_exe": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iteracion-23\\windows\\MundoMomoi.exe",
       "baseline_bytes": 140674768,
-      "saved_bytes": 4761120,
+      "saved_bytes": 4760128,
       "saved_pct": 3.38
     },
     "web": {
@@ -74,7 +74,7 @@
         {
           "name": "index.html",
           "bytes": 5968,
-          "sha256": "9ffb2b036931f70ef8840f31f9181e616e84dc357beb29235b6d419654f774ae"
+          "sha256": "5a1fd974f5410bcd6266f4701376e004ec5ce9879295466b4d730555080b0178"
         },
         {
           "name": "index.icon.png",
@@ -88,8 +88,8 @@
         },
         {
           "name": "index.pck",
-          "bytes": 26645156,
-          "sha256": "002a54cab47faeef62f7567f92d17893393f21cfa35eea600d5ab31adb60759e"
+          "bytes": 26646148,
+          "sha256": "321b23b0e879b7dcd47756dcab9040d19d34eaa21de7edd0622157061a3c82ba"
         },
         {
           "name": "index.png",
@@ -102,11 +102,11 @@
           "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
         }
       ],
-      "total_bytes": 66495051.0,
+      "total_bytes": 66496043.0,
       "exit": 0,
-      "elapsed_sec": 17.3,
-      "log": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\build\\web-20261111-172901.log",
-      "log_err": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\release\\build\\web-20261111-172901.log.err",
+      "elapsed_sec": 18.0,
+      "log": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\build\\web-20261111-190117.log",
+      "log_err": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R8\\release2\\build\\web-20261111-190117.log.err",
       "forbidden_hits": {
         "res://tmp/": 0,
         "res://output/": 0,

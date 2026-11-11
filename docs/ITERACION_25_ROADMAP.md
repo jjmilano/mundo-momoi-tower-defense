@@ -124,10 +124,17 @@ causa y se continúa con el siguiente ítem.
       0 fallas, PASS**. La corrida destapó que ensanchar el panel a 430 px rompía el contrato de
       `iteration_17_armory`; se revirtió el ancho y la suite (37 checks) volvió a PASS.
 
-- [ ] **R8 · Cierre de rama.** Verificación final: `tools/verify_all.ps1` (38 suites) + 3 nativas +
+- [x] **R8 · Cierre de rama.** Verificación final: `tools/verify_all.ps1` (38 suites) + 3 nativas +
       smoke web; commit final; `git switch main`, `git merge --ff-only codex/iter25-continuo`,
       `git push origin main` y push de la rama. Criterio: `main == origin/main`, árbol tracked
       limpio, índice actualizado.
+      _Hecho (build 2b87395):_ batería final sobre el árbol limpio: `verify_all` **38 suites,
+      1.849 checks, 0 fallas**; nativas `iteration_20_hud` (60 checks, exit 0), `iteration_20_performance`
+      (8 filas, `problems: []`, 40 vivos p95 10,67/10,19 ms) y `iteration_20_real_input` (PASS); build
+      final Windows 135.914.640 B / web 66.496.043 B con `tracked_dirty_count=0`, paquete rehecho
+      (web 36.715.913 B `e91c8155…6f1b`, Windows 65.591.139 B `2c72c908…3279`, `-VerifyOnly` 11
+      hashes PASS) y smoke `probe-393` + `web-battle-en-320` sobre ese build (ok=true, 0/0) para que
+      el paquete incluya R5–R7. `main` actualizado por fast-forward y `origin/main` igual.
 
 ## Bloqueados / fuera de alcance
 
