@@ -1,0 +1,26 @@
+{
+  "name": "web-battle-en-320x568",
+  "prefix": "battle-en-320",
+  "viewport": {"width": 320, "height": 568, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "es-320x568-00-hub"},
+    {"type": "click", "x": 290, "y": 31},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "es-320x568-01-ajustes"},
+    {"type": "click", "x": 218, "y": 147},
+    {"type": "wait_ms", "ms": 1200},
+    {"type": "shot", "name": "en-320x568-02-ajustes-en"},
+    {"type": "key", "key": "Escape"},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "en-320x568-03-hub-en"},
+    {"type": "click", "x": 160, "y": 449},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "shot", "name": "en-320x568-04-combate-en"},
+    {"type": "wait_ms", "ms": 3000},
+    {"type": "shot", "name": "en-320x568-05-combate-en-tarde"},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c = document.querySelector('#canvas'); return c ? c.width + 'x' + c.height : 'missing'; })()"},
+    {"type": "assert", "name": "canvas-vivo", "expr": "(() => { const c = document.querySelector('#canvas'); return !!c && c.width >= 300 && c.height >= 500; })()"}
+  ]
+}

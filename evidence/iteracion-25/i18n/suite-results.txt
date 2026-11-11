@@ -1,0 +1,9 @@
+# Iteración 25 · R5 · suites i18n (perfil aislado: C:\Users\jjmil\Documents\King dies rich KDR\work\iter25\R5\profile)
+# Godot 4.7.2 stable · 2026-11-11 18:18
+iteration_23_i18n => RESULT | PASS | 60 iteration 23 i18n checks
+iteration_23_i18n_content => RESULT | PASS | 261 iteration 23 i18n content checks
+iteration_23_i18n_ui => RESULT | PASS | 45 iteration 23 i18n ui checks
+iteration_24_i18n_battleview => RESULT | PASS | 71 iteration 24 i18n battle_view checks
+iteration_24_i18n_lint => RESULT | PASS | 44 iteration 24 i18n lint checks
+# negativo (literal crudo reintroducido en battle_view.gd:779): RESULT | FAIL | 44 checks
+# negativo detalle: scripts/battle_view.gd:779 ¡COMBO! / CORTADO

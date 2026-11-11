@@ -1,0 +1,40 @@
+{
+  "checks": 44,
+  "content": {
+    "fields_checked": 153,
+    "missing": []
+  },
+  "drawn_literals": {
+    "missing": [],
+    "windows": 17
+  },
+  "failures": 0,
+  "generated_at": "2026-11-11T18:15:02",
+  "scanned_scripts": [
+    "res://scripts/main.gd",
+    "res://scripts/refuge_ui.gd",
+    "res://scripts/run_hud.gd",
+    "res://scripts/battle_view.gd",
+    "res://scripts/upgrade_choice_panel.gd"
+  ],
+  "status": "PASS",
+  "t_literals": {
+    "identical_unexpected": [],
+    "missing": [],
+    "scanned": 221
+  },
+  "tool": "iteration_24_i18n_lint",
+  "ui": {
+    "catalog": "res://data/locale/ui_en.json",
+    "empty_entries": [],
+    "format_mismatches": [],
+    "identical_unexpected": [],
+    "messages": 667,
+    "spanish_diacritics": []
+  },
+  "visible_literals": {
+    "candidates": 342,
+    "missing": [],
+    "scanned": 869
+  }
+}

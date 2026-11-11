@@ -72,12 +72,24 @@ causa y se continúa con el siguiente ítem.
       `docs/ITERACION_25_PERF.md` (tablas de las 8 pasadas, entorno y criterio de re-ejecución);
       evidencia `evidence/iteracion-25/perf/` (5 `passNN-frame-time.json` + 2 summary).
 
-- [ ] **R5 · i18n residual de HUD/campo.** Auditar `run_hud.gd`, `battle_view.gd` y
+- [x] **R5 · i18n residual de HUD/campo.** Auditar `run_hud.gd`, `battle_view.gd` y
       `upgrade_choice_panel.gd` en busca de literales en español dibujados sin pasar por `L10n`
       (captions, tooltips, avisos de estado, textos de `draw_string`), catalogarlos, corregirlos y
       ampliar `iteration_24_i18n_lint` para cubrir esas rutas si es viable.
       Criterio: lint y suites i18n PASS (60/261/45/44), sin sobrescrituras ES en modo EN en una
       captura de combate EN; doc `docs/ITERACION_25_I18N_RESIDUAL.md`.
+      _Hecho (build 8f0b6a9):_ el catálogo ya tenía las claves; el hueco era el texto **dibujado**
+      con `draw_string`, que no pasa por `TranslationServer`. 9 literales corregidos en
+      `scripts/battle_view.gd`: avisos de encuentro (752-755), feedback `RETIRADA`/`GUARDIA LISTA`
+      (771) y `¡COMBO!`/`CORTADO` (779) por `L10nScript.t`, comparación del tamaño de fuente del
+      combo (885) y `FUERA DE ALCANCE` (1863). `upgrade_choice_panel.gd` ya estaba 100 % por L10n y
+      se sumó al lint. Nueva sección D: ventanas de `draw_string(` y bloques `"text":` sin llamadas
+      L10n ni comparaciones (17 ventanas, 44 checks). Verificación negativa: reintroducir el crudo
+      en 779 da `RESULT | FAIL | 44` con `¡COMBO!`/`CORTADO` en `missing`. Suites: 60/261/45/**71**/44
+      PASS (`iteration_24_i18n_battleview` creció con los 8 textos EN de `_feedback`). Captura
+      `web-battle-en-320`: ok=true, 0 pageerrors/requestfailures, combate con "TREE", "Watcher" y
+      "R 1/2", sin restos ES. Doc `docs/ITERACION_25_I18N_RESIDUAL.md`; evidencia
+      `evidence/iteracion-25/i18n/` (6 capturas + reporte + lint + manifest + suites).
 
 - [ ] **R6 · UX: pulido fino pendiente.** Corregir dos defectos concretos del refugio detectados en
       320 y 1440: (a) línea de estado de la tarjeta de santuario al borde en 320×568; (b) jerarquía
