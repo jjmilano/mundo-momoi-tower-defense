@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Battle acepta la horda20 y su política de cola
+PASS | el evento c1-01 conserva un burst de 12–20 o es el jefe
+PASS | el evento c1-02 conserva un burst de 12–20 o es el jefe
+PASS | el evento c1-03 conserva un burst de 12–20 o es el jefe
+PASS | el capítulo 1 declara tope 18
+PASS | el capítulo 1 programa 42 enemigos
+PASS | el evento c2-01 conserva un burst de 12–20 o es el jefe
+PASS | el evento c2-02 conserva un burst de 12–20 o es el jefe
+PASS | el evento c2-03 conserva un burst de 12–20 o es el jefe
+PASS | el capítulo 2 declara tope 25
+PASS | el capítulo 2 programa 54 enemigos
+PASS | el evento c3-01 conserva un burst de 12–20 o es el jefe
+PASS | el evento c3-02 conserva un burst de 12–20 o es el jefe
+PASS | el evento c3-03 conserva un burst de 12–20 o es el jefe
+PASS | el evento c3-04 conserva un burst de 12–20 o es el jefe
+PASS | el evento c3-boss conserva un burst de 12–20 o es el jefe
+PASS | el capítulo 3 declara tope 40
+PASS | el capítulo 3 programa 66 enemigos
+PASS | el calendario suma 162 enemigos y no añade especies
+PASS | la horda reutiliza solo especies existentes
+PASS | el jefe queda programado al final del calendario
+PASS | el jefe aparece alrededor de 172 s, después de todas las tandas
+PASS | los IDs históricos de capítulo se conservan
+PASS | la cola conserva entero cada evento saturado
+PASS | la horda arranca con el tope del primer capítulo
+PASS | al entrar al cruce el tope pasa a 25
+PASS | al llegar a la raíz el tope pasa a 40
+PASS | el registro conserva ambos cambios de tope
+PASS | el calendario de alta densidad es válido
+PASS | el director emite las 162 unidades programadas, sin perder comunes
+PASS | el jefe se reserva para el cierre tras la última tanda
+PASS | la escala alta no suprime ni descarta unidades
+PASS | la prueba de calendario termina con el tope del capítulo tres
+PASS | el fixture común usa contenido válido
+PASS | el evento común de apoyo está en el calendario
+PASS | el director deja pendiente el evento si no cabe completo
+PASS | la cola conserva las unidades ya reservadas
+PASS | el director cuenta el primer diferimiento
+PASS | no descarta ni suprime enemigos comunes
+PASS | el evento se consume cuando cabe completo
+PASS | el evento de apoyo conserva todas sus unidades
+PASS | la recuperación de espacio no pierde miembros
+PASS | el fixture de jefe usa contenido válido
+PASS | el jefe está reservado en el último capítulo
+PASS | el jefe visible espera espacio sin saltar su evento
+PASS | la cola común queda intacta mientras espera el jefe
+PASS | la prioridad del jefe no descarta comunes en horda20
+PASS | el jefe entra cuando hay un hueco sin retirar enemigos comunes
+PASS | el jefe y la cola conservada caben bajo el límite explícito
+PASS | el fixture de pausa usa contenido válido
+PASS | la pausa congela la cola y evita llegadas
+PASS | el resultado final no drena ni agrega enemigos pendientes
+RESULT | PASS | 52 iteration 20 horde checks

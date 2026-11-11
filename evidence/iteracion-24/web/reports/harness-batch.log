@@ -1,0 +1,232 @@
+=== web-reload-393.json 15:47:07 ===
+[qa 18:47:12] ok  #0 wait_godot 
+[qa 18:47:15] ok  #1 wait_ms 
+[qa 18:47:15] ok  #2 click 
+[qa 18:47:16] ok  #3 wait_ms 
+[qa 18:47:16] ok  #4 shot es-393x844-00-before-reload
+[qa 18:47:16] ok  #5 click 
+[qa 18:47:17] ok  #6 wait_ms 
+[qa 18:47:17] ok  #7 click 
+[qa 18:47:18] ok  #8 wait_ms 
+[qa 18:47:19] ok  #9 shot en-393x844-01-before-reload
+[qa 18:47:19] ok  #10 reload 
+[qa 18:47:23] ok  #11 wait_godot 
+[qa 18:47:26] ok  #12 wait_ms 
+[qa 18:47:26] ok  #13 shot en-393x844-02-after-reload
+[qa 18:47:26] ok  #14 click 
+[qa 18:47:27] ok  #15 wait_ms 
+[qa 18:47:27] ok  #16 shot en-393x844-03-after-reload-defense
+[qa 18:47:27] ok  #17 eval canvas
+[qa 18:47:27] reporte: C:\Users\jjmil\Documents\King dies rich KDR\work\iter24\web\reload393\web.report.json (ok=true)
+exit=0
+=== web-flujo-320.json 15:47:28 ===
+[qa 18:47:33] ok  #0 wait_godot 
+[qa 18:47:36] ok  #1 wait_ms 
+[qa 18:47:36] ok  #2 click 
+[qa 18:47:37] ok  #3 wait_ms 
+[qa 18:47:37] ok  #4 shot es-320x568-00-hub
+[qa 18:47:38] ok  #5 click 
+[qa 18:47:38] ok  #6 wait_ms 
+[qa 18:47:38] ok  #7 shot es-320x568-01-heroes
+[qa 18:47:39] ok  #8 click 
+[qa 18:47:39] ok  #9 wait_ms 
+[qa 18:47:40] ok  #10 shot es-320x568-02-armory
+[qa 18:47:40] ok  #11 click 
+[qa 18:47:41] ok  #12 wait_ms 
+[qa 18:47:41] ok  #13 shot es-320x568-03-codex
+[qa 18:47:41] ok  #14 click 
+[qa 18:47:42] ok  #15 wait_ms 
+[qa 18:47:42] ok  #16 shot es-320x568-04-tree
+[qa 18:47:42] ok  #17 click 
+[qa 18:47:43] ok  #18 wait_ms 
+[qa 18:47:43] ok  #19 shot es-320x568-05-defense
+[qa 18:47:43] ok  #20 click 
+[qa 18:47:44] ok  #21 wait_ms 
+[qa 18:47:44] ok  #22 shot es-320x568-06-settings
+[qa 18:47:44] ok  #23 click 
+[qa 18:47:45] ok  #24 wait_ms 
+[qa 18:47:45] ok  #25 shot en-320x568-07-hub
+[qa 18:47:46] ok  #26 click 
+[qa 18:47:46] ok  #27 wait_ms 
+[qa 18:47:46] ok  #28 shot en-320x568-08-heroes
+[qa 18:47:47] ok  #29 click 
+[qa 18:47:47] ok  #30 wait_ms 
+[qa 18:47:48] ok  #31 shot en-320x568-09-armory
+[qa 18:47:48] ok  #32 click 
+[qa 18:47:49] ok  #33 wait_ms 
+[qa 18:47:49] ok  #34 shot en-320x568-10-codex
+[qa 18:47:49] ok  #35 click 
+[qa 18:47:50] ok  #36 wait_ms 
+[qa 18:47:50] ok  #37 shot en-320x568-11-tree
+[qa 18:47:50] ok  #38 click 
+[qa 18:47:51] ok  #39 wait_ms 
+[qa 18:47:51] ok  #40 shot en-320x568-12-defense
+[qa 18:47:52] ok  #41 click 
+[qa 18:47:55] ok  #42 wait_ms 
+[qa 18:47:55] ok  #43 shot en-320x568-13-battle
+[qa 18:47:55] ok  #44 click 
+[qa 18:47:56] ok  #45 wait_ms 
+[qa 18:47:57] ok  #46 shot en-320x568-14-pause
+[qa 18:47:57] ok  #47 key 
+[qa 18:47:58] ok  #48 wait_ms 
+[qa 18:47:58] ok  #49 shot en-320x568-15-battle-resumed
+[qa 18:48:06] ok  #50 wait_pixel matched=true
+[qa 18:48:06] ok  #51 shot en-320x568-16-choice-overlay
+[qa 18:48:07] ok  s-r0#0 wait_ms 
+[qa 18:48:07] ok  s-r0#1 click_if_pixel matched=true [[23,36,29],[47,39,31]]
+[qa 18:48:08] ok  s-r1#0 wait_ms 
+[qa 18:48:08] ok  s-r1#1 click_if_pixel matched=false [[142,136,55],[203,177,135]]
+[qa 18:48:09] ok  s-r2#0 wait_ms 
+[qa 18:48:09] ok  s-r2#1 click_if_pixel matched=false [[143,137,56],[203,176,135]]
+[qa 18:48:10] ok  s-r3#0 wait_ms 
+[qa 18:48:10] ok  s-r3#1 click_if_pixel matched=false [[143,137,56],[203,176,135]]
+[qa 18:48:11] ok  s-r4#0 wait_ms 
+[qa 18:48:11] ok  s-r4#1 click_if_pixel matched=false [[143,137,56],[203,177,135]]
+[qa 18:48:12] ok  s-r5#0 wait_ms 
+[qa 18:48:12] ok  s-r5#1 click_if_pixel matched=false [[143,137,56],[203,177,136]]
+[qa 18:48:12] ok  #52 repeat x6
+[qa 18:48:13] ok  #53 wait_ms 
+[qa 18:48:13] ok  #54 shot en-320x568-17-battle-after-skip
+[qa 18:48:13] reporte: C:\Users\jjmil\Documents\King dies rich KDR\work\iter24\web\flow320\web.report.json (ok=true)
+exit=0
+=== web-flujo-844.json 15:48:14 ===
+[qa 18:48:19] ok  #0 wait_godot 
+[qa 18:48:21] ok  #1 wait_ms 
+[qa 18:48:21] ok  #2 click 
+[qa 18:48:22] ok  #3 wait_ms 
+[qa 18:48:23] ok  #4 shot es-844x393-00-hub
+[qa 18:48:23] ok  #5 click 
+[qa 18:48:24] ok  #6 wait_ms 
+[qa 18:48:24] ok  #7 shot es-844x393-01-heroes
+[qa 18:48:24] ok  #8 click 
+[qa 18:48:25] ok  #9 wait_ms 
+[qa 18:48:25] ok  #10 shot es-844x393-02-armory
+[qa 18:48:25] ok  #11 click 
+[qa 18:48:26] ok  #12 wait_ms 
+[qa 18:48:26] ok  #13 shot es-844x393-03-codex
+[qa 18:48:27] ok  #14 click 
+[qa 18:48:27] ok  #15 wait_ms 
+[qa 18:48:28] ok  #16 shot es-844x393-04-tree
+[qa 18:48:28] ok  #17 click 
+[qa 18:48:29] ok  #18 wait_ms 
+[qa 18:48:29] ok  #19 shot es-844x393-05-defense
+[qa 18:48:29] ok  #20 click 
+[qa 18:48:30] ok  #21 wait_ms 
+[qa 18:48:30] ok  #22 shot es-844x393-06-settings
+[qa 18:48:30] ok  #23 click 
+[qa 18:48:31] ok  #24 wait_ms 
+[qa 18:48:32] ok  #25 shot en-844x393-07-hub
+[qa 18:48:32] ok  #26 click 
+[qa 18:48:33] ok  #27 wait_ms 
+[qa 18:48:33] ok  #28 shot en-844x393-08-heroes
+[qa 18:48:33] ok  #29 click 
+[qa 18:48:34] ok  #30 wait_ms 
+[qa 18:48:34] ok  #31 shot en-844x393-09-armory
+[qa 18:48:35] ok  #32 click 
+[qa 18:48:35] ok  #33 wait_ms 
+[qa 18:48:36] ok  #34 shot en-844x393-10-codex
+[qa 18:48:36] ok  #35 click 
+[qa 18:48:37] ok  #36 wait_ms 
+[qa 18:48:37] ok  #37 shot en-844x393-11-tree
+[qa 18:48:37] ok  #38 click 
+[qa 18:48:38] ok  #39 wait_ms 
+[qa 18:48:38] ok  #40 shot en-844x393-12-defense
+[qa 18:48:39] ok  #41 click 
+[qa 18:48:42] ok  #42 wait_ms 
+[qa 18:48:43] ok  #43 shot en-844x393-13-battle
+[qa 18:48:43] ok  #44 click 
+[qa 18:48:44] ok  #45 wait_ms 
+[qa 18:48:44] ok  #46 shot en-844x393-14-pause
+[qa 18:48:44] ok  #47 key 
+[qa 18:48:46] ok  #48 wait_ms 
+[qa 18:48:46] ok  #49 shot en-844x393-15-battle-resumed
+[qa 18:48:54] ok  #50 wait_pixel matched=true
+[qa 18:48:54] ok  #51 shot en-844x393-16-choice-overlay
+[qa 18:48:55] ok  s-r0#0 wait_ms 
+[qa 18:48:56] ok  s-r0#1 click_if_pixel matched=true [[23,36,29],[47,39,31]]
+[qa 18:48:56] ok  s-r1#0 wait_ms 
+[qa 18:48:57] ok  s-r1#1 click_if_pixel matched=false [[46,57,61],[41,56,59]]
+[qa 18:48:57] ok  s-r2#0 wait_ms 
+[qa 18:48:58] ok  s-r2#1 click_if_pixel matched=false [[46,57,61],[41,55,59]]
+[qa 18:48:59] ok  s-r3#0 wait_ms 
+[qa 18:48:59] ok  s-r3#1 click_if_pixel matched=false [[46,57,61],[40,55,59]]
+[qa 18:49:00] ok  s-r4#0 wait_ms 
+[qa 18:49:00] ok  s-r4#1 click_if_pixel matched=false [[46,57,61],[40,55,58]]
+[qa 18:49:01] ok  s-r5#0 wait_ms 
+[qa 18:49:01] ok  s-r5#1 click_if_pixel matched=false [[45,57,61],[40,54,58]]
+[qa 18:49:01] ok  #52 repeat x6
+[qa 18:49:02] ok  #53 wait_ms 
+[qa 18:49:03] ok  #54 shot en-844x393-17-battle-after-skip
+[qa 18:49:03] reporte: C:\Users\jjmil\Documents\King dies rich KDR\work\iter24\web\flow844\web.report.json (ok=true)
+exit=0
+=== web-flujo-1440.json 15:49:03 ===
+[qa 18:49:08] ok  #0 wait_godot 
+[qa 18:49:11] ok  #1 wait_ms 
+[qa 18:49:11] ok  #2 click 
+[qa 18:49:12] ok  #3 wait_ms 
+[qa 18:49:13] ok  #4 shot es-1440x900-00-hub
+[qa 18:49:14] ok  #5 click 
+[qa 18:49:14] ok  #6 wait_ms 
+[qa 18:49:16] ok  #7 shot es-1440x900-01-heroes
+[qa 18:49:16] ok  #8 click 
+[qa 18:49:17] ok  #9 wait_ms 
+[qa 18:49:18] ok  #10 shot es-1440x900-02-armory
+[qa 18:49:18] ok  #11 click 
+[qa 18:49:19] ok  #12 wait_ms 
+[qa 18:49:20] ok  #13 shot es-1440x900-03-codex
+[qa 18:49:21] ok  #14 click 
+[qa 18:49:21] ok  #15 wait_ms 
+[qa 18:49:22] ok  #16 shot es-1440x900-04-tree
+[qa 18:49:23] ok  #17 click 
+[qa 18:49:23] ok  #18 wait_ms 
+[qa 18:49:25] ok  #19 shot es-1440x900-05-defense
+[qa 18:49:25] ok  #20 click 
+[qa 18:49:25] ok  #21 wait_ms 
+[qa 18:49:28] ok  #22 shot es-1440x900-06-settings
+[qa 18:49:29] ok  #23 click 
+[qa 18:49:29] ok  #24 wait_ms 
+[qa 18:49:31] ok  #25 shot en-1440x900-07-hub
+[qa 18:49:32] ok  #26 click 
+[qa 18:49:32] ok  #27 wait_ms 
+[qa 18:49:34] ok  #28 shot en-1440x900-08-heroes
+[qa 18:49:35] ok  #29 click 
+[qa 18:49:36] ok  #30 wait_ms 
+[qa 18:49:37] ok  #31 shot en-1440x900-09-armory
+[qa 18:49:38] ok  #32 click 
+[qa 18:49:38] ok  #33 wait_ms 
+[qa 18:49:40] ok  #34 shot en-1440x900-10-codex
+[qa 18:49:41] ok  #35 click 
+[qa 18:49:41] ok  #36 wait_ms 
+[qa 18:49:43] ok  #37 shot en-1440x900-11-tree
+[qa 18:49:43] ok  #38 click 
+[qa 18:49:44] ok  #39 wait_ms 
+[qa 18:49:45] ok  #40 shot en-1440x900-12-defense
+[qa 18:49:46] ok  #41 click 
+[qa 18:49:50] ok  #42 wait_ms 
+[qa 18:49:52] ok  #43 shot en-1440x900-13-battle
+[qa 18:49:52] ok  #44 click 
+[qa 18:49:53] ok  #45 wait_ms 
+[qa 18:49:55] ok  #46 shot en-1440x900-14-pause
+[qa 18:49:56] ok  #47 key 
+[qa 18:49:57] ok  #48 wait_ms 
+[qa 18:49:58] ok  #49 shot en-1440x900-15-battle-resumed
+[qa 18:50:06] ok  #50 wait_pixel matched=true
+[qa 18:50:07] ok  #51 shot en-1440x900-16-choice-overlay
+[qa 18:50:08] ok  s-r0#0 wait_ms 
+[qa 18:50:09] ok  s-r0#1 click_if_pixel matched=true [[23,36,29],[47,39,31]]
+[qa 18:50:10] ok  s-r1#0 wait_ms 
+[qa 18:50:11] ok  s-r1#1 click_if_pixel matched=false [[50,68,24],[154,151,50]]
+[qa 18:50:12] ok  s-r2#0 wait_ms 
+[qa 18:50:13] ok  s-r2#1 click_if_pixel matched=false [[53,75,37],[156,152,50]]
+[qa 18:50:13] ok  s-r3#0 wait_ms 
+[qa 18:50:14] ok  s-r3#1 click_if_pixel matched=false [[69,82,53],[156,152,50]]
+[qa 18:50:15] ok  s-r4#0 wait_ms 
+[qa 18:50:16] ok  s-r4#1 click_if_pixel matched=false [[49,69,26],[156,152,50]]
+[qa 18:50:17] ok  s-r5#0 wait_ms 
+[qa 18:50:19] ok  s-r5#1 click_if_pixel matched=false [[56,82,43],[155,151,50]]
+[qa 18:50:19] ok  #52 repeat x6
+[qa 18:50:20] ok  #53 wait_ms 
+[qa 18:50:21] ok  #54 shot en-1440x900-17-battle-after-skip
+[qa 18:50:21] reporte: C:\Users\jjmil\Documents\King dies rich KDR\work\iter24\web\flow1440\web.report.json (ok=true)
+exit=0
+BATCH DONE

@@ -10,6 +10,8 @@ El [seguimiento 17](docs/SEGUIMIENTO_17_DEEPSEEK.md) registra la armería en cua
 
 La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño efectivo por amenaza, último golpe, premio breve y acciones visibles antes de los detalles plegables de build y recompensa. No modifica el balance ni publica automáticamente la demo.
 
+Las [iteraciones 23 y 24](docs/ITERACION_23_KDR_INDEX.md) aplicaron la investigación de King Dies Rich al juego local: escalado por capítulos y élites con presión medida (tres guardianes pasivos ya no ganan), presupuesto por rol y telemetría, ítems con rarezas/niveles y loot determinista, afinidades con dominio a 6 piezas, dificultad Calma/Marcha/Asedio, kits guardados, botín en el resultado con acceso a la chatarra segura, [i18n ES/EN](docs/ITERACION_23_KDR_I18N.md), [ritmo de combate](docs/ITERACION_24_PACING.md), [UX móvil y accesibilidad](docs/ITERACION_24_UX.md) y [export limpio con runner de verificación](docs/ITERACION_24_RELEASE.md). Tests: 35 suites headless (1.641 checks) y 3 suites nativas en verde. La demo pública sigue en corte22; estos cambios están en el repositorio y en builds locales.
+
 ## Jugar y compartir
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte22 con refugio visual, inventario ilustrado, mercado y chatarra segura. [Publicación y límites](docs/PUBLICACION_22_ITCH.md) · [Prueba para el equipo](docs/PRUEBA_22_EQUIPO.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.

@@ -1,0 +1,710 @@
+{
+  "name": "web-flujo-es-en-320x568",
+  "prefix": "web",
+  "url": "http://127.0.0.1:18724/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T18:47:29.040Z",
+  "finished_at": "2026-11-11T18:48:13.818Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T18:47:33.870Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T18:47:36.377Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T18:47:36.734Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T18:47:37.444Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T18:47:37.659Z",
+      "type": "shot",
+      "name": "es-320x568-00-hub",
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T18:47:38.141Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T18:47:38.761Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T18:47:38.953Z",
+      "type": "shot",
+      "name": "es-320x568-01-heroes",
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T18:47:39.341Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T18:47:39.947Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 10,
+      "at": "2026-11-11T18:47:40.124Z",
+      "type": "shot",
+      "name": "es-320x568-02-armory",
+      "ok": true
+    },
+    {
+      "index": 11,
+      "at": "2026-11-11T18:47:40.453Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 12,
+      "at": "2026-11-11T18:47:41.056Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 13,
+      "at": "2026-11-11T18:47:41.198Z",
+      "type": "shot",
+      "name": "es-320x568-03-codex",
+      "ok": true
+    },
+    {
+      "index": 14,
+      "at": "2026-11-11T18:47:41.506Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 15,
+      "at": "2026-11-11T18:47:42.112Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 16,
+      "at": "2026-11-11T18:47:42.298Z",
+      "type": "shot",
+      "name": "es-320x568-04-tree",
+      "ok": true
+    },
+    {
+      "index": 17,
+      "at": "2026-11-11T18:47:42.681Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 18,
+      "at": "2026-11-11T18:47:43.286Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 19,
+      "at": "2026-11-11T18:47:43.445Z",
+      "type": "shot",
+      "name": "es-320x568-05-defense",
+      "ok": true
+    },
+    {
+      "index": 20,
+      "at": "2026-11-11T18:47:43.473Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 21,
+      "at": "2026-11-11T18:47:44.182Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 22,
+      "at": "2026-11-11T18:47:44.372Z",
+      "type": "shot",
+      "name": "es-320x568-06-settings",
+      "ok": true
+    },
+    {
+      "index": 23,
+      "at": "2026-11-11T18:47:44.707Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 24,
+      "at": "2026-11-11T18:47:45.620Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 25,
+      "at": "2026-11-11T18:47:45.794Z",
+      "type": "shot",
+      "name": "en-320x568-07-hub",
+      "ok": true
+    },
+    {
+      "index": 26,
+      "at": "2026-11-11T18:47:46.134Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 27,
+      "at": "2026-11-11T18:47:46.746Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 28,
+      "at": "2026-11-11T18:47:46.914Z",
+      "type": "shot",
+      "name": "en-320x568-08-heroes",
+      "ok": true
+    },
+    {
+      "index": 29,
+      "at": "2026-11-11T18:47:47.275Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 30,
+      "at": "2026-11-11T18:47:47.890Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 31,
+      "at": "2026-11-11T18:47:48.075Z",
+      "type": "shot",
+      "name": "en-320x568-09-armory",
+      "ok": true
+    },
+    {
+      "index": 32,
+      "at": "2026-11-11T18:47:48.442Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 33,
+      "at": "2026-11-11T18:47:49.051Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 34,
+      "at": "2026-11-11T18:47:49.215Z",
+      "type": "shot",
+      "name": "en-320x568-10-codex",
+      "ok": true
+    },
+    {
+      "index": 35,
+      "at": "2026-11-11T18:47:49.586Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 36,
+      "at": "2026-11-11T18:47:50.195Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 37,
+      "at": "2026-11-11T18:47:50.365Z",
+      "type": "shot",
+      "name": "en-320x568-11-tree",
+      "ok": true
+    },
+    {
+      "index": 38,
+      "at": "2026-11-11T18:47:50.842Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 39,
+      "at": "2026-11-11T18:47:51.443Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 40,
+      "at": "2026-11-11T18:47:51.624Z",
+      "type": "shot",
+      "name": "en-320x568-12-defense",
+      "ok": true
+    },
+    {
+      "index": 41,
+      "at": "2026-11-11T18:47:52.088Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 42,
+      "at": "2026-11-11T18:47:55.592Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 43,
+      "at": "2026-11-11T18:47:55.808Z",
+      "type": "shot",
+      "name": "en-320x568-13-battle",
+      "ok": true
+    },
+    {
+      "index": 44,
+      "at": "2026-11-11T18:47:55.820Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 45,
+      "at": "2026-11-11T18:47:56.829Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 46,
+      "at": "2026-11-11T18:47:57.024Z",
+      "type": "shot",
+      "name": "en-320x568-14-pause",
+      "ok": true
+    },
+    {
+      "index": 47,
+      "at": "2026-11-11T18:47:57.071Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 48,
+      "at": "2026-11-11T18:47:58.289Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 49,
+      "at": "2026-11-11T18:47:58.534Z",
+      "type": "shot",
+      "name": "en-320x568-15-battle-resumed",
+      "ok": true
+    },
+    {
+      "index": 50,
+      "at": "2026-11-11T18:48:06.396Z",
+      "type": "wait_pixel",
+      "name": null,
+      "ok": true,
+      "matched": true,
+      "pixel": [
+        [
+          23,
+          36,
+          29
+        ],
+        [
+          47,
+          39,
+          31
+        ]
+      ]
+    },
+    {
+      "index": 51,
+      "at": "2026-11-11T18:48:06.669Z",
+      "type": "shot",
+      "name": "en-320x568-16-choice-overlay",
+      "ok": true
+    },
+    {
+      "index": 52,
+      "at": "2026-11-11T18:48:07.373Z",
+      "label": "s-r0",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 53,
+      "at": "2026-11-11T18:48:07.666Z",
+      "label": "s-r0",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": true,
+      "pixel": [
+        [
+          23,
+          36,
+          29
+        ],
+        [
+          47,
+          39,
+          31
+        ]
+      ]
+    },
+    {
+      "index": 54,
+      "at": "2026-11-11T18:48:08.378Z",
+      "label": "s-r1",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 55,
+      "at": "2026-11-11T18:48:08.597Z",
+      "label": "s-r1",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": false,
+      "pixel": [
+        [
+          142,
+          136,
+          55
+        ],
+        [
+          203,
+          177,
+          135
+        ]
+      ]
+    },
+    {
+      "index": 56,
+      "at": "2026-11-11T18:48:09.310Z",
+      "label": "s-r2",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 57,
+      "at": "2026-11-11T18:48:09.558Z",
+      "label": "s-r2",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": false,
+      "pixel": [
+        [
+          143,
+          137,
+          56
+        ],
+        [
+          203,
+          176,
+          135
+        ]
+      ]
+    },
+    {
+      "index": 58,
+      "at": "2026-11-11T18:48:10.265Z",
+      "label": "s-r3",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 59,
+      "at": "2026-11-11T18:48:10.512Z",
+      "label": "s-r3",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": false,
+      "pixel": [
+        [
+          143,
+          137,
+          56
+        ],
+        [
+          203,
+          176,
+          135
+        ]
+      ]
+    },
+    {
+      "index": 60,
+      "at": "2026-11-11T18:48:11.225Z",
+      "label": "s-r4",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 61,
+      "at": "2026-11-11T18:48:11.472Z",
+      "label": "s-r4",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": false,
+      "pixel": [
+        [
+          143,
+          137,
+          56
+        ],
+        [
+          203,
+          177,
+          135
+        ]
+      ]
+    },
+    {
+      "index": 62,
+      "at": "2026-11-11T18:48:12.179Z",
+      "label": "s-r5",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 63,
+      "at": "2026-11-11T18:48:12.421Z",
+      "label": "s-r5",
+      "type": "click_if_pixel",
+      "name": null,
+      "ok": true,
+      "matched": false,
+      "pixel": [
+        [
+          143,
+          137,
+          56
+        ],
+        [
+          203,
+          177,
+          136
+        ]
+      ]
+    },
+    {
+      "index": 64,
+      "at": "2026-11-11T18:48:12.422Z",
+      "type": "repeat",
+      "name": null,
+      "ok": true,
+      "times": 6
+    },
+    {
+      "index": 65,
+      "at": "2026-11-11T18:48:13.629Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 66,
+      "at": "2026-11-11T18:48:13.818Z",
+      "type": "shot",
+      "name": "en-320x568-17-battle-after-skip",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x14540551a200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x14540551a200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x14540551a200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x14540551a200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [
+    {
+      "url": "http://127.0.0.1:18724/index.pck",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "es-320x568-00-hub",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-00-hub.png"
+    },
+    {
+      "name": "es-320x568-01-heroes",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-01-heroes.png"
+    },
+    {
+      "name": "es-320x568-02-armory",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-02-armory.png"
+    },
+    {
+      "name": "es-320x568-03-codex",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-03-codex.png"
+    },
+    {
+      "name": "es-320x568-04-tree",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-04-tree.png"
+    },
+    {
+      "name": "es-320x568-05-defense",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-05-defense.png"
+    },
+    {
+      "name": "es-320x568-06-settings",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-es-320x568-06-settings.png"
+    },
+    {
+      "name": "en-320x568-07-hub",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-07-hub.png"
+    },
+    {
+      "name": "en-320x568-08-heroes",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-08-heroes.png"
+    },
+    {
+      "name": "en-320x568-09-armory",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-09-armory.png"
+    },
+    {
+      "name": "en-320x568-10-codex",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-10-codex.png"
+    },
+    {
+      "name": "en-320x568-11-tree",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-11-tree.png"
+    },
+    {
+      "name": "en-320x568-12-defense",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-12-defense.png"
+    },
+    {
+      "name": "en-320x568-13-battle",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-13-battle.png"
+    },
+    {
+      "name": "en-320x568-14-pause",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-14-pause.png"
+    },
+    {
+      "name": "en-320x568-15-battle-resumed",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-15-battle-resumed.png"
+    },
+    {
+      "name": "en-320x568-16-choice-overlay",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-16-choice-overlay.png"
+    },
+    {
+      "name": "en-320x568-17-battle-after-skip",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web-en-320x568-17-battle-after-skip.png"
+    }
+  ],
+  "evals": {}
+}

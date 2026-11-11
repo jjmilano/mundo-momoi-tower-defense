@@ -1,0 +1,219 @@
+{
+  "name": "web-reload-persistencia-393x844",
+  "prefix": "web",
+  "url": "http://127.0.0.1:18724/",
+  "viewport": {
+    "width": 393,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T18:47:08.003Z",
+  "finished_at": "2026-11-11T18:47:27.997Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T18:47:12.672Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T18:47:15.186Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T18:47:15.531Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T18:47:16.246Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T18:47:16.550Z",
+      "type": "shot",
+      "name": "es-393x844-00-before-reload",
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T18:47:16.576Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T18:47:17.295Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T18:47:17.699Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T18:47:18.915Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T18:47:19.196Z",
+      "type": "shot",
+      "name": "en-393x844-01-before-reload",
+      "ok": true
+    },
+    {
+      "index": 10,
+      "at": "2026-11-11T18:47:19.335Z",
+      "type": "reload",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 11,
+      "at": "2026-11-11T18:47:23.004Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 12,
+      "at": "2026-11-11T18:47:26.014Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 13,
+      "at": "2026-11-11T18:47:26.364Z",
+      "type": "shot",
+      "name": "en-393x844-02-after-reload",
+      "ok": true
+    },
+    {
+      "index": 14,
+      "at": "2026-11-11T18:47:26.809Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 15,
+      "at": "2026-11-11T18:47:27.624Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 16,
+      "at": "2026-11-11T18:47:27.949Z",
+      "type": "shot",
+      "name": "en-393x844-03-after-reload-defense",
+      "ok": true
+    },
+    {
+      "index": 17,
+      "at": "2026-11-11T18:47:27.997Z",
+      "type": "eval",
+      "name": "canvas",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x27a405ffa200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x27a405ffa200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x27a405ffa200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x27a405ffa200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "seq": 7,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 8,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 9,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [],
+  "screenshots": [
+    {
+      "name": "es-393x844-00-before-reload",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\reload393\\web-es-393x844-00-before-reload.png"
+    },
+    {
+      "name": "en-393x844-01-before-reload",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\reload393\\web-en-393x844-01-before-reload.png"
+    },
+    {
+      "name": "en-393x844-02-after-reload",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\reload393\\web-en-393x844-02-after-reload.png"
+    },
+    {
+      "name": "en-393x844-03-after-reload-defense",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\reload393\\web-en-393x844-03-after-reload-defense.png"
+    }
+  ],
+  "evals": {
+    "canvas": "393x844"
+  }
+}

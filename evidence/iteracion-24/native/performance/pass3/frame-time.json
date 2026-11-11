@@ -1,0 +1,241 @@
+{
+	"date_local": "2026-11-11T16:17:23",
+	"fixture": "solo Brotes agrupados para aislar densidad; posiciones repartidas en cuatro frentes; actores, círculo del árbol, proyectiles y HUD de la ruta real; la densidad agrupada no reproduce la composición/ritmo normal de una oleada",
+	"machine": {
+		"appdata_isolated": true,
+		"display_server": "Windows",
+		"godot": "4.7.2-stable (official)",
+		"max_fps": 0,
+		"os": "Windows",
+		"os_version": "10.0.26220",
+		"processor": "AMD Ryzen 7 5800H with Radeon Graphics",
+		"processor_count": 16,
+		"rendering_method": "gl_compatibility",
+		"user_data_isolated": true,
+		"user_data_scope": "C:/Users/jjmil/Documents/King dies rich KDR/work/iter24/native_final/profile/performance_pass3",
+		"video_adapter": "NVIDIA GeForce RTX 3070 Laptop GPU",
+		"vsync": "disabled",
+		"window_mode": "windowed"
+	},
+	"method": "240 intervalos wall-clock entre RenderingServer.frame_post_draw tras 60 frames de calentamiento; VSync desactivado; ejecución gráfica nativa. El pulso forzado usa _tree_basic_attack (círculo real) y la habilidad se pide por la ruta de Main; se registra lo aceptado.",
+	"problems": [],
+	"rows": [
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 290,
+			"enemies_alive_min": 14,
+			"enemies_requested": 18,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 4,
+			"tree_basic_hits_window": 4,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 14.85,
+			"wall_p50_ms": 6.0,
+			"wall_p95_ms": 10.49,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 291,
+			"enemies_alive_min": 20,
+			"enemies_requested": 25,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 3,
+			"tree_basic_hits_window": 3,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 16.53,
+			"wall_p50_ms": 5.96,
+			"wall_p95_ms": 11.68,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 319,
+			"enemies_alive_min": 34,
+			"enemies_requested": 40,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 3,
+			"tree_basic_hits_window": 3,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 20.07,
+			"wall_p50_ms": 6.3,
+			"wall_p95_ms": 9.99,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 2,
+			"draw_calls_max": 452,
+			"enemies_alive_min": 50,
+			"enemies_requested": 60,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 4,
+			"tree_basic_hits_window": 4,
+			"viewport": [
+				1440,
+				900
+			],
+			"wall_max_ms": 41.1,
+			"wall_p50_ms": 10.71,
+			"wall_p95_ms": 15.66,
+			"window": [
+				1440,
+				900
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 2,
+			"draw_calls_max": 295,
+			"enemies_alive_min": 14,
+			"enemies_requested": 18,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 4,
+			"tree_basic_hits_window": 4,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 14.63,
+			"wall_p50_ms": 6.03,
+			"wall_p95_ms": 10.26,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 287,
+			"enemies_alive_min": 21,
+			"enemies_requested": 25,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 4,
+			"tree_basic_hits_window": 4,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 21.54,
+			"wall_p50_ms": 6.45,
+			"wall_p95_ms": 11.29,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 352,
+			"enemies_alive_min": 31,
+			"enemies_requested": 40,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 4,
+			"tree_basic_hits_window": 4,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 20.68,
+			"wall_p50_ms": 8.2,
+			"wall_p95_ms": 13.52,
+			"window": [
+				393,
+				844
+			]
+		},
+		{
+			"abilities_accepted": [
+				"legacy:sentinel|ability:sentinel:ward"
+			],
+			"abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+			"abilities_used_window": 1,
+			"active_effects_max": 3,
+			"draw_calls_max": 449,
+			"enemies_alive_min": 52,
+			"enemies_requested": 60,
+			"hud_mounted": true,
+			"projectile_effects_max": 1,
+			"sample_count": 240,
+			"tree_basic_attacks_window": 5,
+			"tree_basic_hits_window": 5,
+			"viewport": [
+				393,
+				844
+			],
+			"wall_max_ms": 21.1,
+			"wall_p50_ms": 8.31,
+			"wall_p95_ms": 13.03,
+			"window": [
+				393,
+				844
+			]
+		}
+	],
+	"scope": "Main real + ArenaCamera + BattleView + RunHUD; ventana nativa en esta PC; no navegador, teléfono ni prueba de diversión"
+}

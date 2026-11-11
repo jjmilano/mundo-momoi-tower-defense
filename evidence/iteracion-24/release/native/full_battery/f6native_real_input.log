@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.97 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+INPUT_CASE | start=legacy:archer target=legacy:mage viewport_point=(140.5, 797.0)
+RESULT | PASS | real viewport portrait input

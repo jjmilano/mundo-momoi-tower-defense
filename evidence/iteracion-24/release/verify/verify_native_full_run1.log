@@ -1,0 +1,46 @@
+Repo: C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi
+Godot: C:\Users\jjmil\AppData\Local\CodexTools\Godot\Godot_v4.7.2-stable_win64_console.exe
+Suites headless: 35
+[1/35] PASS | iteration_23_i18n | exit=0 | 3.4s
+[2/35] PASS | iteration_23_i18n_content | exit=0 | 0.6s
+[3/35] PASS | iteration_23_i18n_ui | exit=0 | 3.0s
+[4/35] PASS | iteration_23_hub | exit=0 | 6.5s
+[5/35] PASS | iteration_23_settings | exit=0 | 3.1s
+[6/35] PASS | iteration_23_loot | exit=0 | 1.1s
+[7/35] PASS | iteration_23_affinity | exit=0 | 9.3s
+[8/35] PASS | iteration_23_balance_data | exit=0 | 0.5s
+[9/35] PASS | iteration_23_contract | exit=0 | 3.4s
+[10/35] PASS | iteration_23_pressure | exit=0 | 74.2s
+[11/35] PASS | iteration_22_economy | exit=0 | 0.8s
+[12/35] PASS | iteration_16_save_safety | exit=0 | 0.8s
+[13/35] PASS | iteration_20_combat | exit=0 | 2.8s
+[14/35] PASS | iteration_20_horde | exit=0 | 2.0s
+[15/35] PASS | iteration_18_paladin_defender_route | exit=0 | 3.1s
+[16/35] PASS | iteration_18_paladin_rebuff | exit=0 | 2.0s
+[17/35] PASS | iteration_16_combat_runtime | exit=0 | 2.8s
+[18/35] PASS | iteration_16_evolution | exit=0 | 0.4s
+[19/35] PASS | iteration_16_hud_flow | exit=0 | 0.8s
+[20/35] PASS | iteration_16_tree_progress | exit=0 | 0.7s
+[21/35] PASS | iteration_17_audio | exit=0 | 0.8s
+[22/35] PASS | iteration_17_boss_lock | exit=0 | 2.0s
+[23/35] PASS | iteration_17_builds | exit=0 | 1.5s
+[24/35] PASS | iteration_17_choice_cue | exit=0 | 0.6s
+[25/35] PASS | iteration_17_control | exit=0 | 2.4s
+[26/35] PASS | iteration_17_director | exit=0 | 2.2s
+[27/35] PASS | iteration_17_enemies | exit=0 | 2.3s
+[28/35] PASS | iteration_19_damage_summary | exit=0 | 1.3s
+[29/35] PASS | iteration_16_forge | exit=0 | 0.5s
+[30/35] PASS | iteration_16_item_inventory | exit=0 | 0.5s
+[31/35] PASS | iteration_16_equipment_combat | exit=0 | 1.8s
+[32/35] PASS | iteration_17_armory | exit=0 | 2.2s
+[33/35] PASS | iteration_17_economy | exit=0 | 0.8s
+[34/35] PASS | iteration_21_refuge | exit=0 | 8.9s
+[35/35] PASS | iteration_22_refuge | exit=0 | 7.0s
+--- nativas (ventana/render real) ---
+NATIVE PASS | hud | exit=0
+NATIVE PASS | real_input | exit=0
+NATIVE PASS | performance | exit=0
+SUMMARY: C:\Users\jjmil\Documents\King dies rich KDR\work\iter24\release\verify_native_full\summary.json
+HEADLESS 35/35 PASS | checks=1641
+NATIVE 3/3 PASS
+RESULT | PASS | verify all (35 suites)

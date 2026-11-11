@@ -1,0 +1,451 @@
+{
+  "generated_at": "2026-11-11T18:52:39.196731+00:00",
+  "build": {
+    "dir": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter24",
+    "manifest_sha256": "56f402e83e4e86fd828153df7e7a290bf0f8946fd39cff0cae95d501eaa30d5c",
+    "manifest": {
+      "generated_at": "2026-11-11T14:53:26-03:00",
+      "commit": "a7d2fe4215fa7722383cf14fe024af5e5bd1cd24",
+      "commit_subject": "docs: record iteration 23 F6 localization, QA and native evidence",
+      "branch": "codex/iter24-mejoras",
+      "tracked_dirty_count": 32,
+      "godot": {
+        "exe": "C:\\Users\\jjmil\\AppData\\Local\\CodexTools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+        "sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+        "version": "Godot Engine v4.7.2.stable.official.ed1daf0bf"
+      }
+    },
+    "files": [
+      {
+        "name": "index.apple-touch-icon.png",
+        "bytes": 11944,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+      },
+      {
+        "name": "index.audio.position.worklet.js",
+        "bytes": 2973,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+      },
+      {
+        "name": "index.audio.worklet.js",
+        "bytes": 7298,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+      },
+      {
+        "name": "index.html",
+        "bytes": 5968,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "126da97362950ca718cb3095ca81e0e84b96bde288edb599eb67346aace09022"
+      },
+      {
+        "name": "index.icon.png",
+        "bytes": 5700,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+      },
+      {
+        "name": "index.js",
+        "bytes": 279815,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+      },
+      {
+        "name": "index.pck",
+        "bytes": 26643364,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "449d8fb499cd0094092482a95a127ccc89b477e1d48b1af38963a3ad020d454d"
+      },
+      {
+        "name": "index.png",
+        "bytes": 21443,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+      },
+      {
+        "name": "index.wasm",
+        "bytes": 39514754,
+        "mtime": "2026-11-11T14:53:24",
+        "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+      }
+    ],
+    "total_bytes": 66493259
+  },
+  "note": "QA web W3 iteracion 24: build 2026-11-11 14:53 (commit a7d2fe4), ES/EN + combate/pausa/resultado/refugio + recarga; headless Chromium 1248 (SwiftShader).",
+  "summary": {
+    "scenarios": 5,
+    "scenarios_ok": 5,
+    "scenarios_with_errors": 1,
+    "blocking_console_errors": 0,
+    "request_failures": 1
+  },
+  "coverage": {
+    "es": {
+      "1440x900": [
+        "00-hub",
+        "01-heroes",
+        "02-armory",
+        "03-codex",
+        "04-tree",
+        "05-defense",
+        "06-settings"
+      ],
+      "320x568": [
+        "00-hub",
+        "01-heroes",
+        "02-armory",
+        "03-codex",
+        "04-tree",
+        "05-defense",
+        "06-settings"
+      ],
+      "393x844": [
+        "00-before-reload",
+        "00-hub",
+        "01-heroes",
+        "02-armory",
+        "03-codex",
+        "04-tree",
+        "05-defense",
+        "06-settings"
+      ],
+      "844x393": [
+        "00-hub",
+        "01-heroes",
+        "02-armory",
+        "03-codex",
+        "04-tree",
+        "05-defense",
+        "06-settings"
+      ]
+    },
+    "en": {
+      "1440x900": [
+        "07-hub",
+        "08-heroes",
+        "09-armory",
+        "10-codex",
+        "11-tree",
+        "12-defense",
+        "13-battle",
+        "14-pause",
+        "15-battle-resumed",
+        "16-choice-overlay",
+        "17-battle-after-skip"
+      ],
+      "320x568": [
+        "07-hub",
+        "08-heroes",
+        "09-armory",
+        "10-codex",
+        "11-tree",
+        "12-defense",
+        "13-battle",
+        "14-pause",
+        "15-battle-resumed",
+        "16-choice-overlay",
+        "17-battle-after-skip"
+      ],
+      "393x844": [
+        "01-before-reload",
+        "02-after-reload",
+        "03-after-reload-defense",
+        "07-hub",
+        "08-heroes",
+        "09-armory",
+        "10-codex",
+        "11-tree",
+        "12-defense",
+        "13-battle",
+        "14-pause",
+        "15-battle-resumed",
+        "16-after-combat",
+        "17-result",
+        "18-hub-after-result"
+      ],
+      "844x393": [
+        "07-hub",
+        "08-heroes",
+        "09-armory",
+        "10-codex",
+        "11-tree",
+        "12-defense",
+        "13-battle",
+        "14-pause",
+        "15-battle-resumed",
+        "16-choice-overlay",
+        "17-battle-after-skip"
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "report": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow1440\\web.report.json",
+      "name": "web-flujo-es-en-1440x900",
+      "prefix": "web",
+      "url": "http://127.0.0.1:18724/",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "isMobile": false,
+        "hasTouch": false
+      },
+      "started_at": "2026-11-11T18:49:04.122Z",
+      "finished_at": "2026-11-11T18:50:21.178Z",
+      "ok": true,
+      "steps_total": 67,
+      "steps_ok": 67,
+      "steps_failed": [],
+      "screenshots": [
+        "web-es-1440x900-00-hub.png",
+        "web-es-1440x900-01-heroes.png",
+        "web-es-1440x900-02-armory.png",
+        "web-es-1440x900-03-codex.png",
+        "web-es-1440x900-04-tree.png",
+        "web-es-1440x900-05-defense.png",
+        "web-es-1440x900-06-settings.png",
+        "web-en-1440x900-07-hub.png",
+        "web-en-1440x900-08-heroes.png",
+        "web-en-1440x900-09-armory.png",
+        "web-en-1440x900-10-codex.png",
+        "web-en-1440x900-11-tree.png",
+        "web-en-1440x900-12-defense.png",
+        "web-en-1440x900-13-battle.png",
+        "web-en-1440x900-14-pause.png",
+        "web-en-1440x900-15-battle-resumed.png",
+        "web-en-1440x900-16-choice-overlay.png",
+        "web-en-1440x900-17-battle-after-skip.png"
+      ],
+      "evals": {},
+      "errors": []
+    },
+    {
+      "report": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow320\\web.report.json",
+      "name": "web-flujo-es-en-320x568",
+      "prefix": "web",
+      "url": "http://127.0.0.1:18724/",
+      "viewport": {
+        "width": 320,
+        "height": 568,
+        "deviceScaleFactor": 1,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "started_at": "2026-11-11T18:47:29.040Z",
+      "finished_at": "2026-11-11T18:48:13.818Z",
+      "ok": true,
+      "steps_total": 67,
+      "steps_ok": 67,
+      "steps_failed": [],
+      "screenshots": [
+        "web-es-320x568-00-hub.png",
+        "web-es-320x568-01-heroes.png",
+        "web-es-320x568-02-armory.png",
+        "web-es-320x568-03-codex.png",
+        "web-es-320x568-04-tree.png",
+        "web-es-320x568-05-defense.png",
+        "web-es-320x568-06-settings.png",
+        "web-en-320x568-07-hub.png",
+        "web-en-320x568-08-heroes.png",
+        "web-en-320x568-09-armory.png",
+        "web-en-320x568-10-codex.png",
+        "web-en-320x568-11-tree.png",
+        "web-en-320x568-12-defense.png",
+        "web-en-320x568-13-battle.png",
+        "web-en-320x568-14-pause.png",
+        "web-en-320x568-15-battle-resumed.png",
+        "web-en-320x568-16-choice-overlay.png",
+        "web-en-320x568-17-battle-after-skip.png"
+      ],
+      "evals": {},
+      "errors": [
+        {
+          "kind": "requestfailed",
+          "url": "http://127.0.0.1:18724/index.pck",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "report": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow393\\web.report.json",
+      "name": "web-flujo-completo-es-en-393x844",
+      "prefix": "web",
+      "url": "http://127.0.0.1:18724/",
+      "viewport": {
+        "width": 393,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "started_at": "2026-11-11T18:29:44.707Z",
+      "finished_at": "2026-11-11T18:46:40.572Z",
+      "ok": true,
+      "steps_total": 1349,
+      "steps_ok": 1349,
+      "steps_failed": [],
+      "screenshots": [
+        "web-es-393x844-00-hub.png",
+        "web-es-393x844-01-heroes.png",
+        "web-es-393x844-02-armory.png",
+        "web-es-393x844-03-codex.png",
+        "web-es-393x844-04-tree.png",
+        "web-es-393x844-05-defense.png",
+        "web-es-393x844-06-settings.png",
+        "web-en-393x844-07-hub.png",
+        "web-en-393x844-08-heroes.png",
+        "web-en-393x844-09-armory.png",
+        "web-en-393x844-10-codex.png",
+        "web-en-393x844-11-tree.png",
+        "web-en-393x844-12-defense.png",
+        "web-en-393x844-13-battle.png",
+        "web-en-393x844-14-pause.png",
+        "web-en-393x844-15-battle-resumed.png",
+        "web-en-393x844-16-after-combat.png",
+        "web-en-393x844-17-result.png",
+        "web-en-393x844-18-hub-after-result.png"
+      ],
+      "evals": {},
+      "errors": []
+    },
+    {
+      "report": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\flow844\\web.report.json",
+      "name": "web-flujo-es-en-844x393",
+      "prefix": "web",
+      "url": "http://127.0.0.1:18724/",
+      "viewport": {
+        "width": 844,
+        "height": 393,
+        "deviceScaleFactor": 1,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "started_at": "2026-11-11T18:48:14.608Z",
+      "finished_at": "2026-11-11T18:49:03.081Z",
+      "ok": true,
+      "steps_total": 67,
+      "steps_ok": 67,
+      "steps_failed": [],
+      "screenshots": [
+        "web-es-844x393-00-hub.png",
+        "web-es-844x393-01-heroes.png",
+        "web-es-844x393-02-armory.png",
+        "web-es-844x393-03-codex.png",
+        "web-es-844x393-04-tree.png",
+        "web-es-844x393-05-defense.png",
+        "web-es-844x393-06-settings.png",
+        "web-en-844x393-07-hub.png",
+        "web-en-844x393-08-heroes.png",
+        "web-en-844x393-09-armory.png",
+        "web-en-844x393-10-codex.png",
+        "web-en-844x393-11-tree.png",
+        "web-en-844x393-12-defense.png",
+        "web-en-844x393-13-battle.png",
+        "web-en-844x393-14-pause.png",
+        "web-en-844x393-15-battle-resumed.png",
+        "web-en-844x393-16-choice-overlay.png",
+        "web-en-844x393-17-battle-after-skip.png"
+      ],
+      "evals": {},
+      "errors": []
+    },
+    {
+      "report": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\web\\reload393\\web.report.json",
+      "name": "web-reload-persistencia-393x844",
+      "prefix": "web",
+      "url": "http://127.0.0.1:18724/",
+      "viewport": {
+        "width": 393,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "isMobile": true,
+        "hasTouch": true
+      },
+      "started_at": "2026-11-11T18:47:08.003Z",
+      "finished_at": "2026-11-11T18:47:27.997Z",
+      "ok": true,
+      "steps_total": 18,
+      "steps_ok": 18,
+      "steps_failed": [],
+      "screenshots": [
+        "web-es-393x844-00-before-reload.png",
+        "web-en-393x844-01-before-reload.png",
+        "web-en-393x844-02-after-reload.png",
+        "web-en-393x844-03-after-reload-defense.png"
+      ],
+      "evals": {
+        "canvas": "393x844"
+      },
+      "errors": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "W3-01",
+      "severity": "media",
+      "title": "Glifos «→» (U+2192) se dibujan como caja de glifo faltante (tofu) en el build web",
+      "kind": "renderizado de fuentes (solo web)",
+      "status": "abierto, reportado; no se corrigió por scope",
+      "evidence": [
+        "es/393x844/web-es-393x844-05-defense.png",
+        "en/393x844/web-en-393x844-05-defense.png",
+        "hallazgos/tofu-tip-es.png",
+        "hallazgos/tofu-tip-en.png"
+      ],
+      "detail": "En el tip del refugio y en textos localizados, la flecha U+2192 aparece como «▯» en ES y EN. En la evidencia nativa de ux (evidence/iteracion-24/ux) la misma flecha se ve correcta, por lo que es específico del export web.",
+      "cause": "AtkinsonHyperlegible-Regular.ttf no incluye U+2192 y el export web no tiene fallback a fuentes del sistema (en nativo el fallback del SO cubre el glifo). Los literales están en scripts/refuge_ui.gd (8 ocurrencias; tip en línea 3386) y data/locale/ui_en.json (10), más 1 en scripts/main.gd.",
+      "suggestion": "Reemplazar «→» por un glifo incluido en la fuente (p. ej. «›») en esos literales/traducciones, o registrar una fuente con fallback en el theme. Requiere tocar refuge_ui.gd/main.gd/ui_en.json, fuera del write scope de W3.",
+      "repro": "Abrir el build web, descartar el tip y observar la línea «Armería → Equipo → Chatarra segura»; alternativamente en Ajustes → idioma EN y mirar «Armory → Gear → Safe scrap»."
+    },
+    {
+      "id": "W3-02",
+      "severity": "info",
+      "title": "El panel «ELEGÍ UNA MEJORA» congela el combate y bloquea la automatización",
+      "kind": "diseño intencional / herramienta de QA",
+      "status": "mitigado en el harness",
+      "detail": "El overlay sube cada nivel y pausa el combate hasta elegir u omitir; un test que solo espere no avanza. El harness lo detecta por píxeles y hace clic en «Omitir mejora» (coordenadas por viewport), lo que permitió llegar hasta la pantalla de resultado.",
+      "evidence": [
+        "en/393x844/web-en-393x844-16-after-combat.png",
+        "en/320x568/web-en-320x568-16-choice-overlay.png",
+        "en/844x393/web-en-844x393-16-choice-overlay.png",
+        "en/1440x900/web-en-1440x900-16-choice-overlay.png"
+      ]
+    },
+    {
+      "id": "W3-03",
+      "severity": "info",
+      "title": "Build probado es el de 14:53 (commit a7d2fe4), previo a W6 y a retoques de ui_en.json",
+      "kind": "alcance de la evidencia",
+      "status": "informado al Lead",
+      "detail": "El export web bajo prueba no incluye battle_view.gd de W6 (15:01) ni los últimos retoques de datos de idioma (ui_en.json 15:03). Los resultados valen para el flujo y la UI web; el Lead recompilará el build final y hará el smoke de cierre."
+    },
+    {
+      "id": "W3-04",
+      "severity": "baja",
+      "title": "El overlay de mejora muestra textos sin traducir en EN",
+      "kind": "i18n (cobertura de localización)",
+      "status": "abierto, reportado; dueño natural W1",
+      "evidence": [
+        "en/320x568/web-en-320x568-16-choice-overlay.png",
+        "en/844x393/web-en-844x393-16-choice-overlay.png",
+        "en/1440x900/web-en-1440x900-16-choice-overlay.png"
+      ],
+      "detail": "Con idioma EN, el panel de nivel mezcla inglés y español: «NIVEL 2 · ELEGÍ UNA MEJORA», «La defensa está pausada mientras elegís.», «Omitir mejora», «RANGO · 0 a 1/2», «ALCANCE · Solo este guardián». Los nombres/descripciones de cartas sí se traducen. Las cadenas viven en scripts/upgrade_choice_panel.gd (no pasan por L10nScript).",
+      "repro": "Con idioma EN, Defender y esperar el primer nivel; o mirar en/…-16-choice-overlay.png."
+    },
+    {
+      "id": "W3-05",
+      "severity": "info",
+      "title": "Un request de index.pck aparece como ERR_ABORTED en la corrida 320×568",
+      "kind": "red/observación no bloqueante",
+      "status": "no reproducible como fallo funcional",
+      "evidence": [
+        "../reports/flow-320x568-es-en.report.json"
+      ],
+      "detail": "El reporte de 320×568 registra un requestfailure net::ERR_ABORTED sobre index.pck, pero el juego cargó, completó los 67 pasos y no hubo errores de consola ni de página. Se documenta como ruido/aborto de transferencia, no como bloqueante."
+    }
+  ]
+}

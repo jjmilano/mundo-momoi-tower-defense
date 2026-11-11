@@ -1,0 +1,383 @@
+{
+  "task": "task-10 (W2 release/CI) — iteración 24 Mundo Momoi",
+  "generated_at": "2026-11-11T15:04:03-03:00",
+  "repo": {
+    "path": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi",
+    "branch": "codex/iter24-mejoras",
+    "commit": "a7d2fe4215fa7722383cf14fe024af5e5bd1cd24",
+    "commit_subject": "docs: record iteration 23 F6 localization, QA and native evidence",
+    "tracked_dirty_count": 32,
+    "export_presets_sha256": "914fefa70ac2aefb43b90b04c86068a5b8211706af0ece8852909abe2d4c71f4",
+    "baseline_presets_copy": "work/iter24/release/baseline/export_presets.before.cfg"
+  },
+  "godot": {
+    "exe": "C:\\Users\\jjmil\\AppData\\Local\\CodexTools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+    "version": "Godot Engine v4.7.2.stable.official.ed1daf0bf",
+    "note": "El MANIFEST.json generado se corrigió en el campo godot.version al banner completo (el parser original truncaba en v4.7.2.); el resto del manifiesto no se tocó."
+  },
+  "machine": {
+    "os": "Microsoft Windows 11 Home Insider Preview 10.0.26220",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics (16 hilos)",
+    "ram_gb": 31.9,
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, driver 32.0.15.9597",
+    "display_server": "Windows",
+    "rendering_method": "gl_compatibility",
+    "window_mode": "windowed",
+    "session": "interactiva, ventanas nativas"
+  },
+  "isolation": {
+    "export_profile": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\release\\profile_export",
+    "export_templates": "junction a %APPDATA%\\Godot\\export_templates",
+    "native_profiles": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\release\\native\\profile",
+    "verify_profiles": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter24\\release\\verify\\profiles",
+    "real_profile_touched": false
+  },
+  "builds": {
+    "manifest": "exports/iter24/MANIFEST.json",
+    "windows": {
+      "output": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter24\\windows\\MundoMomoi.exe",
+      "bytes": 135911856,
+      "sha256": "709fb3c070a357927403bbbe251480259061ed02a33b861c621766f99e269cca",
+      "exit": 0,
+      "elapsed_sec": 19.4,
+      "baseline_bytes": 140674768,
+      "saved_bytes": 4762912,
+      "saved_pct": 3.39,
+      "forbidden_total": 0.0,
+      "files_removed_vs_baseline": 222,
+      "files_removed_by_extension": {
+        ".json": 194,
+        ".ctex": 4,
+        ".res": 6,
+        ".import": 4,
+        ".remap": 10,
+        ".gdc": 4
+      }
+    },
+    "web": {
+      "dir": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\exports\\iter24\\web",
+      "total_bytes": 66493259.0,
+      "files": [
+        {
+          "name": "index.apple-touch-icon.png",
+          "bytes": 11944,
+          "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+        },
+        {
+          "name": "index.audio.position.worklet.js",
+          "bytes": 2973,
+          "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+        },
+        {
+          "name": "index.audio.worklet.js",
+          "bytes": 7298,
+          "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+        },
+        {
+          "name": "index.html",
+          "bytes": 5968,
+          "sha256": "126da97362950ca718cb3095ca81e0e84b96bde288edb599eb67346aace09022"
+        },
+        {
+          "name": "index.icon.png",
+          "bytes": 5700,
+          "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+        },
+        {
+          "name": "index.js",
+          "bytes": 279815,
+          "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+        },
+        {
+          "name": "index.pck",
+          "bytes": 26643364,
+          "sha256": "449d8fb499cd0094092482a95a127ccc89b477e1d48b1af38963a3ad020d454d"
+        },
+        {
+          "name": "index.png",
+          "bytes": 21443,
+          "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+        },
+        {
+          "name": "index.wasm",
+          "bytes": 39514754,
+          "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+        }
+      ],
+      "forbidden_total": 0.0
+    }
+  },
+  "verify_headless": {
+    "summary": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-24\\release\\verify\\summary_headless.json",
+    "total": 35,
+    "pass": 35,
+    "checks_total": 1641,
+    "elapsed_sum_sec": 159.3,
+    "failures": []
+  },
+  "verify_native_battery": {
+    "summary": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-24\\release\\verify\\summary_headless_plus_native.json",
+    "headless_pass": 35,
+    "native_total": 3,
+    "native_pass": 3,
+    "hud_result_line": "RESULT | PASS | 60 UI20 checks\r",
+    "real_input_result_line": "RESULT | PASS | real viewport portrait input\r"
+  },
+  "native_performance": {
+    "passes": 3,
+    "sample_count": 240,
+    "warmup_frames": 60,
+    "problems": [],
+    "rows_per_pass": [
+      8,
+      8,
+      8
+    ],
+    "date_local": [
+      "2026-11-11T14:55:09",
+      "2026-11-11T14:55:41",
+      "2026-11-11T14:56:14"
+    ],
+    "abilities": [
+      "legacy:sentinel|ability:sentinel:ward"
+    ],
+    "table": [
+      {
+        "viewport": "1440x900",
+        "enemies_requested": 18,
+        "enemies_alive_min": 14,
+        "p50_ms": [
+          6.05,
+          6.05,
+          6.06
+        ],
+        "p95_ms": [
+          8.79,
+          8.71,
+          9.65
+        ],
+        "p95_min": 8.71,
+        "p95_max": 9.65,
+        "max_ms": [
+          15.56,
+          15.19,
+          20.57
+        ],
+        "draw_calls": [
+          298,
+          284,
+          277
+        ]
+      },
+      {
+        "viewport": "1440x900",
+        "enemies_requested": 25,
+        "enemies_alive_min": 20,
+        "p50_ms": [
+          5.99,
+          6.05,
+          6.05
+        ],
+        "p95_ms": [
+          11.44,
+          10.99,
+          9.32
+        ],
+        "p95_min": 9.32,
+        "p95_max": 11.44,
+        "max_ms": [
+          15.28,
+          18.93,
+          16.2
+        ],
+        "draw_calls": [
+          307,
+          307,
+          293
+        ]
+      },
+      {
+        "viewport": "1440x900",
+        "enemies_requested": 40,
+        "enemies_alive_min": 34,
+        "p50_ms": [
+          6.4,
+          6.67,
+          6.51
+        ],
+        "p95_ms": [
+          10.31,
+          10.52,
+          9.41
+        ],
+        "p95_min": 9.41,
+        "p95_max": 10.52,
+        "max_ms": [
+          18.35,
+          20.29,
+          17.48
+        ],
+        "draw_calls": [
+          322,
+          319,
+          322
+        ]
+      },
+      {
+        "viewport": "1440x900",
+        "enemies_requested": 60,
+        "enemies_alive_min": 52,
+        "p50_ms": [
+          8.46,
+          8.51,
+          8.41
+        ],
+        "p95_ms": [
+          13.26,
+          13.7,
+          13.11
+        ],
+        "p95_min": 13.11,
+        "p95_max": 13.7,
+        "max_ms": [
+          21.82,
+          19.8,
+          25.75
+        ],
+        "draw_calls": [
+          452,
+          452,
+          452
+        ]
+      },
+      {
+        "viewport": "393x844",
+        "enemies_requested": 18,
+        "enemies_alive_min": 14,
+        "p50_ms": [
+          6.06,
+          6.05,
+          6.07
+        ],
+        "p95_ms": [
+          7.79,
+          8.85,
+          9.3
+        ],
+        "p95_min": 7.79,
+        "p95_max": 9.3,
+        "max_ms": [
+          14.16,
+          22.2,
+          16.53
+        ],
+        "draw_calls": [
+          295,
+          279,
+          283
+        ]
+      },
+      {
+        "viewport": "393x844",
+        "enemies_requested": 25,
+        "enemies_alive_min": 20,
+        "p50_ms": [
+          6.02,
+          6.1,
+          6.07
+        ],
+        "p95_ms": [
+          10.3,
+          9.91,
+          9.18
+        ],
+        "p95_min": 9.18,
+        "p95_max": 10.3,
+        "max_ms": [
+          15.76,
+          15.33,
+          15.16
+        ],
+        "draw_calls": [
+          288,
+          288,
+          288
+        ]
+      },
+      {
+        "viewport": "393x844",
+        "enemies_requested": 40,
+        "enemies_alive_min": 34,
+        "p50_ms": [
+          6.51,
+          6.87,
+          6.27
+        ],
+        "p95_ms": [
+          9.7,
+          10.36,
+          9.22
+        ],
+        "p95_min": 9.22,
+        "p95_max": 10.36,
+        "max_ms": [
+          18.23,
+          17.28,
+          17.02
+        ],
+        "draw_calls": [
+          319,
+          319,
+          319
+        ]
+      },
+      {
+        "viewport": "393x844",
+        "enemies_requested": 60,
+        "enemies_alive_min": 52,
+        "p50_ms": [
+          8.95,
+          8.42,
+          8.23
+        ],
+        "p95_ms": [
+          13.96,
+          12.99,
+          12.77
+        ],
+        "p95_min": 12.77,
+        "p95_max": 13.96,
+        "max_ms": [
+          24.62,
+          27.28,
+          21.52
+        ],
+        "draw_calls": [
+          445,
+          449,
+          449
+        ]
+      }
+    ],
+    "evidence": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-24\\release\\native\\performance"
+  },
+  "native_hud": {
+    "result_line": "RESULT | PASS | 60 UI20 checks\r",
+    "checks": 60,
+    "evidence": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi\\evidence\\iteracion-24\\release\\native\\hud"
+  },
+  "native_real_input": {
+    "result_line": "RESULT | PASS | real viewport portrait input\r",
+    "evidence": "(la suite no genera archivos)"
+  },
+  "doc": "docs/ITERACION_24_RELEASE.md",
+  "status": "work/iter24/release_STATUS.json",
+  "limitations": [
+    "El ahorro del build Windows es 4,76 MB (3,39%), no los >=20 MB asumidos: de 81,6 MB de tmp/ solo 4,76 MB eran recursos empaquetables; el resto no entraba con export_filter=all_resources.",
+    "Las 3 pasadas de performance son de esta notebook (RTX 3070 Laptop, gl_compatibility) en ventana nativa; no certifican móvil, navegador ni diversión.",
+    "El build Web no se probó en navegador en esta tarea (lo consume web-qa); requiere servidor HTTP, no file://.",
+    "Los builds intermedios no son el entregable: el Lead hace el rebuild final tras integrar los frentes.",
+    "Mediciones tomadas con el repo en HEAD a7d2fe4; los .import modificados preexistentes y los cambios de otros frentes no se tocaron."
+  ]
+}
