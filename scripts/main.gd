@@ -3,6 +3,7 @@ extends Control
 
 const ProfileStore = preload("res://scripts/profile_store.gd")
 const L10nScript = preload("res://scripts/l10n.gd")
+const CombatOnboardingScript = preload("res://scripts/combat_onboarding.gd")
 const INK: Color = Color("f2ecd9")
 const MUTED: Color = Color("c2b59b")
 const MINT: Color = Color("8fb69c")
@@ -58,6 +59,8 @@ var loot_skip_button: Button
 var shown_loot_id: int = -1
 var run_hud: Control
 var run_choice_panel: Control
+var combat_onboarding: Control
+var combat_onboarding_suppressed: bool = false
 var run_pause_overlay: Control
 var run_pause_sound_button: Button
 var run_pause_motion_button: Button
@@ -472,6 +475,7 @@ func _clear_screen() -> void:
 		child.queue_free()
 	battle = null
 	hub_world = null
+	combat_onboarding = null
 	main_skill_buttons.clear()
 	main_skill_labels.clear()
 	main_skill_meters.clear()
@@ -956,6 +960,7 @@ func start_run() -> void:
 	run_upgrade_event_keys.clear()
 	run_progression_summary.clear()
 	run_choice_announced_id = ""
+	combat_onboarding_suppressed = false
 	var seed_option: Dictionary = _command_line_seed_option()
 	var capture_mode: bool = "--capture" in OS.get_cmdline_user_args()
 	run_seed = int(seed_option.get("value", 42)) if bool(seed_option.get("provided", false)) or capture_mode else randi()
@@ -1012,6 +1017,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
 	_install_run_progression_ui(stage)
+	_install_combat_onboarding(stage)
 	_sync_run_selected_guardian()
 	if not reuse:
 		battle.start_battle()
@@ -1082,6 +1088,29 @@ func _install_run_progression_ui(stage: Control) -> void:
 	run_choice_panel.connect("skip", _skip_run_choice)
 	run_choice_panel.call("update_choice", {}, {"roster_instances": selected_roster, "unit_defs": unit_info})
 	_build_run_pause_overlay(stage)
+
+
+func _install_combat_onboarding(stage: Control) -> void:
+	combat_onboarding = null
+	if combat_onboarding_suppressed:
+		return
+	if not CombatOnboardingScript.should_show(expedition):
+		return
+	combat_onboarding = CombatOnboardingScript.new() as Control
+	combat_onboarding.name = "CombatOnboarding"
+	combat_onboarding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	combat_onboarding.call("set_bottom_reserve", CombatOnboardingScript.BOTTOM_RESERVE)
+	if is_instance_valid(viewport_adapter) and viewport_adapter.has_method("safe_insets"):
+		combat_onboarding.call("set_safe_insets", viewport_adapter.safe_insets())
+	stage.add_child(combat_onboarding)
+	combat_onboarding.connect("dismissed", _on_combat_onboarding_dismissed)
+
+
+func _on_combat_onboarding_dismissed() -> void:
+	combat_onboarding_suppressed = true
+	combat_onboarding = null
+	if is_instance_valid(expedition) and expedition.has_method("set_hub_hint"):
+		expedition.set_hub_hint(CombatOnboardingScript.HINT_KEY, true)
 
 
 func _build_run_pause_overlay(stage: Control) -> void:

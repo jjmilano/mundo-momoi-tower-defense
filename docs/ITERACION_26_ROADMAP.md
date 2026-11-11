@@ -35,7 +35,7 @@ commit por rutas explícitas, push de la rama, checkbox. Bloqueo real → `BLOQU
       (subida 9→10→11→12 con XP inyectada, tope en 12, oferta válida por nivel). Doc
       `docs/ITERACION_26_NIVELES.md`.
 
-- [ ] **R11 · Onboarding del primer combate.** Secuencia guiada de 3 pasos la primera vez que se
+- [x] **R11 · Onboarding del primer combate.** Secuencia guiada de 3 pasos la primera vez que se
       pulsa Defender (nunca jugado): apuntar con ratón/dedo, los guardianes atacan solos, pausa
       con Esc/menú. No bloquea el combate, se descarta con «Entendido» y se persiste en
       `hub.settings`/`hints` para no repetirse; textos ES/EN en catálogo y lint actualizado.

@@ -28,6 +28,7 @@ const SCANNED_SCRIPTS: Array[String] = [
 	"res://scripts/run_hud.gd",
 	"res://scripts/battle_view.gd",
 	"res://scripts/upgrade_choice_panel.gd",
+	"res://scripts/combat_onboarding.gd",
 ]
 
 ## Constructores/funciones cuyo primer argumento de texto se pinta tal cual.
