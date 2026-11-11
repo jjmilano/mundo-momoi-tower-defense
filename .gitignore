@@ -5,6 +5,7 @@ sites/
 .codex-remote-attachments/
 docs/media/*.import
 evidence/**/*.import
+output/**/*.import
 *.tmp
 *.bak
 .DS_Store

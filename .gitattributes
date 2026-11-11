@@ -1,4 +1,6 @@
 * text=auto
+# Godot reescribe los .import en LF; sin conversion para que el arbol quede estable.
+*.import -text
 *.gd text eol=lf
 *.tscn text eol=lf
 *.godot text eol=lf
