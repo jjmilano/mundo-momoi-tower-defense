@@ -58,6 +58,13 @@ const MANUAL_PROJECTILE_RADIUS: float = 7.0
 const MANUAL_MELEE_HALF_ANGLE: float = 0.62
 const TREE_COMMAND_PROFILE_ID: String = "tree_command_20"
 const TREE_COMMAND_PROFILE_PATH: String = "res://data/tree_command_20.json"
+## W5 (iteración 24): ritmo de llegada de la horda continua. Las unidades de un mismo
+## evento entran escalonadas desde el borde del claro para sostener la presión sin
+## alterar daño, vida ni velocidad de los enemigos.
+const PACING_STAGGER_INTERVAL_S: float = 1.1
+const PACING_STAGGER_MAX_S: float = 12.0
+const PACING_MAX_SPAWN_DISTANCE: float = 560.0
+const PACING_BASE_SPAWN_DISTANCE: float = 315.0
 const PERFECT_WARD_WINDOW: float = 0.8
 const GUARDIAN_STATES: Array[String] = ["GUARD", "ACQUIRE", "APPROACH", "ENGAGE", "STALLED", "RETURN", "GUARD_BROKEN"]
 const GUARDIAN_TARGET_LOCK: float = 0.6
@@ -113,6 +120,8 @@ var guardian_block_ids: Array = []
 var mobile_defenders: bool = false
 var manual_tree_control: bool = false
 var controlled_guardian_instance_id: String = ""
+## W5: telemetría aditiva de cambios de guardián controlado (solo se agrega al status).
+var guardian_switches: int = 0
 var manual_aim_world_position: Vector2 = CENTER
 var manual_aim_last_direction: Vector2 = Vector2.UP
 var manual_aim_valid: bool = false
@@ -794,6 +803,7 @@ func setup(config: Dictionary) -> void:
 	mobile_defenders = false if manual_tree_control else bool(config.get("mobile_defenders", false))
 	assigned_movement_enabled = false if manual_tree_control else bool(config.get("assigned_movement_enabled", true))
 	controlled_guardian_instance_id = ""
+	guardian_switches = 0
 	manual_aim_world_position = CENTER
 	manual_aim_last_direction = Vector2.UP
 	manual_aim_valid = false
@@ -1204,6 +1214,7 @@ func set_selected_guardian(instance_id: String) -> bool:
 	if not found: return false
 	if controlled_guardian_instance_id == instance_id: return true
 	controlled_guardian_instance_id = instance_id
+	guardian_switches += 1
 	_record_event("guardian_selected" if _is_tree_command_profile() else "manual_guardian_selected", {"roster_instance_id": instance_id})
 	if is_instance_valid(visual) and visual is CanvasItem: visual.queue_redraw()
 	_emit_status()
@@ -1743,7 +1754,7 @@ func _advance_continuous_encounter() -> void:
 			elite_member = _pick_elite_variant_member(run_wave_index, kinds, event_id)
 		for member: int in range(kinds.size()):
 			var enemy_kind: String = str(kinds[member])
-			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "role": role, "elite_variant": member == elite_member, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075}
+			var queued: Dictionary = {"kind": enemy_kind, "sector": int(event.get("sector", 0)), "wave_id": int(event.get("wave_id", run_wave_index)), "event_id": event_id, "role": role, "elite_variant": member == elite_member, "angle_offset": (member - (kinds.size() - 1) * 0.5) * 0.075, "pacing_seq": member}
 			if spawn_queue_overflow_policy != "defer_entire_event" and run_spawn_queue.size() >= spawn_queue_limit and enemy_kind == encounter_boss_id:
 				for queue_index: int in range(run_spawn_queue.size() - 1, -1, -1):
 					if str(run_spawn_queue[queue_index].get("kind", "")) == encounter_boss_id:
@@ -1859,6 +1870,13 @@ func _drain_run_spawn_queue() -> void:
 				continue
 		_spawn_enemy(false, str(entry.get("kind", "sprout")), int(entry.get("sector", 0)), entry_wave, str(entry.get("event_id", "")), bool(entry.get("elite_variant", false)), role)
 		enemies[-1]["angle"] = int(entry.get("sector", 0)) * PI / 2.0 - PI / 2.0 + float(entry.get("angle_offset", 0.0))
+		var pacing_seq: int = int(entry.get("pacing_seq", 0))
+		if pacing_seq > 0:
+			# Llegada escalonada: la unidad espera más lejos del claro y camina hasta el
+			# borde de ataque; conserva hp/daño/velocidad y reparte la presión en el tiempo.
+			var pacing_delay: float = minf(PACING_STAGGER_MAX_S, float(pacing_seq) * PACING_STAGGER_INTERVAL_S)
+			var pacing_speed: float = maxf(1.0, float(enemies[-1].get("speed", 1.0)))
+			enemies[-1]["distance"] = minf(PACING_MAX_SPAWN_DISTANCE, PACING_BASE_SPAWN_DISTANCE + pacing_delay * pacing_speed)
 		spawned += 1
 		spawned_now += 1
 		run_spawn_cooldown = run_spawn_interval
@@ -4202,6 +4220,9 @@ func get_status() -> Dictionary:
 	status["manual_tree_control"] = manual_tree_control
 	status["controlled_guardian_instance_id"] = controlled_guardian_instance_id
 	status["selected_guardian_instance_id"] = controlled_guardian_instance_id
+	status["guardian_switches"] = guardian_switches
+	status["skill_uses"] = skill_uses.duplicate()
+	status["emergency_uses"] = tree_emergency_uses
 	status["manual_aim_world_position"] = manual_aim_world_position
 	status["manual_aim_valid"] = manual_aim_valid
 	status["manual_firing"] = manual_firing

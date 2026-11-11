@@ -1,0 +1,19 @@
+{
+  "name": "probe6-393",
+  "prefix": "probe6-393x844",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "click", "x": 314, "y": 352},
+    {"type": "wait_ms", "ms": 800},
+    {"type": "move", "x": 196, "y": 754},
+    {"type": "wait_ms", "ms": 1200},
+    {"type": "shot", "name": "00-hover-defender"},
+    {"type": "click", "x": 196, "y": 754},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "01-one-sec-after-click"},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "02-four-sec-after-click"}
+  ]
+}

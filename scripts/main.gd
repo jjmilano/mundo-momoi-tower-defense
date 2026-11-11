@@ -1539,7 +1539,7 @@ func _guardian_state_marker(state: String) -> String:
 	match state:
 		"GUARD": return "P"
 		"ACQUIRE": return "?"
-		"APPROACH": return "→"
+		"APPROACH": return "»"
 		"ENGAGE": return "C"
 		"RETURN": return "↩"
 		"STALLED": return "!"
@@ -2468,6 +2468,8 @@ func _show_help() -> void:
 
 func _input(event: InputEvent) -> void:
 	if screen == "hub" and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode != KEY_ESCAPE and not event.is_action_pressed("ui_cancel"):
+			return
 		if is_instance_valid(hub_ui) and hub_ui.has_method("on_back_requested"):
 			if bool(hub_ui.call("on_back_requested")):
 				get_viewport().set_input_as_handled()

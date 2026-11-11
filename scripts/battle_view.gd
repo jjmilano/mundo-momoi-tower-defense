@@ -297,7 +297,7 @@ func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, i
 		draw_arc(rebuff_center, 29.0, 0.0, TAU, 28, Color("f3d68c", 0.28), 1.4, true)
 		draw_arc(rebuff_center, 29.0, -PI * 0.5, -PI * 0.5 + TAU * rebuff_progress, 28, Color("ffe7a1", 0.92), 2.1, true)
 		if float(guardian.get("ward_rebuff_announce_remaining_s", 0.0)) > 0.0:
-			_intent_caption("RECHAZO LISTO", position_now + Vector2(0, -61), Color("ffe7a1"))
+			_intent_caption(L10nScript.t("RECHAZO LISTO"), position_now + Vector2(0, -61), Color("ffe7a1"))
 	match state:
 		"ACQUIRE":
 			draw_arc(icon, 8, -PI * 0.75, PI * 0.75, 12, tint, 2, true)
@@ -888,8 +888,16 @@ func _draw() -> void:
 	_draw_manual_control_overlay()
 	_draw_target_preview()
 
+# L10n: draw_string no pasa por la auto-traducción de Godot; los rótulos
+# visibles se resuelven con L10nScript.t() usando una única fuente por índice.
+func _cardinal_label(index: int) -> String:
+	var names: Array[String] = ["N", "E", "S", "O"]
+	return L10nScript.t(names[index])
+
+func _wall_caption(index: int, alive: bool) -> String:
+	return _cardinal_label(index) + (L10nScript.t(" BRECHA") if not alive else "")
+
 func _draw_sector() -> void:
-	var names := ["N", "E", "S", "O"]
 	var counts: Array = latest_status.get("threats", [0, 0, 0, 0])
 	var priority: Dictionary = latest_status.get("priority_threat", {})
 	for i in range(4):
@@ -901,7 +909,7 @@ func _draw_sector() -> void:
 		draw_circle(p, 19, Color("1b302a", 0.88), true, -1, true)
 		draw_arc(p, 18, 0, TAU, 24, Color(tint, pulse if urgent else 0.64), 2.0 if urgent else 1.2, true)
 		_poly([p + Vector2(0, -7), p + Vector2(5, 0), p + Vector2(0, 7), p + Vector2(-5, 0)], tint.darkened(0.25))
-		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
+		draw_string(ThemeDB.fallback_font, p + Vector2(-5, 5), _cardinal_label(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
 		if count > 0:
 			draw_circle(p + Vector2(0, 23), 9, Color("263d31"), true, -1, true)
 			draw_string(ThemeDB.fallback_font, p + Vector2(-4, 27), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f0e3bd"))
@@ -954,7 +962,7 @@ func _draw_wall(index: int) -> void:
 			draw_rect(Rect2(pillar + Vector2(-8, -12), Vector2(16, 6)), Color("c2c4ab"))
 	if not preview_mode:
 		var marker: Vector2 = (CENTER + Vector2.from_angle(middle) * (WALL_RADIUS - 30)).round()
-		var caption: String = ["N", "E", "S", "O"][index] + (L10nScript.t(" BRECHA") if not alive else "")
+		var caption: String = _wall_caption(index, alive)
 		var tint: Color = Color("e7b08b") if not alive else Color("d5d6ad")
 		draw_string(ThemeDB.fallback_font, marker + Vector2(-8 if alive else -30, 5), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
 
@@ -1359,11 +1367,13 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 		if from_tree.length() < 160.0:
 			var away_from_tree: Vector2 = from_tree.normalized() if from_tree.length() > 0.01 else Vector2.DOWN
 			caption_point = p + away_from_tree * (86.0 if brute else 70.0) + Vector2(0, -6)
-		var caption: String = "CURA" if healer else "GOLPE"
+		var caption: String = L10nScript.t("CURA") if healer else L10nScript.t("GOLPE")
 		if is_boss:
-			caption = str(enemy.get("attack_pattern_name", L10nScript.t("Golpe de raíz"))).to_upper()
+			var pattern_id: String = str(enemy.get("attack_pattern_id", ""))
+			var pattern_name: String = str(enemy.get("attack_pattern_name", L10nScript.t("Golpe de raíz")))
+			caption = L10nScript.content_field("enemies", kind, "attacks", pattern_id, pattern_name).to_upper()
 		elif kind == "elite":
-			caption = "GOLPE DE ÉLITE"
+			caption = L10nScript.t("GOLPE DE ÉLITE")
 		_intent_caption(caption, caption_point, tint)
 
 func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
@@ -1378,6 +1388,7 @@ func _draw_enemy_health(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 			var definitions: Variant = world.get("enemy_defs")
 			var boss_definition: Dictionary = definitions.get(str(enemy.get("kind", "")), {}) if definitions is Dictionary else {}
 			var boss_name: String = str(boss_definition.get("name", "Guardián de la Raíz"))
+			boss_name = L10nScript.content("enemies", str(enemy.get("kind", "")), "name", boss_name)
 			var name_size: int = _readable_font_size(13.0, 11.0)
 			var hp_size: int = _readable_font_size(12.0, 10.0)
 			draw_string(ThemeDB.fallback_font, p + Vector2(-44, y - 18), boss_name, HORIZONTAL_ALIGNMENT_LEFT, 90, name_size, Color("f0e2c1"))

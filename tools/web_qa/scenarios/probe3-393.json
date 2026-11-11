@@ -1,0 +1,30 @@
+{
+  "name": "probe3-393",
+  "prefix": "probe3-393x844",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "shot", "name": "00-hub-es"},
+    {"type": "click", "x": 125, "y": 810},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "01-heroes-es"},
+    {"type": "click", "x": 207, "y": 810},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "02-armory-es"},
+    {"type": "click", "x": 288, "y": 810},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "03-codex-es"},
+    {"type": "click", "x": 369, "y": 810},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "04-growth-es"},
+    {"type": "click", "x": 44, "y": 810},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "05-defense-es"},
+    {"type": "click", "x": 196, "y": 754},
+    {"type": "wait_ms", "ms": 6000},
+    {"type": "shot", "name": "06-battle"},
+    {"type": "wait_ms", "ms": 6000},
+    {"type": "shot", "name": "07-battle-later"}
+  ]
+}

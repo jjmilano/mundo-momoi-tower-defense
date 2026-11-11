@@ -1,0 +1,87 @@
+{
+  "name": "web-flujo-completo-es-en-393x844",
+  "prefix": "web",
+  "viewport": { "width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true },
+  "steps": [
+    { "type": "wait_godot", "timeoutMs": 180000 },
+    { "type": "wait_ms", "ms": 2000 },
+    { "type": "click", "x": 314, "y": 352 },
+    { "type": "wait_ms", "ms": 800 },
+    { "type": "shot", "name": "es-393x844-00-hub" },
+    { "type": "click", "x": 125, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "es-393x844-01-heroes" },
+    { "type": "click", "x": 207, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "es-393x844-02-armory" },
+    { "type": "click", "x": 288, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "es-393x844-03-codex" },
+    { "type": "click", "x": 369, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "es-393x844-04-tree" },
+    { "type": "click", "x": 44, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "es-393x844-05-defense" },
+    { "type": "click", "x": 363, "y": 29 },
+    { "type": "wait_ms", "ms": 800 },
+    { "type": "shot", "name": "es-393x844-06-settings" },
+    { "type": "click", "x": 295, "y": 145 },
+    { "type": "wait_ms", "ms": 900 },
+    { "type": "shot", "name": "en-393x844-07-hub" },
+    { "type": "click", "x": 125, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "en-393x844-08-heroes" },
+    { "type": "click", "x": 207, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "en-393x844-09-armory" },
+    { "type": "click", "x": 288, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "en-393x844-10-codex" },
+    { "type": "click", "x": 369, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "en-393x844-11-tree" },
+    { "type": "click", "x": 44, "y": 810 },
+    { "type": "wait_ms", "ms": 700 },
+    { "type": "shot", "name": "en-393x844-12-defense" },
+    { "type": "click", "x": 196, "y": 725 },
+    { "type": "wait_ms", "ms": 4000 },
+    { "type": "shot", "name": "en-393x844-13-battle" },
+    { "type": "click", "x": 357, "y": 31 },
+    { "type": "wait_ms", "ms": 1200 },
+    { "type": "shot", "name": "en-393x844-14-pause" },
+    { "type": "click", "x": 196, "y": 291 },
+    { "type": "wait_ms", "ms": 1500 },
+    { "type": "shot", "name": "en-393x844-15-battle-resumed" },
+    {
+      "type": "repeat",
+      "label": "c",
+      "times": 16,
+      "steps": [
+        {
+          "type": "repeat",
+          "label": "p",
+          "times": 40,
+          "steps": [
+            { "type": "wait_ms", "ms": 900 },
+            {
+              "type": "click_if_pixel",
+              "checks": [
+                { "x": 10, "y": 400, "color": "#17241d", "tol": 10 },
+                { "x": 196, "y": 500, "color": "#2f271f", "tol": 10 }
+              ],
+              "target": { "x": 196, "y": 779 }
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "shot", "name": "en-393x844-16-after-combat" },
+    {
+      "type": "wait_actions",
+      "file": "C:/Users/jjmil/Documents/King dies rich KDR/work/iter24/web/actions.json",
+      "timeoutMs": 1200000,
+      "pollMs": 1000
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "detect-choice-393",
+  "prefix": "detect-choice-393x844",
+  "viewport": { "width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true },
+  "steps": [
+    { "type": "wait_godot", "timeoutMs": 180000 },
+    { "type": "wait_ms", "ms": 2000 },
+    { "type": "click", "x": 314, "y": 352 },
+    { "type": "wait_ms", "ms": 600 },
+    { "type": "click", "x": 196, "y": 725 },
+    { "type": "wait_ms", "ms": 16000 },
+    {
+      "type": "pixel",
+      "name": "prechoice",
+      "checks": [
+        { "x": 10, "y": 400, "color": "#17241d", "tol": 10 },
+        { "x": 196, "y": 500, "color": "#2f271f", "tol": 10 }
+      ]
+    },
+    {
+      "type": "click_if_pixel",
+      "name": "skip",
+      "checks": [
+        { "x": 10, "y": 400, "color": "#17241d", "tol": 10 },
+        { "x": 196, "y": 500, "color": "#2f271f", "tol": 10 }
+      ],
+      "target": { "x": 196, "y": 779 },
+      "shot": "choice-open"
+    },
+    { "type": "wait_ms", "ms": 4000 },
+    {
+      "type": "pixel",
+      "name": "postchoice",
+      "checks": [
+        { "x": 10, "y": 400, "color": "#17241d", "tol": 10 },
+        { "x": 196, "y": 500, "color": "#2f271f", "tol": 10 }
+      ]
+    },
+    { "type": "shot", "name": "after-skip" }
+  ]
+}

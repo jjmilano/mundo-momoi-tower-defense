@@ -1,0 +1,14 @@
+{
+  "name": "probe-battle-320x568",
+  "prefix": "probe",
+  "viewport": {"width": 320, "height": 568, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot"},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "click", "x": 281, "y": 175},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "click", "x": 160, "y": 449},
+    {"type": "wait_ms", "ms": 15000},
+    {"type": "shot", "name": "battle-choice"}
+  ]
+}

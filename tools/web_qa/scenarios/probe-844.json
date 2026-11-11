@@ -1,0 +1,13 @@
+{
+  "name": "probe-844x393",
+  "prefix": "probe",
+  "viewport": {"width": 844, "height": 393, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot"},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "hub"},
+    {"type": "click", "x": 806, "y": 36},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "settings"}
+  ]
+}

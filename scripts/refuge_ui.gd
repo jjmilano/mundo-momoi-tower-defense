@@ -252,7 +252,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 		var page: String = str(_read("hub_page", "tree"))
 		var panel_width: float = _information_panel_width(viewport.x, page)
 		if page == "tree":
-			_place(outer, 0.0, 0.0, 0.0, 0.0, 110.0, 112.0, 110.0 + panel_width, 470.0)
+			_place(outer, 0.0, 0.0, 0.0, 0.0, 110.0, 112.0, 110.0 + panel_width, 392.0)
 		else:
 			_place(outer, 0.0, 0.0, 0.0, 1.0, 110.0, 96.0, 110.0 + panel_width, -116.0)
 
@@ -580,7 +580,8 @@ func _build_sanctuary_selector() -> void:
 	section.add_child(section_title)
 	_body.add_child(section)
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	var sanctuary_panel_width: float = _information_panel_width(_app.get_viewport_rect().size.x, "tree") if is_instance_valid(_app) else 390.0
+	grid.columns = 2 if sanctuary_panel_width >= 340.0 else 1
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1157,7 +1158,7 @@ func _build_armory_equipment_page() -> void:
 	var slot_id: String = _selected_item_slot(hero_id)
 	var current_id: String = str(expedition.call("equipped_instance_id", hero_id, slot_id))
 	var equipped_locations: Dictionary = _equipped_item_locations(expedition)
-	if not _small_armory_screen() or bool(_app.get_meta("refuge_compact_build_expanded", false)):
+	if not _compact_armory_screen() or bool(_app.get_meta("refuge_compact_build_expanded", false)):
 		_build_armory_slot_select(hero_id, slot_id, expedition, current_id, equipped_locations)
 
 	var filter_mode: String = _armory_filter_mode()
@@ -1181,9 +1182,14 @@ func _build_armory_equipment_page() -> void:
 			selected_id = str(entries[0].get("instance", {}).get("instance_id", ""))
 		_app.set_meta(selected_key, selected_id)
 
-	_build_armory_controls(hero_id, slot_id, filter_mode, sort_mode, entries.size())
+	var selected_compatible: bool = false
+	for entry: Dictionary in entries:
+		if str(entry.get("instance", {}).get("instance_id", "")) == selected_id:
+			selected_compatible = bool(entry.get("compatible", true))
+			break
+	_build_armory_controls(hero_id, slot_id, filter_mode, sort_mode, entries.size(), selected_id, current_id, selected_compatible)
 
-	if not selected_id.is_empty() and not _mobile_sheet:
+	if not selected_id.is_empty() and not _compact_armory_actions():
 		_build_armory_item_inspector(hero_id, slot_id, selected_id, current_id, expedition, equipped_locations)
 
 	if entries.is_empty():
@@ -1197,7 +1203,7 @@ func _build_armory_equipment_page() -> void:
 		_body.add_child(empty_card)
 	else:
 		_build_armory_grid(entries, hero_id, slot_id, selected_id, current_id, equipped_locations)
-	if not selected_id.is_empty() and _mobile_sheet:
+	if not selected_id.is_empty() and _compact_armory_actions():
 		_build_armory_item_inspector(hero_id, slot_id, selected_id, current_id, expedition, equipped_locations)
 		var back: Button = _action_button("Volver a piezas", _reveal_armory_grid, "chip")
 		back.name = "ArmoryBackToItems"
@@ -1643,13 +1649,15 @@ func _toggle_armory_sort() -> void:
 	_refresh_hub()
 
 
-func _build_armory_controls(hero_id: String, slot_id: String, filter_mode: String, sort_mode: String, count: int) -> void:
+func _build_armory_controls(hero_id: String, slot_id: String, filter_mode: String, sort_mode: String, count: int, selected_id: String = "", current_id: String = "", selected_compatible: bool = false) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	_body.add_child(row)
 	var pieces_label: Label = _label(L10nScript.t("Piezas · %d") % count, 12, INK)
 	pieces_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pieces_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pieces_label.clip_text = true
+	pieces_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	pieces_label.tooltip_text = "Piezas disponibles para la ranura elegida."
 	row.add_child(pieces_label)
 	var filter_button: Button = _action_button("Guardián" if filter_mode == "hero" else "Escuadrón", _toggle_armory_filter, "chip_active" if filter_mode == "squad" else "chip")
@@ -1664,6 +1672,22 @@ func _build_armory_controls(hero_id: String, slot_id: String, filter_mode: Strin
 	sort_button.add_theme_font_size_override("font_size", 10)
 	sort_button.tooltip_text = "Reciente usa el orden de adquisición del inventario; Compatible prioriza la clase y el rango."
 	row.add_child(sort_button)
+	if _compact_armory_actions() and not selected_id.is_empty() and (selected_id == current_id or selected_compatible):
+		_build_armory_quick_action(row, hero_id, slot_id, selected_id, current_id)
+
+
+func _build_armory_quick_action(row: HBoxContainer, hero_id: String, slot_id: String, selected_id: String, current_id: String) -> void:
+	var equipped: bool = selected_id == current_id
+	var text: String = L10nScript.t("Retirar") if equipped else L10nScript.t("Equipar")
+	var callback: Callable = _unequip_item.bind(hero_id, slot_id, selected_id) if equipped else _equip_armory_item.bind(hero_id, slot_id, selected_id)
+	var button: Button = _action_button(text, callback, "chip" if equipped else "primary")
+	button.name = "ArmoryQuickAction"
+	button.custom_minimum_size = Vector2(64.0, 44.0)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.add_theme_font_size_override("font_size", 10)
+	button.disabled = _is_read_only()
+	button.tooltip_text = L10nScript.t("Retira la pieza equipada y devuélvela al inventario.") if equipped else L10nScript.t("Equipa la pieza elegida sin desplazarte por el mosaico.")
+	row.add_child(button)
 
 
 func _armory_entries(expedition: Variant, hero_id: String, slot_id: String, filter_mode: String, sort_mode: String) -> Array[Dictionary]:
@@ -2136,7 +2160,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 	heading.add_child(title)
 	heading.add_child(_label("%d/3" % mini(selected_ids.size(), 3), 12, MOSS_DARK))
 	_body.add_child(heading)
-	var hint: Label = _label("3 iguales del mismo rango → 1 de rango superior", 11, MUTED)
+	var hint: Label = _label("3 iguales del mismo rango » 1 de rango superior", 11, MUTED)
 	hint.tooltip_text = "Las tres gemas se consumen al confirmar. El resultado y el costo aparecen antes de aceptar."
 	_body.add_child(hint)
 	var slots: HBoxContainer = HBoxContainer.new()
@@ -2241,7 +2265,7 @@ func _build_gem_fusion_section(expedition: Variant, gems: Array) -> void:
 	var fusion_details: VBoxContainer = VBoxContainer.new()
 	fusion_details.add_theme_constant_override("separation", 0)
 	fusion_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fusion_result_label: Label = _label(L10nScript.t("3 × R%d → %s R%d") % [int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1))], 12, MOSS_DARK)
+	var fusion_result_label: Label = _label(L10nScript.t("3 × R%d » %s R%d") % [int(materials[0].get("rank", 1)), str(result_definition.get("name", "Gema")), int(result_instance.get("rank", 1))], 12, MOSS_DARK)
 	fusion_details.add_child(fusion_result_label)
 	var fusion_effect: Label = _label(_item_effect_text(result_gem.get("effect", {})), 10, MUTED)
 	fusion_effect.clip_text = true
@@ -2276,8 +2300,8 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		var next_level: int = int(upgrade_preview.get("next_level", current_level))
 		var before_text: String = _item_effect_text(upgrade_preview.get("current_effect", {}))
 		var after_text: String = _item_effect_text(upgrade_preview.get("resulting_effect", {}))
-		var item_heading: Label = _label(L10nScript.t("%s · +%d → +%d") % [_visible_item_name(definition), current_level, next_level], 12, INK)
-		item_heading.tooltip_text = "%s · %s → %s" % [_visible_item_name(definition), before_text, after_text]
+		var item_heading: Label = _label(L10nScript.t("%s · +%d » +%d") % [_visible_item_name(definition), current_level, next_level], 12, INK)
+		item_heading.tooltip_text = "%s · %s » %s" % [_visible_item_name(definition), before_text, after_text]
 		_body.add_child(item_heading)
 		var comparison: HBoxContainer = HBoxContainer.new()
 		comparison.add_theme_constant_override("separation", 5)
@@ -2296,7 +2320,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 		before_layout.add_child(before_effect)
 		before_card.add_child(before_layout)
 		comparison.add_child(before_card)
-		comparison.add_child(_label("→", 18, MOSS_DARK))
+		comparison.add_child(_label("»", 18, MOSS_DARK))
 		var after_card: PanelContainer = PanelContainer.new()
 		after_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		after_card.add_theme_stylebox_override("panel", _frame_style(Color("3a3024"), GOLD, 6, 5))
@@ -2395,7 +2419,7 @@ func _build_forge_section(expedition: Variant, instance_id: String, instance: Di
 			reforge_before_layout.add_child(_label(affix_effect, 10, INK))
 			reforge_before.add_child(reforge_before_layout)
 			reforge_comparison.add_child(reforge_before)
-			reforge_comparison.add_child(_label("→", 18, MOSS_DARK))
+			reforge_comparison.add_child(_label("»", 18, MOSS_DARK))
 			var reforge_after: PanelContainer = PanelContainer.new()
 			reforge_after.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			reforge_after.add_theme_stylebox_override("panel", _frame_style(Color("3a3024"), GOLD, 6, 5))
@@ -2436,7 +2460,7 @@ func _new_inventory_transaction_id(kind: String) -> String:
 
 
 func _build_armory_hero_select(hero_id: String) -> void:
-	if _small_armory_screen():
+	if _compact_armory_screen():
 		_build_compact_armory_header(hero_id)
 		return
 	var row: HBoxContainer = HBoxContainer.new()
@@ -2516,6 +2540,18 @@ func _build_armory_hero_select(hero_id: String) -> void:
 
 func _small_armory_screen() -> bool:
 	return _mobile_sheet and is_instance_valid(_app) and _app.get_viewport_rect().size.y < 680.0
+
+
+func _compact_armory_screen() -> bool:
+	# Hoja corta (320x568) o paisaje compacto (844x393): la cabecera del héroe
+	# y las ranuras se pliegan para que el mosaico de piezas entre en el primer frame.
+	return _small_armory_screen() or _compact_landscape
+
+
+func _compact_armory_actions() -> bool:
+	# En cualquier hoja no escritorio la acción principal vive en la fila de
+	# filtros, para que equipar/retirar no exija desplazarse por el mosaico.
+	return _mobile_sheet or _compact_landscape
 
 
 func _build_compact_armory_header(hero_id: String) -> void:
@@ -2925,7 +2961,7 @@ func _select_armory_item(hero_id: String, slot_id: String, instance_id: String) 
 	_app.set_meta("refuge_item_slot_%s" % hero_id, slot_id)
 	_app.set_meta("refuge_item_candidate_%s_%s" % [hero_id, slot_id], instance_id)
 	_app.set_meta("refuge_armory_scroll", _armory_scroll_position())
-	_app.set_meta("refuge_armory_reveal_detail", _mobile_sheet)
+	_app.set_meta("refuge_armory_reveal_detail", _compact_armory_actions())
 	_refresh_hub()
 
 
@@ -3068,7 +3104,7 @@ func _restore_armory_scroll() -> void:
 	var parent: Node = _body.get_parent()
 	if parent is ScrollContainer:
 		parent.set_deferred("scroll_vertical", int(_app.get_meta("refuge_armory_scroll", 0.0)))
-		if _mobile_sheet and bool(_app.get_meta("refuge_armory_reveal_detail", false)):
+		if _compact_armory_actions() and bool(_app.get_meta("refuge_armory_reveal_detail", false)):
 			_app.set_meta("refuge_armory_reveal_detail", false)
 			_reveal_armory_detail.call_deferred()
 
@@ -3215,7 +3251,9 @@ func _action_button(text: String, callback: Callable, kind: String = "quiet") ->
 	button.add_theme_color_override("font_pressed_color", text_color)
 	button.add_theme_color_override("font_focus_color", text_color)
 	button.add_theme_color_override("font_disabled_color", Color("b9b4a5"))
-	button.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, radius, 0))
+	var focus_style: StyleBoxFlat = _frame_style(Color(0, 0, 0, 0), GOLD, radius, 0)
+	focus_style.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus_style)
 	if callback.is_valid():
 		button.pressed.connect(callback)
 	return button
@@ -3345,7 +3383,7 @@ func _build_home_hint() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	panel.add_child(row)
-	var tip: Label = _label("CONSEJO · La dificultad se elige aquí y el botín nuevo se revisa en Armería → Equipo → Chatarra segura.", 10, INK)
+	var tip: Label = _label("CONSEJO · La dificultad se elige aquí y el botín nuevo se revisa en Armería » Equipo » Chatarra segura.", 10, INK)
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tip.custom_minimum_size = Vector2(0.0, 40.0)

@@ -1,0 +1,18 @@
+{
+  "name": "probe4-393",
+  "prefix": "probe4-393x844",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "shot", "name": "00-hub"},
+    {"type": "click", "x": 314, "y": 352},
+    {"type": "wait_ms", "ms": 600},
+    {"type": "shot", "name": "01-tip-dismissed"},
+    {"type": "click", "x": 196, "y": 754},
+    {"type": "wait_ms", "ms": 4000},
+    {"type": "shot", "name": "02-after-defend"},
+    {"type": "wait_ms", "ms": 5000},
+    {"type": "shot", "name": "03-battle-later"}
+  ]
+}

@@ -11,6 +11,7 @@ const GOLD := Color("e1bd76")
 const FOREST := Color("17241d", 0.98)
 const ADDON_LABELS: Dictionary = {"thorn": "Espinas", "frost": "Escarcha"}
 const SkillIcon = preload("res://scripts/skill_icon.gd")
+const L10nScript = preload("res://scripts/l10n.gd")
 
 var _choice: Dictionary = {}
 var _state: Dictionary = {}
@@ -85,12 +86,12 @@ func _build_shell() -> void:
 	_content.add_theme_constant_override("separation", 6)
 	_panel_margin.add_child(_content)
 
-	_heading = _label("ELEGÍ UNA MEJORA", 21, GOLD)
+	_heading = _label(L10nScript.t("ELEGÍ UNA MEJORA"), 21, GOLD)
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(_heading)
-	_subheading = _label("La defensa está pausada. Elegí el efecto que mejor te sirva.", 14, MUTED)
+	_subheading = _label(L10nScript.t("La defensa está pausada. Elegí el efecto que mejor te sirva."), 14, MUTED)
 	_subheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subheading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subheading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -107,7 +108,7 @@ func _build_shell() -> void:
 
 	_skip_button = Button.new()
 	_skip_button.name = "SkipChoice"
-	_skip_button.text = "Omitir mejora"
+	_skip_button.text = L10nScript.t("Omitir mejora")
 	_skip_button.custom_minimum_size.y = 48.0
 	_skip_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip_button.add_theme_font_size_override("font_size", 16)
@@ -182,14 +183,14 @@ func _rebuild_content() -> void:
 	var level := int(_choice.get("level", 0))
 	var wave := int(_choice.get("wave_index", 0))
 	if source in ["level", "level_up", "run_level"]:
-		_heading.text = "NIVEL %d · ELEGÍ UNA MEJORA" % level if level > 0 else "ELEGÍ UNA MEJORA"
-		_subheading.text = "La defensa está pausada mientras elegís."
+		_heading.text = L10nScript.t("NIVEL %d · ELEGÍ UNA MEJORA") % level if level > 0 else L10nScript.t("ELEGÍ UNA MEJORA")
+		_subheading.text = L10nScript.t("La defensa está pausada mientras elegís.")
 	elif source in ["wave", "wave_reward", "intermission"]:
-		_heading.text = "RECOMPENSA DEL ENCUENTRO" if wave <= 0 else "RECOMPENSA · FASE %d" % wave
-		_subheading.text = "La defensa está pausada mientras elegís."
+		_heading.text = L10nScript.t("RECOMPENSA DEL ENCUENTRO") if wave <= 0 else L10nScript.t("RECOMPENSA · FASE %d") % wave
+		_subheading.text = L10nScript.t("La defensa está pausada mientras elegís.")
 	else:
-		_heading.text = "ELEGÍ UNA MEJORA"
-		_subheading.text = "La defensa está pausada mientras elegís."
+		_heading.text = L10nScript.t("ELEGÍ UNA MEJORA")
+		_subheading.text = L10nScript.t("La defensa está pausada mientras elegís.")
 	_skip_button.disabled = _choice_id.is_empty()
 	_rebuild_cards()
 
@@ -266,15 +267,17 @@ func _make_choice_card(option: Dictionary) -> Button:
 	icon.custom_minimum_size = Vector2(28, 28)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(icon)
-	var title := _label(str(option.get("name", "Mejora")), 17 if _vertical_layout else 18, INK)
+	var upgrade_key := str(option.get("upgrade_id", option.get("id", "")))
+	var title_text := L10nScript.content("run_upgrades", upgrade_key, "name", str(option.get("name", "Mejora")))
+	var title := _label(title_text, 17 if _vertical_layout else 18, INK)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title)
-	var recipient := _label("PARA · " + _recipient_name(option), 13 if _vertical_layout else 15, GOLD)
+	var recipient := _label(L10nScript.t("PARA · ") + _recipient_name(option), 13 if _vertical_layout else 15, GOLD)
 	recipient.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	recipient.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(recipient)
-	var effect_text := str(option.get("effect_text", option.get("description", "Efecto no especificado.")))
+	var effect_text := L10nScript.content("run_upgrades", upgrade_key, "effect_text", str(option.get("effect_text", option.get("description", "Efecto no especificado."))))
 	var effect := _label(effect_text, 13 if _vertical_layout else 15, INK)
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -282,16 +285,16 @@ func _make_choice_card(option: Dictionary) -> Button:
 	details.add_child(effect)
 	var rank := _rank_text(option)
 	if not rank.is_empty():
-		var rank_label := _label("RANGO · " + rank, 12 if _vertical_layout else 14, GOLD)
+		var rank_label := _label(L10nScript.t("RANGO · ") + rank, 12 if _vertical_layout else 14, GOLD)
 		rank_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		details.add_child(rank_label)
-	var reach := _label("ALCANCE · " + _range_text(option), 12 if _vertical_layout else 14, MUTED)
+	var reach := _label(L10nScript.t("ALCANCE · ") + _range_text(option), 12 if _vertical_layout else 14, MUTED)
 	reach.name = "ChoiceReach"
 	reach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_child(reach)
-	card.tooltip_text = "Elegir: %s" % str(option.get("name", "Mejora"))
+	card.tooltip_text = L10nScript.t("Elegir: %s") % title_text
 	return card
 
 
@@ -321,23 +324,23 @@ func _rank_text(option: Dictionary) -> String:
 	var current := int(option.get("rank", 0))
 	var next_rank := mini(maximum, current + 1)
 	if upgrade_id.begins_with("evolution_") or maximum == 1:
-		return "ÚNICA · %d a %d/%d" % [current, next_rank, maximum]
-	return "%d a %d/%d" % [current, next_rank, maximum]
+		return L10nScript.t("ÚNICA · %d a %d/%d") % [current, next_rank, maximum]
+	return L10nScript.t("%d a %d/%d") % [current, next_rank, maximum]
 
 
 func _recipient_name(option: Dictionary) -> String:
 	var explicit := str(option.get("recipient_name", option.get("target_name", "")))
 	if explicit in ["Árbol", "Escuadrón"]:
-		return explicit
+		return L10nScript.t(explicit)
 	var instance_id := str(option.get("target_instance_id", ""))
 	var definition_id := str(option.get("target_definition_id", ""))
 	var scope := str(option.get("recipient_scope", "")).to_lower()
 	if scope.is_empty():
 		scope = str(option.get("effect_scope", "")).to_lower()
 	if scope == "squad" or instance_id == "squad":
-		return "Escuadrón"
+		return L10nScript.t("Escuadrón")
 	if scope == "tree" or instance_id == "tree":
-		return "Árbol"
+		return L10nScript.t("Árbol")
 	if scope == "addon":
 		var addon_id := definition_id
 		if addon_id.is_empty():
@@ -347,10 +350,10 @@ func _recipient_name(option: Dictionary) -> String:
 					addon_id = candidate
 					break
 		if ADDON_LABELS.has(addon_id):
-			return str(ADDON_LABELS[addon_id])
-		return explicit if not explicit.is_empty() and not explicit.begins_with("run:addon:") else "Amuleto equipado"
+			return L10nScript.t(str(ADDON_LABELS[addon_id]))
+		return explicit if not explicit.is_empty() and not explicit.begins_with("run:addon:") else L10nScript.t("Amuleto equipado")
 	if instance_id.is_empty() and definition_id.is_empty():
-		return explicit if not explicit.is_empty() else "Todo el escuadrón"
+		return explicit if not explicit.is_empty() else L10nScript.t("Todo el escuadrón")
 	var roster: Variant = _state.get("roster_instances", _state.get("roster", []))
 	if roster is Array:
 		for raw: Variant in roster:
@@ -369,7 +372,7 @@ func _recipient_name(option: Dictionary) -> String:
 					break
 		if not fallback_definition.is_empty():
 			return _definition_name(fallback_definition, {})
-	return explicit if not explicit.is_empty() else "Guardián asignado"
+	return explicit if not explicit.is_empty() else L10nScript.t("Guardián asignado")
 
 
 func _range_text(option: Dictionary) -> String:
@@ -384,32 +387,32 @@ func _range_text(option: Dictionary) -> String:
 	if scope.is_empty():
 		scope = str(option.get("effect_scope", "")).to_lower()
 	if scope in ["squad", "all_guardians", "all_units"]:
-		return "Todo el escuadrón"
+		return L10nScript.t("Todo el escuadrón")
 	if scope == "tree":
-		return "Solo el árbol"
+		return L10nScript.t("Solo el árbol")
 	if scope == "addon":
-		return "Amuleto equipado"
+		return L10nScript.t("Amuleto equipado")
 	if scope == "unit" and not str(option.get("target_instance_id", "")).is_empty():
-		return "Solo este guardián"
+		return L10nScript.t("Solo este guardián")
 	if scope == "unit" and not str(option.get("target_definition_id", "")).is_empty():
-		return "Todas las copias de ese guardián"
+		return L10nScript.t("Todas las copias de ese guardián")
 	if not str(option.get("target_instance_id", "")).is_empty():
-		return "Solo este guardián"
+		return L10nScript.t("Solo este guardián")
 	if not str(option.get("target_definition_id", "")).is_empty():
-		return "Todas las copias de ese guardián"
-	return "Todo el escuadrón"
+		return L10nScript.t("Todas las copias de ese guardián")
+	return L10nScript.t("Todo el escuadrón")
 
 
 func _definition_name(definition_id: String, entry: Dictionary) -> String:
 	var explicit := str(entry.get("name", ""))
 	if not explicit.is_empty():
-		return explicit
+		return L10nScript.content("units", definition_id, "name", explicit)
 	var definitions: Variant = _state.get("unit_defs", _state.get("units", {}))
 	if definitions is Dictionary:
 		var unit: Variant = definitions.get(definition_id, {})
 		if unit is Dictionary and not str(unit.get("name", "")).is_empty():
 			return str(unit["name"])
-	return definition_id if not definition_id.is_empty() else "Guardián"
+	return L10nScript.content("units", definition_id, "name", definition_id) if not definition_id.is_empty() else L10nScript.t("Guardián")
 
 
 func _choose_option(choice_id: String, option_id: String) -> void:

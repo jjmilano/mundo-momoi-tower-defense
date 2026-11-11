@@ -14,6 +14,9 @@ const MAX_TICKS: int = 300 * 60
 const SEEDS: Array[int] = [17, 42, 73]
 const BASE_ROSTER: Array[String] = ["sentinel", "archer"]
 const THIRD_GUARDIAN: String = "mage"
+# Iteración 24 (W5): objetivo de ritmo. No relaja los gates F1; añade uno nuevo.
+const EMPTY_SECONDS_OBJECTIVE: float = 20.0
+const PACING_SAMPLE_INTERVAL: float = 1.0
 
 var failures: Array[String] = []
 
@@ -50,6 +53,11 @@ func _run() -> void:
 		"combat_profile_id": "tree_command_20",
 		"godot_version": Engine.get_version_info().get("string", "unknown"),
 		"simulation": {"fixed_dt_s": FIXED_DT, "max_ticks": MAX_TICKS, "seeds": SEEDS.duplicate(), "roster_sizes": [2, 3]},
+		"pacing_objective": {
+			"empty_seconds_target_s": EMPTY_SECONDS_OBJECTIVE,
+			"sample_interval_s": PACING_SAMPLE_INTERVAL,
+			"note": "Objetivo de ritmo de iteración 24 (W5), aditivo: no modifica los gates F1."
+		},
 		"runs": runs,
 		"summary": _summarize(runs),
 		"acceptance": acceptance,
@@ -111,6 +119,13 @@ func _simulate(seed: int, roster_size: int, arm: String) -> Dictionary:
 		battle.set_manual_aim(CENTER, false)
 	var max_alive: int = 0
 	var max_queued: int = 0
+	var pacing_samples: Array[Dictionary] = []
+	var pacing_empty_windows: Array[Dictionary] = []
+	var pacing_sample_timer: float = 0.0
+	var empty_last: float = 0.0
+	var empty_window_start: float = -1.0
+	var empty_window_end: float = -1.0
+	var empty_window_opened_at: float = 0.0
 	var first_core_damage_s: float = -1.0
 	var choices_skipped: Array[Dictionary] = []
 	var ticks: int = 0
@@ -166,6 +181,38 @@ func _simulate(seed: int, roster_size: int, arm: String) -> Dictionary:
 				alive_now += 1
 		max_alive = maxi(max_alive, alive_now)
 		max_queued = maxi(max_queued, int(battle.get("run_spawn_queue").size()))
+		# Iteración 24 (W5): evidencia de huecos de presión (aditiva, no altera la simulación).
+		var empty_now: float = float(battle.get("empty_seconds"))
+		if empty_now > empty_last + 0.000001:
+			if empty_window_start < 0.0:
+				empty_window_start = float(battle.get("elapsed"))
+				empty_window_opened_at = empty_last
+			empty_last = empty_now
+			empty_window_end = float(battle.get("elapsed"))
+		elif empty_window_start >= 0.0:
+			pacing_empty_windows.append({
+				"start_s": snappedf(empty_window_start, 0.01),
+				"end_s": snappedf(empty_window_end, 0.01),
+				"duration_s": snappedf(empty_last - empty_window_opened_at, 0.01)
+			})
+			empty_window_start = -1.0
+		pacing_sample_timer -= FIXED_DT
+		if pacing_sample_timer <= 0.0:
+			pacing_sample_timer += PACING_SAMPLE_INTERVAL
+			pacing_samples.append({
+				"t_s": snappedf(float(battle.get("elapsed")), 0.01),
+				"alive": alive_now,
+				"queued": int(battle.get("run_spawn_queue").size()),
+				"empty_s": snappedf(empty_now, 0.01),
+				"starvation_s": snappedf(float(battle.get("starvation_seconds")), 0.01)
+			})
+	if empty_window_start >= 0.0:
+		pacing_empty_windows.append({
+			"start_s": snappedf(empty_window_start, 0.01),
+			"end_s": snappedf(empty_window_end, 0.01),
+			"duration_s": snappedf(empty_last - empty_window_opened_at, 0.01)
+		})
+		empty_window_start = -1.0
 	var result: Dictionary = captured_results[0] if not captured_results.is_empty() else {}
 	var guardian_metrics: Array[Dictionary] = battle._guardian_basic_metrics_snapshot()
 	var guardian_damage: float = 0.0
@@ -176,11 +223,15 @@ func _simulate(seed: int, roster_size: int, arm: String) -> Dictionary:
 		progression_state = battle.get("progression").get_state()
 	var selected_progression_choices: Array[Dictionary] = []
 	var cap_changes: Array[Dictionary] = []
+	var pacing_events: Array[Dictionary] = []
 	for event: Dictionary in battle.get("combat_events"):
-		if str(event.get("type", "")) == "run_choice_selected":
+		var event_type: String = str(event.get("type", ""))
+		if event_type == "run_choice_selected":
 			selected_progression_choices.append(event.duplicate(true))
-		elif str(event.get("type", "")) == "director_live_cap_changed":
+		elif event_type == "director_live_cap_changed":
 			cap_changes.append(event.duplicate(true))
+		elif event_type in ["director_event", "run_chapter_started", "boss_spawned", "director_deferred", "director_role_deferred"]:
+			pacing_events.append(event.duplicate(true))
 	var core_max: float = float(battle.get("core_max"))
 	var core: float = float(battle.get("core"))
 	var telemetry: Dictionary = result.get("telemetry", {})
@@ -224,6 +275,13 @@ func _simulate(seed: int, roster_size: int, arm: String) -> Dictionary:
 		"empty_seconds": float(telemetry.get("empty_seconds", -1.0)),
 		"starvation_seconds": float(telemetry.get("starvation_seconds", -1.0)),
 		"role_deferred_total": int(telemetry.get("role_deferred_total", 0)),
+		"pacing": {
+			"samples": pacing_samples,
+			"empty_windows": pacing_empty_windows,
+			"events": pacing_events,
+			"empty_seconds_objective_s": EMPTY_SECONDS_OBJECTIVE,
+			"meets_empty_objective": float(telemetry.get("empty_seconds", -1.0)) >= 0.0 and float(telemetry.get("empty_seconds", -1.0)) <= EMPTY_SECONDS_OBJECTIVE
+		},
 		"run_level": int(progression_state.get("run_level", 1))
 	}
 	battle.queue_free()
@@ -322,6 +380,7 @@ func _summarize(runs: Array[Dictionary]) -> Dictionary:
 				"wins_of_runs": "%d/%d" % [wins, selected.size()],
 				"max_core_damage_pct": snappedf(max_core_damage_pct, 0.01),
 				"max_empty_seconds": snappedf(max_empty_seconds, 0.1),
+				"empty_meets_objective": max_empty_seconds <= EMPTY_SECONDS_OBJECTIVE,
 				"max_starvation_seconds": snappedf(max_starvation_seconds, 0.1),
 				"earliest_first_core_damage_s": snappedf(first_damage, 0.001) if first_damage >= 0.0 else null,
 				"elite_variants_spawned_total": elite_total,
@@ -375,6 +434,17 @@ func _acceptance(runs: Array[Dictionary]) -> Dictionary:
 	for row: Dictionary in runs:
 		elite_total += int(row.get("elite_variants_spawned", 0))
 	checks.append({"id": "elite_variants_seen", "pass": elite_total > 0, "detail": "%d élites variantes" % elite_total})
+	var empty_ok: bool = true
+	var empty_detail: Array[String] = []
+	var empty_meeting_runs: int = 0
+	for row: Dictionary in runs:
+		var empty_value: float = float(row.get("empty_seconds", -1.0))
+		if empty_value >= 0.0 and empty_value <= EMPTY_SECONDS_OBJECTIVE:
+			empty_meeting_runs += 1
+		else:
+			empty_ok = false
+			empty_detail.append("%s=%0.1fs" % [str(row.get("run_id", "")), empty_value])
+	checks.append({"id": "empty_seconds_le_objective", "pass": empty_ok, "detail": "%d/%d carreras ≤ %0.0fs; fuera: %s" % [empty_meeting_runs, runs.size(), EMPTY_SECONDS_OBJECTIVE, str(empty_detail)]})
 	var passed: bool = true
 	for check: Dictionary in checks:
 		if not bool(check.get("pass", false)):

@@ -1,0 +1,30 @@
+{
+  "name": "probe8-393",
+  "prefix": "probe8-393x844",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "click", "x": 314, "y": 352},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "click", "x": 196, "y": 725},
+    {"type": "wait_ms", "ms": 3500},
+    {"type": "shot", "name": "00-battle"},
+    {"type": "click", "x": 357, "y": 31},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "01-pause"},
+    {"type": "click", "x": 196, "y": 291},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "shot", "name": "02-resumed"},
+    {"type": "wait_ms", "ms": 25000},
+    {"type": "shot", "name": "03-t25"},
+    {"type": "wait_ms", "ms": 25000},
+    {"type": "shot", "name": "04-t50"},
+    {"type": "wait_ms", "ms": 30000},
+    {"type": "shot", "name": "05-t80"},
+    {"type": "wait_ms", "ms": 30000},
+    {"type": "shot", "name": "06-t110"},
+    {"type": "wait_ms", "ms": 30000},
+    {"type": "shot", "name": "07-t140"}
+  ]
+}

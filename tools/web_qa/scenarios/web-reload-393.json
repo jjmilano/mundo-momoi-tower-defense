@@ -1,0 +1,25 @@
+{
+  "name": "web-reload-persistencia-393x844",
+  "prefix": "web",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot"},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "click", "x": 314, "y": 352},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "es-393x844-00-before-reload"},
+    {"type": "click", "x": 363, "y": 29},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "click", "x": 295, "y": 145},
+    {"type": "wait_ms", "ms": 1200},
+    {"type": "shot", "name": "en-393x844-01-before-reload"},
+    {"type": "reload"},
+    {"type": "wait_godot"},
+    {"type": "wait_ms", "ms": 3000},
+    {"type": "shot", "name": "en-393x844-02-after-reload"},
+    {"type": "click", "x": 44, "y": 810},
+    {"type": "wait_ms", "ms": 800},
+    {"type": "shot", "name": "en-393x844-03-after-reload-defense"},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c = document.querySelector('#canvas'); return c ? c.width + 'x' + c.height : 'missing'; })()"}
+  ]
+}

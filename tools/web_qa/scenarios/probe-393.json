@@ -1,0 +1,17 @@
+{
+  "name": "probe-393",
+  "prefix": "probe-393x844",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c=document.getElementById('canvas'); return {w:c.width,h:c.height,cw:c.clientWidth,ch:c.clientHeight,inner:[window.innerWidth,window.innerHeight],dpr:window.devicePixelRatio,isolated:self.crossOriginIsolated}; })()"},
+    {"type": "shot", "name": "00-hub"},
+    {"type": "click", "x": 363, "y": 29},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "01-settings"},
+    {"type": "click", "x": 295, "y": 151},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "02-after-menu-click"}
+  ]
+}

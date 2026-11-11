@@ -21,9 +21,9 @@
       "loot_kind": "ward",
       "live_enemy_cap": 18,
       "events": [
-        {"id": "c1-01", "at": 7, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 3},
-        {"id": "c1-02", "at": 25, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "warning_s": 3, "role": "threat", "pressure": 3, "priority": "runner", "response_s": 3},
-        {"id": "c1-03", "at": 44, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 3, "priority": "shaman", "response_s": 4}
+        {"id": "c1-01", "at": 1, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 3},
+        {"id": "c1-02", "at": 20, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "warning_s": 3, "role": "threat", "pressure": 3, "priority": "runner", "response_s": 3},
+        {"id": "c1-03", "at": 38, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 3, "priority": "shaman", "response_s": 4}
       ]
     },
     {
@@ -33,9 +33,9 @@
       "choice_reward": true,
       "live_enemy_cap": 25,
       "events": [
-        {"id": "c2-01", "at": 3, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
-        {"id": "c2-02", "at": 23, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "brute", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 4},
-        {"id": "c2-03", "at": 44, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5}
+        {"id": "c2-01", "at": 0, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
+        {"id": "c2-02", "at": 15, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "brute", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 4},
+        {"id": "c2-03", "at": 30, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5}
       ]
     },
     {
@@ -43,10 +43,10 @@
       "name": "La raíz antigua",
       "live_enemy_cap": 40,
       "events": [
-        {"id": "c3-01", "at": 3, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
-        {"id": "c3-02", "at": 17, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "shaman", "response_s": 4},
-        {"id": "c3-03", "at": 31, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "shaman"], "warning_s": 5, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 5},
-        {"id": "c3-04", "at": 44, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5},
+        {"id": "c3-01", "at": 0, "sector": 2, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner"], "role": "swarm", "pressure": 4},
+        {"id": "c3-02", "at": 11, "sector": 1, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "shaman"], "warning_s": 4, "role": "threat", "pressure": 4, "priority": "shaman", "response_s": 4},
+        {"id": "c3-03", "at": 23, "sector": 0, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "brute", "shaman"], "warning_s": 5, "role": "threat", "pressure": 4, "priority": "brute", "response_s": 5},
+        {"id": "c3-04", "at": 35, "sector": 3, "enemies": ["sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "sprout", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "runner", "elite"], "warning_s": 5, "role": "front", "pressure": 4, "priority": "elite", "response_s": 5},
         {"id": "c3-boss", "at": 52, "sector": 2, "enemies": ["boss"], "warning_s": 6, "role": "front", "pressure": 5, "priority": "boss", "response_s": 6}
       ]
     }
