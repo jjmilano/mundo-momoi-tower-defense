@@ -111,10 +111,18 @@ causa y se continúa con el siguiente ítem.
       de fugas exige perfil nuevo; con saves acumulados el armario sube a 470 nodos y da falso
       positivo. Capturas ES/EN en 320 y 1440 (8 PNG) revisadas: sin recortes ni solapamientos.
 
-- [ ] **R7 · Entrega y docs.** Actualizar `docs/DISTRIBUCION.md`, `docs/ITERACION_24_INDEX.md`
+- [x] **R7 · Entrega y docs.** Actualizar `docs/DISTRIBUCION.md`, `docs/ITERACION_24_INDEX.md`
       (nota de iteración 25) y crear `docs/ITERACION_25_INDEX.md` con todo lo hecho, verificación y
       límites; revisar enlaces del README. Criterio: doc completo en español, enlaces válidos
       (chequeo local de rutas), y `tools/verify_all.ps1` PASS ejecutado sobre el estado final.
+      _Hecho (build baca02a):_ `docs/DISTRIBUCION.md` abre con la sección de la iteración 25
+      (paquetes, hashes, requisitos, límites y enlace al checklist); `docs/ITERACION_24_INDEX.md`
+      lleva una nota de continuidad con los conteos nuevos (UX 93, lint 44, battleview 71); se creó
+      `docs/ITERACION_25_INDEX.md` con tabla R1–R8, verificación, paquete, comandos, decisiones y
+      límites; README enlaza el índice y la guía de publicación. Chequeo local de enlaces: 0 rotos en
+      los 9 documentos tocados/citados. `verify_all` sobre el árbol final: **38 suites, 1.849 checks,
+      0 fallas, PASS**. La corrida destapó que ensanchar el panel a 430 px rompía el contrato de
+      `iteration_17_armory`; se revirtió el ancho y la suite (37 checks) volvió a PASS.
 
 - [ ] **R8 · Cierre de rama.** Verificación final: `tools/verify_all.ps1` (38 suites) + 3 nativas +
       smoke web; commit final; `git switch main`, `git merge --ff-only codex/iter25-continuo`,

@@ -12,6 +12,12 @@ La [iteración 19](docs/ESTADO_IMPLEMENTACION_19.md) mejora el resultado: daño 
 
 Las [iteraciones 23 y 24](docs/ITERACION_23_KDR_INDEX.md) aplicaron la investigación de King Dies Rich al juego local: escalado por capítulos y élites con presión medida (tres guardianes pasivos ya no ganan), presupuesto por rol y telemetría, ítems con rarezas/niveles y loot determinista, afinidades con dominio a 6 piezas, dificultad Calma/Marcha/Asedio, kits guardados, botín en el resultado con acceso a la chatarra segura, [i18n ES/EN](docs/ITERACION_23_KDR_I18N.md), [ritmo de combate](docs/ITERACION_24_PACING.md), [UX móvil y accesibilidad](docs/ITERACION_24_UX.md) y [export limpio con runner de verificación](docs/ITERACION_24_RELEASE.md). Tests: 38 suites headless (1.811 checks) y 3 suites nativas en verde; el índice de la entrega está en [ITERACION_24_INDEX](docs/ITERACION_24_INDEX.md). La demo pública sigue en corte22; estos cambios están en `main` y en builds locales.
 
+La [iteración 25](docs/ITERACION_25_INDEX.md) es el corte de mejora continua sobre `main` `4bc2d6e`:
+higiene de `.import`, paquete de publicación verificado en `exports/iter25-release/` (sin publicar),
+QA web ampliada a 320×568 y 844×393 con teclado y recarga, gate de performance con 5 pasadas,
+i18n del texto dibujado del combate y pulido del refugio en 320 y 1440. La demo pública sigue en
+corte22; guía de subida y rollback en [ITERACION_25_PUBLICACION](docs/ITERACION_25_PUBLICACION.md).
+
 ## Jugar y compartir
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte22 con refugio visual, inventario ilustrado, mercado y chatarra segura. [Publicación y límites](docs/PUBLICACION_22_ITCH.md) · [Prueba para el equipo](docs/PRUEBA_22_EQUIPO.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.

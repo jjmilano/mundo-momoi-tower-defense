@@ -1,3 +1,35 @@
+## Iteración 25 — mejora continua local (11/11/2026)
+
+Corte local de la **iteración 25** sobre la rama `codex/iter25-continuo` (base `main` `4bc2d6e`),
+**sin publicar**: la subida a itch.io queda como acción externa de José. Los paquetes están listos y
+verificados en `exports/iter25-release/`; la guía de subida (título, descripción, tags, capturas,
+rollback y checklist de 10 pasos) está en
+[ITERACION_25_PUBLICACION](ITERACION_25_PUBLICACION.md).
+
+- **Qué cambió:** higiene de `.import` (R1), paquete de publicación verificado (R2), QA web
+  extendida a 320×568 y 844×393 más teclado y recarga (R3), gate de performance con 5 pasadas de
+  ventana nativa (R4), i18n del texto **dibujado** en combate con lint ampliado (R5) y pulido UX del
+  refugio en 320 y 1440 (R6). El detalle vive en [ITERACION_25_INDEX](ITERACION_25_INDEX.md).
+- **Paquetes:** `mundo-momoi-web-iter25.zip` 36.715.112 B (sha256 `c3659204…7bbf6`) y
+  `mundo-momoi-windows-iter25.zip` 65.590.266 B (sha256 `2f47983c…4a54d`), con licencias y `LEEME.txt`.
+  `SHA256SUMS.txt` tiene 9 entradas y `tools/package_release.ps1 -VerifyOnly` recalcula 11 hashes
+  PASS; la extracción de ambos ZIP coincide con el manifiesto (16 y 8 entradas).
+- **Artefactos crudos:** web de 9 archivos (66.495.307 B; `index.pck` 26.645.156 B, `index.wasm`
+  39.514.754 B) y un único `MundoMomoi.exe` de 135.913.648 B con el PCK embebido (129,62 MiB,
+  3,38 % menos que el corte de la iteración 23).
+- **Verificación:** 38 suites headless PASS, 3 suites nativas PASS y smoke web `probe-393` con
+  `ok=true`, 0 pageerrors y 0 requestfailures sobre el build empaquetado servido por HTTP
+  (`crossOriginIsolated=true`, canvas 393×844). Los detalles y comandos están en el índice de la
+  iteración.
+- **Requisitos:** los mismos del prototipo: Godot 4.7.2 con sus plantillas para reconstruir; navegador
+  con WebGL 2 y WASM de un solo hilo (sin COOP/COEP) para la web; Windows x86_64 para el ejecutable,
+  sin instalación (puede advertir que no está firmado). El audio web depende del primer gesto del
+  jugador y el guardado pertenece al navegador y al sitio.
+- **Límites:** no se publicó en itch ni se subió a Drive; sigue sin haber prueba en dispositivo
+  físico, audio real ni playtest humano de diversión. El catálogo EN se mantiene a mano y el lint
+  detecta huecos de UI/contenido, no estilo de traducción. La ejecución de `iteration_24_ux` debe
+  usar un perfil de pruebas nuevo: con saves acumulados su check de fugas da un falso positivo.
+
 ## Alpha22 publicada — revisión visual y prueba de hordas (02/11/2026)
 
 URL actual https://jjmilano.itch.io/mundo-momoi. Fuente revisada `15e7fa1`, web20243323 yWindows20243324.21oculta como respaldo. [Recibo/verificación](PUBLICACION_22_ITCH.md) · [Guía breve de prueba](PRUEBA_22_EQUIPO.md). El combate conserva20 y su balance sigue provisional. Los apartados siguientes son historial.

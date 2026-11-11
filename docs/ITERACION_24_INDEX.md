@@ -4,6 +4,13 @@ Cierre: 2026-11-11. Rama: `codex/iter24-mejoras`, integrada por fast-forward en 
 pusheada a `origin` el 2026-11-11 a pedido del usuario.
 Estado: W1–W6 completados, verificación completa y builds locales. No publicado.
 
+> **Nota de continuidad — iteración 25:** el corte siguiente tomó los pendientes de esta iteración
+> (higiene de `.import`, paquete de publicación, QA web 320/844, gate de performance, i18n del texto
+> dibujado y pulido UX 320/1440). Resultados actuales de las suites que este índice cita: UX **93**
+> checks (antes 84), lint i18n **44** (antes 42) y battleview **71** (antes 44); el resto sigue en
+> verde. Índice y límites: [ITERACION_25_INDEX](ITERACION_25_INDEX.md).
+
+
 ## 1. Por qué existe esta iteración
 
 Después de la iteración 23 (KDR → Momoi: balance, loot, afinidades, refugio, ajustes, i18n) quedaban
