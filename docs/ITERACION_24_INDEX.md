@@ -1,6 +1,7 @@
 # Iteración 24 — Plan de mejoras pendientes y ejecución
 
-Cierre: 2026-11-11. Rama: `codex/iter24-mejoras` (base `main` = `a7d2fe4`, sin merge ni push).
+Cierre: 2026-11-11. Rama: `codex/iter24-mejoras`, integrada por fast-forward en `main` y
+pusheada a `origin` el 2026-11-11 a pedido del usuario.
 Estado: W1–W6 completados, verificación completa y builds locales. No publicado.
 
 ## 1. Por qué existe esta iteración
@@ -104,7 +105,8 @@ node tools\web_qa\run_qa.mjs --scenario <escenario.json> --out <salida>
 
 ## 6. Límites declarados
 
-- No se publicó en itch ni se subió a Drive; no hay merge ni push de esta rama (decisión del usuario).
+- No se publicó en itch ni se subió a Drive; el merge a `main` y el push a `origin` sí se hicieron a
+  pedido explícito del usuario (los límites de entrega pública siguen vigentes).
 - Sin dispositivo físico, sin audio real y sin táctil real; la QA web usa Chromium programático.
 - El juicio humano de diversión/belleza sigue pendiente; los tests prueban contratos y layout.
 - El objetivo de ahorro ≥20 MB no se alcanzó (4,76 MB reales, causa medida y documentada).

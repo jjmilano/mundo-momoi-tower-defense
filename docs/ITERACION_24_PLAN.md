@@ -227,4 +227,4 @@ Desviaciones y límites declarados:
 - El objetivo de ahorro ≥20 MB en Windows **no se alcanzó**: 4,76 MB (3,38 %), porque de los 81,6 MB de `tmp/` solo 4,76 MB eran recursos empaquetables. La causa está medida y documentada en `docs/ITERACION_24_RELEASE.md`; no se fuerza recorte de assets del juego.
 - La QA web se hizo sobre el export de las 14:53 (sin W6). El build final se recompiló después de las correcciones y se verificó con smoke ES/EN 393×844 (W3-01/W3-04 corregidos y comprobados).
 - Sigue fuera de alcance: publicar en itch, subir a Drive, dispositivo físico, juicio humano de diversión/belleza.
-- No se hizo merge ni push: la rama `codex/iter24-mejoras` queda commiteada localmente y `main` no se toca sin pedido explícito.
+- Merge y push: la rama se integró por fast-forward en `main` y se pusheó a `origin` a pedido explícito del usuario.
