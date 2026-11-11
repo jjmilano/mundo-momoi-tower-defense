@@ -27,6 +27,7 @@ const SCANNED_SCRIPTS: Array[String] = [
 	"res://scripts/refuge_ui.gd",
 	"res://scripts/run_hud.gd",
 	"res://scripts/battle_view.gd",
+	"res://scripts/upgrade_choice_panel.gd",
 ]
 
 ## Constructores/funciones cuyo primer argumento de texto se pinta tal cual.
@@ -118,10 +119,16 @@ var _camel_re: RegEx
 var _nontext_word_re: RegEx
 var _extension_re: RegEx
 var _specs_re: RegEx
+var _draw_call_re: RegEx
+var _text_key_re: RegEx
+var _t_call_re: RegEx
+var _comparison_re: RegEx
 
 var _visible_scanned: int = 0
 var _visible_candidates: int = 0
 var _visible_missing: Dictionary = {}
+var _drawn_windows: int = 0
+var _drawn_missing: Array[String] = []
 var _t_scanned: int = 0
 var _t_missing: Array[String] = []
 var _t_identical: Array[String] = []
@@ -139,6 +146,7 @@ func _run() -> void:
 	_test_ui_catalog_shape()
 	_test_t_literals()
 	_test_visible_literals()
+	_test_drawn_text_translated()
 	_test_content_coverage()
 	# Dejar el servidor en español para no contaminar el resto de la corrida.
 	L10nScript.install("es")
@@ -169,6 +177,10 @@ func _compile_patterns() -> void:
 	# Sin el flag de espacio: un «%» literal seguido de una palabra («20% daño») no
 	# debe confundirse con un especificador de formato.
 	_specs_re = _compile("%[-+0#]*[0-9]*(?:\\.[0-9]+)?[sdifxXc%]")
+	_draw_call_re = _compile("\\bdraw_string\\(")
+	_text_key_re = _compile("\"text\"\\s*:")
+	_t_call_re = _compile("L10nScript\\.(?:t|content|content_field)\\([^)]*\\)")
+	_comparison_re = _compile("(?:==|!=)\\s*\"[^\"]*\"")
 
 
 func _compile(pattern: String) -> RegEx:
@@ -288,6 +300,43 @@ func _test_visible_literals() -> void:
 	_check(_visible_scanned > 500, "el escáner revisó los literales de los constructores de texto (%d)" % _visible_scanned)
 	_check(_visible_candidates > 0, "el escáner reconoció textos visibles que requieren traducción (%d)" % _visible_candidates)
 	_check(missing.is_empty(), "todo texto estático visible tiene entrada EN (%d candidatos)" % _visible_candidates)
+
+
+# ---------------------------------------------------------------------------
+# D. Texto dibujado a mano: draw_string y etiquetas {"text": ...} no pasan por
+# la auto-traducción de Controls; toda cadena visible debe ir por L10n.t().
+# ---------------------------------------------------------------------------
+
+func _test_drawn_text_translated() -> void:
+	for path: String in SCANNED_SCRIPTS:
+		var source: String = _strip_comments(_read_text(path))
+		if source.is_empty():
+			continue
+		var lines: PackedStringArray = source.split("\n")
+		for index: int in range(lines.size()):
+			var line: String = lines[index]
+			for match_value: RegExMatch in _draw_call_re.search_all(line):
+				_check_drawn_window(path, index + 1, line.substr(match_value.get_end()))
+			for match_value: RegExMatch in _text_key_re.search_all(line):
+				var window: String = line.substr(match_value.get_end())
+				var color_at: int = window.find(", \"color\"")
+				if color_at >= 0:
+					window = window.substr(0, color_at)
+				_check_drawn_window(path, index + 1, window)
+	_report["drawn_literals"] = {"windows": _drawn_windows, "missing": _drawn_missing}
+	print("INFO | texto dibujado: %d ventanas revisadas" % _drawn_windows)
+	_check(_drawn_windows > 15, "el escáner revisó draw_string() y etiquetas text (%d)" % _drawn_windows)
+	_check(_drawn_missing.is_empty(), "todo texto dibujado pasa por L10n.t()")
+
+
+func _check_drawn_window(path: String, line_number: int, raw_window: String) -> void:
+	_drawn_windows += 1
+	var window: String = _t_call_re.sub(raw_window, "", true)
+	window = _comparison_re.sub(window, "", true)
+	for literal: Dictionary in _extract_literals(window, 0):
+		var text: String = str(literal.get("text", ""))
+		if _is_visible_text(text):
+			_drawn_missing.append("%s:%d %s" % [_short_path(path), line_number, text])
 
 
 func _scan_builders(path: String, source: String) -> void:
@@ -432,7 +481,7 @@ func _has_spanish_diacritic(text: String) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# D. Contenido: todo campo cubierto por content_en.json sigue cubierto.
+# E. Contenido: todo campo cubierto por content_en.json sigue cubierto.
 # ---------------------------------------------------------------------------
 
 func _test_content_coverage() -> void:

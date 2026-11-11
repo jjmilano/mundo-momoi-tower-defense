@@ -749,10 +749,10 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 		"threat_warning": encounter_toast = L10nScript.t("AMENAZA · %.0f s") % maxf(1.0, amount)
 		"truce": encounter_toast = L10nScript.t("LA HORDA SE REPLIEGA · %.0f s") % maxf(1.0, amount)
 		"boss_telegraph": encounter_toast = L10nScript.t("JEFE · ") + (L10nScript.t("PULSO DE COPA") if amount >= 2.2 else L10nScript.t("GOLPE DE RAÍZ"))
-		"boss_phase": encounter_toast = "JEFE · FASE 2"
-		"resist": encounter_toast = "RESISTE · CONTROL REDUCIDO"
-		"boss_defeated": encounter_toast = "JEFE DERROTADO"
-		"loot": encounter_toast = "BOTÍN TEMPORAL · RECOGIDO"
+		"boss_phase": encounter_toast = L10nScript.t("JEFE · FASE 2")
+		"resist": encounter_toast = L10nScript.t("RESISTE · CONTROL REDUCIDO")
+		"boss_defeated": encounter_toast = L10nScript.t("JEFE DERROTADO")
+		"loot": encounter_toast = L10nScript.t("BOTÍN TEMPORAL · RECOGIDO")
 	if not encounter_toast.is_empty():
 		if labels.size() >= 32:
 			labels.pop_front()
@@ -768,7 +768,7 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	if kind in ["shot", "magic"]:
 		_track_guardian_attack(kind, point, roundi(amount))
 	if kind in ["guard_break", "guard_return"]:
-		labels.append({"p": point + Vector2(-28, -50), "velocity": Vector2(0, -10), "life": 1.0, "text": "RETIRADA" if kind == "guard_break" else "GUARDIA LISTA", "color": Color("e5c27d")})
+		labels.append({"p": point + Vector2(-28, -50), "velocity": Vector2(0, -10), "life": 1.0, "text": L10nScript.t("RETIRADA") if kind == "guard_break" else L10nScript.t("GUARDIA LISTA"), "color": Color("e5c27d")})
 	if kind == "guard_hit":
 		if not reduced_motion:
 			_record_guardian_hit_reaction(point)
@@ -776,7 +776,7 @@ func _feedback(kind: String, point: Vector2, amount: float, tint: Color) -> void
 	if kind in ["interrupt", "combo"]:
 		if labels.size() >= 32:
 			labels.pop_front()
-		labels.append({"p": point + Vector2(-35, -63), "velocity": Vector2(0, -15), "life": 0.85, "text": "¡COMBO!" if kind == "combo" else "CORTADO", "color": Color("f5d98c") if kind == "combo" else Color("dce2bb")})
+		labels.append({"p": point + Vector2(-35, -63), "velocity": Vector2(0, -15), "life": 0.85, "text": L10nScript.t("¡COMBO!") if kind == "combo" else L10nScript.t("CORTADO"), "color": Color("f5d98c") if kind == "combo" else Color("dce2bb")})
 		pulses.append({"p": point, "life": 0.7, "color": tint, "kind": kind, "radius": 45, "sector": int(world.sector)})
 	if kind == "wall_hit":
 		var angle: float = (point - CENTER).angle()
@@ -882,7 +882,7 @@ func _draw() -> void:
 	for item in particles:
 		draw_circle(item.p, float(item.size), Color(item.color, minf(1, float(item.life) * 3)), true, -1, true)
 	for item in labels:
-		var font_size: int = _readable_font_size(18.0 if str(item.text) in ["¡COMBO!", "CORTADO"] else 16.0, 11.0)
+		var font_size: int = _readable_font_size(18.0 if str(item.text) in [L10nScript.t("¡COMBO!"), L10nScript.t("CORTADO")] else 16.0, 11.0)
 		draw_string(ThemeDB.fallback_font, item.p + Vector2(1, 2), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("17281f"))
 		draw_string(ThemeDB.fallback_font, item.p, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(item.color, minf(1, item.life * 3)))
 	_draw_manual_control_overlay()
@@ -1860,7 +1860,7 @@ func _draw_manual_control_overlay() -> void:
 func _draw_aim_warning(requested: Vector2, ui: float) -> void:
 	var font: Font = ThemeDB.fallback_font
 	var font_size: int = _readable_font_size(13.0, 12.0)
-	var text: String = "FUERA DE ALCANCE"
+	var text: String = L10nScript.t("FUERA DE ALCANCE")
 	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var padding: float = 4.0 * ui
 	var offset_x: float = 14.0 * ui

@@ -23,6 +23,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_english_labels()
 	_test_spanish_fallback()
+	_test_feedback_labels()
 	_test_catalog_sources()
 	_test_battle_view_wiring()
 	L10nScript.install("es")
@@ -74,6 +75,37 @@ func _test_spanish_fallback() -> void:
 	view.free()
 
 
+func _test_feedback_labels() -> void:
+	L10nScript.install("en")
+	var view: Variant = BattleViewScript.new()
+	view.world = {"sector": 0}
+	var expected: Dictionary = {
+		"guard_break": "RETREAT",
+		"guard_return": "GUARD READY",
+		"combo": "COMBO!",
+		"interrupt": "CUT",
+		"boss_phase": "BOSS · PHASE 2",
+		"resist": "RESISTS · CONTROL REDUCED",
+		"boss_defeated": "BOSS DEFEATED",
+		"loot": "TEMPORARY LOOT · COLLECTED",
+	}
+	for kind: String in expected.keys():
+		view.labels.clear()
+		view._feedback(kind, Vector2.ZERO, 0.0, Color.WHITE)
+		var drawn: String = str(view.labels[-1].get("text", "")) if not view.labels.is_empty() else "<sin etiqueta>"
+		_check(drawn == str(expected[kind]), "en: _feedback(%s) dibuja «%s»" % [kind, expected[kind]])
+	view.free()
+	L10nScript.install("es")
+	var spanish_view: Variant = BattleViewScript.new()
+	spanish_view.world = {"sector": 0}
+	spanish_view._feedback("guard_break", Vector2.ZERO, 0.0, Color.WHITE)
+	_check(str(spanish_view.labels[-1].get("text", "")) == "RETIRADA", "es: _feedback(guard_break) conserva RETIRADA")
+	spanish_view.labels.clear()
+	spanish_view._feedback("loot", Vector2.ZERO, 0.0, Color.WHITE)
+	_check(str(spanish_view.labels[-1].get("text", "")) == "BOTÍN TEMPORAL · RECOGIDO", "es: _feedback(loot) conserva el texto fuente")
+	spanish_view.free()
+
+
 func _test_catalog_sources() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(UI_CATALOG_PATH))
 	_check(parsed is Dictionary, "ui_en.json sigue siendo JSON válido")
@@ -83,6 +115,15 @@ func _test_catalog_sources() -> void:
 	_check(messages.has("GOLPE") and str(messages.get("GOLPE", "")) == "STRIKE", "catálogo: fuente GOLPE presente")
 	_check(messages.has("GOLPE DE ÉLITE") and str(messages.get("GOLPE DE ÉLITE", "")) == "ELITE STRIKE", "catálogo: fuente GOLPE DE ÉLITE presente")
 	_check(messages.has("RECHAZO LISTO") and str(messages.get("RECHAZO LISTO", "")) == "WARD READY", "catálogo: fuente RECHAZO LISTO presente")
+	_check(messages.has("RETIRADA") and str(messages.get("RETIRADA", "")) == "RETREAT", "catálogo: fuente RETIRADA presente")
+	_check(messages.has("GUARDIA LISTA") and str(messages.get("GUARDIA LISTA", "")) == "GUARD READY", "catálogo: fuente GUARDIA LISTA presente")
+	_check(messages.has("¡COMBO!") and str(messages.get("¡COMBO!", "")) == "COMBO!", "catálogo: fuente ¡COMBO! presente")
+	_check(messages.has("CORTADO") and str(messages.get("CORTADO", "")) == "CUT", "catálogo: fuente CORTADO presente")
+	_check(messages.has("JEFE · FASE 2") and str(messages.get("JEFE · FASE 2", "")) == "BOSS · PHASE 2", "catálogo: fase de jefe presente")
+	_check(messages.has("RESISTE · CONTROL REDUCIDO") and str(messages.get("RESISTE · CONTROL REDUCIDO", "")) == "RESISTS · CONTROL REDUCED", "catálogo: aviso de resistencia presente")
+	_check(messages.has("JEFE DERROTADO") and str(messages.get("JEFE DERROTADO", "")) == "BOSS DEFEATED", "catálogo: jefe derrotado presente")
+	_check(messages.has("BOTÍN TEMPORAL · RECOGIDO") and str(messages.get("BOTÍN TEMPORAL · RECOGIDO", "")) == "TEMPORARY LOOT · COLLECTED", "catálogo: botín temporal presente")
+	_check(messages.has("FUERA DE ALCANCE") and str(messages.get("FUERA DE ALCANCE", "")) == "OUT OF RANGE", "catálogo: aviso de fuera de alcance presente")
 	_check(str(messages.get("O", "")) == "W", "catálogo: el cardinal O se traduce a W")
 	_check(not messages.has("N"), "catálogo: N no tiene traducción forzada (es idéntico en inglés)")
 	_check(not messages.has("E") and not messages.has("S"), "catálogo: E y S tampoco tienen traducción forzada")
@@ -107,3 +148,11 @@ func _test_battle_view_wiring() -> void:
 	_check(not source.contains("_intent_caption(\"RECHAZO LISTO\""), "battle_view: no queda el literal crudo de RECHAZO LISTO")
 	_check(not source.contains("var caption: String = \"CURA\""), "battle_view: no quedan los literales crudos de CURA/GOLPE")
 	_check(not source.contains("caption = \"GOLPE DE ÉLITE\""), "battle_view: no queda el literal crudo de GOLPE DE ÉLITE")
+	_check(source.contains("L10nScript.t(\"JEFE · FASE 2\")"), "battle_view: la fase de jefe pasa por L10n.t")
+	_check(source.contains("L10nScript.t(\"RESISTE · CONTROL REDUCIDO\")"), "battle_view: el aviso de resistencia pasa por L10n.t")
+	_check(source.contains("L10nScript.t(\"JEFE DERROTADO\")"), "battle_view: la derrota del jefe pasa por L10n.t")
+	_check(source.contains("L10nScript.t(\"BOTÍN TEMPORAL · RECOGIDO\")"), "battle_view: el botín temporal pasa por L10n.t")
+	_check(source.contains("L10nScript.t(\"RETIRADA\")") and source.contains("L10nScript.t(\"GUARDIA LISTA\")"), "battle_view: retirada y guardia lista pasan por L10n.t")
+	_check(source.contains("L10nScript.t(\"¡COMBO!\")") and source.contains("L10nScript.t(\"CORTADO\")"), "battle_view: combo y corte pasan por L10n.t")
+	_check(source.contains("L10nScript.t(\"FUERA DE ALCANCE\")"), "battle_view: el aviso de fuera de alcance pasa por L10n.t")
+	_check(not source.contains("\"text\": \"RETIRADA\""), "battle_view: la etiqueta de retirada ya no es un literal crudo")
