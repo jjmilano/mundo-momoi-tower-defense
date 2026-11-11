@@ -28,7 +28,7 @@
     }
   },
   "crit": {
-    "enabled": false,
+    "enabled": true,
     "chance_range": [
       0.0,
       0.25

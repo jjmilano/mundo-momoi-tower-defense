@@ -15,7 +15,7 @@ commit por rutas explícitas, push de la rama, checkbox. Bloqueo real → `BLOQU
 
 ## Ítems
 
-- [ ] **R9 · Crítico elegible (cap. 09 §5.1).** Usar el bloque `crit` ya presente en
+- [x] **R9 · Crítico elegible (cap. 09 §5.1).** Usar el bloque `crit` ya presente en
       `data/balance/stats.json` (`enabled`, `chance_range` [0, 0.25], `multiplier` 1.75) y añadir
       una mejora de incursión que conceda **+5 % de crítico por elección, máximo 25 %**, con
       multiplicador fijo 1.75. Debe aplicar a los básicos del árbol y de los guardianes, usar el RNG

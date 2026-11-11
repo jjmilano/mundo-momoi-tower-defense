@@ -312,8 +312,8 @@ func _load_data() -> bool:
 		if not _is_valid_definition(item, "fallback"):
 			return false
 		_fallback_defs[str(item["id"])] = item.duplicate(true)
-	if _upgrade_defs.size() != 12 or not _fallback_defs.has(FALLBACK_HEAL) or not _fallback_defs.has(FALLBACK_BARRIER) or not _fallback_defs.has(FALLBACK_SQUAD_BARRIER):
-		last_error = "La tabla debe contener las doce mejoras y los tres fallback esperados."
+	if _upgrade_defs.size() != 13 or not _fallback_defs.has(FALLBACK_HEAL) or not _fallback_defs.has(FALLBACK_BARRIER) or not _fallback_defs.has(FALLBACK_SQUAD_BARRIER):
+		last_error = "La tabla debe contener las trece mejoras y los tres fallback esperados."
 		return false
 	return true
 
@@ -864,6 +864,8 @@ func _match_upgrade_modifiers(result: Dictionary, upgrade_id: String, rank: int,
 			result["slow_duration_bonus_s"] = float(values.get("slow_duration_bonus_s", 0.6)) * rank
 		"squad_basic_interval":
 			result["basic_interval_multiplier"] = maxf(0.1, 1.0 - float(values.get("basic_interval_reduction", 0.05)) * rank)
+		"squad_crit_chance":
+			result["crit_chance"] = minf(float(values.get("crit_chance_cap", 0.25)), float(values.get("crit_chance_bonus", 0.05)) * rank)
 
 
 func _rejected(reason: String) -> Dictionary:

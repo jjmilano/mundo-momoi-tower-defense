@@ -302,6 +302,10 @@
         "name": "Coordinated Rhythm",
         "effect_text": "−5% squad basic attack interval per rank."
       },
+      "squad_crit_chance": {
+        "name": "True Edge",
+        "effect_text": "+5% crit chance per rank (max. 25%). A critical hit deals ×1.75 damage."
+      },
       "evolution_archer_triple_volley": {
         "name": "Triple Volley",
         "effect_text": "Volley can hit with up to 3 arrows; each projectile deals 40% of the damage."

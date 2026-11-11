@@ -204,6 +204,9 @@ var phase_duration: float = 40.0
 var encounter_schedule: Array[Dictionary] = []
 var encounter_cursor: int = 0
 var interrupts_confirmed: int = 0
+var crit_rolls: int = 0
+var crit_hits: int = 0
+var crit_damage_real: float = 0.0
 var combo_hits: int = 0
 var tree_cooldown: float = 0.0
 var tree_shots: int = 0
@@ -1433,6 +1436,57 @@ func _combat_effect_value_for_squad(target: String, stat: String, default_value:
 
 func _ability_effect_value(slot: int, ability_id: String, stat: String, default_value: Variant) -> Variant:
 	return _combat_effect_value(slot, "skill", stat, default_value, ability_id)
+
+func _crit_enabled() -> bool:
+	return balance_db != null and bool(balance_db.crit_enabled())
+
+
+func _crit_chance_cap() -> float:
+	if balance_db == null:
+		return 0.25
+	var bounds: Array[float] = balance_db.crit_chance_bounds()
+	return clampf(bounds[1] if bounds.size() == 2 else 0.25, 0.0, 1.0)
+
+
+func _crit_multiplier() -> float:
+	if balance_db == null:
+		return 1.75
+	return maxf(1.0, float(balance_db.crit_multiplier()))
+
+
+func _basic_crit_chance() -> float:
+	if not _crit_enabled() or not run_progression_enabled or progression == null:
+		return 0.0
+	var modifiers: Dictionary = progression.get_modifiers("squad")
+	return clampf(float(modifiers.get("crit_chance", 0.0)), 0.0, _crit_chance_cap())
+
+
+func _roll_basic_crit(chance: float) -> bool:
+	if chance <= 0.0:
+		return false
+	crit_rolls += 1
+	return rng.randf() < chance
+
+
+func _crit_damage(damage: float, critical: bool) -> float:
+	if not critical:
+		return damage
+	var multiplied: float = damage * _crit_multiplier()
+	crit_hits += 1
+	crit_damage_real += maxf(0.0, multiplied - damage)
+	return multiplied
+
+
+func _crit_status() -> Dictionary:
+	return {
+		"enabled": _crit_enabled(),
+		"chance": _basic_crit_chance(),
+		"multiplier": _crit_multiplier(),
+		"rolls": crit_rolls,
+		"crits": crit_hits,
+		"extra_damage": crit_damage_real
+	}
+
 
 func _basic_damage(slot: int) -> float:
 	if slot < 0 or slot >= team.size(): return 0.0
@@ -2997,6 +3051,8 @@ func _tree_basic_attack() -> bool:
 	if targets.is_empty():
 		return false
 	var tint: Color = Color(str(definition.get("color", "d9e8a5")))
+	var crit_chance: float = _basic_crit_chance()
+	var critical: bool = _roll_basic_crit(crit_chance)
 	var damage_multiplier: float = clampf(float(tree_progress_modifiers.get("basic_damage_multiplier", 1.0)), 1.0, 2.0)
 	var damage: float = maxf(0.0, float(definition.get("damage", 0.0)) * damage_multiplier)
 	var target_ids: Array[int] = []
@@ -3004,7 +3060,7 @@ func _tree_basic_attack() -> bool:
 		var hp_before: float = float(enemy.get("hp", 0.0))
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
 		_apply_basic_hit_effects(enemy, -1)
-		_deal_damage(enemy, damage * marked_multiplier, tint, -1)
+		_deal_damage(enemy, _crit_damage(damage * marked_multiplier, critical), tint, -1)
 		tree_basic_damage_real += maxf(0.0, hp_before - float(enemy.get("hp", 0.0)))
 		target_ids.append(int(enemy.get("id", -1)))
 	var attack_id: String = str(definition.get("attack_id", "attack:tree:basic"))
@@ -3026,8 +3082,8 @@ func _tree_basic_attack() -> bool:
 	manual_shots_hit += 1
 	tree_basic_attacks += 1
 	tree_basic_shots_hit += 1
-	_record_event("tree_basic_fired", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "damage": damage, "target_ids": target_ids.duplicate()})
-	_record_event("tree_basic_resolved", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "hit": true, "hit_count": target_ids.size(), "target_ids": target_ids.duplicate()})
+	_record_event("tree_basic_fired", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "damage": damage, "crit": critical, "crit_multiplier": _crit_multiplier() if critical else 1.0, "target_ids": target_ids.duplicate()})
+	_record_event("tree_basic_resolved", {"source_id": "tree", "attack_id": attack_id, "target_position": focus_center, "radius": focus_radius, "hit": true, "hit_count": target_ids.size(), "crit": critical, "target_ids": target_ids.duplicate()})
 	feedback.emit("tree_focus", focus_center, focus_radius, tint)
 	return true
 
@@ -3087,6 +3143,8 @@ func _spawn_manual_projectile(slot: int, origin: Vector2, direction: Vector2, di
 			dominion_pierce_ratio = clampf(float(dominion_pierce.get("damage_ratio", 0.6)), 0.0, 1.0)
 	effects.append({"from": origin, "to": endpoint, "life": duration, "duration": duration, "kind": kind, "color": tint, "manual_projectile": true, "manual_direction": direction.normalized(), "manual_distance": distance, "manual_travelled": 0.0, "manual_damage": damage, "manual_radius": MANUAL_PROJECTILE_RADIUS, "manual_splash": splash, "manual_impact_zone": impact_zone, "manual_secondary": secondary, "manual_hits_remaining": 1 + pierce_targets, "manual_hit_count": 0, "manual_hit_enemy_ids": [], "source_slot": slot})
 	var projectile_effect: Dictionary = effects[effects.size() - 1]
+	if not secondary:
+		projectile_effect["manual_crit"] = _roll_basic_crit(_basic_crit_chance())
 	if dominion_pierce_active:
 		projectile_effect["manual_dominion_pierce"] = true
 		projectile_effect["manual_pierce_ratio"] = dominion_pierce_ratio
@@ -3135,12 +3193,13 @@ func _manual_melee_attack(slot: int, origin: Vector2, direction: Vector2, defini
 	var hit_count: int = 0
 	var tint: Color = Color(str(definition.get("color", "e7b76d")))
 	var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
+	var critical: bool = _roll_basic_crit(_basic_crit_chance())
 	var pushed_enemy_ids: Array[int] = []
 	var push_distance: float = maxf(0.0, float(ward_rebuff.get("push_distance", 0.0)))
 	for enemy: Dictionary in candidates:
 		var marked_multiplier: float = 1.25 if float(enemy.get("marked", 0.0)) > 0.0 else 1.0
 		_apply_basic_hit_effects(enemy, slot)
-		_deal_damage(enemy, damage * marked_multiplier, tint, slot)
+		_deal_damage(enemy, _crit_damage(damage * marked_multiplier, critical), tint, slot)
 		if not ward_rebuff.is_empty() and push_distance > 0.0 and float(enemy.get("hp", 0.0)) > 0.0 and _is_common_enemy(enemy):
 			_push_enemy_outward(enemy, push_distance)
 			pushed_enemy_ids.append(int(enemy.get("id", -1)))
@@ -3219,6 +3278,7 @@ func _auto_attack(slot: int) -> void:
 		var angle_bonus: float = clampf(float(ward_rebuff.get("sweep_half_angle_bonus_rad", 0.0)), 0.0, 0.35)
 		var melee_half_angle: float = minf(PI * 0.48, _basic_melee_half_angle(slot, PI / 4.0) + angle_bonus)
 		var push_distance: float = maxf(0.0, float(ward_rebuff.get("push_distance", 0.0)))
+		var critical: bool = _roll_basic_crit(_basic_crit_chance())
 		for enemy: Dictionary in targets:
 			if float(enemy["hp"]) <= 0.0: continue
 			var offset: Vector2 = _enemy_position(enemy) - origin
@@ -3227,7 +3287,7 @@ func _auto_attack(slot: int) -> void:
 			var damage: float = _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot)
 			_apply_basic_hit_effects(enemy, slot)
 			var hp_before: float = float(enemy["hp"])
-			_deal_damage(enemy, damage * (1.25 if float(enemy["marked"]) > 0.0 else 1.0), tint, slot)
+			_deal_damage(enemy, _crit_damage(damage * (1.25 if float(enemy["marked"]) > 0.0 else 1.0), critical), tint, slot)
 			_record_guardian_basic_damage(slot, hp_before - float(enemy["hp"]))
 			if push_distance > 0.0 and _is_common_enemy(enemy): _push_enemy_outward(enemy, push_distance)
 			hit_count += 1
@@ -3236,10 +3296,11 @@ func _auto_attack(slot: int) -> void:
 		_maybe_fire_affinity_branch(slot, origin, forward, _basic_attack_range(slot), _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), tint, false, nearest)
 		feedback.emit("shot", origin, float(slot), tint)
 		return
+	var critical: bool = _roll_basic_crit(_basic_crit_chance())
 	var duration: float = maxf(0.12, origin.distance_to(_enemy_position(nearest)) / MANUAL_PROJECTILE_SPEED)
 	var kind: String = "magic" if team[slot] == "mage" else "arrow"
 	var splash: float = _basic_splash_radius(slot)
-	var basic_effect: Dictionary = {"from": origin, "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot, "basic_attack": true}
+	var basic_effect: Dictionary = {"from": origin, "to": _enemy_position(nearest), "life": duration, "duration": duration, "kind": kind, "color": Color(str(definition["color"])), "splash": splash, "target_id": int(nearest["id"]), "damage": _basic_damage(slot) * _equipment_modifier(slot, "damage_multiplier") * _hero_damage_multiplier(slot), "source_slot": slot, "basic_attack": true, "crit": critical}
 	if tree_command and team[slot] == "mage":
 		var guardian_basics: Dictionary = combat_profile_data.get("guardian_basics", {})
 		basic_effect["basic_target_limit"] = maxi(1, int(guardian_basics.get("mage_max_targets", 4)))
@@ -3324,6 +3385,7 @@ func _update_effects(dt: float) -> void:
 				resolved_target_ids.append(int(enemy["id"]))
 				var hp_before: float = float(enemy["hp"])
 				var impact_damage: float = float(effect["damage"]) * (1.25 if float(enemy["marked"]) > 0.0 else 1.0)
+				if bool(effect.get("basic_attack", false)): impact_damage = _crit_damage(impact_damage, bool(effect.get("crit", false)))
 				if bool(effect.get("basic_attack", false)): _apply_basic_hit_effects(enemy, int(effect.get("source_slot", -1)))
 				_deal_damage(enemy, impact_damage, effect["color"], int(effect.get("source_slot", -1)))
 				if bool(effect.get("basic_attack", false)):
@@ -3387,6 +3449,7 @@ func _resolve_manual_projectile_impact(effect: Dictionary, impact: Vector2, dire
 	var source_slot: int = int(effect.get("source_slot", -1))
 	var splash: float = maxf(0.0, float(effect.get("manual_splash", 0.0)))
 	var hit_enemy_ids: Array = effect.get("manual_hit_enemy_ids", [])
+	var critical: bool = bool(effect.get("manual_crit", false))
 	var hits: int = 0
 	for enemy: Dictionary in enemies:
 		if float(enemy.get("hp", 0.0)) <= 0.0: continue
@@ -3404,7 +3467,7 @@ func _resolve_manual_projectile_impact(effect: Dictionary, impact: Vector2, dire
 		_apply_basic_hit_effects(enemy, source_slot)
 		if pierce_multiplier < 1.0:
 			dominion_pierce_hits += 1
-		_deal_damage(enemy, float(effect.get("manual_damage", 0.0)) * marked_multiplier * pierce_multiplier, effect.get("color", Color.WHITE), source_slot)
+		_deal_damage(enemy, _crit_damage(float(effect.get("manual_damage", 0.0)) * marked_multiplier * pierce_multiplier, critical), effect.get("color", Color.WHITE), source_slot)
 		if bool(effect.get("manual_dominion_root", false)) and (in_splash or in_impact_zone):
 			var dominion_root_duration: float = maxf(0.0, float(effect.get("manual_root_duration", 0.0)))
 			if dominion_root_duration > 0.0 and float(enemy.get("hp", 0.0)) > 0.0:
@@ -3436,7 +3499,7 @@ func _finish_manual_projectile(effect: Dictionary) -> void:
 		else: tree_basic_shots_missed += 1
 		_record_event("tree_basic_resolved", {"source_id": "tree", "attack_id": str(effect.get("attack_id", "attack:tree:basic")), "target_position": effect.get("to", CENTER), "hit": hit_count > 0, "hit_count": hit_count, "target_ids": effect.get("manual_hit_enemy_ids", []).duplicate()})
 	else:
-		_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": effect.get("to", CENTER), "target_id": -1, "hit": hit_count > 0, "hit_count": hit_count, "target_ids": effect.get("manual_hit_enemy_ids", []).duplicate(), "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false)), "pierced": hit_count > 1})
+		_record_event("manual_shot_resolved", {"roster_instance_id": source_id, "target_position": effect.get("to", CENTER), "target_id": -1, "hit": hit_count > 0, "hit_count": hit_count, "crit": bool(effect.get("manual_crit", false)), "target_ids": effect.get("manual_hit_enemy_ids", []).duplicate(), "secondary_projectile": bool(effect.get("manual_secondary", false)), "impact_zone": bool(effect.get("manual_impact_zone", false)), "pierced": hit_count > 1})
 
 func _deal_damage(enemy: Dictionary, damage: float, tint: Color, source_slot: int = -1) -> void:
 	if float(enemy["hp"]) <= 0.0: return
@@ -4165,6 +4228,7 @@ func get_status() -> Dictionary:
 	status["director_telemetry"] = _telemetry_summary()
 	status["elite_alive"] = _elite_variant_alive_count()
 	status["role_pressure"] = _role_pressure_status()
+	status["crit"] = _crit_status()
 	if continuous_encounter:
 		var chapter_elapsed: float = clampf(run_wave_elapsed - float(run_wave_index - 1) * phase_duration, 0.0, phase_duration)
 		var chapter_fraction: float = chapter_elapsed / phase_duration
@@ -4360,6 +4424,7 @@ func _finish(won: bool) -> void:
 	result["balance_available"] = balance_available
 	result["difficulty"] = _difficulty_status()
 	result["telemetry"] = _telemetry_summary()
+	result["crit"] = _crit_status()
 	battle_finished.emit(result)
 
 func debug_win() -> void: _finish(true)

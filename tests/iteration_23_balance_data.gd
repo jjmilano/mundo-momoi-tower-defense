@@ -64,7 +64,7 @@ func _test_real_files() -> void:
 	_check(is_equal_approx(db.clamp_value("range", 10.0), 60.0), "alcance respeta mínimo 60")
 	_check(is_equal_approx(db.clamp_value("range", 999.0), 320.0), "alcance respeta máximo 320")
 	_check(is_equal_approx(db.clamp_value("clave_inexistente", 7.0), 7.0), "un clamp desconocido no rompe: devuelve el valor")
-	_check(not db.crit_enabled(), "el crítico arranca apagado en F0")
+	_check(db.crit_enabled(), "el crítico queda habilitado como opción de incursión (R9)")
 	var chances: Array[float] = db.crit_chance_bounds()
 	_check(chances.size() == 2 and is_equal_approx(chances[0], 0.0) and is_equal_approx(chances[1], 0.25), "el rango de crítico es [0.0, 0.25]")
 	_check(is_equal_approx(db.clamp_crit_chance(0.9), 0.25), "el crítico se recorta a 0.25")

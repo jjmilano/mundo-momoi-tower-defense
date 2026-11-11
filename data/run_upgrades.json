@@ -125,6 +125,15 @@
       "base_weight": 1,
       "effect_text": "−5% al intervalo de ataques básicos del escuadrón por rango.",
       "rank_values": {"basic_interval_reduction": 0.05}
+    },
+    {
+      "id": "squad_crit_chance",
+      "name": "Filo certero",
+      "recipient_scope": "squad",
+      "max_rank": 5,
+      "base_weight": 2,
+      "effect_text": "+5% de probabilidad de crítico por rango (máx. 25%). El crítico inflige ×1,75 de daño.",
+      "rank_values": {"crit_chance_bonus": 0.05, "crit_chance_cap": 0.25}
     }
   ],
   "evolutions": [

@@ -351,7 +351,7 @@ func _test_run_upgrades() -> void:
 			all_ids.append(id)
 			_check_field("run_upgrades", id, "name", str(row.get("name", "")), "run_upgrades %s: name" % id)
 			_check_field("run_upgrades", id, "effect_text", str(row.get("effect_text", "")), "run_upgrades %s: effect_text" % id)
-	_check(all_ids.size() == 18, "run_upgrades declara 18 mejoras en total")
+	_check(all_ids.size() == 19, "run_upgrades declara 19 mejoras en total")
 	_check_ids(_section("run_upgrades"), all_ids, "run_upgrades: ids de mejoras")
 
 
