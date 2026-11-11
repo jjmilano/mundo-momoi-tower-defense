@@ -24,13 +24,21 @@ causa y se continúa con el siguiente ítem.
       `git status --porcelain | Select-String '\.import'` vacío y 300/300 `assets/**/*.import` en
       `i/lf w/lf`. Evidencia: `evidence/iteracion-25/r1-import-hygiene.txt`.
 
-- [ ] **R2 · Paquete de publicación listo (sin publicar).** Generar build final con
+- [x] **R2 · Paquete de publicación listo (sin publicar).** Generar build final con
       `tools/build_release.ps1`, empaquetar en `exports/iter25-release/`
       (`mundo-momoi-web-iter25.zip`, `mundo-momoi-windows-iter25.zip`, `SHA256SUMS.txt`,
       `MANIFEST.json`), verificar integridad (Expand-Archive en temporal + servir la web + smoke
       Playwright), y escribir `docs/ITERACION_25_PUBLICACION.md` con checklist de subida a itch
       (título, descripción, tags, capturas, requisitos). No subir nada a itch/Drive.
       Criterio: smoke `ok=true`, 0 pageerrors, SHA256 recalculados coinciden, doc en español.
+      _Hecho (build 17f00b4):_ `tools/build_release.ps1` exit 0 (Windows 135.913.648 B en 37,0 s;
+      web 66.495.051 B en 9 archivos, 17,3 s; forbidden_clean y dirty=0). Nuevo
+      `tools/package_release.ps1`: web ZIP 36.715.112 B, Windows ZIP 65.590.266 B, CRC leído
+      completo, extracción 16/8 entradas sin diferencias, `SHA256SUMS.txt` (9 hashes) y
+      `-VerifyOnly` 11 hashes PASS. Smoke `probe-393` sobre la web empaquetada: `ok=true`,
+      pageerrors=0, requestfailures=0, canvas 393×844. Doc y evidencia en
+      `docs/ITERACION_25_PUBLICACION.md` + `evidence/iteracion-25/release/`. **No se subió nada:**
+      la publicación queda para José (checklist en el doc).
 
 - [ ] **R3 · QA web extendida.** Extender `tools/web_qa` con flujo completo ES a 320×568 y
       844×393 (además del 393 ya hecho), navegación solo-teclado en el hub (Tab/Enter/Escape),

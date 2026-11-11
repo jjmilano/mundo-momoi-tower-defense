@@ -1,0 +1,155 @@
+{
+  "name": "probe-393",
+  "prefix": "probe-393x844",
+  "url": "http://127.0.0.1:54978/",
+  "viewport": {
+    "width": 393,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T20:30:18.388Z",
+  "finished_at": "2026-11-11T20:30:27.338Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T20:30:23.367Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T20:30:24.877Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T20:30:24.916Z",
+      "type": "eval",
+      "name": "canvas",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T20:30:25.196Z",
+      "type": "shot",
+      "name": "00-hub",
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T20:30:25.221Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T20:30:25.938Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T20:30:26.175Z",
+      "type": "shot",
+      "name": "01-settings",
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T20:30:26.190Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T20:30:27.101Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T20:30:27.338Z",
+      "type": "shot",
+      "name": "02-after-menu-click",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x6b3404dbae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [],
+  "screenshots": [
+    {
+      "name": "00-hub",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-00-hub.png"
+    },
+    {
+      "name": "01-settings",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-01-settings.png"
+    },
+    {
+      "name": "02-after-menu-click",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R2\\smoke\\probe-393x844-02-after-menu-click.png"
+    }
+  ],
+  "evals": {
+    "canvas": {
+      "w": 393,
+      "h": 844,
+      "cw": 393,
+      "ch": 844,
+      "inner": [
+        393,
+        844
+      ],
+      "dpr": 1,
+      "isolated": true
+    }
+  }
+}
