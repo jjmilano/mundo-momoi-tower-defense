@@ -40,12 +40,21 @@ causa y se continúa con el siguiente ítem.
       `docs/ITERACION_25_PUBLICACION.md` + `evidence/iteracion-25/release/`. **No se subió nada:**
       la publicación queda para José (checklist en el doc).
 
-- [ ] **R3 · QA web extendida.** Extender `tools/web_qa` con flujo completo ES a 320×568 y
+- [x] **R3 · QA web extendida.** Extender `tools/web_qa` con flujo completo ES a 320×568 y
       844×393 (además del 393 ya hecho), navegación solo-teclado en el hub (Tab/Enter/Escape),
       y recarga a 320 con persistencia de idioma y guardado. Evidencia nueva en
       `evidence/iteracion-25/web/`, doc `docs/ITERACION_25_WEB_EXTENDIDO.md`.
       Criterio: escenarios `ok=true`, 0 pageerrors/requestfailures, evidencia copiada, doc con
       matriz de cobertura.
+      _Hecho (build f76b9eb):_ 4 escenarios nuevos — `web-flujo-es-320` (49 pasos, 37 s),
+      `web-flujo-es-844` (49 pasos, 38 s, overlay a 3 columnas con checks propios),
+      `web-teclado-393` (21 pasos, 13 s: foco inicial en canvas, Tab→Defensa→Héroes, Enter abre
+      Héroes, Escape vuelve) y `web-reload-320` (22 pasos, 18 s: EN + Asedio persisten tras
+      `reload`). Todos `ok=true`, 0 pageerrors, 0 requestfailures, 11/11/6/6 capturas en
+      `evidence/iteracion-25/web/{320,844,teclado,reload-320}`. Doc con matriz de cobertura
+      (320/393/844/1440), comandos y hallazgos en `docs/ITERACION_25_WEB_EXTENDIDO.md`.
+      Fricciones anotadas: el overlay cambia de layout por viewport (checks medidos por tamaño) y
+      la ficha de Vigía queda recortada a 320 (candidato para R6).
 
 - [ ] **R4 · Performance: gate automático y outlier 393×844/60.** Crear `tools/verify_perf.ps1`
       (corre `iteration_20_performance` en ventana nativa N pasadas, parsea el frame-time JSON y

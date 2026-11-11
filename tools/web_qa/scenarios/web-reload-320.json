@@ -1,0 +1,29 @@
+{
+  "name": "web-reload-persistencia-320x568",
+  "prefix": "reload-320",
+  "viewport": {"width": 320, "height": 568, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "es-320x568-00-antes"},
+    {"type": "click", "x": 290, "y": 31},
+    {"type": "wait_ms", "ms": 700},
+    {"type": "shot", "name": "es-320x568-01-ajustes"},
+    {"type": "click", "x": 218, "y": 147},
+    {"type": "wait_ms", "ms": 1100},
+    {"type": "shot", "name": "en-320x568-02-idioma-en"},
+    {"type": "click", "x": 246, "y": 176},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "en-320x568-03-asedio"},
+    {"type": "reload"},
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 3000},
+    {"type": "shot", "name": "en-320x568-04-tras-recarga"},
+    {"type": "pixel", "name": "tras-recarga-defender", "checks": [{"x": 20, "y": 449, "color": "#e8ac55", "tol": 12}]},
+    {"type": "click", "x": 290, "y": 31},
+    {"type": "wait_ms", "ms": 800},
+    {"type": "shot", "name": "en-320x568-05-ajustes-tras-recarga"},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c = document.querySelector('#canvas'); return c ? c.width + 'x' + c.height : 'missing'; })()"},
+    {"type": "assert", "name": "canvas-vivo", "expr": "(() => { const c = document.querySelector('#canvas'); return !!c && c.width > 0 && c.height > 0; })()"}
+  ]
+}

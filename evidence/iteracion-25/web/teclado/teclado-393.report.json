@@ -1,0 +1,235 @@
+{
+  "name": "web-teclado-393x844",
+  "prefix": "teclado-393",
+  "url": "http://127.0.0.1:61158/",
+  "viewport": {
+    "width": 393,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T20:39:31.868Z",
+  "finished_at": "2026-11-11T20:39:44.507Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T20:39:37.053Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T20:39:39.565Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T20:39:39.832Z",
+      "type": "shot",
+      "name": "es-393x844-00-hub-inicial",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T20:39:39.841Z",
+      "type": "assert",
+      "name": "foco-canvas-inicial",
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T20:39:39.883Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T20:39:40.203Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T20:39:40.447Z",
+      "type": "shot",
+      "name": "es-393x844-01-tab-1",
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T20:39:40.485Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T20:39:40.808Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T20:39:41.068Z",
+      "type": "shot",
+      "name": "es-393x844-02-tab-2",
+      "ok": true
+    },
+    {
+      "index": 10,
+      "at": "2026-11-11T20:39:41.113Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 11,
+      "at": "2026-11-11T20:39:41.436Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 12,
+      "at": "2026-11-11T20:39:41.716Z",
+      "type": "shot",
+      "name": "es-393x844-03-tab-3",
+      "ok": true
+    },
+    {
+      "index": 13,
+      "at": "2026-11-11T20:39:41.757Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 14,
+      "at": "2026-11-11T20:39:42.674Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 15,
+      "at": "2026-11-11T20:39:42.912Z",
+      "type": "shot",
+      "name": "es-393x844-04-enter",
+      "ok": true
+    },
+    {
+      "index": 16,
+      "at": "2026-11-11T20:39:43.309Z",
+      "type": "key",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 17,
+      "at": "2026-11-11T20:39:44.214Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 18,
+      "at": "2026-11-11T20:39:44.474Z",
+      "type": "shot",
+      "name": "es-393x844-05-escape",
+      "ok": true
+    },
+    {
+      "index": 19,
+      "at": "2026-11-11T20:39:44.485Z",
+      "type": "eval",
+      "name": "canvas",
+      "ok": true
+    },
+    {
+      "index": 20,
+      "at": "2026-11-11T20:39:44.506Z",
+      "type": "assert",
+      "name": "foco-canvas-final",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x4fe404e1e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x4fe404e1e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x4fe404e1e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x4fe404e1e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [],
+  "screenshots": [
+    {
+      "name": "es-393x844-00-hub-inicial",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-00-hub-inicial.png"
+    },
+    {
+      "name": "es-393x844-01-tab-1",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-01-tab-1.png"
+    },
+    {
+      "name": "es-393x844-02-tab-2",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-02-tab-2.png"
+    },
+    {
+      "name": "es-393x844-03-tab-3",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-03-tab-3.png"
+    },
+    {
+      "name": "es-393x844-04-enter",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-04-enter.png"
+    },
+    {
+      "name": "es-393x844-05-escape",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\teclado\\teclado-393-es-393x844-05-escape.png"
+    }
+  ],
+  "evals": {
+    "foco-canvas-inicial": true,
+    "canvas": "393x844",
+    "foco-canvas-final": true
+  }
+}

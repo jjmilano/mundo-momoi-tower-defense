@@ -1,0 +1,28 @@
+{
+  "name": "web-teclado-393x844",
+  "prefix": "teclado-393",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "es-393x844-00-hub-inicial"},
+    {"type": "assert", "name": "foco-canvas-inicial", "expr": "document.activeElement && document.activeElement.id === 'canvas'"},
+    {"type": "key", "key": "Tab"},
+    {"type": "wait_ms", "ms": 300},
+    {"type": "shot", "name": "es-393x844-01-tab-1"},
+    {"type": "key", "key": "Tab"},
+    {"type": "wait_ms", "ms": 300},
+    {"type": "shot", "name": "es-393x844-02-tab-2"},
+    {"type": "key", "key": "Tab"},
+    {"type": "wait_ms", "ms": 300},
+    {"type": "shot", "name": "es-393x844-03-tab-3"},
+    {"type": "key", "key": "Enter"},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "es-393x844-04-enter"},
+    {"type": "key", "key": "Escape"},
+    {"type": "wait_ms", "ms": 900},
+    {"type": "shot", "name": "es-393x844-05-escape"},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c = document.querySelector('#canvas'); return c ? c.width + 'x' + c.height : 'missing'; })()"},
+    {"type": "assert", "name": "foco-canvas-final", "expr": "document.activeElement && document.activeElement.id === 'canvas'"}
+  ]
+}

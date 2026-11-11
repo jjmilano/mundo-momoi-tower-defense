@@ -1,0 +1,277 @@
+{
+  "name": "web-reload-persistencia-320x568",
+  "prefix": "reload-320",
+  "url": "http://127.0.0.1:61158/",
+  "viewport": {
+    "width": 320,
+    "height": 568,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": "C:/Users/jjmil/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+  "started_at": "2026-11-11T20:51:09.761Z",
+  "finished_at": "2026-11-11T20:51:27.569Z",
+  "ok": true,
+  "steps": [
+    {
+      "index": 0,
+      "at": "2026-11-11T20:51:13.694Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 1,
+      "at": "2026-11-11T20:51:16.208Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 2,
+      "at": "2026-11-11T20:51:16.386Z",
+      "type": "shot",
+      "name": "es-320x568-00-antes",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "at": "2026-11-11T20:51:16.410Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 4,
+      "at": "2026-11-11T20:51:17.119Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 5,
+      "at": "2026-11-11T20:51:17.274Z",
+      "type": "shot",
+      "name": "es-320x568-01-ajustes",
+      "ok": true
+    },
+    {
+      "index": 6,
+      "at": "2026-11-11T20:51:17.591Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 7,
+      "at": "2026-11-11T20:51:18.706Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 8,
+      "at": "2026-11-11T20:51:18.848Z",
+      "type": "shot",
+      "name": "en-320x568-02-idioma-en",
+      "ok": true
+    },
+    {
+      "index": 9,
+      "at": "2026-11-11T20:51:19.150Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 10,
+      "at": "2026-11-11T20:51:20.059Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 11,
+      "at": "2026-11-11T20:51:20.208Z",
+      "type": "shot",
+      "name": "en-320x568-03-asedio",
+      "ok": true
+    },
+    {
+      "index": 12,
+      "at": "2026-11-11T20:51:20.321Z",
+      "type": "reload",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 13,
+      "at": "2026-11-11T20:51:23.184Z",
+      "type": "wait_godot",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 14,
+      "at": "2026-11-11T20:51:26.196Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 15,
+      "at": "2026-11-11T20:51:26.372Z",
+      "type": "shot",
+      "name": "en-320x568-04-tras-recarga",
+      "ok": true
+    },
+    {
+      "index": 16,
+      "at": "2026-11-11T20:51:26.569Z",
+      "type": "pixel",
+      "name": "tras-recarga-defender",
+      "ok": true,
+      "pixel": [
+        [
+          232,
+          172,
+          85
+        ]
+      ]
+    },
+    {
+      "index": 17,
+      "at": "2026-11-11T20:51:26.589Z",
+      "type": "click",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 18,
+      "at": "2026-11-11T20:51:27.391Z",
+      "type": "wait_ms",
+      "name": null,
+      "ok": true
+    },
+    {
+      "index": 19,
+      "at": "2026-11-11T20:51:27.539Z",
+      "type": "shot",
+      "name": "en-320x568-05-ajustes-tras-recarga",
+      "ok": true
+    },
+    {
+      "index": 20,
+      "at": "2026-11-11T20:51:27.554Z",
+      "type": "eval",
+      "name": "canvas",
+      "ok": true
+    },
+    {
+      "index": 21,
+      "at": "2026-11-11T20:51:27.569Z",
+      "type": "assert",
+      "name": "canvas-vivo",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "seq": 0,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 1,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 2,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    },
+    {
+      "seq": 3,
+      "type": "warning",
+      "text": "[.WebGL-0x58a40566a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 4,
+      "type": "warning",
+      "text": "[.WebGL-0x58a40566a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 5,
+      "type": "warning",
+      "text": "[.WebGL-0x58a40566a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "seq": 6,
+      "type": "warning",
+      "text": "[.WebGL-0x58a40566a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "seq": 7,
+      "type": "log",
+      "text": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org"
+    },
+    {
+      "seq": 8,
+      "type": "log",
+      "text": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL"
+    },
+    {
+      "seq": 9,
+      "type": "log",
+      "text": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    }
+  ],
+  "pageerrors": [],
+  "requestfailures": [],
+  "screenshots": [
+    {
+      "name": "es-320x568-00-antes",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-es-320x568-00-antes.png"
+    },
+    {
+      "name": "es-320x568-01-ajustes",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-es-320x568-01-ajustes.png"
+    },
+    {
+      "name": "en-320x568-02-idioma-en",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-en-320x568-02-idioma-en.png"
+    },
+    {
+      "name": "en-320x568-03-asedio",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-en-320x568-03-asedio.png"
+    },
+    {
+      "name": "en-320x568-04-tras-recarga",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-en-320x568-04-tras-recarga.png"
+    },
+    {
+      "name": "en-320x568-05-ajustes-tras-recarga",
+      "file": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\work\\iter25\\R3\\qa\\reload-320-run2\\reload-320-en-320x568-05-ajustes-tras-recarga.png"
+    }
+  ],
+  "evals": {
+    "tras-recarga-defender": [
+      {
+        "at": [
+          20,
+          449
+        ],
+        "pixel": [
+          232,
+          172,
+          85
+        ],
+        "match": true
+      }
+    ],
+    "canvas": "320x568",
+    "canvas-vivo": true
+  }
+}
