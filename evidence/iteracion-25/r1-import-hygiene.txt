@@ -1,0 +1,27 @@
+R1 - Higiene de repo: ruido de .import
+Fecha: 2026-11-11 17:2x (-03:00)  Rama: codex/iter25-continuo  Commit: 9bba0fa
+Perfil aislado: work/iter25/R1/profile (MOMOI_TEST_APPDATA y APPDATA)
+
+ANTES
+- 300 archivos tracked `assets/**/*.import`: 26 con CRLF en el arbol, 274 con LF.
+- Blobs en el indice: 300 i/lf (el contenido commiteado nunca estuvo en CRLF).
+- Mecanismo del ruido: `* text=auto` + `core.autocrlf=true` deja el arbol en CRLF al
+  hacer checkout; Godot reescribe los .import en LF. Git marca el archivo como modificado
+  por ida-y-vuelta de fin de linea aunque `git diff` salga vacio (hash del blob identico).
+
+CAMBIOS
+- .gitattributes: se agrega `*.import -text` (sin conversion de fin de linea).
+- .gitignore: se agrega `output/**/*.import` (sidecars generados de PNG de QA ya tracked).
+- 25 `assets/**/*.import` con CRLF normalizados a LF en el arbol (rutas explicadas por
+  `git ls-files 'assets/**/*.import'`); el blob no cambia porque ya estaba en LF.
+
+COMANDOS Y RESULTADO (medido)
+1) Godot 4.7.2 --headless --path . --check-only --script res://scripts/l10n.gd  -> exit 0
+2) Suites de humo:
+   - tests/iteration_23_balance_data.gd -> RESULT | PASS | 42 iteration 23 balance checks
+   - tests/iteration_23_contract.gd     -> RESULT | PASS | 20 iteration 23 contract checks
+3) git status --porcelain | Select-String '\.import'  -> vacio (0 lineas)
+4) git status --porcelain (tracked)                   -> vacio
+5) git ls-files --eol 'assets/**/*.import'            -> 300 i/lf w/lf (0 w/crlf)
+
+Logs completos del bucle: work/iter25/R1/

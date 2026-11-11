@@ -12,12 +12,17 @@ causa y se continúa con el siguiente ítem.
 
 ## Ítems
 
-- [ ] **R1 · Higiene de repo: ruido de `.import`.** Añadir `*.import -text` a `.gitattributes`,
+- [x] **R1 · Higiene de repo: ruido de `.import`.** Añadir `*.import -text` a `.gitattributes`,
       renormalizar solo `assets/**/*.import` (rutas explícitas), commit y comprobar que ejecutar
       Godot (por ejemplo `--check-only --script res://scripts/l10n.gd`) ya no deja `.import`
       modificados en `git status`. Criterio: `git status --porcelain | Select-String '\.import'`
       vacío tras una corrida de Godot; suites de humo (`iteration_23_balance_data`,
       `iteration_23_contract`) PASS.
+      _Hecho (9bba0fa):_ `*.import -text` en `.gitattributes` y `output/**/*.import` en `.gitignore`;
+      25 `.import` del árbol normalizados a LF (los blobs ya eran LF). Verificado: Godot
+      `--check-only` exit 0, balance_data 42 checks PASS, contract 20 checks PASS,
+      `git status --porcelain | Select-String '\.import'` vacío y 300/300 `assets/**/*.import` en
+      `i/lf w/lf`. Evidencia: `evidence/iteracion-25/r1-import-hygiene.txt`.
 
 - [ ] **R2 · Paquete de publicación listo (sin publicar).** Generar build final con
       `tools/build_release.ps1`, empaquetar en `exports/iter25-release/`
