@@ -91,11 +91,24 @@ causa y se continúa con el siguiente ítem.
       "R 1/2", sin restos ES. Doc `docs/ITERACION_25_I18N_RESIDUAL.md`; evidencia
       `evidence/iteracion-25/i18n/` (6 capturas + reporte + lint + manifest + suites).
 
-- [ ] **R6 · UX: pulido fino pendiente.** Corregir dos defectos concretos del refugio detectados en
+- [x] **R6 · UX: pulido fino pendiente.** Corregir dos defectos concretos del refugio detectados en
       320 y 1440: (a) línea de estado de la tarjeta de santuario al borde en 320×568; (b) jerarquía
       del panel de información en 1440 (espaciado/aire). Actualizar `tests/iteration_24_ux.gd` si
       hace falta y regenerar capturas ES/EN en `evidence/iteracion-25/ux/`.
       Criterio: ux 84+ PASS, capturas revisadas, sin recortes ni solapamientos.
+      _Hecho (build 1676627):_ (a) en 320×568 el sheet del árbol terminaba 32 px por debajo del dock
+      (`bottom = -160.0` en pantalla corta frente a `-194.0` del resto de páginas) y la tarjeta del
+      santuario recortaba nombre y estado; ahora el sheet cierra en `-196.0`, la tarjeta mide 124 px
+      con arte de 58 y, en una columna, nombre y estado van arriba del arte (visibles sobre el
+      pliegue). En Héroes la ficha recortaba "EN EL EQUIPO" porque el VBox FULL_RECT desbordaba la
+      tarjeta de 94 px: se rehizo con `_place` explícito (cara 54, nombre 58-76, estado 77-93) y
+      tarjeta de 102 px. (b) en 1440 el panel pasa de 390 a 430 px (410 entre 1000 y 1239), objetivo
+      13 px, título de dificultad 12 y "Santuarios" 17, separación 10/7 y aire inferior de 8 px:
+      jerarquía legible sin apretar el contenido. `tests/iteration_24_ux.gd`: checks nuevos de panel
+      contra dock, nombre/estado sobre el pliegue y dentro de la tarjeta en 320, ancho ≥420 y fuentes
+      ≥13/≥17 en 1440, y estado del héroe en 320 (93 checks, PASS con perfil limpio). Ojo: el check
+      de fugas exige perfil nuevo; con saves acumulados el armario sube a 470 nodos y da falso
+      positivo. Capturas ES/EN en 320 y 1440 (8 PNG) revisadas: sin recortes ni solapamientos.
 
 - [ ] **R7 · Entrega y docs.** Actualizar `docs/DISTRIBUCION.md`, `docs/ITERACION_24_INDEX.md`
       (nota de iteración 25) y crear `docs/ITERACION_25_INDEX.md` con todo lo hecho, verificación y

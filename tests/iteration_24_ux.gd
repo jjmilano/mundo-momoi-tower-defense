@@ -234,10 +234,19 @@ func _test_mobile_320() -> void:
 		_check(_inside_viewport(panel, size), "320: el panel de información queda dentro de pantalla")
 	var glade: Control = _find_named(app, "RefugeSanctuary_glade")
 	_check(glade != null, "320: existe la tarjeta del santuario del claro")
+	var scroll: ScrollContainer = _first_scroll(panel)
+	var dock: Control = _find_named(app, "RefugeSquadDock")
+	_check(panel != null and dock != null and panel.get_global_rect().end.y <= dock.get_global_rect().position.y + 1.0, "320: el panel no se esconde detrás del dock")
 	if glade != null:
 		var grid: GridContainer = glade.get_parent() as GridContainer
 		_check(grid != null and grid.columns == 1, "320: los santuarios usan una columna")
 		_check(_inside_viewport(glade, size), "320: la tarjeta del santuario no se recorta")
+		var sanctuary_name: Label = glade.find_child("SanctuaryName", true, false) as Label
+		var sanctuary_status: Label = glade.find_child("SanctuaryStatus", true, false) as Label
+		_check(sanctuary_name != null and scroll != null and sanctuary_name.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0, "320: el nombre del santuario queda sobre el pliegue")
+		_check(sanctuary_status != null and scroll != null and sanctuary_status.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0, "320: la línea de estado del santuario queda sobre el pliegue")
+		# El estado se pinta dentro de la tarjeta: sin holgura, el panel siguiente lo tapa a medias.
+		_check(sanctuary_status != null and sanctuary_status.get_global_rect().end.y <= glade.get_global_rect().end.y + 1.0, "320: la línea de estado cabe dentro de la tarjeta")
 	var defender: Control = _find_named(app, "RefugeDefender")
 	_check(defender != null, "320: existe el CTA Defender")
 	if defender != null:
@@ -250,6 +259,12 @@ func _test_mobile_320() -> void:
 		var nav: Control = node as Control
 		if nav != null:
 			_check(_inside_viewport(nav, size), "320: la entrada de navegación %s queda dentro" % nav.name)
+	await _open_page(app, "team")
+	var picker: Control = _find_named(app, "RefugeHeroPick_archer")
+	_check(picker != null, "320 héroes: existe la tarjeta del arquero")
+	if picker != null:
+		var picker_state: Label = picker.find_child("PickerState", true, false) as Label
+		_check(picker_state != null and picker_state.get_global_rect().end.y <= picker.get_global_rect().end.y + 1.0, "320 héroes: la línea de estado cabe dentro de la tarjeta")
 	await _open_page(app, "armory")
 	var quick: Control = _find_named(app, "ArmoryQuickAction")
 	_check(quick != null, "320 armería: existe la acción rápida de equipo")
@@ -321,6 +336,11 @@ func _test_desktop_1440() -> void:
 	if panel != null:
 		_check(panel.size.y <= 420.0, "1440: la hoja del refugio no deja un hueco vacío (alto <= 420)")
 		_check(panel.size.y >= 240.0, "1440: la hoja conserva altura útil")
+		_check(panel.size.x >= 420.0, "1440: el panel de información usa el ancho disponible")
+		var objective_label: Label = _find_named(app, "RefugeObjective") as Label
+		_check(objective_label != null and objective_label.get_theme_font_size("font_size") >= 13, "1440: el objetivo tiene jerarquía de lectura")
+		var sanctuaries_title: Label = _find_named(app, "RefugeSanctuariesTitle") as Label
+		_check(sanctuaries_title != null and sanctuaries_title.get_theme_font_size("font_size") >= 17, "1440: el título de santuarios encabeza la sección")
 	await _open_page(app, "armory")
 	var inspector: Control = _find_named(app, "ArmoryItemDetail")
 	var grid: Control = _find_named(app, "ArmoryGrid")

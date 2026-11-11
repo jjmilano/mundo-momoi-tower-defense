@@ -222,6 +222,10 @@ func _information_panel_width(viewport_x: float, page: String) -> float:
 			return 470.0
 		if viewport_x >= 900.0:
 			return minf(460.0, viewport_x * 0.44)
+	if viewport_x >= 1240.0:
+		return 430.0
+	if viewport_x >= 1000.0:
+		return minf(410.0, viewport_x * 0.4)
 	return minf(390.0, maxf(0.0, viewport_x - 28.0))
 
 
@@ -237,7 +241,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 		var page: String = str(_read("hub_page", "tree"))
 		var short_screen: bool = viewport.y < 680.0
 		if page == "tree":
-			_place(outer, 0.0, 0.22 if short_screen else 0.34, 1.0, 1.0, 8.0, 0.0, -8.0, -160.0 if short_screen else -194.0)
+			_place(outer, 0.0, 0.22 if short_screen else 0.34, 1.0, 1.0, 8.0, 0.0, -8.0, -196.0)
 		else:
 			var top_anchor: float = 0.105 if short_screen and page == "armory" else (0.22 if short_screen else (0.265 if page == "armory" else 0.34))
 			_place(outer, 0.0, top_anchor, 1.0, 1.0, 8.0, 0.0, -8.0, -194.0)
@@ -282,7 +286,7 @@ func _build_information_panel(viewport: Vector2) -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.custom_minimum_size.x = 0.0
 	_body.clip_contents = true
-	_body.add_theme_constant_override("separation", 9)
+	_body.add_theme_constant_override("separation", 10)
 	scroll.add_child(_body)
 	var message: String = str(_read("hub_message", ""))
 	if not message.is_empty():
@@ -297,6 +301,10 @@ func _build_information_panel(viewport: Vector2) -> void:
 		"collection": _build_collection_page()
 		"growth": _build_growth_page()
 		_: _build_tree_page()
+	var tail: Control = Control.new()
+	tail.custom_minimum_size = Vector2(0.0, 8.0)
+	tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(tail)
 	# Defender vive en el dock persistente inferior para mantener la acción siempre visible.
 
 
@@ -416,7 +424,8 @@ func _add_squad_portraits(parent: HBoxContainer, team: Array, size: float, compa
 func _build_tree_page() -> void:
 	var objective: String = _home_objective_text()
 	if not objective.is_empty():
-		var objective_label: Label = _label(objective, 11, MOSS_DARK)
+		var objective_label: Label = _label(objective, 13, INK)
+		objective_label.name = "RefugeObjective"
 		objective_label.clip_text = true
 		objective_label.tooltip_text = "Gana una defensa en el Claro del Guardián para abrir el Bosque otoñal."
 		_body.add_child(objective_label)
@@ -576,14 +585,16 @@ func _build_sanctuary_selector() -> void:
 		]
 	var section: HBoxContainer = HBoxContainer.new()
 	section.add_theme_constant_override("separation", 4)
-	var section_title: Label = _label("Santuarios", 16, INK)
+	var section_title: Label = _label("Santuarios", 17, INK)
+	section_title.name = "RefugeSanctuariesTitle"
 	section.add_child(section_title)
 	_body.add_child(section)
 	var grid: GridContainer = GridContainer.new()
 	var sanctuary_panel_width: float = _information_panel_width(_app.get_viewport_rect().size.x, "tree") if is_instance_valid(_app) else 390.0
 	grid.columns = 2 if sanctuary_panel_width >= 340.0 else 1
+	var compact_cards: bool = grid.columns == 1
 	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("v_separation", 7)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for option_value: Variant in options:
 		if not option_value is Dictionary:
@@ -601,14 +612,14 @@ func _build_sanctuary_selector() -> void:
 		var description: String = str(option.get("description", ""))
 		var locked_reason: String = str(option.get("locked_reason", "Gana una defensa en el Claro del Guardián para desbloquearlo."))
 		button.tooltip_text = "%s. %s%s" % [title, description, " " + locked_reason if not is_unlocked else ""]
-		button.custom_minimum_size = Vector2(0.0, 112.0)
+		button.custom_minimum_size = Vector2(0.0, 124.0)
 		button.clip_contents = true
 		var content: VBoxContainer = VBoxContainer.new()
 		content.add_theme_constant_override("separation", 2)
 		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_place(content, 0.0, 0.0, 1.0, 1.0, 5.0, 5.0, -5.0, -5.0)
 		var art: TextureRect = TextureRect.new()
-		art.custom_minimum_size = Vector2(0.0, 54.0)
+		art.custom_minimum_size = Vector2(0.0, 58.0)
 		art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -618,11 +629,21 @@ func _build_sanctuary_selector() -> void:
 			art.texture = load(art_path) as Texture2D
 		if not is_unlocked:
 			art.modulate = Color(0.62, 0.6, 0.52, 1.0)
-		content.add_child(art)
-		var name_label: Label = _label(title, 11, INK)
+		var name_label: Label = _label(title, 12, INK)
+		name_label.name = "SanctuaryName"
 		name_label.clip_text = true
-		content.add_child(name_label)
-		content.add_child(_label(status_note, 10, MOSS_DARK if is_unlocked else MUTED))
+		var status_label: Label = _label(status_note, 11, MOSS_DARK if is_unlocked else MUTED)
+		status_label.name = "SanctuaryStatus"
+		if compact_cards:
+			# En una columna el texto va arriba: si el pliegue corta la tarjeta, corta la
+			# imagen y nunca la línea de estado.
+			content.add_child(name_label)
+			content.add_child(status_label)
+			content.add_child(art)
+		else:
+			content.add_child(art)
+			content.add_child(name_label)
+			content.add_child(status_label)
 		button.add_child(content)
 		var badge_text: String = "ELEGIDO" if is_selected else ("ABIERTO" if is_unlocked else "BLOQUEADO")
 		var badge: Label = _label(badge_text, 8, GOLD if is_unlocked else MUTED)
@@ -873,8 +894,9 @@ func _build_hero_picker() -> void:
 		var state_text: String = "Disponible" if member_index < 0 else "En el equipo"
 		var card: Button = Button.new()
 		card.text = ""
+		card.name = "RefugeHeroPick_" + hero_id
 		card.tooltip_text = "%s · %s" % [str(info.get("name", HERO_NAMES[hero_id])), state_text]
-		card.custom_minimum_size = Vector2(0, 94)
+		card.custom_minimum_size = Vector2(0, 102)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.focus_mode = Control.FOCUS_ALL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -888,17 +910,24 @@ func _build_hero_picker() -> void:
 			card.add_theme_stylebox_override(state, _frame_style(bg, GOLD if selected else BRASS, 7, 4))
 		card.add_theme_stylebox_override("focus", _frame_style(Color(0, 0, 0, 0), GOLD, 7, 0))
 		card.pressed.connect(_inspect_hero.bind(hero_id))
-		var stack: VBoxContainer = VBoxContainer.new()
-		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		stack.add_theme_constant_override("separation", 1)
-		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(stack)
 		var face: Control = _app.call("_portrait", hero_id, Vector2(48, 54))
 		face.custom_minimum_size = Vector2(48, 54)
-		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		stack.add_child(face)
-		stack.add_child(_label(str(info.get("name", HERO_NAMES[hero_id])), 12, INK))
-		stack.add_child(_label(state_text.to_upper(), 8, MOSS if member_index >= 0 else MUTED))
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(face, 0.5, 0.0, 0.5, 0.0, -24.0, 4.0, 24.0, 58.0)
+		card.add_child(face)
+		var picker_name: Label = _label(str(info.get("name", HERO_NAMES[hero_id])), 12, INK)
+		picker_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		picker_name.clip_text = true
+		picker_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(picker_name, 0.0, 0.0, 1.0, 0.0, 3.0, 58.0, -3.0, 76.0)
+		card.add_child(picker_name)
+		var state_label: Label = _label(state_text.to_upper(), 9, MOSS if member_index >= 0 else MUTED)
+		state_label.name = "PickerState"
+		state_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		state_label.clip_text = true
+		state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(state_label, 0.0, 0.0, 1.0, 0.0, 3.0, 77.0, -3.0, 93.0)
+		card.add_child(state_label)
 		picker.add_child(card)
 
 
@@ -3345,7 +3374,8 @@ func _hub_victories() -> int:
 func _build_difficulty_selector() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
-	var title: Label = _label("Dificultad", 11, GOLD)
+	var title: Label = _label("Dificultad", 12, GOLD)
+	title.name = "RefugeDifficultyTitle"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.tooltip_text = "Calma reduce el empuje enemigo; Asedio lo aumenta. La recompensa en luz no cambia."
 	row.add_child(title)
