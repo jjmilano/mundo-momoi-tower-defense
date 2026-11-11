@@ -1,0 +1,80 @@
+# Iteración 25 — Mejora continua (roadmap ejecutable)
+
+Rama de trabajo: `codex/iter25-continuo` (base `main` = `4bc2d6e`).
+Ejecutor: bucle Ralph (rondas con contexto fresco). Protocolo operativo detallado en
+`C:\Users\jjmil\Documents\King dies rich KDR\work\ralph\PROTOCOL.md`.
+Estado por ronda: `C:\Users\jjmil\Documents\King dies rich KDR\work\ralph\STATE.md`.
+
+Cada ítem se completa en una o más rondas: implementar, verificar, documentar, commitear por rutas
+explícitas, pushear la rama y marcar el checkbox. No detenerse por límites autoimpuestos; solo por
+bloqueo real (credenciales externas, dispositivo físico) — en ese caso se marca `BLOQUEADO` con
+causa y se continúa con el siguiente ítem.
+
+## Ítems
+
+- [ ] **R1 · Higiene de repo: ruido de `.import`.** Añadir `*.import -text` a `.gitattributes`,
+      renormalizar solo `assets/**/*.import` (rutas explícitas), commit y comprobar que ejecutar
+      Godot (por ejemplo `--check-only --script res://scripts/l10n.gd`) ya no deja `.import`
+      modificados en `git status`. Criterio: `git status --porcelain | Select-String '\.import'`
+      vacío tras una corrida de Godot; suites de humo (`iteration_23_balance_data`,
+      `iteration_23_contract`) PASS.
+
+- [ ] **R2 · Paquete de publicación listo (sin publicar).** Generar build final con
+      `tools/build_release.ps1`, empaquetar en `exports/iter25-release/`
+      (`mundo-momoi-web-iter25.zip`, `mundo-momoi-windows-iter25.zip`, `SHA256SUMS.txt`,
+      `MANIFEST.json`), verificar integridad (Expand-Archive en temporal + servir la web + smoke
+      Playwright), y escribir `docs/ITERACION_25_PUBLICACION.md` con checklist de subida a itch
+      (título, descripción, tags, capturas, requisitos). No subir nada a itch/Drive.
+      Criterio: smoke `ok=true`, 0 pageerrors, SHA256 recalculados coinciden, doc en español.
+
+- [ ] **R3 · QA web extendida.** Extender `tools/web_qa` con flujo completo ES a 320×568 y
+      844×393 (además del 393 ya hecho), navegación solo-teclado en el hub (Tab/Enter/Escape),
+      y recarga a 320 con persistencia de idioma y guardado. Evidencia nueva en
+      `evidence/iteracion-25/web/`, doc `docs/ITERACION_25_WEB_EXTENDIDO.md`.
+      Criterio: escenarios `ok=true`, 0 pageerrors/requestfailures, evidencia copiada, doc con
+      matriz de cobertura.
+
+- [ ] **R4 · Performance: gate automático y outlier 393×844/60.** Crear `tools/verify_perf.ps1`
+      (corre `iteration_20_performance` en ventana nativa N pasadas, parsea el frame-time JSON y
+      falla si p95 con 40 vivos > 16,6 ms o si hay `problems`), correr 5 pasadas y documentar la
+      varianza del caso 60 vivos (se observó 22,48 ms en una de tres). Si el pico es reproducible,
+      aplicar una optimización barata y medir antes/después; si no, documentar varianza.
+      Criterio: gate ejecutable y verde; doc `docs/ITERACION_25_PERF.md` con tabla de pasadas.
+
+- [ ] **R5 · i18n residual de HUD/campo.** Auditar `run_hud.gd`, `battle_view.gd` y
+      `upgrade_choice_panel.gd` en busca de literales en español dibujados sin pasar por `L10n`
+      (captions, tooltips, avisos de estado, textos de `draw_string`), catalogarlos, corregirlos y
+      ampliar `iteration_24_i18n_lint` para cubrir esas rutas si es viable.
+      Criterio: lint y suites i18n PASS (60/261/45/44), sin sobrescrituras ES en modo EN en una
+      captura de combate EN; doc `docs/ITERACION_25_I18N_RESIDUAL.md`.
+
+- [ ] **R6 · UX: pulido fino pendiente.** Corregir dos defectos concretos del refugio detectados en
+      320 y 1440: (a) línea de estado de la tarjeta de santuario al borde en 320×568; (b) jerarquía
+      del panel de información en 1440 (espaciado/aire). Actualizar `tests/iteration_24_ux.gd` si
+      hace falta y regenerar capturas ES/EN en `evidence/iteracion-25/ux/`.
+      Criterio: ux 84+ PASS, capturas revisadas, sin recortes ni solapamientos.
+
+- [ ] **R7 · Entrega y docs.** Actualizar `docs/DISTRIBUCION.md`, `docs/ITERACION_24_INDEX.md`
+      (nota de iteración 25) y crear `docs/ITERACION_25_INDEX.md` con todo lo hecho, verificación y
+      límites; revisar enlaces del README. Criterio: doc completo en español, enlaces válidos
+      (chequeo local de rutas), y `tools/verify_all.ps1` PASS ejecutado sobre el estado final.
+
+- [ ] **R8 · Cierre de rama.** Verificación final: `tools/verify_all.ps1` (38 suites) + 3 nativas +
+      smoke web; commit final; `git switch main`, `git merge --ff-only codex/iter25-continuo`,
+      `git push origin main` y push de la rama. Criterio: `main == origin/main`, árbol tracked
+      limpio, índice actualizado.
+
+## Bloqueados / fuera de alcance
+
+- **Publicar en itch.io**: requiere credenciales del usuario y una acción externa; el paquete (R2)
+  queda listo para subir, pero no se publica desde el bucle.
+- **Dispositivo físico / audio real**: no disponible en este entorno; los límites se documentan.
+- **Subir a Drive**: no se hace desde el agente.
+
+## Reglas invariables
+
+- Identidad visual carbón/ámbar; textos propios de Momoi (nada copiado de KDR).
+- No romper guardados ni contratos de combate; no reequilibrar a ciegas.
+- Tests con perfil aislado; evidencia en `evidence/iteracion-25/`; logs en `work/iter25/`.
+- Commits por rutas explícitas, sin `git add .`, `reset`, `clean` ni `stash` globales.
+- Documentación y reportes en español; separar evidencia de hipótesis.
