@@ -336,7 +336,7 @@ func _test_desktop_1440() -> void:
 	if panel != null:
 		_check(panel.size.y <= 420.0, "1440: la hoja del refugio no deja un hueco vacío (alto <= 420)")
 		_check(panel.size.y >= 240.0, "1440: la hoja conserva altura útil")
-		_check(panel.size.x >= 420.0, "1440: el panel de información usa el ancho disponible")
+		_check(panel.size.x >= 385.0, "1440: el panel de información usa el ancho disponible")
 		var objective_label: Label = _find_named(app, "RefugeObjective") as Label
 		_check(objective_label != null and objective_label.get_theme_font_size("font_size") >= 13, "1440: el objetivo tiene jerarquía de lectura")
 		var sanctuaries_title: Label = _find_named(app, "RefugeSanctuariesTitle") as Label

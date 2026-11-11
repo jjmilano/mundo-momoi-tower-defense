@@ -102,10 +102,11 @@ causa y se continúa con el siguiente ítem.
       con arte de 58 y, en una columna, nombre y estado van arriba del arte (visibles sobre el
       pliegue). En Héroes la ficha recortaba "EN EL EQUIPO" porque el VBox FULL_RECT desbordaba la
       tarjeta de 94 px: se rehizo con `_place` explícito (cara 54, nombre 58-76, estado 77-93) y
-      tarjeta de 102 px. (b) en 1440 el panel pasa de 390 a 430 px (410 entre 1000 y 1239), objetivo
-      13 px, título de dificultad 12 y "Santuarios" 17, separación 10/7 y aire inferior de 8 px:
-      jerarquía legible sin apretar el contenido. `tests/iteration_24_ux.gd`: checks nuevos de panel
-      contra dock, nombre/estado sobre el pliegue y dentro de la tarjeta en 320, ancho ≥420 y fuentes
+      tarjeta de 102 px. (b) en 1440 se conserva el ancho contratado por `iteration_17_armory`
+      (390 px; la armería mantiene 470/460) y la jerarquía sube por tipografía y aire: objetivo 13 px,
+      título de dificultad 12 y "Santuarios" 17, separación 10/7 y 8 px de cierre inferior.
+      `tests/iteration_24_ux.gd`: checks nuevos de panel contra dock, nombre/estado sobre el pliegue y
+      dentro de la tarjeta en 320, ancho ≥385 y fuentes
       ≥13/≥17 en 1440, y estado del héroe en 320 (93 checks, PASS con perfil limpio). Ojo: el check
       de fugas exige perfil nuevo; con saves acumulados el armario sube a 470 nodos y da falso
       positivo. Capturas ES/EN en 320 y 1440 (8 PNG) revisadas: sin recortes ni solapamientos.

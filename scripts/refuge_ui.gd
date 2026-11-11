@@ -222,10 +222,6 @@ func _information_panel_width(viewport_x: float, page: String) -> float:
 			return 470.0
 		if viewport_x >= 900.0:
 			return minf(460.0, viewport_x * 0.44)
-	if viewport_x >= 1240.0:
-		return 430.0
-	if viewport_x >= 1000.0:
-		return minf(410.0, viewport_x * 0.4)
 	return minf(390.0, maxf(0.0, viewport_x - 28.0))
 
 
