@@ -26,7 +26,7 @@ commit por rutas explícitas, push de la rama, checkbox. Bloqueo real → `BLOQU
       `iteration_23_pressure` y `iteration_16_evolution` verdes. Doc
       `docs/ITERACION_26_CRITICO.md`.
 
-- [ ] **R10 · Progresión hasta nivel 12 (cap. 09 §5.5).** Extender `data/run_upgrades.json`
+- [x] **R10 · Progresión hasta nivel 12 (cap. 09 §5.5).** Extender `data/run_upgrades.json`
       (`progression.maximum_level` 9 → 12) con los costes de XP faltantes según
       `xp(n) = 10 + 8(n-1) + (n-1)(n-2)` (verificar la serie existente y documentar la tabla), y
       ampliar el pool de ofertas/evoluciones si hace falta para no repetir cartas muertas. Los

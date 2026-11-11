@@ -2,8 +2,8 @@
   "schema_version": 1,
   "progression": {
     "starting_level": 1,
-    "maximum_level": 9,
-    "xp_costs_to_next_level": [10, 18, 28, 40, 54, 70, 88, 108],
+    "maximum_level": 12,
+    "xp_costs_to_next_level": [10, 18, 28, 40, 54, 70, 88, 108, 130, 154, 180],
     "offer_size": 3
   },
   "upgrades": [

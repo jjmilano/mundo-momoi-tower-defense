@@ -2,6 +2,8 @@ extends RefCounted
 ## Progreso temporal de una defensa. No aplica daño, curación ni efectos al combate.
 
 const DATA_PATH: String = "res://data/run_upgrades.json"
+const DEFAULT_MAXIMUM_LEVEL: int = 12
+const DEFAULT_OFFER_SIZE: int = 3
 const FALLBACK_HEAL: String = "fallback_heal_tree"
 const FALLBACK_BARRIER: String = "fallback_barrier_guardian"
 const FALLBACK_SQUAD_BARRIER: String = "fallback_barrier_squad"
@@ -13,8 +15,8 @@ var _upgrade_defs: Dictionary = {}
 var _evolution_defs: Dictionary = {}
 var _fallback_defs: Dictionary = {}
 var _xp_costs: Array[int] = []
-var _maximum_level: int = 9
-var _offer_size: int = 3
+var _maximum_level: int = DEFAULT_MAXIMUM_LEVEL
+var _offer_size: int = DEFAULT_OFFER_SIZE
 var _level: int = 1
 var _xp_total: int = 0
 var _last_wave_index: int = 0
@@ -242,8 +244,8 @@ func _reset_run() -> void:
 	_evolution_defs.clear()
 	_fallback_defs.clear()
 	_xp_costs.clear()
-	_maximum_level = 9
-	_offer_size = 3
+	_maximum_level = DEFAULT_MAXIMUM_LEVEL
+	_offer_size = DEFAULT_OFFER_SIZE
 	_level = 1
 	_xp_total = 0
 	_last_wave_index = 0
@@ -288,11 +290,11 @@ func _load_data() -> bool:
 			last_error = "Los costes de XP deben ser enteros positivos."
 			return false
 		_xp_costs.append(int(value))
-	_maximum_level = int(progression.get("maximum_level", 9))
+	_maximum_level = int(progression.get("maximum_level", DEFAULT_MAXIMUM_LEVEL))
 	_level = int(progression.get("starting_level", 1))
-	_offer_size = int(progression.get("offer_size", 3))
-	if _maximum_level != 9 or _level != 1 or _xp_costs.size() != _maximum_level - _level or _offer_size != 3:
-		last_error = "Configuración de progresión incompatible: se esperan niveles 1–9, ocho costes y tres opciones."
+	_offer_size = int(progression.get("offer_size", DEFAULT_OFFER_SIZE))
+	if _level < 1 or _maximum_level < _level or _offer_size < 1 or _xp_costs.size() != _maximum_level - _level:
+		last_error = "Configuración de progresión incompatible: niveles %d–%d, %d costes y %d opciones." % [_level, _maximum_level, _xp_costs.size(), _offer_size]
 		return false
 	var upgrades: Variant = _data.get("upgrades", [])
 	var evolutions: Variant = _data.get("evolutions", [])
@@ -312,9 +314,21 @@ func _load_data() -> bool:
 		if not _is_valid_definition(item, "fallback"):
 			return false
 		_fallback_defs[str(item["id"])] = item.duplicate(true)
-	if _upgrade_defs.size() != 13 or not _fallback_defs.has(FALLBACK_HEAL) or not _fallback_defs.has(FALLBACK_BARRIER) or not _fallback_defs.has(FALLBACK_SQUAD_BARRIER):
-		last_error = "La tabla debe contener las trece mejoras y los tres fallback esperados."
+	if _upgrade_defs.is_empty() or not _fallback_defs.has(FALLBACK_HEAL) or not _fallback_defs.has(FALLBACK_BARRIER) or not _fallback_defs.has(FALLBACK_SQUAD_BARRIER):
+		last_error = "La tabla debe contener mejoras y los tres fallback esperados."
 		return false
+	for evolution_id: String in _evolution_defs.keys():
+		var requirements: Dictionary = _evolution_defs[evolution_id].get("requires", {})
+		if requirements.is_empty():
+			last_error = "La evolución %s no declara requisitos." % evolution_id
+			return false
+		for required_upgrade: String in requirements.keys():
+			if not _upgrade_defs.has(required_upgrade):
+				last_error = "La evolución %s requiere la mejora desconocida %s." % [evolution_id, required_upgrade]
+				return false
+			if int(requirements[required_upgrade]) > int(_upgrade_defs[required_upgrade].get("max_rank", 0)):
+				last_error = "La evolución %s exige un rango inalcanzable de %s." % [evolution_id, required_upgrade]
+				return false
 	return true
 
 
