@@ -56,12 +56,21 @@ causa y se continúa con el siguiente ítem.
       Fricciones anotadas: el overlay cambia de layout por viewport (checks medidos por tamaño) y
       la ficha de Vigía queda recortada a 320 (candidato para R6).
 
-- [ ] **R4 · Performance: gate automático y outlier 393×844/60.** Crear `tools/verify_perf.ps1`
+- [x] **R4 · Performance: gate automático y outlier 393×844/60.** Crear `tools/verify_perf.ps1`
       (corre `iteration_20_performance` en ventana nativa N pasadas, parsea el frame-time JSON y
       falla si p95 con 40 vivos > 16,6 ms o si hay `problems`), correr 5 pasadas y documentar la
       varianza del caso 60 vivos (se observó 22,48 ms en una de tres). Si el pico es reproducible,
       aplicar una optimización barata y medir antes/después; si no, documentar varianza.
       Criterio: gate ejecutable y verde; doc `docs/ITERACION_25_PERF.md` con tabla de pasadas.
+      _Hecho (build cea847d):_ `tools/verify_perf.ps1` (N pasadas, umbral 40 vivos ≤ 16,6 ms,
+      valida `problems`, 8 filas y 240 muestras) → 5/5 pasadas exit 0 en 31,6–33,7 s. 40 vivos p95
+      9,94–12,72 ms (1440×900) y 9,49–10,95 (393×844). 60 vivos: p95 mediana 14,29/12,61; un solo
+      pico > 16,6 en 8 pasadas (25,28 ms en 1440, pasada 1, cuyo p50 también subió a 13,45 y el
+      máximo llegó a 55,85 ms) → stall puntual de la máquina, no coste sostenido. Tanda 2 de
+      control sin servidor local (3 pasadas): 60 vivos p95 11,84–15,52 y ningún pico > 16,6.
+      Decisión: **no se optimiza** porque el pico no es reproducible. Doc
+      `docs/ITERACION_25_PERF.md` (tablas de las 8 pasadas, entorno y criterio de re-ejecución);
+      evidencia `evidence/iteracion-25/perf/` (5 `passNN-frame-time.json` + 2 summary).
 
 - [ ] **R5 · i18n residual de HUD/campo.** Auditar `run_hud.gd`, `battle_view.gd` y
       `upgrade_choice_panel.gd` en busca de literales en español dibujados sin pasar por `L10n`

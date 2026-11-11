@@ -1,0 +1,913 @@
+{
+  "generated_at": "2026-11-11T18:02:27-03:00",
+  "repo": "C:\\Users\\jjmil\\Documents\\ChatGPT\\Mundo Momoi",
+  "branch": "codex/iter25-continuo",
+  "commit": "cea847d86f24d41523d62a191d4e8429b72476a5",
+  "commit_subject": "iter25(R3): QA web extendida en 320/844, teclado y recarga",
+  "godot": "C:\\Users\\jjmil\\AppData\\Local\\CodexTools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "limit_p95_40_ms": 16.6,
+  "expected_passes": 3,
+  "machine": {
+    "appdata_isolated": true,
+    "display_server": "Windows",
+    "godot": "4.7.2-stable (official)",
+    "max_fps": 0,
+    "os": "Windows",
+    "os_version": "10.0.26220",
+    "processor": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "processor_count": 16,
+    "rendering_method": "gl_compatibility",
+    "user_data_isolated": true,
+    "user_data_scope": "C:/Users/jjmil/Documents/King dies rich KDR/work/iter25/R4/perf-b2/profile/pass01",
+    "video_adapter": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "vsync": "disabled",
+    "window_mode": "windowed"
+  },
+  "gate": {
+    "ok": true,
+    "failures": []
+  },
+  "passes": [
+    {
+      "pass": 1,
+      "tag": "pass01",
+      "exit": 0,
+      "elapsed_sec": 33.3,
+      "timeout": false,
+      "date_local": "2026-11-11T18:01:23",
+      "problems": [],
+      "gate_ok": true,
+      "gate_failures": [],
+      "rows": [
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 292,
+          "enemies_alive_min": 14,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 4,
+          "tree_basic_hits_window": 4,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 17.59,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 9.36,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 291,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 16.83,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 9.0,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 319,
+          "enemies_alive_min": 34,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 19.44,
+          "wall_p50_ms": 6.57,
+          "wall_p95_ms": 11.0,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 452,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 26.47,
+          "wall_p50_ms": 8.78,
+          "wall_p95_ms": 14.88,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 370,
+          "enemies_alive_min": 9,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 19.65,
+          "wall_p50_ms": 7.38,
+          "wall_p95_ms": 11.6,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 288,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 15.52,
+          "wall_p50_ms": 6.05,
+          "wall_p95_ms": 11.31,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 352,
+          "enemies_alive_min": 31,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 17.36,
+          "wall_p50_ms": 6.71,
+          "wall_p95_ms": 11.2,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 449,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 23.93,
+          "wall_p50_ms": 8.27,
+          "wall_p95_ms": 12.7,
+          "window": [
+            393,
+            844
+          ]
+        }
+      ]
+    },
+    {
+      "pass": 2,
+      "tag": "pass02",
+      "exit": 0,
+      "elapsed_sec": 31.7,
+      "timeout": false,
+      "date_local": "2026-11-11T18:01:54",
+      "problems": [],
+      "gate_ok": true,
+      "gate_failures": [],
+      "rows": [
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 277,
+          "enemies_alive_min": 14,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 4,
+          "tree_basic_hits_window": 4,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 15.32,
+          "wall_p50_ms": 6.05,
+          "wall_p95_ms": 9.14,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 2,
+          "draw_calls_max": 307,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 15.33,
+          "wall_p50_ms": 6.05,
+          "wall_p95_ms": 8.81,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 322,
+          "enemies_alive_min": 34,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 18.82,
+          "wall_p50_ms": 6.3,
+          "wall_p95_ms": 11.27,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 452,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 23.06,
+          "wall_p50_ms": 7.92,
+          "wall_p95_ms": 11.84,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 2,
+          "draw_calls_max": 289,
+          "enemies_alive_min": 14,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 4,
+          "tree_basic_hits_window": 4,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 15.77,
+          "wall_p50_ms": 6.05,
+          "wall_p95_ms": 8.61,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 294,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 15.97,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 10.39,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 316,
+          "enemies_alive_min": 34,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 16.41,
+          "wall_p50_ms": 6.4,
+          "wall_p95_ms": 10.16,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 449,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 20.34,
+          "wall_p50_ms": 8.5,
+          "wall_p95_ms": 12.72,
+          "window": [
+            393,
+            844
+          ]
+        }
+      ]
+    },
+    {
+      "pass": 3,
+      "tag": "pass03",
+      "exit": 0,
+      "elapsed_sec": 32.3,
+      "timeout": false,
+      "date_local": "2026-11-11T18:02:27",
+      "problems": [],
+      "gate_ok": true,
+      "gate_failures": [],
+      "rows": [
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 278,
+          "enemies_alive_min": 14,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 4,
+          "tree_basic_hits_window": 4,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 15.56,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 8.47,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 291,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 14.25,
+          "wall_p50_ms": 6.05,
+          "wall_p95_ms": 8.73,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 319,
+          "enemies_alive_min": 34,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 17.92,
+          "wall_p50_ms": 6.3,
+          "wall_p95_ms": 10.35,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 2,
+          "draw_calls_max": 452,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            1440,
+            900
+          ],
+          "wall_max_ms": 31.26,
+          "wall_p50_ms": 8.65,
+          "wall_p95_ms": 14.21,
+          "window": [
+            1440,
+            900
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 283,
+          "enemies_alive_min": 14,
+          "enemies_requested": 18,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 4,
+          "tree_basic_hits_window": 4,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 14.6,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 8.95,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 304,
+          "enemies_alive_min": 20,
+          "enemies_requested": 25,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 19.15,
+          "wall_p50_ms": 6.06,
+          "wall_p95_ms": 9.6,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 319,
+          "enemies_alive_min": 34,
+          "enemies_requested": 40,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 3,
+          "tree_basic_hits_window": 3,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 17.46,
+          "wall_p50_ms": 7.0,
+          "wall_p95_ms": 10.36,
+          "window": [
+            393,
+            844
+          ]
+        },
+        {
+          "abilities_accepted": [
+            "legacy:sentinel|ability:sentinel:ward"
+          ],
+          "abilities_requested": "legacy:sentinel|ability:sentinel:ward",
+          "abilities_used_window": 1,
+          "active_effects_max": 3,
+          "draw_calls_max": 449,
+          "enemies_alive_min": 52,
+          "enemies_requested": 60,
+          "hud_mounted": true,
+          "projectile_effects_max": 1,
+          "sample_count": 240,
+          "tree_basic_attacks_window": 5,
+          "tree_basic_hits_window": 5,
+          "viewport": [
+            393,
+            844
+          ],
+          "wall_max_ms": 27.99,
+          "wall_p50_ms": 9.16,
+          "wall_p95_ms": 15.52,
+          "window": [
+            393,
+            844
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "window": "1440x900",
+      "window_px": [
+        1440,
+        900
+      ],
+      "enemies_requested": 18,
+      "passes": 3,
+      "p50_median_ms": 6.06,
+      "p50_range_ms": [
+        6.05,
+        6.06
+      ],
+      "p95_median_ms": 9.14,
+      "p95_min_ms": 8.47,
+      "p95_max_ms": 9.36,
+      "max_observed_ms": 17.59,
+      "enemies_alive_min": 14.0,
+      "p95_values": [
+        9.36,
+        9.14,
+        8.47
+      ]
+    },
+    {
+      "window": "1440x900",
+      "window_px": [
+        1440,
+        900
+      ],
+      "enemies_requested": 25,
+      "passes": 3,
+      "p50_median_ms": 6.05,
+      "p50_range_ms": [
+        6.05,
+        6.06
+      ],
+      "p95_median_ms": 8.81,
+      "p95_min_ms": 8.73,
+      "p95_max_ms": 9.0,
+      "max_observed_ms": 16.83,
+      "enemies_alive_min": 20.0,
+      "p95_values": [
+        9.0,
+        8.81,
+        8.73
+      ]
+    },
+    {
+      "window": "1440x900",
+      "window_px": [
+        1440,
+        900
+      ],
+      "enemies_requested": 40,
+      "passes": 3,
+      "p50_median_ms": 6.3,
+      "p50_range_ms": [
+        6.3,
+        6.57
+      ],
+      "p95_median_ms": 11.0,
+      "p95_min_ms": 10.35,
+      "p95_max_ms": 11.27,
+      "max_observed_ms": 19.44,
+      "enemies_alive_min": 34.0,
+      "p95_values": [
+        11.0,
+        11.27,
+        10.35
+      ]
+    },
+    {
+      "window": "1440x900",
+      "window_px": [
+        1440,
+        900
+      ],
+      "enemies_requested": 60,
+      "passes": 3,
+      "p50_median_ms": 8.65,
+      "p50_range_ms": [
+        7.92,
+        8.78
+      ],
+      "p95_median_ms": 14.21,
+      "p95_min_ms": 11.84,
+      "p95_max_ms": 14.88,
+      "max_observed_ms": 31.26,
+      "enemies_alive_min": 52.0,
+      "p95_values": [
+        14.88,
+        11.84,
+        14.21
+      ]
+    },
+    {
+      "window": "393x844",
+      "window_px": [
+        393,
+        844
+      ],
+      "enemies_requested": 18,
+      "passes": 3,
+      "p50_median_ms": 6.06,
+      "p50_range_ms": [
+        6.05,
+        7.38
+      ],
+      "p95_median_ms": 8.95,
+      "p95_min_ms": 8.61,
+      "p95_max_ms": 11.6,
+      "max_observed_ms": 19.65,
+      "enemies_alive_min": 9.0,
+      "p95_values": [
+        11.6,
+        8.61,
+        8.95
+      ]
+    },
+    {
+      "window": "393x844",
+      "window_px": [
+        393,
+        844
+      ],
+      "enemies_requested": 25,
+      "passes": 3,
+      "p50_median_ms": 6.06,
+      "p50_range_ms": [
+        6.05,
+        6.06
+      ],
+      "p95_median_ms": 10.39,
+      "p95_min_ms": 9.6,
+      "p95_max_ms": 11.31,
+      "max_observed_ms": 19.15,
+      "enemies_alive_min": 20.0,
+      "p95_values": [
+        11.31,
+        10.39,
+        9.6
+      ]
+    },
+    {
+      "window": "393x844",
+      "window_px": [
+        393,
+        844
+      ],
+      "enemies_requested": 40,
+      "passes": 3,
+      "p50_median_ms": 6.71,
+      "p50_range_ms": [
+        6.4,
+        7.0
+      ],
+      "p95_median_ms": 10.36,
+      "p95_min_ms": 10.16,
+      "p95_max_ms": 11.2,
+      "max_observed_ms": 17.46,
+      "enemies_alive_min": 31.0,
+      "p95_values": [
+        11.2,
+        10.16,
+        10.36
+      ]
+    },
+    {
+      "window": "393x844",
+      "window_px": [
+        393,
+        844
+      ],
+      "enemies_requested": 60,
+      "passes": 3,
+      "p50_median_ms": 8.5,
+      "p50_range_ms": [
+        8.27,
+        9.16
+      ],
+      "p95_median_ms": 12.72,
+      "p95_min_ms": 12.7,
+      "p95_max_ms": 15.52,
+      "max_observed_ms": 27.99,
+      "enemies_alive_min": 52.0,
+      "p95_values": [
+        12.7,
+        12.72,
+        15.52
+      ]
+    }
+  ]
+}
