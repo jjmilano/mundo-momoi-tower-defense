@@ -176,6 +176,7 @@ var spawn_timer: float = 3.0
 var status_timer: float = 0.0
 var visual: Variant = null
 var reduced_motion: bool = false
+var high_contrast: bool = false
 var abilities_used: int = 0
 var skill_kills: int = 0
 var impact_timer: float = 0.0
@@ -280,10 +281,16 @@ func _ready() -> void:
 	add_child(visual)
 	visual.setup(self)
 	visual.set_reduced_motion(reduced_motion)
+	visual.set_high_contrast(high_contrast)
 
 func set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
 	if is_instance_valid(visual): visual.set_reduced_motion(value)
+
+
+func set_high_contrast(value: bool) -> void:
+	high_contrast = value
+	if is_instance_valid(visual): visual.set_high_contrast(value)
 
 func _load_json(path: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -4229,6 +4236,7 @@ func get_status() -> Dictionary:
 	status["elite_alive"] = _elite_variant_alive_count()
 	status["role_pressure"] = _role_pressure_status()
 	status["crit"] = _crit_status()
+	status["high_contrast"] = high_contrast
 	if continuous_encounter:
 		var chapter_elapsed: float = clampf(run_wave_elapsed - float(run_wave_index - 1) * phase_duration, 0.0, phase_duration)
 		var chapter_fraction: float = chapter_elapsed / phase_duration

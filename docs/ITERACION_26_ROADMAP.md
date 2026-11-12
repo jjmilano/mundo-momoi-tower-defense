@@ -43,7 +43,7 @@ commit por rutas explícitas, push de la rama, checkbox. Bloqueo real → `BLOQU
       no reaparece tras import/export, no rompe flow) + `iteration_20_combat` y refugios verdes.
       Doc `docs/ITERACION_26_ONBOARDING.md`.
 
-- [ ] **R12 · Contraste de amenazas (accesibilidad).** Nuevo ajuste `high_contrast` (hub settings,
+- [x] **R12 · Contraste de amenazas (accesibilidad).** Nuevo ajuste `high_contrast` (hub settings,
       toggle en Ajustes, persistido) que refuerce telegrafías, avisos y marcadores de amenaza con
       una paleta de alto contraste (respetando carbón/ámbar y reduced motion). Tests: nuevo
       `tests/iteration_26_contrast.gd` (persistencia, validación, variante activa en batalla vía

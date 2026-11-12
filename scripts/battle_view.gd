@@ -13,6 +13,7 @@ var sprite_catalog: Dictionary = {}
 var sprite_textures: Dictionary = {}
 var world: Variant
 var reduced_motion := false
+var high_contrast := false
 var preview_mode := false
 var clock := 0.0
 var decoration: Array[Dictionary] = []
@@ -337,8 +338,11 @@ func _draw_guardian_state_overlay(guardian: Dictionary, position_now: Vector2, i
 	var target_threat: Dictionary = guardian.get("target_threat", {})
 	if bool(target_threat.get("active", false)):
 		var alert: Vector2 = position_now + Vector2(16, -39)
-		_poly([alert + Vector2(0, -7), alert + Vector2(7, 0), alert + Vector2(0, 7), alert + Vector2(-7, 0)], Color("df9274"))
-		draw_string(ThemeDB.fallback_font, alert + Vector2(-3, 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("263a32"))
+		var alert_size: float = 10.0 if high_contrast else 7.0
+		if high_contrast:
+			_poly([alert + Vector2(0, -alert_size - 2), alert + Vector2(alert_size + 2, 0), alert + Vector2(0, alert_size + 2), alert + Vector2(-alert_size - 2, 0)], Color("0d0b08", 0.95))
+		_poly([alert + Vector2(0, -alert_size), alert + Vector2(alert_size, 0), alert + Vector2(0, alert_size), alert + Vector2(-alert_size, 0)], Color("ffb78c") if high_contrast else Color("df9274"))
+		draw_string(ThemeDB.fallback_font, alert + Vector2(-3.5 if high_contrast else -3, 4.5 if high_contrast else 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14 if high_contrast else 12, Color("0d0b08") if high_contrast else Color("263a32"))
 	var attack: Dictionary = guardian_attack_cues.get(identity, {})
 	if not attack.is_empty():
 		var duration: float = maxf(0.01, float(attack.get("duration", ATTACK_CUE_DURATION)))
@@ -386,17 +390,30 @@ func _draw_guardian_windup(unit_id: String, position_now: Vector2, direction: Ve
 	var tint: Color = Color("83e4c8") if unit_id == "archer" else (Color("c0acf2") if unit_id == "mage" else Color("e7b76d"))
 	var ui: float = _ui_scale()
 	var alpha: float = 0.22 + charge * 0.48
+	var rim: float = 1.0
+	var width_mul: float = 1.0
+	if high_contrast:
+		tint = tint.lightened(0.25)
+		alpha = 0.72 + charge * 0.28
+		rim = 1.28
+		width_mul = 2.0
 	if unit_id == "archer":
 		var hand: Vector2 = position_now + Vector2(12, -16)
-		draw_arc(hand, 10.0 * ui, direction.angle() - 0.46, direction.angle() + 0.46, 16, Color(tint, alpha), 1.6 * ui, true)
-		draw_line(hand - direction.orthogonal() * 5.0 * ui, hand + direction * 10.0 * ui, Color("f5f0d7", alpha), 1.4 * ui, true)
+		if high_contrast:
+			draw_arc(hand, 10.0 * ui * rim, direction.angle() - 0.46, direction.angle() + 0.46, 16, Color("0d0b08", 0.9), 1.6 * ui * width_mul + 2.0, true)
+		draw_arc(hand, 10.0 * ui * rim, direction.angle() - 0.46, direction.angle() + 0.46, 16, Color(tint, alpha), 1.6 * ui * width_mul, true)
+		draw_line(hand - direction.orthogonal() * 5.0 * ui, hand + direction * 10.0 * ui, Color("f5f0d7", alpha), 1.4 * ui * width_mul, true)
 	elif unit_id == "mage":
 		var focus: Vector2 = position_now + Vector2(17, -32)
-		draw_circle(focus, (3.0 + charge * 2.0) * ui, Color(tint, alpha * 0.45), true, -1, true)
-		draw_arc(focus, (5.0 + charge * 3.0) * ui, 0.0, TAU * charge, 20, Color(tint, alpha), 1.6 * ui, true)
+		draw_circle(focus, (3.0 + charge * 2.0) * ui * rim, Color(tint, alpha * (0.7 if high_contrast else 0.45)), true, -1, true)
+		if high_contrast:
+			draw_arc(focus, (5.0 + charge * 3.0) * ui * rim, 0.0, TAU * charge, 20, Color("0d0b08", 0.9), 1.6 * ui * width_mul + 2.0, true)
+		draw_arc(focus, (5.0 + charge * 3.0) * ui * rim, 0.0, TAU * charge, 20, Color(tint, alpha), 1.6 * ui * width_mul, true)
 	else:
 		var blade: Vector2 = position_now + Vector2(15, -20)
-		draw_arc(blade, (8.0 + charge * 5.0) * ui, direction.angle() - 0.55, direction.angle() - 0.08, 12, Color(tint, alpha), 2.0 * ui, true)
+		if high_contrast:
+			draw_arc(blade, (8.0 + charge * 5.0) * ui * rim, direction.angle() - 0.55, direction.angle() - 0.08, 12, Color("0d0b08", 0.9), 2.0 * ui * width_mul + 2.0, true)
+		draw_arc(blade, (8.0 + charge * 5.0) * ui * rim, direction.angle() - 0.55, direction.angle() - 0.08, 12, Color(tint, alpha), 2.0 * ui * width_mul, true)
 
 func _draw_guardian_target_cues() -> void:
 	for guardian: Dictionary in guardian_visual_states:
@@ -458,6 +475,15 @@ func set_reduced_motion(value: bool) -> void:
 	if reduced_motion:
 		flashes.clear()
 		guardian_hit_reactions.clear()
+	queue_redraw()
+
+
+## Alto contraste: refuerza telegrafías, avisos y marcadores de amenaza. Es puramente visual:
+## no cambia daño, cadencias, radios ni tiempos de combate.
+func set_high_contrast(value: bool) -> void:
+	if high_contrast == value:
+		return
+	high_contrast = value
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -1283,18 +1309,29 @@ func _draw_enemy_cues(enemy: Dictionary, p: Vector2) -> void:
 		var cue: Dictionary = threat_cues[enemy_id]
 		var outcome: String = str(cue.get("outcome", ""))
 		var tint: Color = Color("e7bd79") if outcome == "started" else (Color("b8d8a1") if outcome in ["interrupted", "healed"] else Color("da8b73"))
-		draw_arc(p + Vector2(0, 3), 24, -PI * 0.9, -PI * 0.1, 28, Color(tint, 0.85), 3, true)
+		var cue_width: float = 4.0 if high_contrast else 3.0
+		if high_contrast:
+			draw_arc(p + Vector2(0, 3), 24, -PI * 0.9, -PI * 0.1, 28, Color("0d0b08", 0.94), cue_width + 2.5, true)
+		draw_arc(p + Vector2(0, 3), 24, -PI * 0.9, -PI * 0.1, 28, Color(tint, 1.0 if high_contrast else 0.85), cue_width, true)
 	if float(enemy.get("exposed_time", 0.0)) > 0.0:
 		var max_duration: float = maxf(0.01, float(enemy.get("exposed_duration", 2.5)))
 		var remaining: float = clampf(float(enemy["exposed_time"]) / max_duration, 0.0, 1.0)
+		if high_contrast:
+			draw_arc(p + Vector2(0, 4), 26, 0, TAU, 36, Color("0d0b08", 0.94), 6.0, true)
 		draw_arc(p + Vector2(0, 4), 26, 0, TAU, 36, Color("27362d", 0.88), 2, true)
-		draw_arc(p + Vector2(0, 4), 26, -PI / 2, -PI / 2 + TAU * remaining, 36, Color("f0d689"), 3, true)
+		draw_arc(p + Vector2(0, 4), 26, -PI / 2, -PI / 2 + TAU * remaining, 36, Color("ffe08a") if high_contrast else Color("f0d689"), 4.0 if high_contrast else 3, true)
 
 func _intent_caption(text: String, point: Vector2, tint: Color) -> void:
 	var font_size: int = _readable_font_size(17.0, 11.0)
+	if high_contrast:
+		font_size = maxi(font_size, 13)
+		tint = tint.lightened(0.28)
 	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var height: float = float(font_size) + 5.0
-	draw_rect(Rect2(point + Vector2(-width / 2 - 5, -height + 5), Vector2(width + 10, height)), Color(0.10, 0.17, 0.15, 0.88))
+	var height: float = float(font_size) + (7.0 if high_contrast else 5.0)
+	var box: Rect2 = Rect2(point + Vector2(-width / 2 - 5, -height + 5), Vector2(width + 10, height))
+	draw_rect(box, Color(0.02, 0.035, 0.03, 0.97) if high_contrast else Color(0.10, 0.17, 0.15, 0.88))
+	if high_contrast:
+		draw_rect(box, Color(tint, 0.86), false, 1.5)
 	draw_string(ThemeDB.fallback_font, point + Vector2(-width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
 
 func _draw_brute_weapon(enemy: Dictionary, p: Vector2) -> void:
@@ -1334,33 +1371,45 @@ func _draw_enemy_intent(enemy: Dictionary, p: Vector2, brute: bool) -> void:
 	var tint: Color = Color("abd7b8") if healer else (Color("c5a5df").lerp(Color("f18eac"), progress) if is_boss else (Color("f0ad71").lerp(Color("ee8066"), progress) if brute else Color("d4b985")))
 	if healer:
 		# Range and links mirror the actual radius; healthy/dead allies are excluded.
-		draw_arc(p, 105, 0, TAU, 64, Color(tint, 0.24), 1, true)
+		if high_contrast:
+			draw_arc(p, 105, 0, TAU, 64, Color("0d0b08", 0.9), 3.5, true)
+			draw_arc(p, 105, 0, TAU, 64, Color(tint, 0.88), 2.5, true)
+		else:
+			draw_arc(p, 105, 0, TAU, 64, Color(tint, 0.24), 1, true)
 		for ally: Dictionary in world.enemies:
 			if ally.get("id", -1) == enemy.get("id", -2) or float(ally.get("hp", 0)) <= 0 or float(ally.get("hp", 0)) >= float(ally.get("max_hp", 1)):
 				continue
 			var target: Vector2 = CENTER + Vector2.from_angle(float(ally.angle)) * float(ally.distance)
 			if p.distance_to(target) <= 105:
-				draw_line(p, target, Color(tint, 0.35 + progress * 0.25), 1.5, true)
-				draw_arc(target, 17, 0, TAU, 20, Color(tint, 0.55), 1, true)
+				draw_line(p, target, Color(tint, 0.85) if high_contrast else Color(tint, 0.35 + progress * 0.25), 2.2 if high_contrast else 1.5, true)
+				draw_arc(target, 17, 0, TAU, 20, Color(tint, 0.95) if high_contrast else Color(tint, 0.55), 2 if high_contrast else 1, true)
 		var sigil: Vector2 = p + Vector2(0, 4)
-		_poly([sigil + Vector2(0, -15), sigil + Vector2(16, 0), sigil + Vector2(0, 13), sigil + Vector2(-16, 0)], Color(tint, 0.13))
-		draw_arc(sigil, 20, 0, TAU, 6, Color(tint, 0.75), 2, true)
+		_poly([sigil + Vector2(0, -15), sigil + Vector2(16, 0), sigil + Vector2(0, 13), sigil + Vector2(-16, 0)], Color(tint, 0.3) if high_contrast else Color(tint, 0.13))
+		draw_arc(sigil, 20, 0, TAU, 6, Color(tint, 1.0) if high_contrast else Color(tint, 0.75), 3 if high_contrast else 2, true)
 		draw_line(sigil - Vector2(8, 0), sigil + Vector2(8, 0), tint, 2)
 		draw_line(sigil - Vector2(0, 8), sigil + Vector2(0, 8), tint, 2)
 	elif brute:
 		var inward: Vector2 = (CENTER - p).normalized()
 		var impact: Vector2 = p + inward * 29
 		var sideways: Vector2 = inward.orthogonal() * 24
-		_poly([p + sideways * 0.25, impact + inward * 12 + sideways, impact + inward * 12 - sideways, p - sideways * 0.25], Color(tint, 0.10 + progress * 0.15))
-		draw_line(impact + sideways, impact - sideways, Color(tint, 0.6 + progress * 0.35), 2 + progress * 2, true)
+		_poly([p + sideways * 0.25, impact + inward * 12 + sideways, impact + inward * 12 - sideways, p - sideways * 0.25], Color(tint, 0.28 + progress * 0.3) if high_contrast else Color(tint, 0.10 + progress * 0.15))
+		if high_contrast:
+			draw_line(impact + sideways, impact - sideways, Color("0d0b08", 0.92), 6 + progress * 2, true)
+		draw_line(impact + sideways, impact - sideways, Color(tint, 1.0) if high_contrast else Color(tint, 0.6 + progress * 0.35), (3 + progress * 2) if high_contrast else (2 + progress * 2), true)
 		for crack in [-1, 1]:
-			draw_line(impact + sideways * crack, impact + sideways * crack + inward * 10, tint, 2, true)
+			draw_line(impact + sideways * crack, impact + sideways * crack + inward * 10, tint.lightened(0.3) if high_contrast else tint, 3 if high_contrast else 2, true)
 	else:
-		_ellipse(p + Vector2(0, 3), Vector2(16, 7), Color(tint, 0.16))
+		if high_contrast:
+			_ellipse(p + Vector2(0, 3), Vector2(19, 9), Color("0d0b08", 0.9))
+		_ellipse(p + Vector2(0, 3), Vector2(16, 7), Color(tint, 0.5) if high_contrast else Color(tint, 0.16))
 	var top: Vector2 = p + Vector2(0, -148 if is_boss else (-88 if brute else -64))
 	var bar_width: float = 68.0 if is_boss else 38.0
-	draw_rect(Rect2(top + Vector2(-bar_width * 0.5, 0), Vector2(bar_width, 7 if is_boss else 6)), Color("27372e"))
-	draw_rect(Rect2(top + Vector2(-bar_width * 0.5 + 2, 2), Vector2((bar_width - 4) * progress, 3 if is_boss else 2)), tint)
+	var bar_height: float = (9.0 if is_boss else 8.0) if high_contrast else (7.0 if is_boss else 6.0)
+	var fill_height: float = (4.0 if is_boss else 3.0) if high_contrast else (3.0 if is_boss else 2.0)
+	if high_contrast:
+		draw_rect(Rect2(top + Vector2(-bar_width * 0.5 - 1, -1), Vector2(bar_width + 2, bar_height + 2)), Color("0d0b08", 0.94))
+	draw_rect(Rect2(top + Vector2(-bar_width * 0.5, 0), Vector2(bar_width, bar_height)), Color("121b17") if high_contrast else Color("27372e"))
+	draw_rect(Rect2(top + Vector2(-bar_width * 0.5 + 2, 2), Vector2((bar_width - 4) * progress, fill_height)), Color(tint.lightened(0.22)) if high_contrast else tint)
 	if healer or brute:
 		var caption_point: Vector2 = top + Vector2(0, -7)
 		var from_tree: Vector2 = p - CENTER
@@ -1436,16 +1485,21 @@ func _draw_effects() -> void:
 			var sweep_start: float = sweep_angles.x
 			var sweep_end: float = sweep_angles.y
 			var opacity: float = 0.38 if reduced_motion else maxf(0.0, 1.0 - progress * 0.72)
+			if high_contrast:
+				opacity = maxf(opacity, 0.82)
 			var origin: Vector2 = start
 			var radius: float = reach * (0.7 + progress * 0.3)
 			var full_wedge := PackedVector2Array([origin])
 			for segment: int in range(13):
 				var a: float = lerpf(angle - half_angle, angle + half_angle, float(segment) / 12.0)
 				full_wedge.append(origin + Vector2.from_angle(a) * reach)
-			draw_colored_polygon(full_wedge, Color(tint, opacity * 0.1))
-			draw_arc(origin, reach, angle - half_angle, angle + half_angle, 24, Color(tint, opacity * 0.34), 1.55 * _ui_scale(), true)
-			draw_arc(origin, radius, sweep_start, sweep_end, 20, Color(tint, opacity), 3.4 * _ui_scale(), true)
-			draw_arc(origin, radius * 0.86, sweep_start + 0.05, sweep_end - 0.05, 18, Color("fff1c7", opacity * 0.72), 1.35 * _ui_scale(), true)
+			var ui_scale: float = _ui_scale()
+			draw_colored_polygon(full_wedge, Color(tint, opacity * (0.2 if high_contrast else 0.1)))
+			draw_arc(origin, reach, angle - half_angle, angle + half_angle, 24, Color(tint, 0.88 if high_contrast else opacity * 0.34), (2.6 if high_contrast else 1.55) * ui_scale, true)
+			if high_contrast:
+				draw_arc(origin, radius * 0.98, sweep_start - 0.03, sweep_end + 0.03, 20, Color("0d0b08", 0.9), 6.5 * ui_scale, true)
+			draw_arc(origin, radius, sweep_start, sweep_end, 20, Color(tint, 1.0 if high_contrast else opacity), (5.0 if high_contrast else 3.4) * ui_scale, true)
+			draw_arc(origin, radius * 0.86, sweep_start + 0.05, sweep_end - 0.05, 18, Color("fff6dc", 1.0) if high_contrast else Color("fff1c7", opacity * 0.72), (2.4 if high_contrast else 1.35) * ui_scale, true)
 			if bool(effect.get("ward_rebuff", false)):
 				for boundary_angle: float in [angle - half_angle, angle + half_angle]:
 					var edge: Vector2 = origin + Vector2.from_angle(boundary_angle) * reach
@@ -1515,26 +1569,29 @@ func _draw_effects() -> void:
 		var age: float = 0.0 if reduced_motion else 1.0 - clampf(float(mark.life) / 0.28, 0.0, 1.0)
 		var point: Vector2 = mark.p
 		var opacity: float = 1.0 if reduced_motion else clampf(float(mark.life) / 0.28, 0.0, 1.0)
-		var tint: Color = Color(mark.color, opacity)
+		if high_contrast:
+			opacity = maxf(opacity, 0.85)
+		var tint: Color = Color(mark.color, opacity).lightened(0.2) if high_contrast else Color(mark.color, opacity)
 		var ui: float = _ui_scale()
+		var mark_width: float = 1.7 if high_contrast else 1.0
 		var direction: Vector2 = mark.get("direction", Vector2.RIGHT)
 		var radius: float = (5.0 + age * 6.0) * ui
 		if not bool(mark.get("hit", true)):
-			draw_arc(point, radius, 0, TAU, 16, Color(tint, 0.6), 1.4 * ui, true)
+			draw_arc(point, radius, 0, TAU, 16, Color(tint, 0.95) if high_contrast else Color(tint, 0.6), 1.4 * ui * mark_width, true)
 			continue
 		if str(mark.get("family", "")) == "archer":
 			var side: Vector2 = direction.orthogonal()
-			draw_line(point - direction * radius, point + direction * radius, tint, 2.0 * ui, true)
-			draw_line(point - side * radius * 0.72, point + side * radius * 0.72, Color(tint, 0.72), 1.25 * ui, true)
+			draw_line(point - direction * radius, point + direction * radius, tint, 2.0 * ui * mark_width, true)
+			draw_line(point - side * radius * 0.72, point + side * radius * 0.72, Color(tint, 0.95) if high_contrast else Color(tint, 0.72), 1.25 * ui * mark_width, true)
 		elif str(mark.get("family", "")) == "sentinel":
 			var slash_direction: Vector2 = direction.rotated(-0.35)
-			draw_line(point - slash_direction * radius, point + slash_direction * radius, tint, 2.5 * ui, true)
-			draw_line(point - slash_direction.orthogonal() * radius * 0.6, point + slash_direction.orthogonal() * radius * 0.6, Color(tint, 0.65), 1.2 * ui, true)
+			draw_line(point - slash_direction * radius, point + slash_direction * radius, tint, 2.5 * ui * mark_width, true)
+			draw_line(point - slash_direction.orthogonal() * radius * 0.6, point + slash_direction.orthogonal() * radius * 0.6, Color(tint, 0.95) if high_contrast else Color(tint, 0.65), 1.2 * ui * mark_width, true)
 		else:
-			draw_arc(point, radius, 0, TAU, 20, tint, 2.0 * ui, true)
+			draw_arc(point, radius, 0, TAU, 20, tint, 2.0 * ui * mark_width, true)
 			for ray: int in range(4):
 				var ray_direction: Vector2 = Vector2.from_angle(ray * PI / 2 + PI / 4)
-				draw_line(point + ray_direction * (radius + 1.0 * ui), point + ray_direction * (radius + 4.0 * ui), tint, 1.4 * ui, true)
+				draw_line(point + ray_direction * (radius + 1.0 * ui), point + ray_direction * (radius + 4.0 * ui), tint, 1.4 * ui * mark_width, true)
 	_draw_attack_impact_cues()
 
 
@@ -1565,9 +1622,14 @@ func _draw_attack_impact_cues() -> void:
 		var radius: float = maxf(8.0, float(cue.radius))
 		var drawn_radius: float = radius * (0.94 + age * 0.06)
 		var tint: Color = cue.color
-		draw_circle(center, drawn_radius * 0.34, Color(tint, opacity * 0.08), true, -1, true)
-		draw_arc(center, drawn_radius, 0.0, TAU, 48, Color(tint, opacity * 0.76), 2.4 * _ui_scale(), true)
-		draw_arc(center, drawn_radius * 0.72, 0.0, TAU, 36, Color("efe8ff", opacity * 0.48), 1.25 * _ui_scale(), true)
+		if high_contrast:
+			tint = tint.lightened(0.25)
+			opacity = maxf(opacity, 0.86)
+		draw_circle(center, drawn_radius * 0.34, Color(tint, opacity * (0.2 if high_contrast else 0.08)), true, -1, true)
+		if high_contrast:
+			draw_arc(center, drawn_radius * 0.97, 0.0, TAU, 48, Color("0d0b08", 0.9), 5.0 * _ui_scale(), true)
+		draw_arc(center, drawn_radius, 0.0, TAU, 48, Color(tint, 1.0 if high_contrast else opacity * 0.76), (4.4 if high_contrast else 2.4) * _ui_scale(), true)
+		draw_arc(center, drawn_radius * 0.72, 0.0, TAU, 36, Color("fff8e6") if high_contrast else Color("efe8ff", opacity * 0.48), (2.2 if high_contrast else 1.25) * _ui_scale(), true)
 
 
 

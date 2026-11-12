@@ -64,6 +64,7 @@ var combat_onboarding_suppressed: bool = false
 var run_pause_overlay: Control
 var run_pause_sound_button: Button
 var run_pause_motion_button: Button
+var run_pause_contrast_button: Button
 var run_pause_build_panel: Control
 var run_pause_build_content: VBoxContainer
 var run_pause_build_button: Button
@@ -116,6 +117,7 @@ var audio: Variant = null
 var hub_world: Variant = null
 var muted: bool = false
 var reduced_motion: bool = false
+var high_contrast: bool = false
 var sfx_volume: int = 80
 var language: String = "es"
 var sound_button: Button
@@ -207,6 +209,7 @@ func _ready() -> void:
 	var hub_settings: Dictionary = expedition.hub_settings()
 	muted = bool(hub_settings.get("muted", false))
 	reduced_motion = bool(hub_settings.get("reduced_motion", false))
+	high_contrast = bool(hub_settings.get("high_contrast", false))
 	sfx_volume = int(hub_settings.get("sfx_volume", 80))
 	language = L10nScript.normalize(str(hub_settings.get("language", "es")))
 	L10nScript.install(language)
@@ -371,6 +374,8 @@ func _populate_menu(popup: PopupMenu, in_battle: bool) -> void:
 		popup.add_item("Velocidad ×1" if speed > 1 else "Velocidad ×2", 1)
 	popup.add_item("Sonido: no" if muted else "Sonido: sí", 2)
 	popup.add_item("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", 3)
+	popup.add_check_item("Alto contraste", 11)
+	popup.set_item_checked(popup.get_item_index(11), high_contrast)
 	popup.add_item("Volumen: %d%%" % sfx_volume, 7)
 	popup.add_item("Cómo jugar", 4)
 	if not in_battle:
@@ -399,6 +404,7 @@ func _menu_action(id: int) -> void:
 		8: _export_progress_dialog()
 		9: _import_progress_dialog()
 		10: _cycle_language()
+		11: _toggle_high_contrast()
 
 func _narrow_portrait() -> bool:
 	return compact and portrait and get_viewport_rect().size.x < 380.0
@@ -734,11 +740,21 @@ func _toggle_motion() -> void:
 	content.modulate = Color.WHITE
 	_persist_hub_settings()
 
+func _toggle_high_contrast() -> void:
+	high_contrast = not high_contrast
+	if is_instance_valid(run_pause_contrast_button):
+		run_pause_contrast_button.text = "Contraste: alto" if high_contrast else "Contraste: normal"
+	for world: Variant in [battle]:
+		if is_instance_valid(world):
+			world.set_high_contrast(high_contrast)
+	_persist_hub_settings()
+
 func _persist_hub_settings() -> void:
 	if expedition == null or not expedition.has_method("set_hub_setting"):
 		return
 	expedition.set_hub_setting("muted", muted)
 	expedition.set_hub_setting("reduced_motion", reduced_motion)
+	expedition.set_hub_setting("high_contrast", high_contrast)
 	expedition.set_hub_setting("sfx_volume", sfx_volume)
 	expedition.set_hub_setting("language", language)
 
@@ -816,6 +832,7 @@ func import_progress_from(path: String) -> Dictionary:
 	var imported_hub: Dictionary = expedition.hub_settings()
 	muted = bool(imported_hub.get("muted", muted))
 	reduced_motion = bool(imported_hub.get("reduced_motion", reduced_motion))
+	high_contrast = bool(imported_hub.get("high_contrast", high_contrast))
 	sfx_volume = int(imported_hub.get("sfx_volume", sfx_volume))
 	language = L10nScript.normalize(str(imported_hub.get("language", language)))
 	L10nScript.install(language)
@@ -1016,6 +1033,7 @@ func _build_battle_ui(existing_battle: Variant = null) -> void:
 			return
 		run_seed = int(battle.combat_seed)
 		battle.set_reduced_motion(reduced_motion)
+		battle.set_high_contrast(high_contrast)
 	_install_run_progression_ui(stage)
 	_install_combat_onboarding(stage)
 	_sync_run_selected_guardian()
@@ -1152,6 +1170,8 @@ func _build_run_pause_overlay(stage: Control) -> void:
 	stack.add_child(run_pause_sound_button)
 	run_pause_motion_button = _button("Movimiento: mínimo" if reduced_motion else "Movimiento: suave", _toggle_motion)
 	stack.add_child(run_pause_motion_button)
+	run_pause_contrast_button = _button("Contraste: alto" if high_contrast else "Contraste: normal", _toggle_high_contrast)
+	stack.add_child(run_pause_contrast_button)
 	run_pause_build_button = _button("Ver mejoras de esta defensa", _toggle_pause_build)
 	stack.add_child(run_pause_build_button)
 	var build_scroll := ScrollContainer.new()

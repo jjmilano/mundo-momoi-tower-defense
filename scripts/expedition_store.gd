@@ -30,7 +30,7 @@ const HUB_STATE_VERSION: int = 1
 const DIFFICULTIES: Array[String] = ["calma", "marcha", "asedio"]
 const DIFFICULTY_DEFAULT: String = "marcha"
 const KIT_SLOT_COUNT: int = 3
-const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "sfx_volume": 80, "language": "es"}
+const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "high_contrast": false, "sfx_volume": 80, "language": "es"}
 
 var save_path: String
 var data: Dictionary = {}

@@ -2633,6 +2633,7 @@ func _add_settings() -> void:
 	_settings_menu.add_check_item("Reducir movimiento", 1)
 	_settings_menu.add_item("Volumen: %d%%" % int(_read("sfx_volume", 80)), 3)
 	_settings_menu.add_item(_language_menu_text(), 6)
+	_settings_menu.add_check_item(L10nScript.t("Alto contraste"), 7)
 	_settings_menu.add_separator()
 	_settings_menu.add_item("Cómo jugar", 2)
 	_settings_menu.add_separator()
@@ -2658,6 +2659,7 @@ func _add_settings() -> void:
 		_settings_menu.set_item_checked(1, bool(_read("reduced_motion", false)))
 		_settings_menu.set_item_text(2, "Volumen: %d%%" % int(_read("sfx_volume", 80)))
 		_settings_menu.set_item_text(3, _language_menu_text())
+		_settings_menu.set_item_checked(4, bool(_read("high_contrast", false)))
 		var rect: Rect2 = settings.get_global_rect()
 		var viewport_width: float = _app.get_viewport_rect().size.x
 		var popup_left: float = clampf(rect.position.x + rect.size.x - 180.0, 8.0, viewport_width - 188.0)
@@ -2684,6 +2686,9 @@ func _on_settings_menu_action(item_id: int) -> void:
 			_invoke("_import_progress_dialog", [])
 		6:
 			_invoke("_cycle_language", [])
+		7:
+			_invoke("_toggle_high_contrast", [])
+			_settings_menu.set_item_checked(4, bool(_read("high_contrast", false)))
 
 
 func _language_menu_text() -> String:
