@@ -50,7 +50,7 @@ commit por rutas explícitas, push de la rama, checkbox. Bloqueo real → `BLOQU
       contrato/estado, no altera daño/tiempos) + `iteration_23_settings` y UX verdes. Doc
       `docs/ITERACION_26_CONTRASTE.md`.
 
-- [ ] **R13 · Cierre de la iteración.** Verificación final: `tools/verify_all.ps1` (todas las
+- [x] **R13 · Cierre de la iteración.** Verificación final: `tools/verify_all.ps1` (todas las
       suites), 3 suites nativas, smoke web ES/EN 393 y 320; rebuild del paquete con
       `tools/build_release.ps1` y `tools/package_release.ps1`; `docs/ITERACION_26_INDEX.md`;
       actualización de README/roadmap y de `work/ralph/STATE_26.md`; commit final,

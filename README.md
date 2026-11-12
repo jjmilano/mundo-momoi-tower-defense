@@ -18,6 +18,13 @@ QA web ampliada a 320×568 y 844×393 con teclado y recarga, gate de performance
 i18n del texto dibujado del combate y pulido del refugio en 320 y 1440. La demo pública sigue en
 corte22; guía de subida y rollback en [ITERACION_25_PUBLICACION](docs/ITERACION_25_PUBLICACION.md).
 
+La [iteración 26](docs/ITERACION_26_INDEX.md) es el corte de profundidad y accesibilidad sobre
+`main` `ed81cc1`: crítico elegible con contrato aditivo, progresión de incursión hasta nivel 12,
+guía de 3 pasos en la primera defensa y ajuste de alto contraste para telegrafías y avisos.
+Cierre verificado con 42 suites headless (2.096 checks), 3 suites nativas y smoke web ES/EN en
+393×844 y 320×568; paquete local verificado en `exports/iter26/` (sin publicar). La demo pública
+sigue en corte22.
+
 ## Jugar y compartir
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte22 con refugio visual, inventario ilustrado, mercado y chatarra segura. [Publicación y límites](docs/PUBLICACION_22_ITCH.md) · [Prueba para el equipo](docs/PRUEBA_22_EQUIPO.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.

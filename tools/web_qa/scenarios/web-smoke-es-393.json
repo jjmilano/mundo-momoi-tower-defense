@@ -1,0 +1,25 @@
+{
+  "name": "web-smoke-es-393x844",
+  "prefix": "smoke-es-393",
+  "viewport": {"width": 393, "height": 844, "deviceScaleFactor": 1, "isMobile": true, "hasTouch": true},
+  "steps": [
+    {"type": "wait_godot", "timeoutMs": 180000},
+    {"type": "wait_ms", "ms": 2500},
+    {"type": "shot", "name": "es-393x844-00-hub"},
+    {"type": "click", "x": 44, "y": 810},
+    {"type": "wait_ms", "ms": 800},
+    {"type": "shot", "name": "es-393x844-01-defense"},
+    {"type": "click", "x": 196, "y": 725},
+    {"type": "wait_ms", "ms": 4500},
+    {"type": "shot", "name": "es-393x844-02-battle-onboarding"},
+    {"type": "click", "x": 357, "y": 31},
+    {"type": "wait_ms", "ms": 1200},
+    {"type": "shot", "name": "es-393x844-03-pause"},
+    {"type": "click", "x": 196, "y": 291},
+    {"type": "wait_ms", "ms": 1500},
+    {"type": "shot", "name": "es-393x844-04-resumed"},
+    {"type": "eval", "name": "canvas", "expr": "(() => { const c = document.querySelector('#canvas'); return c ? c.width + 'x' + c.height : 'missing'; })()"},
+    {"type": "assert", "name": "canvas-vivo", "expr": "(() => { const c = document.querySelector('#canvas'); return !!c && c.width >= 380 && c.height >= 800; })()"},
+    {"type": "eval", "name": "ventana", "expr": "window.innerWidth + 'x' + window.innerHeight"}
+  ]
+}
