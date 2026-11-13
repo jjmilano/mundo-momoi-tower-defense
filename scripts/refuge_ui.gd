@@ -755,6 +755,8 @@ func _build_collection_page() -> void:
 			slot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			slot_label.clip_text = true
 			stack.add_child(slot_label)
+	_add_hairline(_body)
+	_build_history_section(expedition)
 
 
 func _claim_collection_milestone(milestone_id: String) -> void:
@@ -762,6 +764,45 @@ func _claim_collection_milestone(milestone_id: String) -> void:
 	if not is_instance_valid(expedition): return
 	var result: Dictionary = expedition.call("claim_collection_milestone", milestone_id)
 	_refresh_hub(L10nScript.t("Colección: +%d luz.") % int(result.get("light", 0)) if bool(result.get("accepted", false)) else L10nScript.t("No se pudo reclamar el premio de colección."))
+
+
+func _build_history_section(expedition: Variant) -> void:
+	if not is_instance_valid(expedition) or not expedition.has_method("run_history"):
+		return
+	var panel: VBoxContainer = VBoxContainer.new()
+	panel.name = "RefugeHistorySection"
+	panel.add_theme_constant_override("separation", 4)
+	_body.add_child(panel)
+	var header: HBoxContainer = HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	var title: Label = _label(L10nScript.t("ÚLTIMAS DEFENSAS"), 13, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	panel.add_child(header)
+	var history_value: Variant = expedition.call("run_history")
+	var history: Array = history_value if history_value is Array else []
+	if history.is_empty():
+		panel.add_child(_paragraph(L10nScript.t("Aún no hay defensas registradas. Cada defensa deja una marca aquí."), 11, MUTED))
+		return
+	var shown: int = 0
+	for entry_value: Variant in history:
+		if shown >= 5:
+			break
+		if not entry_value is Dictionary:
+			continue
+		var entry: Dictionary = entry_value
+		var won: bool = bool(entry.get("won", false))
+		var chapter: int = clampi(int(entry.get("chapter", 1)), 1, 3)
+		var seconds: int = maxi(0, roundi(float(entry.get("elapsed_s", 0.0))))
+		var light: int = maxi(0, int(entry.get("light", 0)))
+		var result_text: String = L10nScript.t("Victoria") if won else L10nScript.t("Derrota")
+		var row_text: String = L10nScript.t("%s · Capítulo %d · %02d:%02d · +%d luz") % [result_text, chapter, seconds / 60, seconds % 60, light]
+		var row: Label = _label(row_text, 11, INK if won else MUTED)
+		row.name = "RefugeHistoryRow_%d" % shown
+		row.clip_text = true
+		row.tooltip_text = row_text
+		panel.add_child(row)
+		shown += 1
 
 
 func _build_guardians_page() -> void:

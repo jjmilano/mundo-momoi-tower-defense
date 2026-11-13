@@ -30,6 +30,7 @@ const HUB_STATE_VERSION: int = 1
 const DIFFICULTIES: Array[String] = ["calma", "marcha", "asedio"]
 const DIFFICULTY_DEFAULT: String = "marcha"
 const KIT_SLOT_COUNT: int = 3
+const HISTORY_LIMIT: int = 10
 const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "high_contrast": false, "sfx_volume": 80, "language": "es"}
 
 var save_path: String
@@ -65,6 +66,7 @@ func default_profile() -> Dictionary:
 		"light": STARTING_LIGHT,
 		"items": item_state,
 		"completed_runs": [],
+		"history": [],
 		"attempts": 0,
 		"victories": 0,
 		"migration_sources": [],
@@ -369,6 +371,8 @@ func valid_profile(value: Dictionary) -> bool:
 		if not run_id is String or run_id.strip_edges().is_empty() or seen_runs.has(run_id):
 			return false
 		seen_runs[run_id] = true
+	if value.has("history") and not _valid_history(value.get("history")):
+		return false
 	var version: int = int(value["version"])
 	if version < ITEMS_SCHEMA_VERSION:
 		if not value.get("owned") is Array or not value.get("equipment") is Dictionary:
@@ -478,6 +482,40 @@ func _valid_migration_records(value: Dictionary) -> bool:
 		source_records[source_id] = true
 	return true
 
+func _valid_history(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var history: Array = value
+	if history.size() > HISTORY_LIMIT:
+		return false
+	var seen: Dictionary = {}
+	for entry_value: Variant in history:
+		if not entry_value is Dictionary:
+			return false
+		var entry: Dictionary = entry_value
+		var run_id: Variant = entry.get("run_id")
+		if not run_id is String or not _valid_run_id(run_id) or seen.has(run_id):
+			return false
+		seen[run_id] = true
+		if not entry.get("won") is bool:
+			return false
+		if str(entry.get("difficulty", "")) not in DIFFICULTIES:
+			return false
+		if not entry.get("sanctuary_id") is String or str(entry.get("sanctuary_id")) not in SANCTUARY_IDS:
+			return false
+		if not _is_integer(entry.get("chapter")) or int(entry.get("chapter")) < 1 or int(entry.get("chapter")) > 3:
+			return false
+		if not _is_integer(entry.get("kills")) or not _is_integer(entry.get("light")) or not _is_integer(entry.get("at")):
+			return false
+		var elapsed_value: Variant = entry.get("elapsed_s")
+		if not (elapsed_value is int or elapsed_value is float):
+			return false
+		var elapsed: float = float(elapsed_value)
+		if not is_finite(elapsed) or elapsed < 0.0 or elapsed > float(MAX_SAFE_INTEGER):
+			return false
+	return true
+
+
 func _migrate_profile(value: Dictionary) -> Dictionary:
 	var migrated: Dictionary = value.duplicate(true)
 	var old_version: int = int(migrated.get("version", -1))
@@ -508,6 +546,8 @@ func _migrate_profile(value: Dictionary) -> Dictionary:
 		migrated["hub"] = _default_hub_state()
 	else:
 		migrated["hub"] = _normalize_hub_state((migrated["hub"] as Dictionary).duplicate(true))
+	if not migrated.get("history") is Array or not _valid_history(migrated.get("history")):
+		migrated["history"] = []
 	migrated["version"] = SCHEMA_VERSION
 	return migrated
 
@@ -1825,6 +1865,15 @@ func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
 	var next_loot: Dictionary = next.get("loot", _default_loot_state()).duplicate(true)
 	next_loot["drops_awarded"] = int(next_loot.get("drops_awarded", 0)) + int(item_reward.get("loot_drop_count", 0))
 	next["loot"] = next_loot
+	var history_entry: Dictionary = _history_entry_from_result(run_id, result, sanctuary_id, reward_amount)
+	if not history_entry.is_empty():
+		var next_history: Array = next.get("history", [])
+		if not next_history is Array:
+			next_history = []
+		next_history.push_front(history_entry)
+		if next_history.size() > HISTORY_LIMIT:
+			next_history.resize(HISTORY_LIMIT)
+		next["history"] = next_history
 	if not _commit(next):
 		return {"accepted": false, "already_claimed": false}
 	_clear_pending_reward(run_id)
@@ -1834,3 +1883,50 @@ func award_run_result(run_id: String, result: Dictionary) -> Dictionary:
 func reward(run_id: String, won: bool, completed_waves: int = 0) -> bool:
 	var response: Dictionary = award_run_result(run_id, {"won": won, "completed_waves": completed_waves})
 	return bool(response.get("accepted", false))
+
+
+func run_history() -> Array:
+	var history_value: Variant = data.get("history", [])
+	if not history_value is Array:
+		return []
+	var entries: Array = []
+	for entry_value: Variant in history_value:
+		if entry_value is Dictionary:
+			entries.append((entry_value as Dictionary).duplicate(true))
+	return entries
+
+
+func _history_entry_from_result(run_id: String, result: Dictionary, sanctuary_id: String, light: int) -> Dictionary:
+	var difficulty_id: String = DIFFICULTY_DEFAULT
+	var difficulty_value: Variant = result.get("difficulty")
+	if difficulty_value is Dictionary:
+		var candidate: String = str((difficulty_value as Dictionary).get("id", DIFFICULTY_DEFAULT))
+		if candidate in DIFFICULTIES:
+			difficulty_id = candidate
+	var completed_count: int = 0
+	var completed_value: Variant = result.get("completed_chapter_numbers", [])
+	if completed_value is Array:
+		completed_count = (completed_value as Array).size()
+	elif completed_value is int or completed_value is float:
+		completed_count = maxi(0, int(completed_value))
+	var won: bool = bool(result.get("won", false))
+	var chapter: int = clampi(completed_count if won else completed_count + 1, 1, 3)
+	var elapsed: float = 0.0
+	var elapsed_value: Variant = result.get("elapsed")
+	if elapsed_value is int or elapsed_value is float:
+		elapsed = maxf(0.0, float(elapsed_value))
+	var kills: int = 0
+	var kills_value: Variant = result.get("kills")
+	if kills_value is int or kills_value is float:
+		kills = maxi(0, int(kills_value))
+	return {
+		"run_id": run_id,
+		"won": won,
+		"sanctuary_id": sanctuary_id,
+		"difficulty": difficulty_id,
+		"chapter": chapter,
+		"elapsed_s": snappedf(elapsed, 0.01),
+		"kills": kills,
+		"light": maxi(0, light),
+		"at": int(Time.get_unix_time_from_system())
+	}

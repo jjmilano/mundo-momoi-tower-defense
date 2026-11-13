@@ -25,6 +25,11 @@ Cierre verificado con 42 suites headless (2.096 checks), 3 suites nativas y smok
 393×844 y 320×568; paquete local verificado en `exports/iter26/` (sin publicar). La demo pública
 sigue en corte22.
 
+La [iteración 27](docs/ITERACION_27_INDEX.md) agrega el historial visible de las últimas diez
+defensas dentro del Códice (resultado, capítulo alcanzado, tiempo y luz), guardado de forma aditiva
+en el perfil con migración de partidas anteriores y textos ES/EN. Cierre verificado con 43 suites
+headless (2.142 checks) y 3 suites nativas; paquete y build en `exports/iter27/`.
+
 ## Jugar y compartir
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte22 con refugio visual, inventario ilustrado, mercado y chatarra segura. [Publicación y límites](docs/PUBLICACION_22_ITCH.md) · [Prueba para el equipo](docs/PRUEBA_22_EQUIPO.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.
