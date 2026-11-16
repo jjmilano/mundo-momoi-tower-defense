@@ -1,3 +1,26 @@
+## Iteración 27 — historial de defensas (13/11/2026)
+
+Corte local de la **iteración 27** sobre `main` (`238290a`), **sin publicar**: la subida a itch.io
+sigue como acción externa de José. El build y el paquete están en `exports/iter27/`; el detalle
+completo en [ITERACION_27_INDEX](ITERACION_27_INDEX.md) y
+[ITERACION_27_HISTORIAL](ITERACION_27_HISTORIAL.md).
+
+- **Qué cambió:** el Códice muestra las últimas diez defensas (resultado, capítulo alcanzado,
+  tiempo y luz), guardadas de forma aditiva en el perfil con migración de partidas anteriores y
+  textos ES/EN. No cambia combate, economía ni los gates de la iteración 23.
+- **Build crudo:** Windows 135.935.480 B (`windows/MundoMomoi.exe`) y web de 9 archivos
+  (66.516.879 B). `MANIFEST.json` con commit, SHA-256 y `tracked_dirty_count: 0`.
+- **Paquete:** `mundo-momoi-web-iter27.zip` 36.735.041 B (sha256 `86d3d924…e4e1e`) y
+  `mundo-momoi-windows-iter27.zip` 65.611.028 B (sha256 `d6bc3aa2…fa91e9`), con `SHA256SUMS.txt`
+  (9 entradas), `PACKAGES.json` con `uploaded: false` y los 9 hashes reverificados tras mover el
+  paquete a este repositorio (`BAD=0`).
+- **Verificación:** suite nueva `iteration_27_history` 46 checks; batería **43/43 suites headless
+  (2.142 checks)** y 3 suites nativas PASS (p95 7,74–11,81 ms, `problems: []`).
+- **Merge de investigación (iteración 28):** el paquete de conocimiento de King Dies Rich 1.8.0
+  quedó integrado en `docs/research/kdr-1.8.0/` con procedencia y hashes; la operación está en
+  [ITERACION_28_MERGE](ITERACION_28_MERGE.md). El paquete de la iteración 26 sigue disponible en
+  `exports/iter26/`.
+
 ## Iteración 25 — mejora continua local (11/11/2026)
 
 Corte local de la **iteración 25** sobre la rama `codex/iter25-continuo` (base `main` `4bc2d6e`),

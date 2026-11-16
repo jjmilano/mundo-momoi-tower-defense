@@ -7,7 +7,9 @@ ES/EN, QA y evidencia).
 
 La copia íntegra del paquete de conocimiento (12 documentos) vive desde la iteración 28 en
 [`docs/research/kdr-1.8.0/`](research/kdr-1.8.0/README.md), con procedencia, método y etiquetas de
-certeza. Este índice conserva el registro de cómo se aplicó cada fase al juego.
+certeza; la operación de merge y su verificación están en
+[ITERACION_28_MERGE](../ITERACION_28_MERGE.md). Este índice conserva el registro de cómo se aplicó
+cada fase al juego.
 
 Regla de identidad aplicada en toda la iteración: Momoi conserva su paleta carbón/ámbar, sus
 textos y su lore; nada se copió de KDR (ni código, ni arte, ni nombres, ni sonido). Las

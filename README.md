@@ -34,6 +34,8 @@ La base de conocimiento completa que originó estas iteraciones (King Dies Rich 
 combate, escuelas, loot, economía, UI, assets y aplicación a Momoi) queda integrada en el
 repositorio en [docs/research/kdr-1.8.0](docs/research/kdr-1.8.0/README.md), con evidencia
 `archivo:línea`, etiquetas de certeza y las correcciones sobre las investigaciones anteriores.
+La integración de ese paquete (procedencia, verificación de hashes y limpieza del repositorio) está
+documentada en [ITERACION_28_MERGE](docs/ITERACION_28_MERGE.md).
 
 ## Jugar y compartir
 
