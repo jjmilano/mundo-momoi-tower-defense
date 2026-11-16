@@ -17,19 +17,23 @@ C:\Users\jjmil\Documents\King dies rich KDR  ->  C:\Users\jjmil\Documents\ChatGP
 
 ## Por qué la junction
 
-DeepSeek Harness identifica cada espacio de trabajo por la ruta literal:
+DeepSeek Harness identifica cada espacio de trabajo por la ruta de sus sesiones, y esa ruta la
+guarda **canonicalizada** (`realpath`), no tal como se escribió:
 
-- `~/.dsh/storages/workspace.json` guarda la entrada `King Dies Rich (KDR)` con
-  `path: C:\Users\jjmil\Documents\King dies rich KDR`;
+- `~/.dsh/storages/workspace.json` guarda cada espacio con su `path` canónico;
+- la pertenencia de una sesión se decide comparando `realpath(header.cwd)` con ese `path`:
+  `WorkspaceEntity.sessionIds` filtra los candidatos con `host.candidateMatches(id, record.path)`,
+  y `attachSession` rechaza la operación con «its cwd resolves to …» si no coinciden exactamente;
 - los chats viven en `~/.dsh/sessions/--C-Users-jjmil-Documents-King~0020dies~0020rich~0020KDR--/`
-  (15 sesiones, incluida la sesión de investigación que sigue abierta).
+  (15 sesiones, incluida la sesión de investigación que seguía abierta).
 
 Mover la carpeta sin conservar la ruta habría dejado esa entrada apuntando a un directorio
-inexistente y los chats fuera de su espacio. La junction hace que la ruta antigua resuelva al
-nuevo lugar, así que **el espacio de trabajo y sus chats siguen exactamente donde estaban**,
-mientras los archivos pasan a formar parte del proyecto de Mundo Momoi.
+inexistente y los chats fuera de su espacio. La junction hace que la ruta antigua siga resolviendo
+al lugar nuevo, así que las sesiones siguen leyendo sus archivos desde donde los esperan — pero
+**la junction no alcanza para que el registro siga válido**: al canonicalizar, el `path` guardado
+deja de coincidir con el de las sesiones. Eso pasó, y está documentado abajo con su reparación.
 
-> No borrar la junction sin antes re-agregar el espacio de trabajo en DSH y migrar sus sesiones.
+> No borrar la junction sin antes reparar el registro del espacio en DSH (ver más abajo).
 
 ## Verificación de la mudanza
 
@@ -57,22 +61,46 @@ mientras los archivos pasan a formar parte del proyecto de Mundo Momoi.
 - Lo que sí se versiona es el paquete curado de investigación en `docs/research/kdr-1.8.0/`.
 - El APK base y el XAPK quedan como evidencia local únicamente; no se publican ni se comparten.
 
-## Unificación en DSH: una sola lista de chats
+## Registro de DSH: intento de unificación, caída y reparación (2026-11-16)
 
-El 2026-11-16 también se unificó el espacio en DeepSeek Harness para que los chats de KDR y los de
-Mundo Momoi aparezcan en **un mismo espacio de trabajo** («Mundo Momoi»):
+Primero se intentó dejar **una sola lista de chats en «Mundo Momoi»**: se movieron las 15
+grabaciones de sesión a `~/.dsh/sessions/--C-Users-jjmil-Documents-ChatGPT-Mundo~0020Momoi--/`
+(dejando una junction por sesión en la carpeta vieja) y se sacó la entrada «King Dies Rich (KDR)»
+del registro, con backup completo previo en
+`~/.dsh/backups/kdr-merge-20261116-152140/` (`workspace.json` y las dos raíces de sesiones).
 
-- Las 15 grabaciones de sesión del espacio KDR se movieron de
-  `~/.dsh/sessions/--C-Users-jjmil-Documents-King~0020dies~0020rich~0020KDR--/` a
-  `~/.dsh/sessions/--C-Users-jjmil-Documents-ChatGPT-Mundo~0020Momoi--/`; en la ruta vieja queda
-  una junction por sesión para que cualquier escritura en curso siga llegando al archivo nuevo.
-- `~/.dsh/storages/workspace.json` ya no tiene la entrada «King Dies Rich (KDR)»: sus tres sesiones
-  registradas se agregaron al espacio «Mundo Momoi». Los chats antiguos conservan su `cwd` original
-  (`C:\Users\jjmil\Documents\King dies rich KDR`, que resuelve por la junction al `kdr-workspace`).
-- Backup previo completo en
-  `~/.dsh/backups/kdr-merge-20261116-152140/` (`workspace.json`, raíz de sesiones KDR y de Momoi).
-- Para ver el cambio en la interfaz hay que recargar la ventana o reiniciar la app: el registro de
-  espacios se lee al iniciar.
+Ese intento no funcionó, y la documentación original de esta mudanza lo dio por bueno demasiado
+pronto:
 
-Riesgo a tener en cuenta: si DSH reescribe `workspace.json` desde memoria al cerrar, habría que
-repetir la unificación tras el reinicio; el backup permite volver atrás sin pérdida.
+- Al reiniciar, `~/.dsh/storages/workspace.json` quedó con **7 espacios y sin la fila KDR**
+  (`updatedAt` 2026-11-16T18:23:13Z): DSH reescribe el archivo completo desde memoria al arrancar y
+  al mutar. Los chats KDR no aparecieron en ningún grupo, ni en «Mundo Momoi» ni fuera de él.
+- De las 15 sesiones, solo **3** habían estado alguna vez en la fila (20c9a1f0, 11a34622 y la semilla
+  2927e9b5); las otras 12 nunca estuvieron registradas en ningún espacio.
+
+**Causa.** La fila guardaba `path: C:\Users\jjmil\Documents\King dies rich KDR` tal como se
+escribió. Como esa ruta pasó a ser una junction, `realpath(header.cwd)` de cada sesión devuelve
+`C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi\kdr-workspace`, y la pertenencia se resuelve por
+igualdad exacta contra `path`. Sin coincidencia, la fila quedó huérfana y desapareció. Tampoco era
+posible sumar las 15 sesiones a «Mundo Momoi»: su `cwd` canónico es otro y `attachSession` rechaza
+la mezcla («its cwd resolves to …»).
+
+**Reparación** (misma fecha, 19:19Z, con la app cerrada). Se reinsertó la fila
+`61203628-cccd-4303-b4ae-32781b6136c6` con `path` canónico
+`C:\Users\jjmil\Documents\ChatGPT\Mundo Momoi\kdr-workspace`, título «King Dies Rich (KDR)» y las
+15 sesiones ordenadas por antigüedad, en primer lugar del registro. Backup automático en
+`~/.dsh/storages/workspace.json.bak-20261116T191920`. El procedimiento es reutilizable:
+`C:\Users\jjmil\.dsh\fix-workspace-kdr.mjs` (se lanza con `fix-workspace-kdr.cmd`) espera a que no
+quede ningún proceso `DeepSeek Harness.exe`, relee las cabeceras de sesión, reescribe el archivo de
+forma atómica y valida que no haya rutas ni sesiones duplicadas antes de guardar.
+
+**Verificación posterior.** 8 espacios en el registro; «King Dies Rich (KDR)» primero, con las 15
+sesiones; las 15 cabeceras resuelven exactamente al `path` del grupo (15/15); ninguna ruta duplicada;
+ninguna sesión contada dos veces; «Mundo Momoi» conserva sus 4 sesiones. La app arrancó sin errores de
+validación y no volvió a escribir el archivo. Los chats van del 2026-11-04 al 2026-11-11;
+`session-2927e9b5` (347 B) es una semilla vacía y sigue en la lista de archivadas.
+
+**Regla durable.** El registro se guarda entero desde memoria: cualquier escritura debe conservar el
+orden de `workspaceIds`, la unicidad de rutas y sesiones y el `path` **canónico**. Nunca registrar un
+espacio por una ruta junction o symlink; si una carpeta se reemplaza por una junction, hay que
+reescribir el `path` del espacio con la app cerrada.

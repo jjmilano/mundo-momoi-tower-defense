@@ -47,15 +47,20 @@ A/B/C/D, el índice de capítulos y la relación con las investigaciones previas
 
 Además de los documentos, el **espacio de trabajo completo** de la investigación
 (`C:\Users\jjmil\Documents\King dies rich KDR`, 4.652 archivos, 1.307.326.888 B) se movió a
-`Mundo Momoi\kdr-workspace\`. La ruta original queda como junction de directorio hacia esa carpeta:
-DSH identifica los espacios y sus chats por la ruta literal (`~/.dsh/storages/workspace.json` y
-`~/.dsh/sessions/--C-Users-jjmil-Documents-King~0020dies~0020rich~0020KDR--`), así que la junction
-mantiene intactos el espacio «King Dies Rich (KDR)» y sus 15 sesiones, incluida la que estaba
-activa durante la mudanza. Verificación: mismo número de archivos y bytes antes/después y SHA-256
-idénticos en dos archivos de control; la sesión activa siguió leyendo sus archivos desde el
-directorio original. `kdr-workspace/` está en `.gitignore` por tamaño y por contener el APK de
-terceros; solo se versiona el paquete curado. Detalle en
-[KDR_WORKSPACE](research/KDR_WORKSPACE.md).
+`Mundo Momoi\kdr-workspace\`. La ruta original queda como junction de directorio hacia esa carpeta,
+así que las sesiones siguen leyendo sus archivos desde donde los esperan. Verificación de la
+mudanza: mismo número de archivos y bytes antes/después y SHA-256 idénticos en dos archivos de
+control; la sesión activa siguió leyendo sus archivos desde el directorio original.
+`kdr-workspace/` está en `.gitignore` por tamaño y por contener el APK de terceros; solo se
+versiona el paquete curado.
+
+El primer intento de dejar **una sola lista de chats** en DeepSeek Harness falló y se reparó el mismo
+día. DSH guarda el `path` canónico de cada espacio y decide la pertenencia comparando
+`realpath(header.cwd)` de cada sesión contra él; la entrada antigua conservaba la ruta de la junction
+sin canonicalizar, dejó de coincidir con las 15 sesiones y al reiniciar el registro quedó sin ella
+(7 espacios). Se reinsertó con `path: ...\Mundo Momoi\kdr-workspace` y las 15 sesiones, con la app
+cerrada y backup previo. Tampoco se pueden sumar a «Mundo Momoi»: tienen otro `cwd` canónico y DSH
+rechaza esa mezcla. Causa, reparación y verificación en [KDR_WORKSPACE](research/KDR_WORKSPACE.md).
 
 ## Limpieza asociada (mismo turno)
 
