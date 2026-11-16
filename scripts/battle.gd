@@ -58,6 +58,12 @@ const MANUAL_PROJECTILE_RADIUS: float = 7.0
 const MANUAL_MELEE_HALF_ANGLE: float = 0.62
 const TREE_COMMAND_PROFILE_ID: String = "tree_command_20"
 const TREE_COMMAND_PROFILE_PATH: String = "res://data/tree_command_20.json"
+## K1 (iteración 29): perfil opt-in donde el círculo del árbol es la única fuente de
+## golpe del escuadrón. Los guardianes conservan formación, poderes y retirada, pero no
+## disparan básicos propios; el daño y el radio del círculo compensan ese DPS.
+const COMBAT_29_PROFILE_ID: String = "combat_29"
+const COMBAT_29_PROFILE_PATH: String = "res://data/combat_29.json"
+const TREE_CONTROL_PROFILE_IDS: Array[String] = [TREE_COMMAND_PROFILE_ID, COMBAT_29_PROFILE_ID]
 ## W5 (iteración 24): ritmo de llegada de la horda continua. Las unidades de un mismo
 ## evento entran escalonadas desde el borde del claro para sostener la presión sin
 ## alterar daño, vida ni velocidad de los enemigos.
@@ -296,6 +302,17 @@ func _load_json(path: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
 
+static func is_tree_control_profile_id(profile_id: String) -> bool:
+	## Perfiles cuyo ataque principal es el círculo del árbol; comparten cámara,
+	## formación, apuntado posicional y política de objetivos.
+	return TREE_CONTROL_PROFILE_IDS.has(profile_id)
+
+static func tree_control_profile_path(profile_id: String) -> String:
+	match profile_id:
+		TREE_COMMAND_PROFILE_ID: return TREE_COMMAND_PROFILE_PATH
+		COMBAT_29_PROFILE_ID: return COMBAT_29_PROFILE_PATH
+	return ""
+
 func _is_number_value(value: Variant) -> bool:
 	return value is int or value is float
 
@@ -359,10 +376,10 @@ func _post_subindex_for_slot(slot: int) -> int:
 func _validate_content() -> Array[String]:
 	var errors: Array[String] = []
 	if not combat_profile_id.is_empty():
-		if combat_profile_id != TREE_COMMAND_PROFILE_ID:
+		if not is_tree_control_profile_id(combat_profile_id):
 			errors.append("Perfil de combate desconocido: %s." % combat_profile_id)
 		elif combat_profile_data.is_empty():
-			errors.append("No se pudo cargar el perfil %s." % TREE_COMMAND_PROFILE_ID)
+			errors.append("No se pudo cargar el perfil %s." % combat_profile_id)
 		else:
 			var profile: Dictionary = combat_profile_data
 			var tree_attack: Variant = profile.get("tree_basic_attack", {})
@@ -386,6 +403,10 @@ func _validate_content() -> Array[String]:
 				errors.append("Los multiplicadores iniciales de básicos guardianes deben ser positivos.")
 			if guardian_basics is Dictionary and (not _is_integer_value(guardian_basics.get("mage_max_targets")) or int(guardian_basics.get("mage_max_targets", 0)) < 1):
 				errors.append("El límite de blancos del básico de área del Tejedor debe ser un entero positivo.")
+			if guardian_basics is Dictionary and guardian_basics.has("auto_attacks") and not guardian_basics.get("auto_attacks") is bool:
+				errors.append("El flag de básicos automáticos de guardianes debe ser booleano.")
+			if combat_profile_id == COMBAT_29_PROFILE_ID and (not guardian_basics is Dictionary or guardian_basics.get("auto_attacks", true) != false):
+				errors.append("El perfil combat_29 requiere guardianes sin básico automático.")
 			if not formation is Dictionary or str(formation.get("formation_id", "")) != "tree_guardian_ring_v1" or not _is_number_value(formation.get("radius")) or float(formation.get("radius", 0.0)) <= 0.0 or not _is_number_value(formation.get("minimum_separation")) or float(formation.get("minimum_separation", 0.0)) <= 0.0:
 				errors.append("La formación fija de guardianes es inválida.")
 			if not targeting is Dictionary or str(targeting.get("policy_id", "")) != "target:tree_command_threat_weighted_v1" or not _is_number_value(targeting.get("target_lock_s")) or float(targeting.get("target_lock_s", 0.0)) < 0.0:
@@ -743,7 +764,7 @@ func setup(config: Dictionary) -> void:
 	run_progression_enabled = false
 	progression = null
 	combat_profile_id = str(config.get("combat_profile_id", "")).strip_edges()
-	combat_profile_data = _load_json(TREE_COMMAND_PROFILE_PATH) if combat_profile_id == TREE_COMMAND_PROFILE_ID else {}
+	combat_profile_data = _load_json(tree_control_profile_path(combat_profile_id)) if is_tree_control_profile_id(combat_profile_id) else {}
 	item_loadouts.clear()
 	item_definitions.clear()
 	affinity_modifiers.clear()
@@ -768,8 +789,8 @@ func setup(config: Dictionary) -> void:
 	manual_tree_control = bool(config.get("manual_tree_control", false))
 	continuous_encounter = bool(wave_defs.get("continuous_encounter", false))
 	content_errors = _validate_content()
-	if combat_profile_id == TREE_COMMAND_PROFILE_ID and not manual_tree_control:
-		content_errors.append("El perfil tree_command_20 requiere apuntado manual del árbol.")
+	if is_tree_control_profile_id(combat_profile_id) and not manual_tree_control:
+		content_errors.append("El perfil %s requiere apuntado manual del árbol." % combat_profile_id)
 	if continuous_encounter and not manual_tree_control:
 		content_errors.append("El encuentro continuo 16 requiere apuntado manual del árbol.")
 	content_valid = content_errors.is_empty()
@@ -1094,12 +1115,17 @@ func _completed_chapter_ids() -> Array[String]:
 	return ids
 
 func _experiment_id() -> String:
-	if combat_profile_id == TREE_COMMAND_PROFILE_ID: return TREE_COMMAND_PROFILE_ID
+	if is_tree_control_profile_id(combat_profile_id): return combat_profile_id
 	if manual_tree_control: return "manual_tree_control"
 	return "assigned_posts" if deployment_mode == "assigned_posts" else "legacy_static"
 
 func _is_tree_command_profile() -> bool:
-	return combat_profile_id == TREE_COMMAND_PROFILE_ID
+	return is_tree_control_profile_id(combat_profile_id)
+
+func _guardian_auto_attacks_enabled() -> bool:
+	var guardian_basics: Variant = combat_profile_data.get("guardian_basics", {})
+	if not guardian_basics is Dictionary: return true
+	return bool(guardian_basics.get("auto_attacks", true))
 
 func _tree_basic_definition() -> Dictionary:
 	var value: Variant = combat_profile_data.get("tree_basic_attack", {})
@@ -3010,9 +3036,10 @@ func _hero_damage_multiplier(slot: int) -> float:
 
 func _update_basic_attacks(dt: float) -> void:
 	if _is_tree_command_profile():
+		var guardians_attack: bool = _guardian_auto_attacks_enabled()
 		for slot: int in range(team.size()):
 			attack_timers[slot] = maxf(0.0, attack_timers[slot] - dt)
-			if attack_timers[slot] > 0.0 or _guardian_is_retreating(slot):
+			if not guardians_attack or attack_timers[slot] > 0.0 or _guardian_is_retreating(slot):
 				continue
 			var attacks_before: int = basic_attack_counts[slot]
 			_auto_attack(slot)
@@ -4288,7 +4315,7 @@ func get_status() -> Dictionary:
 	status["runtime_version"] = RUNTIME_VERSION
 	status["experiment_id"] = _experiment_id()
 	status["combat_profile_id"] = combat_profile_id
-	status["guardian_auto_attacks_enabled"] = _is_tree_command_profile()
+	status["guardian_auto_attacks_enabled"] = _is_tree_command_profile() and _guardian_auto_attacks_enabled()
 	status["manual_tree_control"] = manual_tree_control
 	status["controlled_guardian_instance_id"] = controlled_guardian_instance_id
 	status["selected_guardian_instance_id"] = controlled_guardian_instance_id

@@ -42,6 +42,7 @@ var active_sanctuary_id: String = "glade"
 var defense_mode: String = "tree"
 var deployment_mode: String = "defender"
 var runtime_profile_id: String = "squad14"
+const TREE_CONTROL_PROFILE_IDS: Array[String] = ["tree_command_20", "combat_29"]
 var combat_profile_id: String = "tree_command_20"
 var guardian_capacity: int = 2
 var selected_roster: Array[Dictionary] = []
@@ -1059,8 +1060,8 @@ func _battle_config_for_run() -> Dictionary:
 		"manual_tree_control": true,
 		"guardian_auto_attacks_enabled": true,
 		"selected_guardian_instance_id": str(selected_roster[0].get("roster_instance_id", "")) if not selected_roster.is_empty() else "",
-		"scenario_id": "iteration_20_horde" if combat_profile_id == "tree_command_20" else str(sanctuary.get("scenario_id", "iteration_16_horde")),
-		"scenario_file": "res://data/scenarios/iteration_20_horde.json" if combat_profile_id == "tree_command_20" else _scenario_file(),
+		"scenario_id": "iteration_20_horde" if combat_profile_id in TREE_CONTROL_PROFILE_IDS else str(sanctuary.get("scenario_id", "iteration_16_horde")),
+		"scenario_file": "res://data/scenarios/iteration_20_horde.json" if combat_profile_id in TREE_CONTROL_PROFILE_IDS else _scenario_file(),
 		"runtime_profile_id": "squad14",
 		"guardian_capacity": maxi(2, selected_roster.size()),
 		"eligible_guardian_count": maxi(selected_roster.size(), get_eligible_guardian_count()),

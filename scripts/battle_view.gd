@@ -1,4 +1,6 @@
 extends Node2D
+## Perfiles cuyo ataque principal es el círculo del árbol (K1 iteración 29).
+const TREE_CONTROL_PROFILE_IDS: Array[String] = ["tree_command_20", "combat_29"]
 
 const L10nScript = preload("res://scripts/l10n.gd")
 
@@ -1752,7 +1754,7 @@ func _draw_ground_tiles() -> void:
 
 func _draw_manual_tree_backdrop() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	if not preview_mode and str(world.get("combat_profile_id")) == "tree_command_20" and viewport_size.x < 700.0 and viewport_size.y > viewport_size.x:
+	if not preview_mode and str(world.get("combat_profile_id")) in TREE_CONTROL_PROFILE_IDS and viewport_size.x < 700.0 and viewport_size.y > viewport_size.x:
 		# ArenaCamera pinta el fondo recortado; dejar transparentes los márgenes del mapa.
 		return
 	var bounds := Rect2(CENTER - field_size * 0.5, field_size)

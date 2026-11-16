@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "profile_id": "combat_29",
+  "tree_basic_attack": {
+    "attack_id": "attack:tree:basic",
+    "attack_kind": "focus_circle",
+    "damage": 17,
+    "interval_s": 0.6,
+    "range": 320,
+    "radius": 85,
+    "origin_offset": [
+      0,
+      -36
+    ],
+    "color": "d9e8a5"
+  },
+  "guardian_basics": {
+    "auto_attacks": false,
+    "damage_multiplier": 1.08,
+    "interval_multiplier": 0.92,
+    "mage_max_targets": 4
+  },
+  "guardian_formation": {
+    "formation_id": "tree_guardian_ring_v1",
+    "radius": 132,
+    "start_angle_rad": -1.0471975511965976,
+    "minimum_separation": 196
+  },
+  "targeting": {
+    "policy_id": "target:tree_command_threat_weighted_v1",
+    "target_lock_s": 1.35,
+    "urgent_eta_s": 3,
+    "ally_focus_penalty": 14
+  }
+}

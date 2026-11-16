@@ -1,4 +1,6 @@
 extends Control
+## Perfiles cuyo ataque principal es el círculo del árbol (K1 iteración 29).
+const TREE_CONTROL_PROFILE_IDS: Array[String] = ["tree_command_20", "combat_29"]
 ## Cámara de presentación. Las posiciones del combate permanecen en su mundo.
 const CENTER := Vector2(450, 350)
 const PORTRAIT_CRITICAL_EXTENT := 720.0
@@ -34,7 +36,7 @@ func fit_world() -> void:
 	var portrait_view: bool = size.x < 700 and size.y > size.x
 	var visual_node: Variant = world.get("visual")
 	if _manual_tree_control_enabled():
-		if portrait_view and str(world.get("combat_profile_id")) == "tree_command_20":
+		if portrait_view and str(world.get("combat_profile_id")) in TREE_CONTROL_PROFILE_IDS:
 			# El límite de 720 unidades incluye el spawn radial y margen para el radio enemigo.
 			zoom_ratio = minf(size.x / PORTRAIT_CRITICAL_EXTENT, size.y / PORTRAIT_CRITICAL_EXTENT)
 		else:
@@ -245,7 +247,7 @@ func _draw_arena_frame() -> void:
 
 
 func _draw_mobile_terrain_backdrop() -> void:
-	if str(world.get("combat_profile_id")) != "tree_command_20" or not (size.x < 700 and size.y > size.x):
+	if not (str(world.get("combat_profile_id")) in TREE_CONTROL_PROFILE_IDS) or not (size.x < 700 and size.y > size.x):
 		return
 	var visual_node: Variant = world.get("visual")
 	if not is_instance_valid(visual_node):
