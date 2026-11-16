@@ -1,0 +1,440 @@
+{
+  "project": "King Dies Rich 1.8.0 — reverse engineering knowledge base",
+  "objective": "Documentar exhaustivamente cómo funciona KDR 1.8.0 (análisis estático) como base de conocimiento aplicable a Mundo Momoi.",
+  "status": "complete",
+  "generatedAt": "2026-11-06T20:29:42.156375+00:00",
+  "workspace": "C:\\Users\\jjmil\\Documents\\King dies rich KDR",
+  "package": "com.outlane.kingdiesrich",
+  "versionName": "1.8.0",
+  "versionCode": 22,
+  "sourceArtifacts": {
+    "xapk": {
+      "path": "C:\\Users\\jjmil\\Downloads\\King+Dies+Rich_1.8.0_APKPure.xapk",
+      "sha256": "5dc80228f42545b5752ceffeb50fe0705ba96f76018f81be6cbdff8b32cccb6b",
+      "sha256Verified": true
+    },
+    "baseApk": {
+      "path": "C:\\Users\\jjmil\\Documents\\King dies rich KDR\\scratch\\base.apk",
+      "sha256": "871c567f650e09f4c8f0716bd627956796df6888d727056e08826a7ecba3f1ef",
+      "sha256Expected": "871C567F650E09F4C8F0716BD627956796DF6888D727056E08826A7ECBA3F1EF"
+    },
+    "bundlePretty": "work/js/pretty/main-CCS9BKh0.js (prettier, 53.978 líneas)",
+    "nativeDumps": "work/out/native/ (dex strings/classes, AndroidManifest.xml, arsc dump)"
+  },
+  "chapters": [
+    {
+      "number": "00",
+      "file": "00_INDEX.md",
+      "bytes": 14683,
+      "lines": 135,
+      "sections": 7,
+      "certaintyMentions": {
+        "A": 0,
+        "B": 2,
+        "C": 5,
+        "D": 9
+      },
+      "hasEvidenceSection": false,
+      "hasGapsSection": true,
+      "covers": "Índice, ficha rápida, correcciones y guía de uso",
+      "status": "complete"
+    },
+    {
+      "number": "01",
+      "file": "01_STACK_Y_APP_NATIVA.md",
+      "bytes": 63621,
+      "lines": 654,
+      "sections": 17,
+      "certaintyMentions": {
+        "A": 115,
+        "B": 32,
+        "C": 7,
+        "D": 4
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Stack, manifest, puente KDRNative, storage, billing, PairIP, backends",
+      "status": "complete"
+    },
+    {
+      "number": "02",
+      "file": "02_LOOP_DE_COMBATE.md",
+      "bytes": 35131,
+      "lines": 316,
+      "sections": 21,
+      "certaintyMentions": {
+        "A": 9,
+        "B": 4,
+        "C": 0,
+        "D": 4
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Loop, strike, incoming, roster de 24 enemigos, IA, oleadas, élites, ladder, jefes, velas, telemetría",
+      "status": "complete"
+    },
+    {
+      "number": "03",
+      "file": "03_ESCUELAS_HABILIDADES_Y_ARMAS.md",
+      "bytes": 39955,
+      "lines": 554,
+      "sections": 14,
+      "certaintyMentions": {
+        "A": 11,
+        "B": 6,
+        "C": 0,
+        "D": 0
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "7 escuelas, hooks, Mastery/Dominion, 19 únicos con escuela",
+      "status": "complete"
+    },
+    {
+      "number": "04",
+      "file": "04_ITEMS_LOOT_Y_EQUIPO.md",
+      "bytes": 31884,
+      "lines": 514,
+      "sections": 17,
+      "certaintyMentions": {
+        "A": 88,
+        "B": 9,
+        "C": 2,
+        "D": 0
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Ítems, rarezas, afijos, legendarios, sets, gemas, nivel, loot, bolsa, mejora/reforge",
+      "status": "complete"
+    },
+    {
+      "number": "05",
+      "file": "05_ECONOMIA_PROGRESION_Y_REINO.md",
+      "bytes": 28147,
+      "lines": 388,
+      "sections": 14,
+      "certaintyMentions": {
+        "A": 69,
+        "B": 5,
+        "C": 2,
+        "D": 0
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Monedas, curvas, pase, reino 72 nodos, mercado, forja, tesorería, dailies",
+      "status": "complete"
+    },
+    {
+      "number": "06",
+      "file": "06_META_RETENCION_Y_MONETIZACION.md",
+      "bytes": 23952,
+      "lines": 368,
+      "sections": 16,
+      "certaintyMentions": {
+        "A": 73,
+        "B": 12,
+        "C": 0,
+        "D": 1
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Bestiario, Hoard, Fama, King of Kings, ligas/cloud, analítica, IAP, retención, anti-cheat",
+      "status": "complete"
+    },
+    {
+      "number": "07",
+      "file": "07_UI_FLUJOS_E_IDIOMAS.md",
+      "bytes": 30856,
+      "lines": 388,
+      "sections": 14,
+      "certaintyMentions": {
+        "A": 101,
+        "B": 18,
+        "C": 0,
+        "D": 0
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "UI DOM+Canvas, pantallas, flujos, HUD, diálogos, accesibilidad, i18n, hints",
+      "status": "complete"
+    },
+    {
+      "number": "08",
+      "file": "08_ASSETS_AUDIO_Y_CONTENIDO.md",
+      "bytes": 22193,
+      "lines": 292,
+      "sections": 14,
+      "certaintyMentions": {
+        "A": 52,
+        "B": 6,
+        "C": 0,
+        "D": 1
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Assets, atlas, arte, audio, fuentes, localización, recomendaciones",
+      "status": "complete"
+    },
+    {
+      "number": "09",
+      "file": "09_APLICACION_A_MUNDO_MOMOI.md",
+      "bytes": 64454,
+      "lines": 695,
+      "sections": 11,
+      "certaintyMentions": {
+        "A": 11,
+        "B": 6,
+        "C": 1,
+        "D": 2
+      },
+      "hasEvidenceSection": true,
+      "hasGapsSection": true,
+      "covers": "Diagnóstico Momoi, matriz M01-M30, traducción Godot 4, tuning, roadmap F0-F5",
+      "status": "complete"
+    }
+  ],
+  "certaintyMentionsTotal": {
+    "A": 529,
+    "B": 100,
+    "C": 17,
+    "D": 21
+  },
+  "dataSets": [
+    {
+      "name": "native",
+      "path": "work/out/data_native.json",
+      "bytes": 38613,
+      "chapter": "01",
+      "topLevelKeys": [
+        "tema",
+        "app",
+        "package",
+        "metodo",
+        "fuentes",
+        "certeza_escala",
+        "identidad",
+        "stack",
+        "manifest",
+        "ciclo_de_vida",
+        "bridge",
+        "storage",
+        "notificaciones",
+        "billing",
+        "analytics",
+        "licencia",
+        "backends",
+        "webview",
+        "recursos",
+        "correcciones",
+        "gaps"
+      ],
+      "jsonValid": true
+    },
+    {
+      "name": "gameplay",
+      "path": "work/out/data_gameplay.json",
+      "bytes": 43348,
+      "chapter": "02/03",
+      "topLevelKeys": [
+        "meta",
+        "loop",
+        "buildDefaults",
+        "aim",
+        "arenasCombat",
+        "arenaBackgroundsExtra",
+        "ladder",
+        "spawn",
+        "waves",
+        "halls",
+        "eliteBossOverrides",
+        "enemies",
+        "bosses",
+        "enemyAttacks",
+        "candles",
+        "telemetry",
+        "schools",
+        "schoolItems",
+        "raceReplay",
+        "modes"
+      ],
+      "jsonValid": true
+    },
+    {
+      "name": "content",
+      "path": "work/out/data_content.json",
+      "bytes": 43860,
+      "chapter": "04/05/06",
+      "topLevelKeys": [
+        "meta",
+        "items",
+        "progression",
+        "economy",
+        "market",
+        "bestiary",
+        "hoard",
+        "fame",
+        "race",
+        "iap",
+        "analytics",
+        "strings",
+        "corrections"
+      ],
+      "jsonValid": true
+    },
+    {
+      "name": "momoi",
+      "path": "work/out/data_momoi.json",
+      "bytes": 31528,
+      "chapter": "09",
+      "topLevelKeys": [
+        "meta",
+        "momoi_inventory",
+        "momoi_design_rules",
+        "momoi_current_numbers",
+        "diagnosis_gaps",
+        "adoption_matrix",
+        "godot_translation",
+        "tuning_proposals",
+        "roadmap",
+        "risks",
+        "pending_decisions",
+        "corrections_prior_reports",
+        "gaps"
+      ],
+      "jsonValid": true
+    }
+  ],
+  "mergedData": {
+    "file": "10_DATOS_ESTRUCTURADOS.json",
+    "bytes": 273409,
+    "jsonValid": true,
+    "domains": [
+      "content",
+      "gameplay",
+      "momoi",
+      "native"
+    ]
+  },
+  "agentStatusFiles": {
+    "content_STATUS.json": {
+      "status": "done",
+      "gaps": [
+        "Estructura fila a fila de la tabla de profundidad bx (56 filas) verificada solo en extremos; valores intermedios D",
+        "Px.goldPerLevel (coste del taladro) y la fórmula exacta de U4/socketLimit sin línea fija (D)",
+        "junk(item) heurístico (B): reglas derivadas de mensajes y UI, no de una única función legible",
+        "Selección de tipo de gema en drop (uniforme?) y pesos exactos de j6 no aislados (C)",
+        "Nombres ES oficiales de legendarios/sets/gems provienen del diccionario es-DYFB9ZVA.js mapeados por id; algún nombre puede variar entre idiomas (B)",
+        "La tabla de 25 legendarios de ch04 incluye 2 plantillas starter (iron_crown, living_crown) marcadas como tales; el pacing exacto de cuándo entra cada uno es B",
+        "Número exacto de eventos de analítica (~55) es conteo sobre Nq + royal + instrument; puede faltar alguno menor (B)",
+        "trustedNow / anti-cheat: comportamiento nativo verificado por APK_REPORT; validación exacta del lado servidor D",
+        "FPS/latencia y comportamiento de animaciones en dispositivo real no verificados (D; no se ejecutó el APK)"
+      ]
+    },
+    "gameplay_STATUS.json": {
+      "status": "done",
+      "gaps": [
+        "valores fila a fila de la tabla de balance bx (estructura A, numeros D)",
+        "semantica numerica final de las tablas Mm por hook (B)",
+        "curva de aimSensitivity y clamp final de aim (C/D)",
+        "topes de loot simultaneo/auto-recogida sin linea fija (D)",
+        "algoritmo exacto de siembra de RNG para replays (B/D)",
+        "parametros sin uso confirmado: blades.huntTurns, spirits.volleyFar/volleyNear/volleyShift/volleyPierce, poison.duelChance vs delirium, frost.sealThreshold/heirThreshold, fire.groundShare (C/D)",
+        "seleccion de escuela en items generados (uniforme?) no hallada (C)",
+        "sprites *_armored y FPS/runtime no verificados (D; no se ejecuto el APK)"
+      ]
+    },
+    "momoi_STATUS.json": {
+      "status": "complete",
+      "gaps": [
+        "Valores de tuning propuestos (capítulos, élites, precios, XP) sin medir: certeza C, requieren harness iteration_23_pressure.",
+        "Curva de élite/jefe nueva no medida en Momoi.",
+        "Efecto en diversión del dominio de familia no testeable con tests automáticos (C).",
+        "Rendimiento en móvil/web y GPU integrada no medido (D).",
+        "Compatibilidad Godot 4.5 (project.godot) vs 4.7.2 usado (D).",
+        "Migración de refuge_ui.gd a escenas no validada (C).",
+        "Precio de mercado final tras reescalar depende de calibración F2 (C).",
+        "No se modificó ni se ejecutó nada de Mundo Momoi; no se ejecutó el APK de KDR (regla del encargo)."
+      ]
+    },
+    "native-app_STATUS.json": {
+      "status": "complete",
+      "gaps": [
+        "Sin runtime: valores exactos de WebSettings/insets/trustedNow no reconstruibles desde bytecode (C)",
+        "PairIP: comportamiento real ante licencia invalida/paywall y JWS completo (C)",
+        "Billing: concesion real que hace kdr-store y respuesta ante refunded/replayed (C/D)",
+        "Analytics: entrega efectiva de eventos a Firebase (C)",
+        "API kingdiesrich.com: semantica de cada t y auth real (C)",
+        "Nube: control de conflictos server-side y cripto de contenido (C)",
+        "Firma del APK no verificada (sin apksigner) (D)",
+        "R8 fusiona runnables multiproposito: identidades parciales (B)",
+        "XAPK analizado no incluye todos los splits de idioma (~80 config.<lang>) (A/B)"
+      ]
+    }
+  },
+  "gapsAggregated": [
+    "Estructura fila a fila de la tabla de profundidad bx (56 filas) verificada solo en extremos; valores intermedios D",
+    "Px.goldPerLevel (coste del taladro) y la fórmula exacta de U4/socketLimit sin línea fija (D)",
+    "junk(item) heurístico (B): reglas derivadas de mensajes y UI, no de una única función legible",
+    "Selección de tipo de gema en drop (uniforme?) y pesos exactos de j6 no aislados (C)",
+    "Nombres ES oficiales de legendarios/sets/gems provienen del diccionario es-DYFB9ZVA.js mapeados por id; algún nombre puede variar entre idiomas (B)",
+    "La tabla de 25 legendarios de ch04 incluye 2 plantillas starter (iron_crown, living_crown) marcadas como tales; el pacing exacto de cuándo entra cada uno es B",
+    "Número exacto de eventos de analítica (~55) es conteo sobre Nq + royal + instrument; puede faltar alguno menor (B)",
+    "trustedNow / anti-cheat: comportamiento nativo verificado por APK_REPORT; validación exacta del lado servidor D",
+    "FPS/latencia y comportamiento de animaciones en dispositivo real no verificados (D; no se ejecutó el APK)",
+    "valores fila a fila de la tabla de balance bx (estructura A, numeros D)",
+    "semantica numerica final de las tablas Mm por hook (B)",
+    "curva de aimSensitivity y clamp final de aim (C/D)",
+    "topes de loot simultaneo/auto-recogida sin linea fija (D)",
+    "algoritmo exacto de siembra de RNG para replays (B/D)",
+    "parametros sin uso confirmado: blades.huntTurns, spirits.volleyFar/volleyNear/volleyShift/volleyPierce, poison.duelChance vs delirium, frost.sealThreshold/heirThreshold, fire.groundShare (C/D)",
+    "seleccion de escuela en items generados (uniforme?) no hallada (C)",
+    "sprites *_armored y FPS/runtime no verificados (D; no se ejecuto el APK)",
+    "Valores de tuning propuestos (capítulos, élites, precios, XP) sin medir: certeza C, requieren harness iteration_23_pressure.",
+    "Curva de élite/jefe nueva no medida en Momoi.",
+    "Efecto en diversión del dominio de familia no testeable con tests automáticos (C).",
+    "Rendimiento en móvil/web y GPU integrada no medido (D).",
+    "Compatibilidad Godot 4.5 (project.godot) vs 4.7.2 usado (D).",
+    "Migración de refuge_ui.gd a escenas no validada (C).",
+    "Precio de mercado final tras reescalar depende de calibración F2 (C).",
+    "No se modificó ni se ejecutó nada de Mundo Momoi; no se ejecutó el APK de KDR (regla del encargo).",
+    "Sin runtime: valores exactos de WebSettings/insets/trustedNow no reconstruibles desde bytecode (C)",
+    "PairIP: comportamiento real ante licencia invalida/paywall y JWS completo (C)",
+    "Billing: concesion real que hace kdr-store y respuesta ante refunded/replayed (C/D)",
+    "Analytics: entrega efectiva de eventos a Firebase (C)",
+    "API kingdiesrich.com: semantica de cada t y auth real (C)",
+    "Nube: control de conflictos server-side y cripto de contenido (C)",
+    "Firma del APK no verificada (sin apksigner) (D)",
+    "R8 fusiona runnables multiproposito: identidades parciales (B)",
+    "XAPK analizado no incluye todos los splits de idioma (~80 config.<lang>) (A/B)"
+  ],
+  "correctionsToPreviousReports": [
+    "Arenas: 6 imágenes, solo 4 jugables (throne/crypt/warrens/chapel); forge/market son fondos de places de menú.",
+    "Separación de enemigos: sí existe, local y periódica (cada 3 frames, <28 px); no boids completos.",
+    "Escuela real 'blades'; no existe 'sword'.",
+    "'ancient' es un flag ×1.3, no una rareza; el tope de rareza depende del récord de nivel de loot.",
+    "Mercado: stock 11 % rare; el 12 % de Gi.odds es del gamble; el precio de mercado es Rh y 60+40·nivel es el gamble.",
+    "Mejora usa Sd (25·1.228^(n-1)); Vb (50+30/nivel) es precio de smith/venta.",
+    "maxLevel 20 aplica solo a journey/lab; royal permite hasta 9999.",
+    "El clamp 0.2–8 es del stat attackSpeed, no del attackClock.",
+    "El modo trial-* de la UI no es la licencia PairIP.",
+    "~80 splits de idioma (no solo en); inglés inline + 14 idiomas por chunks.",
+    "Storage: un archivo JSON por clave (URLEncoder+.json) con AtomicFile+fsync, no blob ni localStorage.",
+    "Dos backends: Supabase (kdr-stats, kdr-store) + API propia kingdiesrich.com/api (league, cloud).",
+    "Pase de temporada: Σ XP de 30 tiers = 1690 (antes 1514).",
+    "Fama = 0.5×plaques + 1×decrees; Hoard = 39 piezas (25 legendarios + 14 de set); bestiario 20 cartas."
+  ],
+  "limits": [
+    "Análisis 100 % estático: no se instaló ni ejecutó el APK; sin runtime no se verifican FPS, latencias, PairIP en ejecución, compras reales ni auth de backends.",
+    "No se copiaron código, assets ni textos propietarios; los capítulos documentan mecanismos y cifras.",
+    "Mundo Momoi se leyó en solo lectura y no se modificó.",
+    "Herramientas propias en Python (DEX/AXML/ARSC) y prettier vía npx; sin apktool/jadx ni instalación de herramientas globales."
+  ],
+  "nextSteps": [
+    "F0 en Momoi: capa BalanceDB + validadores, clamps, RNG por stream y save v4 (cap. 09 §6).",
+    "F1: escalado por capítulo + élites + presupuesto por rol; validar con iteration_23_pressure (semillas 17/42/73; 3 AFK ≤1/3 victorias y ≤60 % daño al núcleo).",
+    "F2: ítems con nivel, tercera rareza y afijos acotados.",
+    "F3: tercer umbral de afinidad (6 piezas) con transformación visible.",
+    "F4: resultados de run con loot explícito + chatarra + settings/accesibilidad.",
+    "Opcional: medir tuning propuesto (certeza C) antes de congelar números."
+  ]
+}

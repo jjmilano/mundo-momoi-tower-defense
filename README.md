@@ -30,6 +30,11 @@ defensas dentro del Códice (resultado, capítulo alcanzado, tiempo y luz), guar
 en el perfil con migración de partidas anteriores y textos ES/EN. Cierre verificado con 43 suites
 headless (2.142 checks) y 3 suites nativas; paquete y build en `exports/iter27/`.
 
+La base de conocimiento completa que originó estas iteraciones (King Dies Rich 1.8.0: nativo,
+combate, escuelas, loot, economía, UI, assets y aplicación a Momoi) queda integrada en el
+repositorio en [docs/research/kdr-1.8.0](docs/research/kdr-1.8.0/README.md), con evidencia
+`archivo:línea`, etiquetas de certeza y las correcciones sobre las investigaciones anteriores.
+
 ## Jugar y compartir
 
 - [Alpha en itch.io](https://jjmilano.itch.io/mundo-momoi): juego web y descarga Windows, corte22 con refugio visual, inventario ilustrado, mercado y chatarra segura. [Publicación y límites](docs/PUBLICACION_22_ITCH.md) · [Prueba para el equipo](docs/PRUEBA_22_EQUIPO.md). La [demo histórica de Sites](https://mundo-momoi-demo.tempestsouthern.chatgpt.site) conserva la entrega15.

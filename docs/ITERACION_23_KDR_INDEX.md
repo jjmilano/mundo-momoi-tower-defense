@@ -5,6 +5,10 @@
 `codex/kdr-f0-contratos`: commit `9f1b281` (fases F0–F5) y commit `1e18173` (fase F6, i18n
 ES/EN, QA y evidencia).
 
+La copia íntegra del paquete de conocimiento (12 documentos) vive desde la iteración 28 en
+[`docs/research/kdr-1.8.0/`](research/kdr-1.8.0/README.md), con procedencia, método y etiquetas de
+certeza. Este índice conserva el registro de cómo se aplicó cada fase al juego.
+
 Regla de identidad aplicada en toda la iteración: Momoi conserva su paleta carbón/ámbar, sus
 textos y su lore; nada se copió de KDR (ni código, ni arte, ni nombres, ni sonido). Las
 decisiones de diseño se tomaron desde el capítulo 09 y se validaron con las suites propias.
