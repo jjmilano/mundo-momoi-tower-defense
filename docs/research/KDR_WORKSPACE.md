@@ -56,3 +56,23 @@ mientras los archivos pasan a formar parte del proyecto de Mundo Momoi.
   deben distribuirse.
 - Lo que sí se versiona es el paquete curado de investigación en `docs/research/kdr-1.8.0/`.
 - El APK base y el XAPK quedan como evidencia local únicamente; no se publican ni se comparten.
+
+## Unificación en DSH: una sola lista de chats
+
+El 2026-11-16 también se unificó el espacio en DeepSeek Harness para que los chats de KDR y los de
+Mundo Momoi aparezcan en **un mismo espacio de trabajo** («Mundo Momoi»):
+
+- Las 15 grabaciones de sesión del espacio KDR se movieron de
+  `~/.dsh/sessions/--C-Users-jjmil-Documents-King~0020dies~0020rich~0020KDR--/` a
+  `~/.dsh/sessions/--C-Users-jjmil-Documents-ChatGPT-Mundo~0020Momoi--/`; en la ruta vieja queda
+  una junction por sesión para que cualquier escritura en curso siga llegando al archivo nuevo.
+- `~/.dsh/storages/workspace.json` ya no tiene la entrada «King Dies Rich (KDR)»: sus tres sesiones
+  registradas se agregaron al espacio «Mundo Momoi». Los chats antiguos conservan su `cwd` original
+  (`C:\Users\jjmil\Documents\King dies rich KDR`, que resuelve por la junction al `kdr-workspace`).
+- Backup previo completo en
+  `~/.dsh/backups/kdr-merge-20261116-152140/` (`workspace.json`, raíz de sesiones KDR y de Momoi).
+- Para ver el cambio en la interfaz hay que recargar la ventana o reiniciar la app: el registro de
+  espacios se lee al iniciar.
+
+Riesgo a tener en cuenta: si DSH reescribe `workspace.json` desde memoria al cerrar, habría que
+repetir la unificación tras el reinicio; el backup permite volver atrás sin pérdida.
