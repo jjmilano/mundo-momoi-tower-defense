@@ -43,6 +43,20 @@ A/B/C/D, el índice de capítulos y la relación con las investigaciones previas
 - No se tocó código, datos de juego, assets ni guardados; el contenido es documentación de
   investigación y conserva la regla de no copiar código, textos ni assets propietarios.
 
+## Espacio de trabajo KDR (mudanza física)
+
+Además de los documentos, el **espacio de trabajo completo** de la investigación
+(`C:\Users\jjmil\Documents\King dies rich KDR`, 4.652 archivos, 1.307.326.888 B) se movió a
+`Mundo Momoi\kdr-workspace\`. La ruta original queda como junction de directorio hacia esa carpeta:
+DSH identifica los espacios y sus chats por la ruta literal (`~/.dsh/storages/workspace.json` y
+`~/.dsh/sessions/--C-Users-jjmil-Documents-King~0020dies~0020rich~0020KDR--`), así que la junction
+mantiene intactos el espacio «King Dies Rich (KDR)» y sus 15 sesiones, incluida la que estaba
+activa durante la mudanza. Verificación: mismo número de archivos y bytes antes/después y SHA-256
+idénticos en dos archivos de control; la sesión activa siguió leyendo sus archivos desde el
+directorio original. `kdr-workspace/` está en `.gitignore` por tamaño y por contener el APK de
+terceros; solo se versiona el paquete curado. Detalle en
+[KDR_WORKSPACE](research/KDR_WORKSPACE.md).
+
 ## Limpieza asociada (mismo turno)
 
 - El build y el paquete de la iteración 27 se habían escrito por error en

@@ -35,7 +35,10 @@ combate, escuelas, loot, economía, UI, assets y aplicación a Momoi) queda inte
 repositorio en [docs/research/kdr-1.8.0](docs/research/kdr-1.8.0/README.md), con evidencia
 `archivo:línea`, etiquetas de certeza y las correcciones sobre las investigaciones anteriores.
 La integración de ese paquete (procedencia, verificación de hashes y limpieza del repositorio) está
-documentada en [ITERACION_28_MERGE](docs/ITERACION_28_MERGE.md).
+documentada en [ITERACION_28_MERGE](docs/ITERACION_28_MERGE.md). El espacio de trabajo completo de
+la investigación (~1,25 GB, con APK, bundle y logs) vive ahora dentro del proyecto en
+`kdr-workspace/`, ignorado por git, conservando su ruta original como junction para que los chats
+de DSH sigan accesibles: ver [KDR_WORKSPACE](docs/research/KDR_WORKSPACE.md).
 
 ## Jugar y compartir
 

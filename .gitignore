@@ -14,3 +14,4 @@ tmp/
 .playwright-cli/
 __pycache__/
 *.pyc
+kdr-workspace/
