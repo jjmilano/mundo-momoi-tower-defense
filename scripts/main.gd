@@ -120,6 +120,7 @@ var muted: bool = false
 var reduced_motion: bool = false
 var high_contrast: bool = false
 var sfx_volume: int = 80
+var experimental_combat_29: bool = false
 var language: String = "es"
 var sound_button: Button
 var motion_button: Button
@@ -212,7 +213,9 @@ func _ready() -> void:
 	reduced_motion = bool(hub_settings.get("reduced_motion", false))
 	high_contrast = bool(hub_settings.get("high_contrast", false))
 	sfx_volume = int(hub_settings.get("sfx_volume", 80))
+	experimental_combat_29 = bool(hub_settings.get("experimental_combat_29", false))
 	language = L10nScript.normalize(str(hub_settings.get("language", "es")))
+	_apply_combat_profile_choice()
 	L10nScript.install(language)
 	_localize_content()
 	if capture:
@@ -750,6 +753,19 @@ func _toggle_high_contrast() -> void:
 			world.set_high_contrast(high_contrast)
 	_persist_hub_settings()
 
+func _toggle_experimental_combat_29() -> void:
+	experimental_combat_29 = not experimental_combat_29
+	_apply_combat_profile_choice()
+	_persist_hub_settings()
+	set_notice(L10nScript.t("Combate experimental 29: %s") % L10nScript.t("activado" if experimental_combat_29 else "desactivado"))
+
+
+## El interruptor del refugio decide qué perfil de combate arranca la próxima defensa.
+## combat_29 sólo cambia el ataque del árbol; el resto del guardado sigue intacto.
+func _apply_combat_profile_choice() -> void:
+	combat_profile_id = "combat_29" if experimental_combat_29 else "tree_command_20"
+
+
 func _persist_hub_settings() -> void:
 	if expedition == null or not expedition.has_method("set_hub_setting"):
 		return
@@ -758,6 +774,7 @@ func _persist_hub_settings() -> void:
 	expedition.set_hub_setting("high_contrast", high_contrast)
 	expedition.set_hub_setting("sfx_volume", sfx_volume)
 	expedition.set_hub_setting("language", language)
+	expedition.set_hub_setting("experimental_combat_29", experimental_combat_29)
 
 
 func _cycle_sfx_volume() -> void:
@@ -1058,7 +1075,7 @@ func _battle_config_for_run() -> Dictionary:
 		"tree_addons": false,
 		"addon_loadout": [],
 		"manual_tree_control": true,
-		"guardian_auto_attacks_enabled": true,
+		"guardian_auto_attacks_enabled": combat_profile_id == "tree_command_20",
 		"selected_guardian_instance_id": str(selected_roster[0].get("roster_instance_id", "")) if not selected_roster.is_empty() else "",
 		"scenario_id": "iteration_20_horde" if combat_profile_id in TREE_CONTROL_PROFILE_IDS else str(sanctuary.get("scenario_id", "iteration_16_horde")),
 		"scenario_file": "res://data/scenarios/iteration_20_horde.json" if combat_profile_id in TREE_CONTROL_PROFILE_IDS else _scenario_file(),

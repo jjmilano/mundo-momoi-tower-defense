@@ -96,8 +96,9 @@ func build(app: Control) -> void:
 	map_stage.add_child(preview)
 	var preview_roster: Array = _app._roster_for_run() if _app.has_method("_roster_for_run") else []
 	var tree_command20: bool = _is_tree_command20_experience()
+	var preview_profile_id: String = str(_read("combat_profile_id", "")) if tree_command20 else ""
 	var first_instance_id: String = str(preview_roster[0].get("roster_instance_id", "")) if not preview_roster.is_empty() else ""
-	preview.setup({"run_id": "refuge-preview", "team": _app.selected_team.duplicate(), "seed": 42, "talents": _app.talents.duplicate(), "equipment": _app.equipment.duplicate(), "defense_mode": "tree", "combat_profile_id": "tree_command_20" if tree_command20 else "", "tree_addons": false if tree_command20 else bool(_read("tree_addons", true)), "addon_loadout": [] if tree_command20 else _read("addon_loadout", []), "manual_tree_control": true, "guardian_auto_attacks_enabled": tree_command20, "selected_guardian_instance_id": first_instance_id, "scenario_id": "iteration_20_horde" if tree_command20 else "iteration_16_horde", "scenario_file": "res://data/scenarios/iteration_20_horde.json" if tree_command20 else "res://data/scenarios/iteration_16_horde.json", "runtime_profile_id": "squad14", "guardian_capacity": maxi(2, preview_roster.size()), "eligible_guardian_count": maxi(preview_roster.size(), _app.get_eligible_guardian_count() if _app.has_method("get_eligible_guardian_count") else preview_roster.size()), "roster": preview_roster})
+	preview.setup({"run_id": "refuge-preview", "team": _app.selected_team.duplicate(), "seed": 42, "talents": _app.talents.duplicate(), "equipment": _app.equipment.duplicate(), "defense_mode": "tree", "combat_profile_id": preview_profile_id, "tree_addons": false if tree_command20 else bool(_read("tree_addons", true)), "addon_loadout": [] if tree_command20 else _read("addon_loadout", []), "manual_tree_control": true, "guardian_auto_attacks_enabled": preview_profile_id == "tree_command_20", "selected_guardian_instance_id": first_instance_id, "scenario_id": "iteration_20_horde" if tree_command20 else "iteration_16_horde", "scenario_file": "res://data/scenarios/iteration_20_horde.json" if tree_command20 else "res://data/scenarios/iteration_16_horde.json", "runtime_profile_id": "squad14", "guardian_capacity": maxi(2, preview_roster.size()), "eligible_guardian_count": maxi(preview_roster.size(), _app.get_eligible_guardian_count() if _app.has_method("get_eligible_guardian_count") else preview_roster.size()), "roster": preview_roster})
 	preview.visual.preview_mode = true
 	preview.set_reduced_motion(_app.reduced_motion)
 	map_stage.resized.connect(_app._resize_hub.bind(map_stage))
@@ -373,6 +374,8 @@ func _defend_button(height: float, font_size: int) -> Button:
 	defend.disabled = not _can_defend()
 	if defend.disabled:
 		defend.tooltip_text = "Prepara dos o tres guardianes y asegúrate de que el guardado esté disponible."
+	elif bool(_read("experimental_combat_29", false)):
+		defend.tooltip_text = L10nScript.t("Comenzar la defensa: el círculo del Árbol ataca y los guardianes canalizan.")
 	else:
 		defend.tooltip_text = "Comenzar la defensa con el escuadrón actual."
 	var glyph: Control = RefugeNavIcon.new()
@@ -484,7 +487,7 @@ func _build_home_team_summary() -> void:
 
 
 func _is_tree_command20_experience() -> bool:
-	return str(_read("combat_profile_id", "")) == "tree_command_20"
+	return str(_read("combat_profile_id", "")) in ["tree_command_20", "combat_29"]
 
 
 func _build_tree_upgrades() -> void:
@@ -2675,6 +2678,8 @@ func _add_settings() -> void:
 	_settings_menu.add_item("Volumen: %d%%" % int(_read("sfx_volume", 80)), 3)
 	_settings_menu.add_item(_language_menu_text(), 6)
 	_settings_menu.add_check_item(L10nScript.t("Alto contraste"), 7)
+	_settings_menu.add_check_item(L10nScript.t("Combate experimental 29"), 8)
+	_settings_menu.set_item_tooltip(_settings_menu.item_count - 1, L10nScript.t("El círculo del Árbol concentra el daño y los guardianes canalizan sin atacar."))
 	_settings_menu.add_separator()
 	_settings_menu.add_item("Cómo jugar", 2)
 	_settings_menu.add_separator()
@@ -2701,6 +2706,7 @@ func _add_settings() -> void:
 		_settings_menu.set_item_text(2, "Volumen: %d%%" % int(_read("sfx_volume", 80)))
 		_settings_menu.set_item_text(3, _language_menu_text())
 		_settings_menu.set_item_checked(4, bool(_read("high_contrast", false)))
+		_settings_menu.set_item_checked(5, bool(_read("experimental_combat_29", false)))
 		var rect: Rect2 = settings.get_global_rect()
 		var viewport_width: float = _app.get_viewport_rect().size.x
 		var popup_left: float = clampf(rect.position.x + rect.size.x - 180.0, 8.0, viewport_width - 188.0)
@@ -2730,6 +2736,9 @@ func _on_settings_menu_action(item_id: int) -> void:
 		7:
 			_invoke("_toggle_high_contrast", [])
 			_settings_menu.set_item_checked(4, bool(_read("high_contrast", false)))
+		8:
+			_invoke("_toggle_experimental_combat_29", [])
+			_settings_menu.set_item_checked(5, bool(_read("experimental_combat_29", false)))
 
 
 func _language_menu_text() -> String:

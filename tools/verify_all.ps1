@@ -1,4 +1,4 @@
-# tools/verify_all.ps1 — Batería headless del repo (45 suites) + nativas opcionales, con resumen JSON.
+# tools/verify_all.ps1 — Batería headless del repo (46 suites) + nativas opcionales, con resumen JSON.
 #
 # Uso:
 #   pwsh -NoProfile -File tools/verify_all.ps1
@@ -57,7 +57,8 @@ param(
         'iteration_26_contrast',
         'iteration_27_history',
         'iteration_29_combat',
-        'iteration_29_pressure'
+        'iteration_29_pressure',
+        'iteration_29_switch'
     ),
     [string]$Repo = '',
     [string]$GodotExe = 'C:\Users\jjmil\AppData\Local\CodexTools\Godot\Godot_v4.7.2-stable_win64_console.exe',

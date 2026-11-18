@@ -266,6 +266,31 @@ func _draw_guardian_anchors() -> void:
 			draw_line(anchor + direction * 8, anchor + direction * 13, tint, 1.5, true)
 		_poly([anchor + Vector2(0, -4), anchor + Vector2(4, 0), anchor + Vector2(0, 4), anchor + Vector2(-4, 0)], Color("a88c57", 0.8 if displaced else 0.5))
 
+## Sólo señal visual: en combat_29 los guardianes no atacan, canalizan hacia el Árbol.
+## El daño lo sigue calculando battle.gd; este trazo no participa del combate.
+func _channels_to_tree() -> bool:
+	if world == null:
+		return false
+	if str(world.get("combat_profile_id")) != "combat_29":
+		return false
+	return not bool(latest_status.get("guardian_auto_attacks_enabled", false))
+
+func _draw_guardian_channels() -> void:
+	if not _channels_to_tree():
+		return
+	var phase: float = 0.0 if reduced_motion else float(Time.get_ticks_msec() % 2400) / 2400.0
+	var breathe: float = 0.5 + 0.5 * sin(phase * TAU)
+	var focus: Vector2 = CENTER + Vector2(0, -10)
+	for guardian: Dictionary in guardian_visual_states:
+		var slot: int = int(guardian.get("slot", -1))
+		var position_now: Vector2 = _guardian_position(slot, guardian)
+		var origin: Vector2 = position_now + Vector2(0, -6)
+		var alpha: float = 0.20 + 0.14 * breathe
+		draw_line(origin, focus, Color(0.27, 0.42, 0.22, alpha * 0.9), 2.1, true)
+		draw_line(origin, focus, Color(0.86, 0.97, 0.72, alpha), 0.9, true)
+		var spark: Vector2 = origin.lerp(focus, 0.5 + 0.5 * breathe)
+		draw_circle(spark, 2.2, Color(0.92, 1.0, 0.78, alpha + 0.30))
+
 func _draw_guardian_trails() -> void:
 	if reduced_motion:
 		return
@@ -890,6 +915,7 @@ func _draw() -> void:
 	_draw_tree()
 	_draw_tree_addons()
 	_draw_guardian_anchors()
+	_draw_guardian_channels()
 	_draw_guardian_trails()
 	for slot in range(world.team.size()):
 		_draw_hero(slot)

@@ -31,7 +31,7 @@ const DIFFICULTIES: Array[String] = ["calma", "marcha", "asedio"]
 const DIFFICULTY_DEFAULT: String = "marcha"
 const KIT_SLOT_COUNT: int = 3
 const HISTORY_LIMIT: int = 10
-const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "high_contrast": false, "sfx_volume": 80, "language": "es"}
+const HUB_SETTINGS_DEFAULTS: Dictionary = {"muted": false, "reduced_motion": false, "high_contrast": false, "sfx_volume": 80, "language": "es", "experimental_combat_29": false}
 
 var save_path: String
 var data: Dictionary = {}
