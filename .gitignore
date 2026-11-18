@@ -1,17 +1,28 @@
+# Godot
 .godot/
+*.translation
+
+# Releases y artefactos de build (no se versionan)
 exports/
 artifacts/
 sites/
-.codex-remote-attachments/
-docs/media/*.import
-evidence/**/*.import
-output/**/*.import
-*.tmp
-*.bak
-.DS_Store
+output/
 
+# Carpeta de trabajo local (QA, capturas de sesión, sondas)
+work/
+# Evidencia: queda congelada la versionada; lo nuevo es local
+evidence/
+
+# Herramientas y basura
+.codex-remote-attachments/
+%SystemDrive%/
+docs/media/*.import
+output/**/*.import
 tmp/
 .playwright-cli/
 __pycache__/
 *.pyc
+*.tmp
+*.bak
+.DS_Store
 kdr-workspace/
