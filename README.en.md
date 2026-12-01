@@ -5,15 +5,17 @@ sacred tree in the middle of a small arena: you aim the tree's attack with the c
 finger, the guardians around it fight on their own, and you switch between them to answer
 whatever the wave is doing.
 
-**Status: pre-alpha prototype.** The game is playable end to end — hub, defense, result and
-progression — but balance, art and content are provisional. An earlier cut is published as an
+**Status: pre-alpha prototype.** The game is playable end to end (hub, defense, result and
+progression) but balance, art and content are provisional. An earlier cut is published as an
 alpha on [itch.io](https://jjmilano.itch.io/mundo-momoi); this repository is ahead of it.
 
 This is a personal project, not a commercial release. It is also where I test how I work:
 written specs, measurable acceptance criteria, and AI coding agents held to a test suite.
 
+<!-- TODO: José, export a current screenshot to docs/media/screenshot-combat.png (1440x900), then
+     uncomment the line below.
 ![Combat: aiming the tree's focus circle while guardians hold their posts](docs/media/screenshot-combat.png)
-<!-- TODO: José — export a current screenshot to docs/media/screenshot-combat.png (1440x900) -->
+-->
 
 ## Who works on it
 
@@ -46,7 +48,7 @@ Everything below exists in the repository and is covered by tests or documented 
   crit chance.
 - **Chapters and difficulty.** Three 60-second chapters with per-chapter scaling, role budgets
   and elite chance; difficulties Calma, Marcha and Asedio.
-- **Equipment and loot.** Weapons and bonds with rarities, item levels 1–12, deterministic loot
+- **Equipment and loot.** Weapons and bonds with rarities, item levels 1-12, deterministic loot
   tables, and a "safe scrap" sale flow that previews the exact pieces and refuses the batch if any
   piece is equipped, favourited, protected or above uncommon rarity.
 - **Gems and forge.** Three gem families with three ranks, fusion, upgrades to level +3, and
@@ -65,15 +67,17 @@ Everything below exists in the repository and is covered by tests or documented 
 
 ## Screenshots
 
+<!-- TODO: José, take these four from a current build, save them under docs/media/ with these
+     names, then uncomment the table. The files in docs/media/ today are iteration captures from
+     earlier builds, so using them would show a UI the README no longer describes.
+
 | | |
 | --- | --- |
 | ![Refuge hub](docs/media/screenshot-refuge.png) | ![Equipment and affinities](docs/media/screenshot-equipment.png) |
 | Refuge: squad, destination and Defender | Equipment, affinities and item comparison |
 | ![Result screen](docs/media/screenshot-result.png) | ![Mobile layout](docs/media/screenshot-mobile.png) |
 | Result: what hit the tree and what changed | 393x844 portrait layout |
-
-<!-- TODO: José — add the four screenshots above. Any current build is fine; they only need to
-     match what the README claims. -->
+-->
 
 ## Run it
 
@@ -120,19 +124,19 @@ assets/      art, shaders, fonts, vendor licenses
 
 The simulation (`scripts/battle.gd`) is fixed-step and owns all rules; the view
 (`scripts/battle_view.gd`) only draws. Content lives in `data/*.json`, and new behaviour needs
-code — the JSON is not a scripting language.
+code: the JSON is not a scripting language.
 
 ## What is next
 
 Ordered by the plan in [`docs/PLAN_29_GAMEPLAY.md`](docs/PLAN_29_GAMEPLAY.md):
 
-1. **K2 — guardians as schools of the circle.** Each guardian's effect triggers on the tree's
+1. **K2: guardians as schools of the circle.** Each guardian's effect triggers on the tree's
    hits instead of firing on its own. Designed, not started.
-2. **K3 — affinities as mastery.** The 2- and 4-piece thresholds change the shape of each
+2. **K3: affinities as mastery.** The 2- and 4-piece thresholds change the shape of each
    guardian's effect.
-3. **K4 — enemies that force the circle to move.** Ranged attackers, chargers and support that
+3. **K4: enemies that force the circle to move.** Ranged attackers, chargers and support that
    make a single parked circle wrong.
-4. **K5 — in-run upgrades on the circle** instead of isolated per-guardian stats.
+4. **K5: in-run upgrades on the circle** instead of isolated per-guardian stats.
 5. **A playtest with people**, including Carlos, before adding layers.
 
 Anything here can change. The point of the order is to test one hypothesis at a time.
@@ -147,7 +151,7 @@ Anything here can change. The point of the order is to test one hypothesis at a 
   is not in the repository.
 - The public alpha is an older cut. Changes merged here are not published automatically.
 - No monetization, no accounts, no daily rewards. Progress is a local file.
-- No license file yet, so the code is not open for reuse. <!-- TODO: José — decide license -->
+- No license file yet, so the code is not open for reuse. <!-- TODO: José, decide license -->
 
 ## Credits
 

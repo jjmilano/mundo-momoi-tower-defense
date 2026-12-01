@@ -1,4 +1,4 @@
-# Mundo Momoi — Game Design Document
+# Mundo Momoi: Game Design Document
 
 **Version:** draft 0.1, written from the repository as it stands at iteration 29.
 **Engine:** Godot 4, GDScript. **State:** pre-alpha prototype.
@@ -7,7 +7,7 @@
 This document describes what the game is and what is actually built. Where the design is
 decided but not written down anywhere in the repository, there is a `<!-- TODO: José -->`
 marker with the question to answer. Where a system exists, the file that holds its numbers is
-named, because the JSON in `data/` is the authority — this document explains intent, it does
+named, because the JSON in `data/` is the authority; this document explains intent, it does
 not duplicate values.
 
 ---
@@ -23,12 +23,12 @@ equipment, gems and permanent upgrades; during a run they choose upgrades that c
 defense works, not just how much damage it does.
 
 The design target is a session you can finish in one sitting, understand in one attempt, and
-want to replay with a different build. The reference point is King Dies Rich — studied for its
-loop, never for its content. Names, numbers, art and text are Momoi's own.
+want to replay with a different build. The reference point is King Dies Rich (studied for its
+loop, never for its content). Names, numbers, art and text are Momoi's own.
 
 What the vision is *not*: a campaign, a story game, a live-service game. There is no narrative
 mode, no PvP, no social layer and no monetization in the build.
-<!-- TODO: José — one paragraph on the fantasy: what the player is defending and why it matters.
+<!-- TODO: José, one paragraph on the fantasy: what the player is defending and why it matters.
      Nothing in the repository states it beyond "sacred tree in a forest clearing". -->
 
 ## 2. Target player
@@ -38,14 +38,14 @@ playtest results with people.
 
 - Plays short sessions, on PC and on a phone, and does not want to walk through large maps
   (recorded as an explicit design constraint in `docs/ITERACION_15_DIRECCION.md`).
-- Enjoys build decisions between runs — equipment, affinities, permanent upgrades — more than
+- Enjoys build decisions between runs (equipment, affinities, permanent upgrades) more than
   execution-heavy action. The combat is aimed, but never demands twitch reflexes: cadence is
   automatic and threats are telegraphed.
 - Has played Diablo-like or auto-battler-adjacent games and expects loot with visible
   consequences, not a stat treadmill.
 - Tolerates a provisional build and gives feedback on systems rather than polish.
 
-<!-- TODO: José — is the target player a genre veteran or a commuter looking for a 5-minute run?
+<!-- TODO: José, is the target player a genre veteran or a commuter looking for a 5-minute run?
      These lead to different difficulty curves and to different onboarding depth.
      Also: which market/age/language assumptions are real and which are placeholders? -->
 
@@ -76,7 +76,7 @@ Refuge: spend light, forge, fuse gems, buy from the market, upgrade the tree
   history. In-run XP, cards and temporary loot do not.
 - **What a run is *about*.** Reading which threat is dangerous now and spending an ability or
   moving the circle to answer it. If the player can win without aiming, the loop is broken; the
-  pressure probe exists to catch exactly that, and it did — three idle guardians used to win
+  pressure probe exists to catch exactly that, and it did: three idle guardians used to win
   3/3 (`docs/PRESION_20.md`).
 
 ## 4. Systems
@@ -93,7 +93,7 @@ temporal: where the circle sits, and when to spend an ability.
 
 **Abilities.** Two per guardian, cast from fixed HUD buttons with independent cooldowns. Targets
 are chosen by rule (the densest group, the most urgent pressure, the group where the damage is
-most useful) rather than by a second aiming step — the aim gesture belongs to the tree.
+most useful) rather than by a second aiming step: the aim gesture belongs to the tree.
 
 **Tree emergency.** A 360-degree push and stun with moderate damage. One charge at the start,
 one more after clearing the second chapter, maximum two, 45 s cooldown.
@@ -161,7 +161,7 @@ Protecting, interrupting and killing are three valid answers to the same announc
 - Two slots per guardian: weapon and bond.
 - 12 item definitions across three affinity families. Four rarity tiers (common, uncommon, rare,
   unique) with their own quality, sale value, affix count and per-source drop weights; item levels
-  1–12.
+  1-12.
 - Deterministic loot tables per source; the same seed produces the same drops.
 - "Safe scrap": a bulk-sale flow that previews the exact pieces and proceeds, refuses the whole
   batch if any piece is equipped, favourited, protected, socketed or above common/uncommon
@@ -182,7 +182,7 @@ Protecting, interrupting and killing are three valid answers to the same announc
 
 ### 4.7 Affinities
 
-Three families — Senda (precision), Raíz (control), Amparo (protection) — with thresholds at 2,
+Three families: Senda (precision), Raíz (control), Amparo (protection), with thresholds at 2,
 4 and 6 equipped pieces of the same family. Thresholds change behaviour: pierce, branch shots,
 root on hit, root spread, and at six pieces a "dominion" effect that rewrites the basic attack.
 
@@ -220,8 +220,8 @@ Three branches, three ranks each, paid in light:
   pinned outside the scroll.
 - **Codex** records the last ten defenses: result, chapter reached, time, light earned. Stored
   additively in the profile with a migration for older saves.
-- **Result screen** leads with the factual summary — total damage to the tree, the largest source,
-  the last hit — before the collapsible build. The largest source is never presented as the proven
+- **Result screen** leads with the factual summary (total damage to the tree, the largest source,
+  the last hit) before the collapsible build. The largest source is never presented as the proven
   cause of the defeat.
 
 ### 4.11 Persistence, language, accessibility, platforms
@@ -237,7 +237,7 @@ Three branches, three ranks each, paid in light:
 
 An opt-in profile, off by default, that inverts the damage model: the tree's circle is the only
 source of damage, guardians do not fire basics, and they channel into the tree instead. It exists
-to test one hypothesis — that making the circle the whole of the damage makes aiming the skill of
+to test one hypothesis: that making the circle the whole of the damage makes aiming the skill of
 the game. Measured with three deterministic oracles; AFK loses, a threat-prioritising oracle wins
 6/6. K2 onward is deliberately unstarted.
 
@@ -264,7 +264,7 @@ Counted from the data files at iteration 29. Everything here is implemented, not
 
 **Not in scope for the current build, and not designed yet:** more guardians, a campaign or map
 progression, seasonal content, leaderboards, social features, account systems, shops.
-<!-- TODO: José — what is the minimum content for a v1 you would call finished?
+<!-- TODO: José, what is the minimum content for a v1 you would call finished?
      Current build is one arena, one boss, three guardians. Nothing states a target. -->
 
 ## 6. Art direction notes (Carlos)
@@ -290,9 +290,9 @@ comment says so.
   like when channelling into the circle (combat_29); how much of the UI is illustrated versus
   vector glyphs.
 
-<!-- TODO: José — ask Carlos for a short style guide (palette and material rules), so a new asset
+<!-- TODO: José, ask Carlos for a short style guide (palette and material rules), so a new asset
      can be checked without asking. The repository has references but no rule sheet.
-     TODO: José — decide which single tree trait is customisable before adding cosmetics. -->
+     TODO: José, decide which single tree trait is customisable before adding cosmetics. -->
 
 ## 7. What was cut and why
 
@@ -306,13 +306,13 @@ Only decisions the repository records. No reconstruction.
 | Seven schools of the reference | Three families must be balanceable and legible first | `docs/ITERACION_15_DIRECCION.md` |
 | Daily rewards, ads, purchase of cooldown acceleration | Retention and fun are different questions; monetization needs a team decision after the combat is validated | `docs/ITERACION_07_CARLOS.md` |
 | A boss in the first combat iteration | A boss must test learned mechanics and offer readable windows, not just have more health | `docs/ITERACION_03_COMBATE.md` (delivered later as the Guardián de la Raíz) |
-| K2–K5 of the combat plan | Deliberately unstarted: play `combat_29` with the switch on and decide whether the measured gradient is tense enough before adding layers | `docs/ESTADO_29.md` |
+| K2-K5 of the combat plan | Deliberately unstarted: play `combat_29` with the switch on and decide whether the measured gradient is tense enough before adding layers | `docs/ESTADO_29.md` |
 | Physical-phone certification | Mobile layouts are emulated in the browser; no device test is recorded | `docs/ITERACION_23_KDR_INDEX.md` |
 
 ## 8. Milestones
 
 Historical milestones are the repository's own iteration cuts; each one has a document with
-evidence and limits. Dates are omitted on purpose — the git history has them, and several
+evidence and limits. Dates are omitted on purpose: the git history has them, and several
 documents record only the iteration, not a delivery date.
 
 | Milestone | Delivered |
@@ -338,10 +338,10 @@ documents record only the iteration, not a delivery date.
 | N1 · K2 | Guardian effects triggered by the circle, two intensity levels, visible origin | Contract tests per effect; measured damage depends on the circle hitting |
 | N2 · K3 | 2- and 4-piece affinities reshape each guardian's effect | Two builds of the same squad play visibly differently |
 | N3 · K4 | Up to four enemy behaviours that punish a parked circle | The "biggest cluster" oracle loses to ranged/support play; the threat oracle wins |
-| N4 · K5 | 5–6 in-run level-ups, all affecting the circle or a guardian's effect | Playtesters can say what changed when they picked |
-| N5 · Human playtest | 5–8 people including Carlos, on a hidden web build | Answers to "what were you thinking while moving the circle?" recorded |
+| N4 · K5 | 5-6 in-run level-ups, all affecting the circle or a guardian's effect | Playtesters can say what changed when they picked |
+| N5 · Human playtest | 5-8 people including Carlos, on a hidden web build | Answers to "what were you thinking while moving the circle?" recorded |
 
-<!-- TODO: José — milestone dates and the definition of "alpha" versus "beta" for this project.
+<!-- TODO: José, milestone dates and the definition of "alpha" versus "beta" for this project.
      The public build is called an alpha; nothing in the repository defines the gate. -->
 
 ## 9. Open questions
@@ -355,8 +355,8 @@ rhetorical question.
 3. Is the Paladín's window near the trunk enough, or does ranged pressure make him optional?
 4. How many guardians should a v1 ship with? Three are built; nothing states a target.
 5. What is the monetization stance, if any? Currently "none", recorded as a decision to postpone.
-6. Which platform is primary — web, desktop, or phone? Windows and web export today; phone layouts
+6. Which platform is primary: web, desktop, or phone? Windows and web export today; phone layouts
    are emulated in a browser, with no device test. None is declared the target.
-7. What does a "finished" run of content look like — one arena, or a sequence of arenas?
+7. What does a "finished" run of content look like: one arena, or a sequence of arenas?
 
-<!-- TODO: José — answer these in the order that unblocks the next milestone, not all at once. -->
+<!-- TODO: José, answer these in the order that unblocks the next milestone, not all at once. -->
